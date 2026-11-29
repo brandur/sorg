@@ -1,6 +1,6 @@
 +++
 hook = "It sounds like heresy to say out loud, but there's room for a new database."
-published_at = 2026-11-27T11:09:35-06:00
+published_at = 2026-11-29T06:36:05-06:00
 title = "A `fork(2)` in the road: Regimented stability versus relentless progress"
 +++
 
