@@ -4,7 +4,7 @@ published_at = 2026-11-29T06:36:05-06:00
 title = "A `fork(2)` in the road: Regimented stability versus relentless progress"
 +++
 
-After the revert fiasco of Postgres 19, I was thinking about what the future holds for databases. Is inertia enough to carry the existing databases that we know so well into the future? How important is stability and pervasiveness of use compared to dynamicism and agility?
+After the wave of reverts in Postgres 19, I was thinking about what the future holds for databases. Is inertia enough to carry the existing databases that we know so well into the future? How important is stability and pervasiveness of use compared to dynamicism and agility?
 
 As unassailable as it is in history, pedigree, and performance, Postgres has major structural problems that'll act against it as it transitions the LLM age:
 
