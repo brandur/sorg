@@ -4,7 +4,7 @@ published_at = 2026-12-01T22:50:09-06:00
 title = "The time for a moonshot is now"
 +++
 
-Laravel disrupted things on December 1 by announcing [Laravel Rust](https://laravel.com/blog/introducing-laravel-for-rust), a major break from their traditional PHP. I'm not read in on Laravel, but colleagues have informed me that it's a framework so good that it makes _even PHP_ exciting. I know people who don't write PHP but attend Laravel conferences. They're _that_ compelling.
+Laravel disrupted things yesterday by announcing [Laravel Rust](https://laravel.com/blog/introducing-laravel-for-rust), a major break from their traditional PHP. I'm not read in on Laravel, but colleagues have informed me that it's a framework so good that it makes _even PHP_ exciting. I know people who don't write PHP but attend Laravel conferences. They're _that_ compelling.
 
 A PHP framework going to Rust. From a certain standpoint, this idea would seem crazy, even obscene.
 
