@@ -1,6 +1,6 @@
 +++
 hook = "It's never been easier to build every feature we've ever dreamed of."
-published_at = 2026-12-01T22:50:09-06:00
+published_at = 2026-12-02T06:51:03-06:00
 title = "The time for a moonshot is now"
 +++
 
