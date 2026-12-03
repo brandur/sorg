@@ -11,6 +11,17 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-03T08:25:19-06:00
+  description = """\
+It's strange being down in a Central American country while still being plugged in at home.
+
+Our industry is cranking away shipping like we've never shipped before while simultaneously staring down existential angst, wondering if our jobs will even exist a few years from now.
+"""
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/987pdwbt7azg4c4wq10c3/Photo-Dec-03-2026-6-18-40-AM.jpg?rlkey=2nemwevzy8d6tq86c6cpinji6&dl=1"
+    slug = "roatan-shipping"
+
+[[atoms]]
   published_at = 2026-12-02T08:32:17-06:00
   description = """\
 Published [sequence 112](/sequences/112), Tropical rain.
