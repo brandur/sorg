@@ -11,6 +11,19 @@
 ################################################################################
 
 [[entries]]
+  published_at = 2026-12-02T08:32:17-06:00
+  slug = "112"
+  title = "Tropical rain"
+  description = """
+Blogged [The time for a moonshot is now](/fragments/moonshot) from beautiful Roatán, where we got tropical rain overnight, leaving everything fresh and clean. Those are seagrape trees out front.
+
+Post number four composed exclusively from iPhone. Going to miss the tropical rain. Not the iPhone.
+"""
+  [[entries.photographs]]
+    original_image_url = "https://www.dropbox.com/scl/fi/u05j83g2i0nbgipm2qrlb/Photo-Dec-02-2026-6-06-21-AM.jpg?rlkey=f26gdi3c9hml3dizh51ianoop&dl=1"
+    slug = "112"
+
+[[entries]]
   published_at = 2026-06-19T22:01:03-06:00
   slug = "111"
   title = "Ladyslipper"
