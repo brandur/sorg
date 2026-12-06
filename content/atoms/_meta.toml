@@ -11,6 +11,12 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-06T15:52:12-06:00
+  description = """\
+Published fragment [The Tantalus effect](/fragments/tantalus-effect), on why marginally functional technology consumes so much of our attention.
+"""
+
+[[atoms]]
   published_at = 2026-12-03T08:25:19-06:00
   description = """\
 It's strange being down in a Central American country while still being plugged in at home.
