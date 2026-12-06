@@ -8,7 +8,7 @@ I'd like to describe a phenomenon I've observed:
 
 > **The Tantalus effect:** The reliable tendency for marginally functional technology to consume a disproportionate amount of human attention compared to technology that entirely works or entirely doesn't.
 
-Tantalus was a king in Greek mythology and son of Zeus. He was privileged to dine with the gods on Mount Olympos, but betrayed their trust and was sent to Tartarus. There he existed in a pool of water under a tree heavy with fruit. When he bent over to take a drink, the water receded. When he reached up to take a fruit, the tree pulled away. Surrounded by abundance, he was condemned to be forever hungry and thirsty.
+Tantalus was a king in Greek mythology and son of Zeus. He was privileged to dine with the gods on Mount Olympos, but betrayed their trust and was sent to Tartarus. There he existed in a pool of water under a tree heavy with fruit. When he bent to take a drink, the water receded. When he reached up to take a fruit, the tree pulled away. Surrounded by abundance, he was condemned to be forever hungry and thirsty.
 
 Years ago when diving in Indonesia in a pre-Starlink era, I stayed at a resort on a tiny island called Bangka. Internet took the form of a point-to-point radio uplink aimed across the water and functional in only the barest sense of the word. If one person was using it, it could do maybe 50 kbps. If two people used it, the contention drove that number to approximately 0 kbps.
 
