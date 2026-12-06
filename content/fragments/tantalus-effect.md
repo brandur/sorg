@@ -18,4 +18,4 @@ The rational thing to do here would be to give up, throw the phone in your bag, 
 
 I experienced this again when a recent [laptop bricking in Roatan](/fragments/sent-from-my-iphone) left me a phone man for a full three weeks. It was fine, but never again. The amount of time spent on the phone sending a daily tweet or stamping the occasional PR on GitHub -- truly ungodly. Tasks that would take five seconds normally took a minute. A few dozen of these expanded to an hour. Loss of good technology meant more time spent on technology overall.
 
-Moral of the story: a laptop is worth every ounce and Starlink is worth every dollar.
+Moral of the story: a laptop is worth every ounce and Starlink is worth every dollar. And iOS? Still bad.
