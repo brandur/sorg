@@ -4,7 +4,7 @@ published_at = 2026-11-30T07:58:43-06:00
 title = "Consider the fugu (joining Turbopuffer)"
 +++
 
-If you were joining a company today, and you wide latitude on who to join and few constraints, what kind of company would you join?
+If you were joining a company today, and you had wide latitude on who to join and few constraints, what kind of company would you join?
 
 I thought about it:
 
