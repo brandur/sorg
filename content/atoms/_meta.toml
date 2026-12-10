@@ -11,6 +11,14 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-10T08:04:10-05:00
+  description = """\
+Published fragment [I built an alternative DB ranking](/fragments/db-rankings), on launching an alternative ranking of database popularity at [db-rankings.brandur.org](https://db-rankings.brandur.org).
+
+[![Database rankings for November 2026, with Postgres first, followed by Redis, SQLite, and MySQL.](/assets/images/fragments/db-rankings/rankings.png)](https://db-rankings.brandur.org)
+"""
+
+[[atoms]]
   published_at = 2026-12-07T21:39:37-06:00
   description = """\
 First day at [Turbopuffer](https://turbopuffer.com/). Time to find out what "BM25" means.
