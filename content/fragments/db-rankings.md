@@ -24,7 +24,7 @@ Their scoring system is opaque. If you click into their "method" section, they t
 
 I don't think DB-Engines is reflective of reality. I'm not sure if it's bad methodology or something else, but the fact that Oracle not only ranks #1 but has _always_ ranked #1 I find suspicious (and again, by a wide margin).
 
-## Launching db-rankings
+## Launching db-rankings (#db-rankings)
 
 There's not much use complaining about someone else's website, so rather than dwell on it, I put together an alternate: [db-rankings.brandur.org](https://db-rankings.brandur.org).
 
