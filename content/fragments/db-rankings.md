@@ -22,7 +22,7 @@ Their scoring system is opaque. If you click into their "method" section, they t
 
 * They claim to check relevance on social networks like Twitter/X, but once again, their results don't seem reproducible.
 
-I don't think DB-Engines is reflective of reality. I'm not sure if it's bad methodology or something else, but the fact that Oracle not only ranks #1 but has _always_ ranked #1 I find suspicious (and again, by a wide margin).
+I don't think DB-Engines is reflective of reality. I'm not sure if it's bad methodology or something else, but the fact that Oracle not only ranks #1 but has _always_ ranked #1 I find a little suspicious (and again, #1 by a wide margin).
 
 ## Launching db-rankings (#db-rankings)
 
