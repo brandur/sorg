@@ -11,6 +11,32 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-16T06:37:12-05:00
+  description = """\
+I had someone reply to a tweet the other day to say that although iPhones melt into inoperable slop the second a single drop of water touches the screen, the same is not true of Chinese smartphones — developed in muggy China, engineers invested more effort in working screens.
+
+I thought that surely, this MUST be an urban legend, so I fact checked. To my surprise: TRUE.
+
+All of OnePlus, OPPO, and Xiaomi ship phones that work well even when their screens are covered in water. Photo below is from a YouTube video where this was independently verified versus an iPhone.
+
+They've never explicitly said they improved their tech due to local conditions, but though China is quite a dry country on average, the Shenzhen area where phones are made is extremely wet. Shenzhen's 1,933 mm average rainfall/year is:
+
+* 3x more rain than China's average (645 mm)
+* 2.7x more than USA average (715 mm)
+* 1.52x more than South Korea (1,274 mm)
+* 1.16x more than Japan (1,668 mm)
+* 1.1x more than Brazil (1,761 mm)
+
+Or most pertinent: _4.23x_ more than Cupertino (457 mm)!
+
+And you know what's most frustrating? It's a SOFTWARE PROBLEM. All these phones whether Chinese or American use the same capacitive touchscreen technology. The Chinese phones have more sophisticated signal-processing algorithms in their touch controllers.
+
+So net-net, instead of making tech that still works when it rains like the Chinese put in their phones that cost half the price, Apple makes f\\*ing Liquid Glass. Enjoy that $2,000 Duo, Stockholm man.
+
+![Wet phones side by side: the iPhone has typed gibberish, while the phone next to it reads "The quick brown fox jumped over the lazy dog."](/assets/images/atoms/wet-touchscreens/wet-touchscreens.jpg)
+"""
+
+[[atoms]]
   published_at = 2026-12-15T08:46:11-05:00
   description = """\
 My computer kernel panicked overnight. When I reopened Rex the next day I was the most surprised/delighted I've been by a computer in a long time: Rex not only restored all sessions and tabs, but resumed Claude sessions INSIDE them.
