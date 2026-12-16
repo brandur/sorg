@@ -76,6 +76,7 @@ func Schema() map[string]any {
 		"year":         map[string]any{"type": "int", "filterable": true},
 		"chunk":        map[string]any{"type": "int", "filterable": false},
 		"content_hash": map[string]any{"type": "string", "filterable": false},
+		"code_ranges":  map[string]any{"type": "[]int", "filterable": false},
 	}
 }
 
@@ -197,7 +198,7 @@ func docRow(doc *Document) map[string]any {
 		year = doc.Year
 	}
 
-	return map[string]any{
+	row := map[string]any{
 		"id":           doc.ID,
 		"doc_id":       doc.DocID,
 		"type":         doc.Type,
@@ -213,6 +214,10 @@ func docRow(doc *Document) map[string]any {
 		"chunk":        doc.Chunk,
 		"content_hash": doc.ContentHash,
 	}
+	if len(doc.CodeRanges) > 0 {
+		row["code_ranges"] = doc.CodeRanges
+	}
+	return row
 }
 
 // UndatedPublishedAt is the published_at given to content without a date.

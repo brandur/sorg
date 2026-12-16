@@ -130,3 +130,55 @@ func TestContentTokens(t *testing.T) {
 	require.Equal(t, "her", contentTokens("her"))
 	require.Empty(t, contentTokens("to"))
 }
+
+func TestChunkSourceCode(t *testing.T) {
+	docs := ChunkSource(&Source{
+		Type:  TypeArticle,
+		Slug:  "code",
+		Title: "Code",
+		URL:   "/code",
+		HTML: `<p>Call <code>fmt.Println</code> to print.</p>
+<pre><code>struct RString {
+    long len;
+};</code></pre>
+<p>Plain prose.</p>`,
+	})
+	require.Len(t, docs, 1)
+
+	doc := docs[0]
+	require.Equal(t, "Call fmt.Println to print.\n\nstruct RString { long len; };\n\nPlain prose.", doc.Body)
+	require.NotContains(t, doc.ContextText, string(codeStart))
+
+	var code []string
+	for i := 0; i < len(doc.CodeRanges); i += 2 {
+		code = append(code, doc.Body[doc.CodeRanges[i]:doc.CodeRanges[i+1]])
+	}
+	require.Equal(t, []string{"fmt.Println", "struct RString { long len; };"}, code)
+
+	// Chunks without code hash the same as before code ranges existed.
+	plain := ChunkSource(&Source{Type: TypeArticle, Slug: "plain", Title: "Plain", HTML: `<p>Plain prose.</p>`})[0]
+	require.Nil(t, plain.CodeRanges)
+}
+
+func TestExtractCodeRanges(t *testing.T) {
+	s, e := string(codeStart), string(codeEnd)
+
+	text, ranges := extractCodeRanges("no code")
+	require.Equal(t, "no code", text)
+	require.Nil(t, ranges)
+
+	// Whitespace at a range's edges is trimmed and empty ranges dropped.
+	text, ranges = extractCodeRanges("a " + s + " b " + e + " c " + s + e)
+	require.Equal(t, "a  b  c ", text)
+	require.Equal(t, []int{3, 4}, ranges)
+
+	// A chunk split in the middle of code has unbalanced markers.
+	text, ranges = extractCodeRanges("x y" + e + " z " + s + "w")
+	require.Equal(t, "x y z w", text)
+	require.Equal(t, []int{0, 3, 6, 7}, ranges)
+
+	// Offsets are UTF-16, so astral characters count twice.
+	text, ranges = extractCodeRanges("🐡 " + s + "x" + e)
+	require.Equal(t, "🐡 x", text)
+	require.Equal(t, []int{3, 4}, ranges)
+}

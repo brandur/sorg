@@ -6,6 +6,8 @@ Search at [/search](https://brandur.org/search) is powered by [Turbopuffer](http
 
 **Indexing.** The build chunks all content into sections (split on `h2`/`h3`, then on paragraphs to stay under ~2,000 characters) and writes them to `tmp/search-documents.json`. `sorg search-index` syncs that file to the `brandur-org-search-v1` namespace in `aws-us-east-1`. It reads back every existing ID and content hash, then upserts only new or changed chunks and deletes removed ones. Static pages have no structured source, so they're indexed from their rendered HTML after the build, skipping any element marked `data-search-skip` (the nav and search popup). They have no publish date, and are stored with a 1970 date so that the recency boost ignores them (Turbopuffer treats a missing date as maximally recent). Turbopuffer embeds chunks itself (`nvidia/nemotron-3.5-embed-8b` at 1024 dimensions) from a `context_text` attribute that prefixes each chunk with its title and section heading.
 
+Text inside `<code>` and `<pre>` is recorded in a `code_ranges` attribute: a flat list of `[start, end)` pairs of UTF-16 offsets into the body. (Turbopuffer doesn't support nested arrays.) During extraction, code is wrapped in private-use marker characters (U+E000/U+E001) so that its position survives whitespace normalization and chunking. `extractCodeRanges` then removes the markers and records the offsets. The body text itself is unchanged, so BM25 and embeddings are unaffected. The API clips the ranges to each snippet, and the frontend renders them in a monospace `<code>`. A chunk's content hash only includes `code_ranges` when it has some, so adding the attribute didn't change the hashes of chunks without code.
+
 Diffing happens client-side rather than with a conditional write because Turbopuffer embeds before evaluating write conditions, so a conditional upsert would re-embed (and bill for) the whole site on every deploy.
 
 **Querying.** Each search sends up to three requests to Turbopuffer in parallel:
@@ -50,6 +52,8 @@ CI's production deploy job:
 
 1. Runs `make search-index` after deploying the site, if the `TURBOPUFFER_API_KEY` secret is set.
 2. Runs `make search-lambda-deploy` to deploy the `brandur-org-search` Lambda. The function must already exist (see below), or the deploy fails.
+
+This order matters when a change adds an attribute that queries ask for, like `code_ranges`. Turbopuffer rejects a query that includes an attribute missing from the namespace's schema, so the index has to have it before the Lambda starts asking. The steps run in sequence, so if indexing fails, the Lambda isn't deployed.
 
 The Lambda, its function URL, and the CloudFront origin and behavior are created once with:
 

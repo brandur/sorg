@@ -88,21 +88,39 @@
         return h('span', { class: 'inline-block h-2 w-2 shrink-0 rounded-full ' + typeInfo(type).dot, 'aria-hidden': 'true' });
     }
 
-    // Renders snippet text with match ranges (UTF-16 offsets, which is what
-    // JavaScript strings index by) wrapped in <mark>.
+    // Renders snippet text with match ranges wrapped in <mark> and code ranges
+    // wrapped in <code>. Both are UTF-16 offsets, which is what JavaScript
+    // strings index by.
     function snippetNodes(snippet) {
         if (!snippet) return [];
         var text = snippet.text;
-        var ranges = (snippet.match_ranges || []).slice().sort(function (a, b) { return a[0] - b[0]; });
+        var matches = (snippet.match_ranges || []).slice().sort(function (a, b) { return a[0] - b[0]; });
+
+        // Renders text[from, to) with the parts of matches inside it marked.
+        // A match that crosses a code boundary is split in two.
+        function marked(from, to) {
+            var nodes = [];
+            var pos = from;
+            matches.forEach(function (r) {
+                var start = Math.max(r[0], pos), end = Math.min(r[1], to);
+                if (start >= end) return;
+                if (start > pos) nodes.push(text.slice(pos, start));
+                nodes.push(h('mark', { class: 'rounded-[3px] bg-amber-200/80 px-[1px] text-inherit dark:bg-amber-300/25 dark:text-amber-50' }, [text.slice(start, end)]));
+                pos = end;
+            });
+            if (pos < to) nodes.push(text.slice(pos, to));
+            return nodes;
+        }
+
         var nodes = [];
         var pos = 0;
-        ranges.forEach(function (r) {
+        (snippet.code_ranges || []).slice().sort(function (a, b) { return a[0] - b[0]; }).forEach(function (r) {
             if (r[0] < pos) return;
-            if (r[0] > pos) nodes.push(text.slice(pos, r[0]));
-            nodes.push(h('mark', { class: 'rounded-[3px] bg-amber-200/80 px-[1px] text-inherit dark:bg-amber-300/25 dark:text-amber-50' }, [text.slice(r[0], r[1])]));
+            if (r[0] > pos) nodes = nodes.concat(marked(pos, r[0]));
+            nodes.push(h('code', { class: 'font-mono text-[0.85em]' }, marked(r[0], r[1])));
             pos = r[1];
         });
-        if (pos < text.length) nodes.push(text.slice(pos));
+        if (pos < text.length) nodes = nodes.concat(marked(pos, text.length));
         return nodes;
     }
 

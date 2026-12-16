@@ -160,6 +160,9 @@ type Result struct {
 type Snippet struct {
 	Text        string   `json:"text"`
 	MatchRanges [][2]int `json:"match_ranges,omitempty"`
+
+	// CodeRanges are the parts of Text that are code, as UTF-16 offsets.
+	CodeRanges [][2]int `json:"code_ranges,omitempty"`
 }
 
 // XRay explains how a result was ranked.
@@ -281,7 +284,7 @@ func (s *Searcher) Search(ctx context.Context, params *SearchParams) (*SearchRes
 // includeAttributes are returned for every result. Body is used as a fallback
 // snippet for results whose text has no keyword match to highlight (i.e. they
 // were found by semantic search alone).
-var includeAttributes = []string{"doc_id", "type", "title", "heading", "url", "image_url", "published_at", "body"}
+var includeAttributes = []string{"doc_id", "type", "title", "heading", "url", "image_url", "published_at", "body", "code_ranges"}
 
 func signals(params *SearchParams) []string {
 	var sigs []string
@@ -638,16 +641,20 @@ func resultFromRow(row Row) *Result {
 	_ = json.Unmarshal(row["highlight"], &fragments)
 	body := row.String("body")
 
+	var codeRanges []int
+	_ = json.Unmarshal(row["code_ranges"], &codeRanges)
+
 	switch {
 	// Sequence entries are short descriptions of a photo that read best
 	// whole, so show the full description rather than one sentence of it.
 	case result.Type == TypeSequence && body != "":
 		result.Snippet = wholeBodySnippet(body, fragments, wholeBodySnippetChars)
+		result.Snippet.CodeRanges = clipRanges(codeRanges, 0, utf16Len(strings.TrimSuffix(result.Snippet.Text, "…")), 0)
 	// Expand the best matching sentence with the text around it, because a
 	// sentence on its own (e.g. "In APIs idempotency is a powerful concept.")
 	// often doesn't give enough context.
 	case len(fragments) > 0 && fragments[0].Text != "" && body != "":
-		result.Snippet = windowSnippet(body, &fragments[0], windowSnippetChars)
+		result.Snippet = windowSnippet(body, &fragments[0], windowSnippetChars, codeRanges)
 	case len(fragments) > 0 && fragments[0].Text != "":
 		result.Snippet = fragments[0].snippet()
 	case body != "":
@@ -666,7 +673,7 @@ const windowSnippetChars = 300
 // forward, or if the fragment is near the end of the body, is shifted back so
 // it's still full. Its edges are moved to word boundaries and marked with an
 // ellipsis where text was cut. Match ranges inside the window are kept.
-func windowSnippet(body string, f *highlightFragment, maxChars int) *Snippet {
+func windowSnippet(body string, f *highlightFragment, maxChars int, codeRanges []int) *Snippet {
 	units := utf16Offsets(body)
 	total := len(units) - 1
 
@@ -723,7 +730,25 @@ func windowSnippet(body string, f *highlightFragment, maxChars int) *Snippet {
 		}
 		snippet.MatchRanges = append(snippet.MatchRanges, [2]int{r[0] - startUnit + shift, r[1] - startUnit + shift})
 	}
+	snippet.CodeRanges = clipRanges(codeRanges, startUnit, endUnit, shift)
 	return snippet
+}
+
+// clipRanges converts flat [start, end) pairs of UTF-16 offsets into a body
+// (as stored in a document's code_ranges) into ranges in a snippet of the
+// body that runs from offset from to to. Ranges are cut at the snippet's
+// edges, dropped if they fall outside it, and shifted by shift to account for
+// a prefix (like a leading ellipsis).
+func clipRanges(flat []int, from, to, shift int) [][2]int {
+	var out [][2]int
+	for i := 0; i+1 < len(flat); i += 2 {
+		start, end := max(flat[i], from), min(flat[i+1], to)
+		if start >= end {
+			continue
+		}
+		out = append(out, [2]int{start - from + shift, end - from + shift})
+	}
+	return out
 }
 
 // utf16Offsets maps each UTF-16 offset in s to a byte offset. The returned

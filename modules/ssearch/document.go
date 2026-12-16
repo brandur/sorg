@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"golang.org/x/net/html"
@@ -65,6 +66,12 @@ type Document struct {
 	// highlighting.
 	Body string `json:"body"`
 
+	// CodeRanges marks the parts of Body that are code (from <code> and <pre>
+	// elements) so search results can show them in a monospace font. It's a
+	// flat list of [start, end) pairs of UTF-16 offsets, because Turbopuffer
+	// doesn't support nested arrays.
+	CodeRanges []int `json:"code_ranges,omitempty"`
+
 	// ContextText is the body prefixed with the document's title and section
 	// heading. It's what gets embedded and what's sent to the reranker, so that
 	// a chunk deep in an article still "knows" what the article is about.
@@ -97,7 +104,7 @@ func ChunkSource(src *Source) []*Document {
 	// Content often opens by repeating its title (e.g. a page's <h1>), which
 	// is already indexed and shown separately, so drop it from the body.
 	if len(sections) > 0 && len(sections[0].paragraphs) > 0 && src.Title != "" &&
-		sections[0].paragraphs[0] == normalizeSpace(src.Title) {
+		stripCodeMarkers(sections[0].paragraphs[0]) == normalizeSpace(src.Title) {
 		sections[0].paragraphs = sections[0].paragraphs[1:]
 	}
 
@@ -105,7 +112,9 @@ func ChunkSource(src *Source) []*Document {
 
 	var docs []*Document
 	for _, sec := range sections {
-		for _, body := range packParagraphs(sec.paragraphs, MaxChunkChars) {
+		for _, packed := range packParagraphs(sec.paragraphs, MaxChunkChars) {
+			body, codeRanges := extractCodeRanges(packed)
+
 			url := src.URL
 			if sec.anchor != "" {
 				url += "#" + sec.anchor
@@ -122,6 +131,7 @@ func ChunkSource(src *Source) []*Document {
 				Year:        yearOf(src.PublishedAt),
 				Chunk:       len(docs),
 				Body:        body,
+				CodeRanges:  codeRanges,
 			}
 			doc.ID = chunkID(docID, doc.Chunk)
 			doc.ContextText = contextText(doc)
@@ -209,6 +219,12 @@ func (d *Document) hash() string {
 		h.Write([]byte(s))
 		h.Write([]byte{0})
 	}
+	// Only hashed when present, so that adding code ranges didn't change the
+	// hash of (and force reindexing) chunks without any code.
+	if len(d.CodeRanges) > 0 {
+		h.Write(fmt.Appendf(nil, "code_ranges:%v", d.CodeRanges))
+		h.Write([]byte{0})
+	}
 	return hex.EncodeToString(h.Sum(nil))[:32]
 }
 
@@ -240,6 +256,19 @@ var skippedElements = map[atom.Atom]bool{
 // navigation in a rendered page.
 const SkipAttr = "data-search-skip"
 
+// Elements whose text is code.
+var codeElements = map[atom.Atom]bool{
+	atom.Code: true, atom.Pre: true, atom.Kbd: true, atom.Samp: true,
+}
+
+// Markers wrapped around code in extracted text. They're characters from
+// Unicode's private use area so they can't collide with real content, and
+// extractCodeRanges removes them and records where they were.
+const (
+	codeStart = '\uE000'
+	codeEnd   = '\uE001'
+)
+
 // Block-level elements that produce a paragraph break.
 var blockElements = map[atom.Atom]bool{
 	atom.P: true, atom.Div: true, atom.Li: true, atom.Ul: true, atom.Ol: true,
@@ -267,12 +296,24 @@ func sectionsFromHTML(content string) []section {
 	var walk func(n *html.Node)
 	var buf strings.Builder
 
+	// Depth of nested code elements, so that only the outermost (like the
+	// <pre> around a <code>) is marked.
+	var codeDepth int
+
 	flush := func() {
+		// A paragraph break inside code (like a <br> in a <pre>) closes the
+		// code at the end of the paragraph and reopens it in the next.
+		if codeDepth > 0 {
+			buf.WriteRune(codeEnd)
+		}
 		text := normalizeSpace(buf.String())
-		if text != "" {
+		if stripCodeMarkers(text) != "" {
 			current.paragraphs = append(current.paragraphs, text)
 		}
 		buf.Reset()
+		if codeDepth > 0 {
+			buf.WriteRune(codeStart)
+		}
 	}
 
 	walk = func(n *html.Node) {
@@ -303,6 +344,13 @@ func sectionsFromHTML(content string) []section {
 			if blockElements[n.DataAtom] {
 				flush()
 			}
+
+			if codeElements[n.DataAtom] {
+				if codeDepth == 0 {
+					buf.WriteRune(codeStart)
+				}
+				codeDepth++
+			}
 		case html.CommentNode:
 			return
 		case html.ErrorNode, html.DocumentNode, html.DoctypeNode, html.RawNode:
@@ -310,6 +358,13 @@ func sectionsFromHTML(content string) []section {
 
 		for child := n.FirstChild; child != nil; child = child.NextSibling {
 			walk(child)
+		}
+
+		if n.Type == html.ElementNode && codeElements[n.DataAtom] {
+			codeDepth--
+			if codeDepth == 0 {
+				buf.WriteRune(codeEnd)
+			}
 		}
 
 		if n.Type == html.ElementNode && blockElements[n.DataAtom] {
@@ -331,6 +386,77 @@ func sectionsFromHTML(content string) []section {
 		}
 	}
 	return out
+}
+
+// extractCodeRanges removes code markers from text, returning the plain text
+// and the ranges (as flat [start, end) pairs of UTF-16 offsets) that were
+// code. Markers can be unbalanced in a chunk that was split in the middle of
+// code, so a lone end marker is treated as code running from the start of the
+// text and a lone start marker as code running to its end. Whitespace at the
+// edges of a range is left out of it, and empty ranges are dropped.
+func extractCodeRanges(text string) (string, []int) {
+	if !strings.ContainsAny(text, string(codeStart)+string(codeEnd)) {
+		return text, nil
+	}
+
+	var (
+		sb     strings.Builder
+		ranges []int
+		pos    int // UTF-16 offset in the output
+		start  = -1
+	)
+
+	// The text before a lone end marker is code too.
+	if i, j := strings.IndexRune(text, codeEnd), strings.IndexRune(text, codeStart); i >= 0 && (j < 0 || i < j) {
+		start = 0
+	}
+
+	out := []rune{}
+	closeRange := func() {
+		s, e := start, pos
+		for s < e && unicode.IsSpace(out[s]) {
+			s++
+		}
+		for e > s && unicode.IsSpace(out[e-1]) {
+			e--
+		}
+		if s < e {
+			ranges = append(ranges, s, e)
+		}
+		start = -1
+	}
+
+	for _, r := range text {
+		switch r {
+		case codeStart:
+			if start < 0 {
+				start = pos
+			}
+		case codeEnd:
+			if start >= 0 {
+				closeRange()
+			}
+		default:
+			sb.WriteRune(r)
+			// Track runes in UTF-16 units so offsets match what the frontend
+			// and Turbopuffer's highlight use. Astral characters take two.
+			out = append(out, r)
+			if r >= 0x10000 {
+				out = append(out, 0)
+			}
+			pos = len(out)
+		}
+	}
+	if start >= 0 {
+		closeRange()
+	}
+
+	return sb.String(), ranges
+}
+
+// stripCodeMarkers removes code markers from text.
+func stripCodeMarkers(text string) string {
+	return strings.NewReplacer(string(codeStart), "", string(codeEnd), "").Replace(text)
 }
 
 func attr(n *html.Node, key string) string {

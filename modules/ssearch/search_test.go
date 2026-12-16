@@ -159,12 +159,12 @@ func TestWindowSnippet(t *testing.T) {
 		FragmentRange: [2]int{23, 65},
 		MatchRanges:   [][2]int{{31, 42}},
 	}
-	snippet := windowSnippet(body, f, 300)
+	snippet := windowSnippet(body, f, 300, nil)
 	require.Equal(t, body, snippet.Text)
 	require.Equal(t, [][2]int{{31, 42}}, snippet.MatchRanges)
 
 	// A short window is cut at a word boundary with an ellipsis.
-	snippet = windowSnippet(body, f, 60)
+	snippet = windowSnippet(body, f, 60, nil)
 	require.Equal(t, "In APIs idempotency is a powerful concept. An idempotent…", snippet.Text)
 
 	// A fragment at the end of the body shifts the window back, starting at
@@ -174,14 +174,14 @@ func TestWindowSnippet(t *testing.T) {
 		FragmentRange: [2]int{66, 177},
 		MatchRanges:   [][2]int{{69, 79}},
 	}
-	snippet = windowSnippet(body, f, 140)
+	snippet = windowSnippet(body, f, 140, nil)
 	require.Equal(t, "…An idempotent endpoint can be called any number of times while guaranteeing that side effects only occur once.", snippet.Text)
 	require.Equal(t, "idempotent", string([]rune(snippet.Text)[snippet.MatchRanges[0][0]:snippet.MatchRanges[0][1]]))
 
 	// Offsets are UTF-16, so astral characters count twice.
 	body = "🐡 Puffer. Fish are great and so on."
 	f = &highlightFragment{Text: "🐡 Puffer.", FragmentRange: [2]int{0, 10}, MatchRanges: [][2]int{{3, 9}}}
-	snippet = windowSnippet(body, f, 300)
+	snippet = windowSnippet(body, f, 300, nil)
 	require.Equal(t, body, snippet.Text)
 	require.Equal(t, [][2]int{{3, 9}}, snippet.MatchRanges)
 }
@@ -402,4 +402,17 @@ func mustJSON(v any) json.RawMessage {
 		panic(err)
 	}
 	return data
+}
+
+func TestWindowSnippetCodeRanges(t *testing.T) {
+	body := "Intro here.\n\nUse fmt.Println to print a line of output to stdout."
+	f := &highlightFragment{FragmentRange: [2]int{13, 63}}
+
+	// Ranges are shifted into the snippet. One outside the window is dropped
+	// and one that runs past its edge is cut.
+	snippet := windowSnippet(body, f, 44, []int{0, 5, 17, 28, 50, 65})
+	require.Equal(t, "Use fmt.Println to print a line of output to…", snippet.Text)
+	require.Equal(t, [][2]int{{4, 15}, {37, 44}}, snippet.CodeRanges)
+	require.Equal(t, "fmt.Println", snippet.Text[4:15])
+	require.Equal(t, "tput to", snippet.Text[37:44])
 }
