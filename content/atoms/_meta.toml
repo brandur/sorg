@@ -11,6 +11,27 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-15T08:46:11-05:00
+  description = """\
+My computer kernel panicked overnight. When I reopened Rex the next day I was the most surprised/delighted I've been by a computer in a long time: Rex not only restored all sessions and tabs, but resumed Claude sessions INSIDE them.
+
+This is the [Program Resume Protocol (OSC 7577)](https://www.superlogical.com/rex/docs/build/program-resume). Programs use it to report an argument list, owning PID, current time, and security hash from the parent terminal. The terminal (Rex) stores something like this:
+
+``` json
+{
+    "resume": {
+        "command": ["claude", "--resume", "7304c336-..."],
+        "dir": "/Users/brandur/Documents/turbopuffer/..."
+    }
+}
+```
+
+Other programs like Neovim support it too, but for now have to be configured. Just ask your LLM to do it — well worth it IMO.
+
+It's a little myopic, but the advancements in terminals over the last year are cause for major optimism. This technology was completely stagnant since basically the 80s, but has leapt into overdrive and is now delivering on everything we always wanted.
+"""
+
+[[atoms]]
   published_at = 2026-12-10T08:04:10-05:00
   description = """\
 Published fragment [I built an alternative DB ranking](/fragments/db-rankings), on launching an alternative ranking of database popularity at [db-rankings.brandur.org](https://db-rankings.brandur.org).
