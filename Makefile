@@ -198,15 +198,16 @@ ifndef PATHS
 endif
 	aws cloudfront create-invalidation --distribution-id $(CLOUDFRONT_ID) --paths ${PATHS}
 
-# Invalidates CloudFront's entire cache.
+# Invalidates CloudFront's entire cache. Paths need a wildcard to match
+# anything beneath them (a bare `/` only invalidates the home page).
 .PHONY: invalidate-all
 invalidate-all: check-aws-keys check-cloudfront-id
-	aws cloudfront create-invalidation --distribution-id $(CLOUDFRONT_ID) --paths /
+	aws cloudfront create-invalidation --distribution-id $(CLOUDFRONT_ID) --paths '/*'
 
 # Invalidates CloudFront's cached assets.
 .PHONY: invalidate-assets
 invalidate-assets: check-aws-keys check-cloudfront-id
-	aws cloudfront create-invalidation --distribution-id $(CLOUDFRONT_ID) --paths /assets
+	aws cloudfront create-invalidation --distribution-id $(CLOUDFRONT_ID) --paths '/assets/*'
 
 # Invalidates CloudFront's cached index pages. This is useful, but not
 # necessarily required, when publishing articles or new data (if it's not run,
