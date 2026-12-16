@@ -42,8 +42,15 @@ const (
 	rrfWeightFuzzy    = 0.5
 
 	// candidatesPerSubquery is the number of documents each subquery
-	// contributes. Model reranking re-scores the union of these.
+	// contributes to RRF fusion, and to the signals request.
 	candidatesPerSubquery = 20
+
+	// rerankCandidatesPerSubquery is the number of documents each subquery
+	// contributes in rerank mode. The model re-scores the union of these, and
+	// its latency grows with the text it reads, so this is kept lower than
+	// for RRF. Candidates ranked this deep by every signal rarely make the
+	// top results after reranking.
+	rerankCandidatesPerSubquery = 10
 
 	// minFuzzyQueryChars is the shortest query that gets a fuzzy title
 	// subquery. Shorter queries produce too many spurious fuzzy matches.
@@ -418,7 +425,7 @@ func highlightExpr(query string) []any {
 func subquery(params *SearchParams, signal string, forSignals bool) map[string]any {
 	sq := map[string]any{
 		"limit": map[string]any{
-			"total": candidatesPerSubquery,
+			"total": candidateLimit(params, forSignals),
 			// Return at most one chunk per document so that a long article
 			// doesn't crowd out everything else.
 			"per": map[string]any{"attributes": []string{"doc_id"}, "limit": 1},
@@ -462,6 +469,16 @@ func subquery(params *SearchParams, signal string, forSignals bool) map[string]a
 	return sq
 }
 
+// candidateLimit is the number of documents a subquery contributes. The
+// signals request always uses the full count so ranks are comparable across
+// modes.
+func candidateLimit(params *SearchParams, forSignals bool) int {
+	if params.Mode == ModeRerank && !forSignals {
+		return rerankCandidatesPerSubquery
+	}
+	return candidatesPerSubquery
+}
+
 // BuildSearchQuery builds the main search request: subqueries fused by RRF or
 // a reranking model.
 func BuildSearchQuery(params *SearchParams) map[string]any {
@@ -487,7 +504,7 @@ func BuildSearchQuery(params *SearchParams) map[string]any {
 	// mergeByDocument.
 	body := map[string]any{
 		"queries": queries,
-		"limit":   candidatesPerSubquery * len(queries),
+		"limit":   candidateLimit(params, false) * len(queries),
 	}
 	switch {
 	case isUnfused(params):
