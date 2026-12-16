@@ -27,10 +27,6 @@ When I announced it on the WaniKani community Discourse forums, crickets. My pos
 
 <img src="/photographs/nanoglyphs/019-api-libraries/wani-kani@2x.png" alt="WaniKani's home page" class="wide">
 
-<!--
-<img src="/photographs/nanoglyphs/019-api-libraries/glasses-cat@2x.jpg" alt="A cat with round glasses (like John Lennon? Okay yes, I'm pushing it)" class="wide">
--->
-
 ---
 
 ## Resocializing code (#resocializing-code)
@@ -127,10 +123,6 @@ That way, the user can tweak key configuration like read and write timeouts, an 
 We're so used to it now that we don't even think about it anymore, but one of the greatest innovations that GitHub ever made was automatically plastering the beautiful, Markdown-rendered contents of a project's README right on its landing page. This one, simple advancement dawned a new age of README-driven development where users can often get bootstrapped on a new project in mere minutes instead of through a lengthy configuration process.
 
 READMEs are increasingly useful beyond GitHub too. Rust automatically renders a project's `README.md` [on a crate's page](https://crates.io/crates/actix), and Go's new [pkg.go.dev](https://pkg.go.dev/github.com/brandur/wanikaniapi) documentation system pulls in a project's README to put in the introductory section above the reference. Documentation in two places for the price of one.
-
-<!--
-<img src="/photographs/nanoglyphs/019-api-libraries/pkg-go-dev-short@2x.png" alt="A README rendered on pkg.go.dev" class="wide">
--->
 
 ### Bake in retries (#retries)
 
