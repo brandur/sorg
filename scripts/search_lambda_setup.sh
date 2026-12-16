@@ -127,9 +127,11 @@ if [ "$OAC_ID" = "None" ] || [ -z "$OAC_ID" ]; then
 fi
 echo "$OAC_ID"
 
-# Function URLs called through CloudFront OAC need both permissions.
+# Function URLs called through CloudFront OAC need both permissions. Statement
+# IDs include the distribution so that running this for a second distribution
+# (e.g. dev) grants it access too.
 for action in lambda:InvokeFunctionUrl lambda:InvokeFunction; do
-    statement_id="cloudfront-$(echo "$action" | cut -d: -f2)"
+    statement_id="cloudfront-${CLOUDFRONT_ID}-$(echo "$action" | cut -d: -f2)"
     extra=()
     if [ "$action" = "lambda:InvokeFunctionUrl" ]; then
         extra=(--function-url-auth-type AWS_IAM)
