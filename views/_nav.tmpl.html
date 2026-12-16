@@ -1,4 +1,4 @@
-<div class="flex flex-col md:flex-row
+<div data-search-skip class="flex flex-col md:flex-row
             font-sans font-semibold text-xs
             py-4 md:py-6">
     <div class="flex justify-center
@@ -9,7 +9,7 @@
     <div class="flex justify-center
                 flex-1
                 px-4 py-1">
-        <ul class="flex tracking-normal md:tracking-wider uppercase">
+        <ul class="flex items-baseline tracking-normal md:tracking-wider uppercase">
             <li class="mr-2 md:mr-4">
                 <a class="nav_item block text-black hover:text-slate-500 dark:text-slate-200 dark:hover:text-slate-400" href="/articles">Articles</a>
             </li>
@@ -33,6 +33,20 @@
             </li>
             <li class="mr-2 md:mr-4">
                 <a class="nav_item block text-black hover:text-slate-500 dark:text-slate-200 dark:hover:text-slate-400" href="/about">About</a>
+            </li>
+            <li>
+                <a class="group/search block text-black transition-colors hover:text-slate-500 dark:text-slate-200 dark:hover:text-slate-400" href="/search" data-search-open title="Search (⌘K)" aria-label="Search">
+                    {{- /* The icon and ⌘K pill are centered on each other. The group's baseline is
+                         the icon's bottom edge, which sits on the text baseline shared with the
+                         other nav items in every browser, nudged down so the icon centers on the
+                         capitals. */ -}}
+                    <span class="flex translate-y-[0.14em] items-center gap-1.5">
+                        <svg class="search_icon h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+                        </svg>
+                        <kbd data-search-shortcut class="hidden h-4 items-center rounded border border-black/15 px-1 font-sans text-[9px] font-medium normal-case leading-none tracking-normal text-black/50 transition-colors group-hover/search:border-black/30 dark:border-white/20 dark:text-white/50 dark:group-hover/search:border-white/35 md:inline-flex" aria-hidden="true">⌘K</kbd>
+                    </span>
+                </a>
             </li>
         </ul>
     </div>

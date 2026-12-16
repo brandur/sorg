@@ -14,4 +14,9 @@
     .hyphens-none {
         hyphens: none;
     }
+
+    /* Keyboard key hints in search. */
+    .search_kbd {
+        @apply inline-flex min-w-[1.3rem] items-center justify-center rounded border border-b-2 border-slate-300 bg-white px-1 font-sans text-[10px] font-medium leading-4 text-slate-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300;
+    }
 }

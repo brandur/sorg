@@ -54,6 +54,11 @@ html.dark img[src$=".svg"], .dark svg {
     filter: invert(80%);
 }
 
+/* Search icons draw with currentColor, so they already follow dark mode. */
+html.dark svg.search_icon {
+    filter: none;
+}
+
 .theme_toggle input:checked ~ span {
     opacity: 1;
 }

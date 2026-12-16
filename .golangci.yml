@@ -42,6 +42,12 @@ linters:
       excludes:
         - G203
 
+    tagliatelle:
+      case:
+        rules:
+          # Match the wire format of APIs like Turbopuffer's.
+          json: snake
+
     wrapcheck:
       ignore-package-globs:
         - github.com/brandur/*

@@ -85,6 +85,44 @@ API.`),
 		"Send to staging list (as opposed to dry run)")
 	rootCmd.AddCommand(sendCommand)
 
+	var dryRun bool
+	searchIndexCommand := &cobra.Command{
+		Use:   "search-index",
+		Short: "Sync site content to Turbopuffer for search",
+		Long: strings.TrimSpace(`
+Reads the search documents produced by the last build (see
+SEARCH_DOCUMENTS_DIR) and syncs them to a Turbopuffer namespace,
+upserting new or changed documents and deleting removed ones.
+Requires TURBOPUFFER_API_KEY with write access. Run a build first.`),
+		Run: func(_ *cobra.Command, _ []string) {
+			if err := searchIndex(dryRun); err != nil {
+				fmt.Fprintf(os.Stderr, "Error indexing: %v\n", err)
+				os.Exit(1)
+			}
+		},
+	}
+	searchIndexCommand.Flags().BoolVar(&dryRun, "dry-run", false,
+		"Report what would change without writing anything")
+	rootCmd.AddCommand(searchIndexCommand)
+
+	var searchPort int
+	searchServeCommand := &cobra.Command{
+		Use:   "search-serve",
+		Short: "Serve the search API locally",
+		Long: strings.TrimSpace(`
+Serves the search API (the same handler that runs in Lambda in
+production) for local development. Run the site with
+SEARCH_API_URL=http://localhost:5003/api to use it.`),
+		Run: func(_ *cobra.Command, _ []string) {
+			if err := searchServe(searchPort); err != nil {
+				fmt.Fprintf(os.Stderr, "Error serving: %v\n", err)
+				os.Exit(1)
+			}
+		},
+	}
+	searchServeCommand.Flags().IntVar(&searchPort, "port", 5003, "Port to listen on")
+	rootCmd.AddCommand(searchServeCommand)
+
 	if err := envdecode.Decode(&conf); err != nil {
 		fmt.Fprintf(os.Stderr, "Error decoding conf from env: %v", err)
 		os.Exit(1)
@@ -187,9 +225,30 @@ type Conf struct {
 	// Port is the port on which to serve HTTP when looping in development.
 	Port int `env:"PORT,default=5002"`
 
+	// SearchAPIURL is the URL of the search API that the search page calls.
+	// In production it's served from the same origin by CloudFront, which
+	// routes /api/* to a Lambda function URL. In development, run
+	// `sorg search-serve` and point this at it.
+	SearchAPIURL string `env:"SEARCH_API_URL,default=/api"`
+
+	// SearchDocumentsDir is where the build writes search-documents.json for
+	// `sorg search-index` to send to Turbopuffer.
+	SearchDocumentsDir string `env:"SEARCH_DOCUMENTS_DIR,default=./tmp"`
+
 	// SorgEnv is the environment to run the app with. Use "development" to
 	// activate development features.
 	SorgEnv string `env:"SORG_ENV,default=production"`
+
+	// TurbopufferAPIKey is an API key for Turbopuffer, which powers search.
+	// It's required by the `search-index` and `search-serve` commands. The
+	// former needs write access; the latter only needs read.
+	TurbopufferAPIKey string `env:"TURBOPUFFER_API_KEY"`
+
+	// TurbopufferNamespace is the namespace site content is indexed into.
+	TurbopufferNamespace string `env:"TURBOPUFFER_NAMESPACE,default=brandur-org-search-v1"`
+
+	// TurbopufferRegion is the Turbopuffer region to use.
+	TurbopufferRegion string `env:"TURBOPUFFER_REGION,default=aws-us-east-1"`
 
 	// TargetDir is the target location where the site will be built to.
 	TargetDir string `env:"TARGET_DIR,default=./public"`

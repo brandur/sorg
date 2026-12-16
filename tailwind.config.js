@@ -6,6 +6,7 @@ module.exports = {
     content: [
         "./content/articles/*.md",
         "./content/drafts/*.md",
+        "./content/javascripts/search.js",
         "./content/markdown/**/*.md",
         "./layouts/**/*.{html,js}",
         "./pages/**/*.{html,js}",

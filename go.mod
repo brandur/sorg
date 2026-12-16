@@ -24,8 +24,10 @@ require (
 require github.com/pkg/errors v0.9.1 // indirect
 
 require (
+	github.com/aws/aws-lambda-go v1.54.0
 	github.com/go-playground/validator/v10 v10.22.0
 	github.com/mailgun/mailgun-go/v4 v4.8.2
+	golang.org/x/sync v0.20.0
 	golang.org/x/term v0.43.0
 )
 

@@ -429,6 +429,7 @@ func build(c *modulir.Context) []error {
 	// Pages (render each view)
 	//
 
+	var pagesChanged bool
 	var pagesMu sync.RWMutex
 
 	{
@@ -450,7 +451,13 @@ func build(c *modulir.Context) []error {
 
 			name := "page: " + filepath.Base(source)
 			c.AddJob(name, func() (bool, error) {
-				return renderPage(ctx, c, source, pages, &pagesMu)
+				executed, err := renderPage(ctx, c, source, pages, &pagesMu)
+				if executed {
+					pagesMu.Lock()
+					pagesChanged = true
+					pagesMu.Unlock()
+				}
+				return executed, err
 			})
 		}
 	}
@@ -816,6 +823,18 @@ func build(c *modulir.Context) []error {
 		c.AddJob("home", func() (bool, error) {
 			return renderHome(ctx, c, articles, fragments, nanoglyphs, sequences,
 				articlesChanged, fragmentsChanged, nanoglyphsChanged, photosChanged, sequenceChanged)
+		})
+	}
+
+	//
+	// Search documents
+	//
+
+	{
+		c.AddJob("search documents", func() (bool, error) {
+			return renderSearchDocuments(c,
+				articlesChanged || atomsChanged || fragmentsChanged || nanoglyphsChanged ||
+					pagesChanged || passagesChanged || sequenceChanged)
 		})
 	}
 
@@ -1342,6 +1361,12 @@ func (f *Fragment) validate(source string) error {
 
 // Page is the metadata for a static HTML page generated from an ACE file.
 type Page struct {
+	// Draft is true if the page came from the drafts directory.
+	Draft bool
+
+	// Target is the path that the page was rendered to.
+	Target string
+
 	// Paths for external dependencies that the page included as it was being
 	// rendered, and which should be watched so that we can re-render it when
 	// one changes.
@@ -1778,6 +1803,7 @@ func getLocals(locals map[string]any) map[string]any {
 		"GoogleAnalyticsID": conf.GoogleAnalyticsID,
 		"LocalFonts":        conf.LocalFonts,
 		"Release":           Release,
+		"SearchAPIURL":      conf.SearchAPIURL,
 		"SorgEnv":           conf.SorgEnv,
 		"TitleSuffix":       scommon.TitleSuffix,
 		"TwitterCard":       nil,
@@ -2807,6 +2833,8 @@ func renderPage(ctx context.Context, c *modulir.Context,
 	}
 
 	pageMeta.dependencies = nil
+	pageMeta.Draft = strings.Contains(source, "/pages-drafts/")
+	pageMeta.Target = target
 
 	locals := getLocals(nil)
 
