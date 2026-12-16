@@ -1,9 +1,9 @@
 .PHONY: all
-all: clean install test vet lint check-dl0 check-gofmt check-headers check-retina build
+all: clean test vet lint check-dl0 check-gofmt check-headers check-retina build
 
 .PHONY: build
 build:
-	$(shell go env GOPATH)/bin/sorg build
+	go run . build
 
 .PHONY: check-d10
 check-dl0:
@@ -25,9 +25,6 @@ check-retina:
 clean:
 	mkdir -p public/
 	rm -f -r public/*
-
-.PHONY: compile
-compile: install
 
 # Long TTL (in seconds) to set on an object in S3. This is suitable for items
 # that we expect to only have to invalidate very rarely like images. Although
@@ -142,10 +139,6 @@ else
 	# No AWS access key. Skipping deploy.
 endif
 
-.PHONY: install
-install:
-	go install .
-
 #
 # Search
 #
@@ -160,13 +153,13 @@ SEARCH_LAMBDA_BUILD_DIR := tmp/search-lambda
 # TURBOPUFFER_API_KEY with write access.
 .PHONY: search-index
 search-index:
-	$(shell go env GOPATH)/bin/sorg search-index
+	go run . search-index
 
 # Serves the search API locally on port 5003. Run the site with
 # SEARCH_API_URL=http://localhost:5003/api to use it.
 .PHONY: search-serve
 search-serve:
-	$(shell go env GOPATH)/bin/sorg search-serve
+	go run . search-serve
 
 # Builds the search Lambda for the provided.al2023 runtime on ARM.
 .PHONY: search-lambda-build
@@ -224,15 +217,16 @@ killall:
 lint:
 	golangci-lint run --fix
 
-# Installs, then runs the site build loop (rebuilding on changes) along with
+# Runs the site build loop (rebuilding on changes) along with
 # the local search API so that search works on /search and in the Cmd+K modal.
 # The search server needs TURBOPUFFER_READ_API_KEY (or TURBOPUFFER_API_KEY)
-# and is stopped when the loop exits.
+# and is stopped when the loop exits. `go run` doesn't forward SIGTERM to the
+# program it's running, so kill its child process as well as `go run` itself.
 .PHONY: dev
-dev: install
-	$(shell go env GOPATH)/bin/sorg search-serve & SEARCH_PID=$$!; \
-	trap 'kill $$SEARCH_PID 2>/dev/null' EXIT; \
-	SEARCH_API_URL=http://localhost:5003/api $(shell go env GOPATH)/bin/sorg loop
+dev:
+	go run . search-serve & SEARCH_PID=$$!; \
+	trap 'pkill -P $$SEARCH_PID; kill $$SEARCH_PID 2>/dev/null' EXIT; \
+	SEARCH_API_URL=http://localhost:5003/api go run . loop
 
 # `git add` any markers not already tracked by Git.
 markers-add:
@@ -289,16 +283,6 @@ else
 	# No AWS access key. Skipping photographs-upload.
 endif
 
-.PHONY: sigusr2
-sigusr2:
-	killall -SIGUSR2 sorg
-
-# sigusr2 aliases
-.PHONY: reboot
-reboot: sigusr2
-.PHONY: restart
-restart: sigusr2
-
 .PHONY: test
 test:
 	go test ./...
@@ -310,20 +294,6 @@ test-nocache:
 .PHONY: vet
 vet:
 	go vet ./...
-
-# This is designed to be compromise between being explicit and readability. We
-# can allow the find to discover everything in vendor/, but then the fswatch
-# invocation becomes a huge unreadable wall of text that gets dumped into the
-# shell. Instead, find all our own *.go files and then just tack the vendor/
-# directory on separately (fswatch will watch it recursively).
-GO_FILES := $(shell find . -type f -name "*.go" ! -path "./vendor/*")
-
-# Meant to be used in conjuction with `forego start`. When a Go file changes,
-# this watch recompiles the project, then sends USR2 to the process which
-# prompts Modulir to re-exec it.
-.PHONY: watch-go
-watch-go:
-	fswatch -o $(GO_FILES) vendor/ | xargs -n1 -I{} make install sigusr2
 
 #
 # Helpers

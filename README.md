@@ -22,9 +22,6 @@ cp .envrc.sample .envrc
 
 direnv allow
 
-# Compile Go executables.
-make install
-
 # Run an initial build of the site, look for build output in public/.
 make build
 

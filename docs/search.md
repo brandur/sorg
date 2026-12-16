@@ -32,8 +32,8 @@ Snippets come from Turbopuffer's `Highlight` on the body, with fragments ranked 
 
     # Sync to Turbopuffer (requires a key with write access)
     export TURBOPUFFER_API_KEY=...
-    sorg search-index --dry-run
-    sorg search-index
+    go run . search-index --dry-run
+    make search-index
 
     # Serve the API locally along with the site, pointing the site at it.
     # This uses TURBOPUFFER_READ_API_KEY if set, or falls back to

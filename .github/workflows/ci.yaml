@@ -90,9 +90,6 @@ jobs:
       - name: Clean
         run: make clean
 
-      - name: "Go: Install"
-        run: make install
-
       - name: "Go: Test"
         run: make test
         env:
@@ -184,9 +181,6 @@ jobs:
           check-latest: true
           go-version-file: "go.mod"
 
-      - name: "Sorg: Install"
-        run: make install
-
       # Download any markers that have not yet been committed to Git to save
       # redoing download/resize work.
       - name: "Download photo markers"
@@ -246,9 +240,6 @@ jobs:
         with:
           check-latest: true
           go-version-file: "go.mod"
-
-      - name: "Go: Install"
-        run: make install
 
       # Download any markers that have not yet been committed to Git to save
       # redoing download/resize work.
