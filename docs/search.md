@@ -1,0 +1,62 @@
+# Search
+
+Search at [/search](https://brandur.org/search) is powered by [Turbopuffer](https://turbopuffer.com). Every article, fragment, atom, newsletter, and sequence entry is indexed, along with static pages like /about and /uses. Standalone photos are left out because their short captions carry too little context and tend to crowd out better results.
+
+## How it works
+
+**Indexing.** The build chunks all content into sections (split on `h2`/`h3`, then on paragraphs to stay under ~2,000 characters) and writes them to `tmp/search-documents.json`. `sorg search-index` syncs that file to the `brandur-org-search-v1` namespace in `aws-us-east-1`. It reads back every existing ID and content hash, then upserts only new or changed chunks and deletes removed ones. Static pages have no structured source, so they're indexed from their rendered HTML after the build, skipping any element marked `data-search-skip` (the nav and search popup). They have no publish date, and are stored with a 1970 date so that the recency boost ignores them (Turbopuffer treats a missing date as maximally recent). Turbopuffer embeds chunks itself (`nvidia/nemotron-3.5-embed-8b` at 1024 dimensions) from a `context_text` attribute that prefixes each chunk with its title and section heading.
+
+Diffing happens client-side rather than with a conditional write because Turbopuffer embeds before evaluating write conditions, so a conditional upsert would re-embed (and bill for) the whole site on every deploy.
+
+**Querying.** Each search sends up to three requests to Turbopuffer in parallel:
+
+1. A multi-query with up to three subqueries, fused inside Turbopuffer:
+    * **Keyword:** BM25 over title (×3), heading (×1.5), and body, plus prefix matching on the last word for search-as-you-type, plus a recency `Decay` boost.
+    * **Semantic:** ANN over embeddings, with the query embedded by Turbopuffer (`["Embed", q]`).
+    * **Fuzzy title:** typo-tolerant title matching for short queries ("idempotncy").
+
+    While typing, results are fused with weighted reciprocal rank fusion (RRF). Pressing enter instead reranks the candidates with the `zeroentropy/zerank-2` cross-encoder. Every subquery returns at most one chunk per document (`limit.per`), and the API merges a document's fused chunks back into one result. With RRF, summing those rows' scores is exactly document-level RRF.
+
+2. The same subqueries unfused. The per-signal ranks shown under each result come from these, since fused results don't say which subquery found them.
+
+3. `CountDistinct` aggregations grouped by type and year, which feed the facet chips. Turbopuffer doesn't allow aggregations in a reranked multi-query, so they can't be part of request 1. They could share request 2, but a separate request lets the stats show what each costs. Queries with no keyword terms (only stopwords) skip this request.
+
+Snippets come from Turbopuffer's `Highlight` on the body, with fragments ranked by BM25 so that results found only by semantic search still get a relevant sentence.
+
+**Serving.** The API (`modules/ssearch`) runs as a Lambda (`lambdas/search`) behind CloudFront at `/api/*`, so the browser calls it from the same origin and never sees the Turbopuffer key. Its function URL uses `AWS_IAM` auth with CloudFront origin access control, so only CloudFront can call it. CloudFront caches results for five minutes per query, and reserved concurrency caps cost under abuse. When a search box is focused or the Cmd+K popup opens, the page calls `/api/warm`, which asks Turbopuffer to warm its cache (`hint_cache_warm`) so the first query is fast.
+
+## Development
+
+    # Build to produce tmp/search-documents.json
+    make build
+
+    # Sync to Turbopuffer (requires a key with write access)
+    export TURBOPUFFER_API_KEY=...
+    sorg search-index --dry-run
+    sorg search-index
+
+    # Serve the API locally, and point the site at it. This uses
+    # TURBOPUFFER_READ_API_KEY if set, or falls back to TURBOPUFFER_API_KEY.
+    sorg search-serve &
+    SEARCH_API_URL=http://localhost:5003/api sorg loop
+
+    open http://localhost:5002/search?q=postgres
+
+Ranking knobs (field weights, RRF weights, recency midpoint) are constants at the top of `modules/ssearch/search.go`.
+
+## Deployment
+
+CI's production deploy job:
+
+1. Runs `make search-index` after deploying the site, if the `TURBOPUFFER_API_KEY` secret is set.
+2. Runs `make search-lambda-deploy` to deploy the `brandur-org-search` Lambda. The function must already exist (see below), or the deploy fails.
+
+The Lambda, its function URL, and the CloudFront origin and behavior are created once with:
+
+    CLOUDFRONT_ID=... TURBOPUFFER_READ_API_KEY=<read-only key> scripts/search_lambda_setup.sh
+
+The script shows the CloudFront config diff and asks before applying it.
+
+## Changing the schema or embedding model
+
+Vectors from different models aren't comparable, and attribute types can't change in place. For changes like these, bump the namespace version (`brandur-org-search-v2`) in `modules/ssearch/indexer.go` and in `TURBOPUFFER_NAMESPACE`'s default in `main.go`. Then index into the new namespace and deploy the Lambda. Delete the old namespace once nothing reads from it.

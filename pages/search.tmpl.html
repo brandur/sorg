@@ -1,0 +1,147 @@
+{{- template "layouts/atoms.tmpl.html" . -}}
+
+{{- define "title" -}}Search{{.TitleSuffix}}{{- end -}}
+
+{{- /*
+    The full search page. Behavior lives in content/javascripts/search.js
+    (loaded on every page for the Cmd+K popup), which activates page mode when
+    it finds #search_page.
+*/ -}}
+
+{{- define "atoms_content" -}}
+
+<div id="search_page" class="mt-0 px-4 pb-24 md:mt-16 md:px-8">
+    <div class="mx-auto max-w-[840px] xl:max-w-[1160px]">
+        <header class="my-16 text-center">
+            <h1 class="font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
+                Search
+            </h1>
+            {{- /* Same intro styling as pages like /uses. */ -}}
+            <div class="container max-w-[625px] mx-auto
+                prose prose-lg dark:prose-invert
+                prose-a:border-b-[1px] prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
+                hover:prose-a:border-slate-200
+                prose-p:text-center prose-p:italic
+                ">
+                <p>
+                    Hybrid keyword and semantic search across everything on this site, powered by
+                    <a href="https://turbopuffer.com">Turbopuffer</a> (where I work). I’ve exposed
+                    technical jargon, raw scoring, and API timing as an exercise to help me understand
+                    vector databases.
+                </p>
+            </div>
+        </header>
+
+        <form data-search-form role="search" class="group relative">
+            <label for="search_page_input" class="sr-only">Search brandur.org</label>
+            <svg class="search_icon pointer-events-none absolute left-5 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-slate-600 dark:group-focus-within:text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <input id="search_page_input" data-search-input type="search" name="q" autocomplete="off" spellcheck="false" maxlength="200"
+                placeholder="What are you looking for?"
+                class="w-full appearance-none rounded-2xl border border-slate-300/80 bg-white py-4 pl-[3.75rem] pr-32 font-sans text-xl text-slate-900 shadow-lg shadow-slate-900/[0.04]
+                       transition placeholder:text-slate-400 focus:border-slate-400 focus:shadow-xl focus:shadow-slate-900/[0.07] focus:outline-none
+                       dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-black/20 dark:placeholder:text-slate-500 dark:focus:border-slate-500
+                       md:py-5 md:text-2xl [&::-webkit-search-cancel-button]:hidden">
+            <div class="absolute right-5 top-1/2 flex -translate-y-1/2 items-center gap-3">
+                <span data-search-spinner class="hidden h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-slate-600 dark:border-slate-600 dark:border-t-slate-300" aria-hidden="true"></span>
+                <span class="hidden items-center gap-1.5 font-sans text-xs text-slate-400 sm:flex"><kbd class="search_kbd">↵</kbd> rerank</span>
+            </div>
+        </form>
+
+        <div data-search-facets class="mt-5 flex flex-wrap gap-2" aria-label="Filter by type"></div>
+
+        <div data-search-stats-panel class="mt-6 hidden"></div>
+
+        <div class="xl:grid xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-14">
+            <div class="min-w-0">
+                <div class="mt-8 flex items-baseline justify-between gap-4 border-b border-slate-200 pb-3 font-sans text-xs text-slate-500 dark:border-slate-700/80 dark:text-slate-400">
+                    <span data-search-summary aria-live="polite"></span>
+                    <span data-search-mode class="text-right"></span>
+                </div>
+
+                <ol data-search-results class="mx-auto mt-2 max-w-[720px] xl:max-w-none"></ol>
+
+                <div data-search-empty class="py-16 text-center font-sans text-slate-500 dark:text-slate-400"></div>
+            </div>
+
+            {{- /* Beside the results on wide screens, below them otherwise. */ -}}
+            <aside aria-labelledby="search_glossary" class="mx-auto mt-8 max-w-[720px] border-t border-slate-200 pt-6 dark:border-slate-700/80
+                xl:mx-0 xl:self-start xl:border-l xl:border-t-0 xl:pt-0">
+                <h2 id="search_glossary" class="font-serif xl:pl-6 text-xl tracking-tight text-proseLinks dark:text-proseInvertLinks">Glossary</h2>
+                <dl class="mt-1 divide-y divide-slate-200 sm:columns-2 sm:divide-y-0 xl:divide-y sm:gap-8 xl:columns-1 dark:divide-slate-700/80">
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Hybrid search</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Several searches run at once, each finding results a different way, and their rankings are combined into one.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Keyword</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Matches the words you typed, ranked by BM25. The number is the BM25 score (higher is better), including title and recency boosts.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">BM25</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Best Matching 25, the standard full‑text ranking function. A document scores higher the more often it contains the query’s words, especially rare words, with diminishing returns for repeats and a bonus for shorter fields.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Semantic</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Matches by meaning: the query’s embedding vector is compared to every chunk’s. The number is cosine distance (lower is closer).</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Fuzzy</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Typo-tolerant title matching, for short queries.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Signals</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">The keyword, semantic, and fuzzy searches. “#3” is a result’s rank within one. They’re rerun as a separate parallel request to get those ranks.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Recency</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">A boost for newer content: 1.0 today, 0.5 at three years old, toward 0 after. Added to the keyword score.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">RRF</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Reciprocal rank fusion: each signal gives a result weight ÷ (k + rank), and the number is the sum. The default way to combine signals.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Similarity</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Replaces rrf when only the semantic signal ran: 1 − cosine distance.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Rerank</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Press ↵ to have a model read the query alongside each result and score its relevance. Slower than RRF, but smarter.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">zerank-2</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">ZeroEntropy’s reranking model. Unlike embeddings, it reads the query and each result together, catching nuance they miss but too slow to run over the whole index, so it only reranks the top candidates. Runs inside Turbopuffer, next to the data.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Facets</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Counts of keyword matches by type and year, from a third parallel request. They power the filter pills.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Index chunks</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Content is split into pieces of up to ~2,000 characters along section boundaries, each with its own embedding. “Sections” counts a result’s matching chunks.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Nemotron 3.5 8B</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">NVIDIA’s embedding model. Large for its kind (8 billion parameters, where many popular embedding models have under one billion), open-weight, and strong on retrieval benchmarks. Its 32k-token context fits whole sections. Turbopuffer runs it at index and query time.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Vector size</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">1,024 dimensions per embedding. Nemotron can produce 4,096, but is trained so shortened vectors stay accurate.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Hot / warm / cold</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">How much data came from Turbopuffer’s SSD and memory cache versus object storage (slower). Warm is a mix. Focusing the search box warms the cache.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Round trip</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Time measured by your browser, including the hop to the search API on Lambda.</dd>
+                    </div>
+                </dl>
+            </aside>
+        </div>
+    </div>
+</div>
+
+{{- end -}}

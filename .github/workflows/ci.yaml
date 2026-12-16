@@ -212,6 +212,8 @@ jobs:
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWSAccessKeyID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWSSecretAccessKey }}
+      # Set at the job level so that steps can check for its presence in `if`.
+      TURBOPUFFER_API_KEY: ${{ secrets.TURBOPUFFER_API_KEY }}
 
     needs:
       - check_and_test
@@ -263,6 +265,20 @@ jobs:
         env:
           S3_BUCKET: brandur.org
           TARGET_DIR: ./public
+
+      # Sync search documents produced by the build to Turbopuffer. Runs after
+      # deploy so that new results never link to pages that don't exist yet.
+      # Skipped until the TURBOPUFFER_API_KEY secret is configured.
+      - name: "Search: Index"
+        if: env.TURBOPUFFER_API_KEY != ''
+        run: make search-index
+
+      # Deploy the search API's Lambda, which must have been created first
+      # with scripts/search_lambda_setup.sh.
+      - name: "Search: Deploy Lambda"
+        run: make search-lambda-deploy
+        env:
+          SEARCH_LAMBDA_FUNCTION: brandur-org-search
 
       - name: Upload photos
         run: make photographs-upload

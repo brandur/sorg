@@ -15,3 +15,10 @@ export MOZJPEG_BIN=/usr/local/opt/mozjpeg/bin/cjpeg
 
 export PORT=5002
 export SORG_ENV=development
+
+# Search (see docs/search.md). TURBOPUFFER_API_KEY needs write access, for
+# `sorg search-index`. `sorg search-serve` uses the read-only
+# TURBOPUFFER_READ_API_KEY, falling back to TURBOPUFFER_API_KEY if it's unset.
+# export TURBOPUFFER_API_KEY=
+# export TURBOPUFFER_READ_API_KEY=
+# export SEARCH_API_URL=http://localhost:5003/api

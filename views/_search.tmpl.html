@@ -1,0 +1,41 @@
+{{- /*
+    Search popup, opened with Cmd+K (Ctrl+K), "/", or the magnifying glass in
+    the nav. Its behavior lives in content/javascripts/search.js, which also
+    drives the full search page at /search.
+*/ -}}
+<div id="search_modal" data-search-skip class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Search brandur.org"
+    data-api-url="{{.SearchAPIURL}}">
+    <div data-search-close class="absolute inset-0 bg-slate-900/25 backdrop-blur-[2px] dark:bg-black/50"></div>
+
+    <div class="relative mx-auto mt-4 w-[calc(100%-2rem)] max-w-[680px] overflow-hidden rounded-2xl
+                border border-slate-300/70 bg-[#fbfaf3] shadow-2xl shadow-slate-900/20
+                dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/50 md:mt-[12vh]">
+        <form data-search-form class="flex items-center gap-3 border-b border-slate-200 px-5 dark:border-slate-700/80" role="search">
+            <svg class="search_icon h-5 w-5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <input data-search-input type="search" autocomplete="off" spellcheck="false" maxlength="200"
+                placeholder="Search articles, fragments, atoms…" aria-label="Search"
+                class="min-w-0 flex-1 appearance-none bg-transparent py-4 font-sans text-lg text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-500 [&::-webkit-search-cancel-button]:hidden">
+            <span data-search-spinner class="hidden h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-slate-300 border-t-slate-600 dark:border-slate-600 dark:border-t-slate-300" aria-hidden="true"></span>
+            <kbd data-search-close class="shrink-0 cursor-pointer rounded border border-slate-300 px-1.5 py-0.5 font-sans text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:border-slate-600 dark:text-slate-400">Esc</kbd>
+        </form>
+
+        <div data-search-stats class="hidden border-b border-slate-200 px-5 dark:border-slate-700/80"></div>
+
+        <div data-search-body class="max-h-[min(60vh,560px)] overflow-y-auto overscroll-contain">
+            <ul data-search-results class="p-2" role="listbox" aria-label="Results"></ul>
+            <div data-search-empty class="px-5 pb-5 pt-4 font-sans text-sm text-slate-500 dark:text-slate-400"></div>
+        </div>
+
+        <div class="flex items-center gap-4 border-t border-slate-200 bg-slate-50/70 px-4 py-2.5 font-sans text-[11px] text-slate-500 dark:border-slate-700/80 dark:bg-slate-950/40 dark:text-slate-400">
+            <span class="hidden items-center gap-1.5 sm:flex"><kbd class="search_kbd">↑</kbd><kbd class="search_kbd">↓</kbd> navigate</span>
+            <span class="hidden items-center gap-1.5 sm:flex"><kbd class="search_kbd">↵</kbd> open</span>
+            <span class="hidden items-center gap-1.5 sm:flex"><kbd class="search_kbd" data-search-mod>⌘</kbd><kbd class="search_kbd">↵</kbd> rerank</span>
+            <span class="flex-1"></span>
+            <a data-search-all href="/search" class="font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">All results →</a>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/{{.Release}}/javascripts/search.js" defer></script>

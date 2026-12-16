@@ -146,6 +146,47 @@ endif
 install:
 	go install .
 
+#
+# Search
+#
+
+# Region and function name for the search API Lambda. See
+# scripts/search_lambda_setup.sh for one-time setup.
+SEARCH_LAMBDA_REGION ?= us-east-1
+SEARCH_LAMBDA_FUNCTION ?= brandur-org-search
+SEARCH_LAMBDA_BUILD_DIR := tmp/search-lambda
+
+# Syncs search documents from the last build to Turbopuffer. Requires
+# TURBOPUFFER_API_KEY with write access.
+.PHONY: search-index
+search-index:
+	$(shell go env GOPATH)/bin/sorg search-index
+
+# Serves the search API locally on port 5003. Run the site with
+# SEARCH_API_URL=http://localhost:5003/api to use it.
+.PHONY: search-serve
+search-serve:
+	$(shell go env GOPATH)/bin/sorg search-serve
+
+# Builds the search Lambda for the provided.al2023 runtime on ARM.
+.PHONY: search-lambda-build
+search-lambda-build:
+	rm -rf $(SEARCH_LAMBDA_BUILD_DIR)
+	mkdir -p $(SEARCH_LAMBDA_BUILD_DIR)
+	GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -tags lambda.norpc -trimpath -ldflags="-s -w" \
+		-o $(SEARCH_LAMBDA_BUILD_DIR)/bootstrap ./lambdas/search
+	cd $(SEARCH_LAMBDA_BUILD_DIR) && zip -q search-lambda.zip bootstrap
+
+# Deploys new code to the existing search Lambda.
+.PHONY: search-lambda-deploy
+search-lambda-deploy: check-aws-keys search-lambda-build
+	aws lambda update-function-code --region $(SEARCH_LAMBDA_REGION) \
+		--function-name $(SEARCH_LAMBDA_FUNCTION) \
+		--zip-file fileb://$(SEARCH_LAMBDA_BUILD_DIR)/search-lambda.zip \
+		--output text --query 'LastUpdateStatus'
+	aws lambda wait function-updated-v2 --region $(SEARCH_LAMBDA_REGION) \
+		--function-name $(SEARCH_LAMBDA_FUNCTION)
+
 # Invalidates CloudFront's cache for paths specified in PATHS.
 
 # Usage:
