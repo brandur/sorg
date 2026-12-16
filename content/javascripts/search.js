@@ -182,6 +182,13 @@
             : ms(sig.server_total_ms);
         var parallelLabel = fac ? 'Signals / facets' : 'Signals';
 
+        // Say what each request returns, in the same order as the values, then
+        // how it relates to the main search.
+        var parallelDetail = h('span', {}, [
+            h('span', { class: 'block' }, [fac ? 'ranks / counts' : 'ranks']),
+            h('span', { class: 'block' }, [compact ? 'in parallel' : 'parallel to search'])
+        ]);
+
         return h('div', {
             class: compact
                 // Cells carry the vertical padding so dividers run the full
@@ -190,7 +197,7 @@
                 : 'grid grid-cols-2 py-2.5 md:grid-cols-4 md:divide-x md:divide-slate-300 md:py-0 dark:md:divide-slate-700'
         }, [
             stat('Search', ms(s.server_total_ms), searchDetail),
-            stat(parallelLabel, parallelValue, 'run in parallel'),
+            stat(parallelLabel, parallelValue, parallelDetail),
             stat('Round trip', ms(resp.clientMS), ms(resp.timing.total_ms) + ' in search API'),
             stat('Index', (s.approx_namespace_size || 0).toLocaleString(), compact ? 'chunks' : 'chunks, 1,024-dim Nemotron vectors')
         ]);
