@@ -34,10 +34,10 @@ The top rankings fall in line with what you'd intuitively expect: the leading sl
 
 [![Database rankings for November 2026, with Postgres first, followed by Redis, SQLite, and MySQL.](/assets/images/fragments/db-rankings/rankings.png)](https://db-rankings.brandur.org)
 
-I have my own biases, of course, but I've tried to keep the results as dispassionate as possible. MongoDB sits high on the list at #6. Do you need more evidence of good faith than that?
+I have my own biases, of course, but I've tried to keep the results as dispassionate as possible. MongoDB sits high on the list at #6. Do you need more evidence of good faith than that??
 
 Databases like Db2 are exactly where you'd expect to find them: not present (they have no real-world usage to speak of). Oracle is there, but way down at #17, which, even if not precisely correct, is much closer to the truth.
 
-New data is pulled in by a cron job daily, and once a month an AI-based workflow runs against the project to check that source data still looks reasonable, assess whether the weighting should be reevaluated, add any interesting new databases to the list, and prune existing ones that drop below a threshold.
+New data is pulled in by a cron job daily, and once a month an AI-based workflow runs against the project to check that source data still looks reasonable, assess whether the weighting should be reevaluated, add any interesting new databases to the list, and prune existing ones that drop below a kill threshold.
 
 [Take a look](https://db-rankings.brandur.org) and let me know what you think.
