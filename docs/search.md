@@ -35,10 +35,10 @@ Snippets come from Turbopuffer's `Highlight` on the body, with fragments ranked 
     sorg search-index --dry-run
     sorg search-index
 
-    # Serve the API locally, and point the site at it. This uses
-    # TURBOPUFFER_READ_API_KEY if set, or falls back to TURBOPUFFER_API_KEY.
-    sorg search-serve &
-    SEARCH_API_URL=http://localhost:5003/api sorg loop
+    # Serve the API locally along with the site, pointing the site at it.
+    # This uses TURBOPUFFER_READ_API_KEY if set, or falls back to
+    # TURBOPUFFER_API_KEY.
+    make dev
 
     open http://localhost:5002/search?q=postgres
 

@@ -1,2 +1,2 @@
-loop:    make loop
+dev:     make dev
 watchgo: make watch-go

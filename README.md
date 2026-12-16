@@ -28,9 +28,10 @@ make install
 # Run an initial build of the site, look for build output in public/.
 make build
 
-# Watch for changes in Go files and/or content and recompile and rebuild when
-# one occurs.
-make loop
+# Build the site, serve it on localhost:5002, and rebuild when content changes.
+# Also runs the local search API (see docs/search.md), which needs
+# TURBOPUFFER_READ_API_KEY.
+make dev
 ```
 
 The project can be deployed to s3 using:

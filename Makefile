@@ -224,9 +224,15 @@ killall:
 lint:
 	golangci-lint run --fix
 
-.PHONY: loop
-loop:
-	$(shell go env GOPATH)/bin/sorg loop
+# Installs, then runs the site build loop (rebuilding on changes) along with
+# the local search API so that search works on /search and in the Cmd+K modal.
+# The search server needs TURBOPUFFER_READ_API_KEY (or TURBOPUFFER_API_KEY)
+# and is stopped when the loop exits.
+.PHONY: dev
+dev: install
+	$(shell go env GOPATH)/bin/sorg search-serve & SEARCH_PID=$$!; \
+	trap 'kill $$SEARCH_PID 2>/dev/null' EXIT; \
+	SEARCH_API_URL=http://localhost:5003/api $(shell go env GOPATH)/bin/sorg loop
 
 # `git add` any markers not already tracked by Git.
 markers-add:
