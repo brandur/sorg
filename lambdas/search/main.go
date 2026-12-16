@@ -25,9 +25,9 @@ import (
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 
-	apiKey := os.Getenv("TURBOPUFFER_API_KEY")
+	apiKey := os.Getenv("TURBOPUFFER_READ_API_KEY")
 	if apiKey == "" {
-		logger.Error("TURBOPUFFER_API_KEY must be set")
+		logger.Error("TURBOPUFFER_READ_API_KEY must be set")
 		os.Exit(1)
 	}
 

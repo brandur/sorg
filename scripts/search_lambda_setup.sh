@@ -20,7 +20,7 @@
 #
 #     export AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=...
 #     export CLOUDFRONT_ID=...                 # brandur.org's distribution
-#     export TURBOPUFFER_API_KEY=...           # a *read-only* key
+#     export TURBOPUFFER_READ_API_KEY=...      # a *read-only* key
 #     scripts/search_lambda_setup.sh
 #
 # Steps are idempotent-ish: resources that already exist are reused. Requires
@@ -30,7 +30,7 @@
 set -euo pipefail
 
 : "${CLOUDFRONT_ID:?CLOUDFRONT_ID is required}"
-: "${TURBOPUFFER_API_KEY:?TURBOPUFFER_API_KEY is required (use a read-only key)}"
+: "${TURBOPUFFER_READ_API_KEY:?TURBOPUFFER_READ_API_KEY is required (a read-only key)}"
 
 REGION="${SEARCH_LAMBDA_REGION:-us-east-1}"
 FUNCTION="${SEARCH_LAMBDA_FUNCTION:-brandur-org-search}"
@@ -84,7 +84,7 @@ if aws lambda get-function --region "$REGION" --function-name "$FUNCTION" >/dev/
         --zip-file "fileb://${ZIP}" --output text --query LastUpdateStatus
     aws lambda wait function-updated-v2 --region "$REGION" --function-name "$FUNCTION"
     aws lambda update-function-configuration --region "$REGION" --function-name "$FUNCTION" \
-        --environment "Variables={TURBOPUFFER_API_KEY=${TURBOPUFFER_API_KEY}}" \
+        --environment "Variables={TURBOPUFFER_READ_API_KEY=${TURBOPUFFER_READ_API_KEY}}" \
         --output text --query LastUpdateStatus
     aws lambda wait function-updated-v2 --region "$REGION" --function-name "$FUNCTION"
 else
@@ -92,7 +92,7 @@ else
         --runtime provided.al2023 --architectures arm64 --handler bootstrap \
         --role "$ROLE_ARN" --zip-file "fileb://${ZIP}" \
         --memory-size 256 --timeout 15 \
-        --environment "Variables={TURBOPUFFER_API_KEY=${TURBOPUFFER_API_KEY}}" \
+        --environment "Variables={TURBOPUFFER_READ_API_KEY=${TURBOPUFFER_READ_API_KEY}}" \
         --output text --query FunctionArn
     aws lambda wait function-active-v2 --region "$REGION" --function-name "$FUNCTION"
 fi

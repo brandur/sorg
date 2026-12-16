@@ -35,7 +35,8 @@ Snippets come from Turbopuffer's `Highlight` on the body, with fragments ranked 
     sorg search-index --dry-run
     sorg search-index
 
-    # Serve the API locally, and point the site at it
+    # Serve the API locally, and point the site at it. This uses
+    # TURBOPUFFER_READ_API_KEY if set, or falls back to TURBOPUFFER_API_KEY.
     sorg search-serve &
     SEARCH_API_URL=http://localhost:5003/api sorg loop
 
@@ -52,7 +53,7 @@ CI's production deploy job:
 
 The Lambda, its function URL, and the CloudFront origin and behavior are created once with:
 
-    CLOUDFRONT_ID=... TURBOPUFFER_API_KEY=<read-only key> scripts/search_lambda_setup.sh
+    CLOUDFRONT_ID=... TURBOPUFFER_READ_API_KEY=<read-only key> scripts/search_lambda_setup.sh
 
 The script shows the CloudFront config diff and asks before applying it.
 

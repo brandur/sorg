@@ -112,7 +112,8 @@ Requires TURBOPUFFER_API_KEY with write access. Run a build first.`),
 		Long: strings.TrimSpace(`
 Serves the search API (the same handler that runs in Lambda in
 production) for local development. Run the site with
-SEARCH_API_URL=http://localhost:5003/api to use it.`),
+SEARCH_API_URL=http://localhost:5003/api to use it. Uses the read-only
+TURBOPUFFER_READ_API_KEY, or falls back to TURBOPUFFER_API_KEY.`),
 		Run: func(_ *cobra.Command, _ []string) {
 			if err := searchServe(searchPort); err != nil {
 				fmt.Fprintf(os.Stderr, "Error serving: %v\n", err)
@@ -240,9 +241,13 @@ type Conf struct {
 	SorgEnv string `env:"SORG_ENV,default=production"`
 
 	// TurbopufferAPIKey is an API key for Turbopuffer, which powers search.
-	// It's required by the `search-index` and `search-serve` commands. The
-	// former needs write access; the latter only needs read.
+	// It needs write access, and is required by the `search-index` command.
 	TurbopufferAPIKey string `env:"TURBOPUFFER_API_KEY"`
+
+	// TurbopufferReadAPIKey is a read-only Turbopuffer API key used by the
+	// `search-serve` command, which falls back to TurbopufferAPIKey if it's
+	// unset. The search Lambda reads the same variable.
+	TurbopufferReadAPIKey string `env:"TURBOPUFFER_READ_API_KEY"`
 
 	// TurbopufferNamespace is the namespace site content is indexed into.
 	TurbopufferNamespace string `env:"TURBOPUFFER_NAMESPACE,default=brandur-org-search-v1"`

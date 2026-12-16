@@ -13,11 +13,26 @@ import (
 	"github.com/brandur/sorg/modules/ssearch"
 )
 
+// turbopufferClient returns a client using the write key, for indexing.
 func turbopufferClient() (*ssearch.Client, error) {
 	if conf.TurbopufferAPIKey == "" {
 		return nil, xerrors.New("TURBOPUFFER_API_KEY must be set")
 	}
 	return ssearch.NewClient(conf.TurbopufferAPIKey, conf.TurbopufferRegion), nil
+}
+
+// turbopufferReadClient returns a client for serving searches. It uses the
+// read-only key, falling back to the write key so that local development only
+// needs one key.
+func turbopufferReadClient() (*ssearch.Client, error) {
+	apiKey := conf.TurbopufferReadAPIKey
+	if apiKey == "" {
+		apiKey = conf.TurbopufferAPIKey
+	}
+	if apiKey == "" {
+		return nil, xerrors.New("TURBOPUFFER_READ_API_KEY (or TURBOPUFFER_API_KEY) must be set")
+	}
+	return ssearch.NewClient(apiKey, conf.TurbopufferRegion), nil
 }
 
 func searchIndex(dryRun bool) error {
@@ -55,7 +70,7 @@ func searchIndex(dryRun bool) error {
 }
 
 func searchServe(port int) error {
-	client, err := turbopufferClient()
+	client, err := turbopufferReadClient()
 	if err != nil {
 		return err
 	}
