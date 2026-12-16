@@ -55,6 +55,9 @@ when they're detected. A webserver is started on PORT (default
 Runs the build loop one time and places the result in TARGET_DIR
 (default ./public/).`),
 		Run: func(_ *cobra.Command, _ []string) {
+			if conf.PhotoBackfill {
+				startPhotoBackfill()
+			}
 			modulir.BuildLoop(getModulirConfig(), build)
 		},
 	}
@@ -217,6 +220,11 @@ type Conf struct {
 
 	// NumAtomEntries is the number of entries to put in Atom feeds.
 	NumAtomEntries int `env:"NUM_ATOM_ENTRIES,default=20"`
+
+	// PhotoBackfill is whether `sorg loop` downloads resized photos that are
+	// missing locally from production in the background. Has no effect on
+	// `sorg build`.
+	PhotoBackfill bool `env:"PHOTO_BACKFILL,default=true"`
 
 	// PNGQuantBin is the location of the `pnqquant` binary (a PNG optimizer). If
 	// configured, PNGs are passed through an optimization pass after resizing

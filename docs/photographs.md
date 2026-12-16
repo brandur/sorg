@@ -54,3 +54,32 @@ To commit a marker:
 4. Add and commit the resulting marker file (but not the
    general `.jpg`s which are `.gitignore`ed) to Git and
    push to GitHub.
+
+## Getting photos locally
+
+A fresh checkout has markers, but none of the photos they
+stand for. `sorg loop` (run by `make dev`) fills those in: after
+its first build, it looks for photos that have a marker but
+are missing files, and downloads their resized versions from
+brandur.org in the background. No AWS credentials or
+ImageMagick are needed.
+
+* The newest photos in each directory are fetched first. The
+  full set is about 1 GB.
+* It can be interrupted at any time. The next `sorg loop`
+  fetches whatever's still missing.
+* If offline, it retries periodically.
+* Set `PHOTO_BACKFILL=false` to turn it off.
+
+`sorg build`, which is what CI uses, never does this. It
+continues to skip any photo that has a marker.
+
+If the backfill logs that a photo "has a marker, but
+production doesn't have" a file, the marker was probably
+committed before CI had processed the photo. To have CI
+process it, delete the marker from Git and also from the S3
+cache, because CI downloads markers from there too:
+
+``` sh
+aws s3 rm s3://brandur.org-photographs/<slug>.marker
+```

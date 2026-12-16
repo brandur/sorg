@@ -45,7 +45,10 @@ export S3_BUCKET=...
 make deploy
 ```
 
-Cached photos can be fetched using:
+Photos aren't stored in Git. `make dev` downloads any that
+are missing in the background (see [photographs](docs/photographs.md)).
+To fetch them all from the S3 cache up front instead (requires
+AWS credentials):
 
 ``` sh
 make photographs-download

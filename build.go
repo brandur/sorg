@@ -1663,6 +1663,18 @@ var defaultPhotoSizesNoCrop = []mimage.PhotoSize{
 	{Suffix: "_large@2x", Width: 3000, CropSettings: nil},
 }
 
+// Fetches and resizes an image unless its marker says that's already been done,
+// in which case its resized files may be backfilled from production instead.
+// All photos should go through here rather than using mimage directly.
+func fetchAndResizeImage(c *modulir.Context,
+	u *url.URL, targetDir, targetSlug, targetExt string,
+	cropGravity mimage.PhotoGravity, photoSizes []mimage.PhotoSize,
+) (bool, error) {
+	photoBackfill.add(targetDir, targetSlug, targetExt, photoSizes)
+
+	return mimage.FetchAndResizeImage(c, u, targetDir, targetSlug, targetExt, cropGravity, photoSizes)
+}
+
 func fetchAndResizePhoto(c *modulir.Context, targetDir string, photo *Photo) (bool, error) {
 	u, err := url.Parse(photo.OriginalImageURL)
 	if err != nil {
@@ -1674,7 +1686,7 @@ func fetchAndResizePhoto(c *modulir.Context, targetDir string, photo *Photo) (bo
 		photoSizes = defaultPhotoSizesNoCrop
 	}
 
-	return mimage.FetchAndResizeImage(c, u, targetDir, photo.Slug, photo.TargetExt(),
+	return fetchAndResizeImage(c, u, targetDir, photo.Slug, photo.TargetExt(),
 		mimage.PhotoGravity(photo.CropGravity), photoSizes)
 }
 
@@ -1692,7 +1704,7 @@ func fetchAndResizeDownloadedImage(c *modulir.Context,
 		return canonicalExt
 	}
 
-	return mimage.FetchAndResizeImage(c, imageInfo.URL, dir, base, extImageTarget(imageInfo.OriginalExt()), mimage.PhotoGravityCenter,
+	return fetchAndResizeImage(c, imageInfo.URL, dir, base, extImageTarget(imageInfo.OriginalExt()), mimage.PhotoGravityCenter,
 		[]mimage.PhotoSize{
 			{Suffix: "", Width: imageInfo.Width, CropSettings: cropDefault},
 			{Suffix: "@2x", Width: imageInfo.Width * 2, CropSettings: cropDefault},
@@ -1709,7 +1721,7 @@ func fetchAndResizePhotoOther(c *modulir.Context, targetDir string, photo *Photo
 		return false, xerrors.Errorf("bad URL for photo '%s'", photo.Slug)
 	}
 
-	return mimage.FetchAndResizeImage(c, u, targetDir, photo.Slug, photo.TargetExt(),
+	return fetchAndResizeImage(c, u, targetDir, photo.Slug, photo.TargetExt(),
 		mimage.PhotoGravity(photo.CropGravity),
 		[]mimage.PhotoSize{
 			{Suffix: "", Width: photo.CropWidth, CropSettings: nil},
@@ -1732,7 +1744,7 @@ func fetchAndResizePhotoTwitter(c *modulir.Context, targetDir string,
 
 	slug := fmt.Sprintf("%v-%v", tweet.ID, media.ID)
 
-	return mimage.FetchAndResizeImage(c, u, targetDir, slug, extCanonical(extImageTarget(media.OriginalExt())),
+	return fetchAndResizeImage(c, u, targetDir, slug, extCanonical(extImageTarget(media.OriginalExt())),
 		mimage.PhotoGravityCenter, twitterPhotoSizes)
 }
 

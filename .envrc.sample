@@ -13,6 +13,10 @@ export MOZJPEG_BIN=/usr/local/opt/mozjpeg/bin/cjpeg
 # export PNGQUANT_BIN=/usr/local/opt/pngquant/bin/pngquant
 # export PNGQUANT_BIN=/opt/homebrew/bin/pngquant
 
+# `sorg loop` downloads photos that are missing locally from production in the
+# background. Uncomment to disable.
+# export PHOTO_BACKFILL=false
+
 export PORT=5002
 export SORG_ENV=development
 
