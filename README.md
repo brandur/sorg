@@ -26,8 +26,8 @@ direnv allow
 make build
 
 # Build the site, serve it on localhost:5002, and rebuild when content changes.
-# Also runs the local search API (see docs/search.md), which needs
-# TURBOPUFFER_READ_API_KEY.
+# Also runs the local search API and keeps a development search index in sync
+# (see docs/search.md), which needs TURBOPUFFER_API_KEY with write access.
 make dev
 ```
 

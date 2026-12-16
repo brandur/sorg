@@ -156,6 +156,7 @@ func renderSearchDocuments(c *modulir.Context, anyChanged bool) (bool, error) {
 	}
 
 	c.Log.Debugf("Wrote %d search document(s) to %s", len(docs), target)
+	triggerSearchIndex()
 	return true, nil
 }
 

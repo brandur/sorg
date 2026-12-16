@@ -62,14 +62,21 @@ func (h *Handler) search(w http.ResponseWriter, r *http.Request) {
 
 	resp, err := h.Searcher.Search(r.Context(), params)
 	if err != nil {
-		status := http.StatusBadGateway
+		status, message := http.StatusBadGateway, "search failed"
 		var apiErr *APIError
-		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusTooManyRequests {
-			// Most likely the reranker's rate limit.
-			status = http.StatusTooManyRequests
+		if errors.As(err, &apiErr) {
+			switch apiErr.StatusCode {
+			case http.StatusTooManyRequests:
+				// Most likely the reranker's rate limit.
+				status = http.StatusTooManyRequests
+			case http.StatusNotFound:
+				// The namespace doesn't exist yet. In development, this is
+				// the first index run still being in progress.
+				status, message = http.StatusServiceUnavailable, "search index not built yet; try again shortly"
+			}
 		}
 		h.logger().Error("search error", "query", params.Query, "mode", params.Mode, "error", err)
-		h.writeError(w, status, "search failed")
+		h.writeError(w, status, message)
 		return
 	}
 

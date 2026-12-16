@@ -143,6 +143,10 @@ endif
 # Search
 #
 
+# Turbopuffer namespace used by `make dev`. Production's namespace is the
+# default in main.go, and is only ever indexed by CI.
+SEARCH_DEV_NAMESPACE ?= brandur-org-search-dev
+
 # Region and function name for the search API Lambda. See
 # scripts/search_lambda_setup.sh for one-time setup.
 SEARCH_LAMBDA_REGION ?= us-east-1
@@ -217,16 +221,23 @@ killall:
 lint:
 	golangci-lint run --fix
 
-# Runs the site build loop (rebuilding on changes) along with
-# the local search API so that search works on /search and in the Cmd+K modal.
-# The search server needs TURBOPUFFER_READ_API_KEY (or TURBOPUFFER_API_KEY)
-# and is stopped when the loop exits. `go run` doesn't forward SIGTERM to the
-# program it's running, so kill its child process as well as `go run` itself.
+# Runs the site build loop (rebuilding on changes) along with the local search
+# API so that search works on /search and in the Cmd+K modal.
+#
+# Search uses its own development namespace (SEARCH_DEV_NAMESPACE), never
+# production's. The loop indexes into it after each build that changes search
+# documents (SEARCH_INDEX_ON_BUILD), so it needs TURBOPUFFER_API_KEY with write
+# access. See docs/search.md.
+#
+# The search server is stopped when the loop exits. `go run` doesn't forward
+# SIGTERM to the program it's running, so kill its child process as well as
+# `go run` itself.
 .PHONY: dev
 dev:
+	export TURBOPUFFER_NAMESPACE=$(SEARCH_DEV_NAMESPACE); \
 	go run . search-serve & SEARCH_PID=$$!; \
 	trap 'pkill -P $$SEARCH_PID; kill $$SEARCH_PID 2>/dev/null' EXIT; \
-	SEARCH_API_URL=http://localhost:5003/api go run . loop
+	SEARCH_API_URL=http://localhost:5003/api SEARCH_INDEX_ON_BUILD=true go run . loop
 
 # `git add` any markers not already tracked by Git.
 markers-add:

@@ -58,6 +58,9 @@ Runs the build loop one time and places the result in TARGET_DIR
 			if conf.PhotoBackfill {
 				startPhotoBackfill()
 			}
+			if conf.SearchIndexOnBuild {
+				startSearchIndexOnBuild()
+			}
 			modulir.BuildLoop(getModulirConfig(), build)
 		},
 	}
@@ -237,12 +240,19 @@ type Conf struct {
 	// SearchAPIURL is the URL of the search API that the search page calls.
 	// In production it's served from the same origin by CloudFront, which
 	// routes /api/* to a Lambda function URL. In development, run
-	// `sorg search-serve` and point this at it.
+	// `sorg search-serve` and point this at it (`make dev` does this).
 	SearchAPIURL string `env:"SEARCH_API_URL,default=/api"`
 
 	// SearchDocumentsDir is where the build writes search-documents.json for
 	// `sorg search-index` to send to Turbopuffer.
 	SearchDocumentsDir string `env:"SEARCH_DOCUMENTS_DIR,default=./tmp"`
+
+	// SearchIndexOnBuild makes `sorg loop` index search documents into
+	// TURBOPUFFER_NAMESPACE after each build that changes them, so local
+	// search stays current. It refuses to run against the production
+	// namespace. `make dev` enables it with a development namespace. See
+	// docs/search.md.
+	SearchIndexOnBuild bool `env:"SEARCH_INDEX_ON_BUILD,default=false"`
 
 	// SorgEnv is the environment to run the app with. Use "development" to
 	// activate development features.
@@ -257,7 +267,10 @@ type Conf struct {
 	// unset. The search Lambda reads the same variable.
 	TurbopufferReadAPIKey string `env:"TURBOPUFFER_READ_API_KEY"`
 
-	// TurbopufferNamespace is the namespace site content is indexed into.
+	// TurbopufferNamespace is the namespace site content is indexed into and
+	// searched from. The default is production's. `make dev` overrides it
+	// with a development namespace so that local indexing never touches
+	// production.
 	TurbopufferNamespace string `env:"TURBOPUFFER_NAMESPACE,default=brandur-org-search-v1"`
 
 	// TurbopufferRegion is the Turbopuffer region to use.

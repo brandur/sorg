@@ -21,8 +21,10 @@ export PORT=5002
 export SORG_ENV=development
 
 # Search (see docs/search.md). TURBOPUFFER_API_KEY needs write access, for
-# `sorg search-index`. `sorg search-serve` uses the read-only
-# TURBOPUFFER_READ_API_KEY, falling back to TURBOPUFFER_API_KEY if it's unset.
+# indexing. `sorg search-serve` uses the read-only TURBOPUFFER_READ_API_KEY,
+# falling back to TURBOPUFFER_API_KEY if it's unset. `make dev` sets
+# TURBOPUFFER_NAMESPACE, SEARCH_API_URL, and SEARCH_INDEX_ON_BUILD itself.
+# Leave TURBOPUFFER_NAMESPACE unset here so that it defaults to production for
+# CI-style commands, and `make dev` can use its own.
 # export TURBOPUFFER_API_KEY=
 # export TURBOPUFFER_READ_API_KEY=
-# export SEARCH_API_URL=http://localhost:5003/api
