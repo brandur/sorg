@@ -49,7 +49,7 @@ Ranking knobs (field weights, RRF weights, recency midpoint) are constants at th
 CI's production deploy job:
 
 1. Runs `make search-index` after deploying the site, if the `TURBOPUFFER_API_KEY` secret is set.
-2. Runs `make search-lambda-deploy`, if the `SEARCH_LAMBDA_FUNCTION` repository variable is set.
+2. Runs `make search-lambda-deploy` to deploy the `brandur-org-search` Lambda. The function must already exist (see below), or the deploy fails.
 
 The Lambda, its function URL, and the CloudFront origin and behavior are created once with:
 

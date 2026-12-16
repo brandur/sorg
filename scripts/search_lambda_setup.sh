@@ -241,10 +241,7 @@ The distribution is deploying (usually a few minutes). Then try:
 
     curl -s 'https://brandur.org/api/search?q=postgres' | jq '.results[].title'
 
-To have CI deploy code changes to the function, set a repository variable:
-
-    gh variable set SEARCH_LAMBDA_FUNCTION --body ${FUNCTION}
-
-CI's AWS credentials need lambda:UpdateFunctionCode and
+CI deploys code changes to the function on every production deploy. Its AWS
+credentials need lambda:UpdateFunctionCode, lambda:GetFunction, and
 lambda:GetFunctionConfiguration on the function.
 EOF

@@ -273,14 +273,12 @@ jobs:
         if: env.TURBOPUFFER_API_KEY != ''
         run: make search-index
 
-      # Deploy the search API's Lambda. Skipped until the function has been
-      # created (see scripts/search_lambda_setup.sh) and the
-      # SEARCH_LAMBDA_FUNCTION repository variable is set.
+      # Deploy the search API's Lambda, which must have been created first
+      # with scripts/search_lambda_setup.sh.
       - name: "Search: Deploy Lambda"
-        if: vars.SEARCH_LAMBDA_FUNCTION != ''
         run: make search-lambda-deploy
         env:
-          SEARCH_LAMBDA_FUNCTION: ${{ vars.SEARCH_LAMBDA_FUNCTION }}
+          SEARCH_LAMBDA_FUNCTION: brandur-org-search
 
       - name: Upload photos
         run: make photographs-upload
