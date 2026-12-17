@@ -662,6 +662,24 @@
         // promoting their text to a headline, they're rendered the way they
         // are on /atoms: a compact date, an optional bold title, and serif
         // body copy.
+        // snippetBlock wraps a result's snippet. On small screens, the result's
+        // image floats to the right of the snippet, so the title above keeps
+        // the full width. On larger screens, the image is shown beside the
+        // whole result instead (see renderResult). The margin goes on the
+        // wrapper so that the image lines up with the snippet's first line.
+        function snippetBlock(result, marginClass, pClass) {
+            if (!result.snippet) return null;
+            var p = h('p', { class: pClass }, snippetNodes(result.snippet));
+            if (!result.image_url) {
+                p.className = marginClass + ' ' + pClass;
+                return p;
+            }
+            return h('div', { class: marginClass + ' flow-root' }, [
+                h('div', { class: 'float-right ml-4 mt-1 sm:hidden' }, [image(result.image_url, 'aspect-square w-20 rounded-md object-cover shadow-sm ring-1 ring-black/5')]),
+                p
+            ]);
+        }
+
         function renderAtomText(result, resp) {
             var d = new Date(result.published_at);
             var date = isNaN(d) ? '' : d.getUTCFullYear() + ' / ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -674,9 +692,8 @@
                     h('span', { class: 'font-bold tracking-tighter text-proseLinks dark:text-proseInvertLinks' }, [date])
                 ]),
                 result.title ? h('h2', { class: 'mt-3 font-sans text-base font-bold leading-snug text-proseLinks decoration-slate-400 decoration-1 underline-offset-4 group-hover:underline dark:text-proseInvertLinks' }, [result.title]) : null,
-                result.snippet ? h('p', {
-                    class: (result.title ? 'mt-2' : 'mt-3') + ' line-clamp-5 hyphens-auto font-serif text-base leading-[1.75] text-proseBody dark:text-proseInvertBody'
-                }, snippetNodes(result.snippet)) : null,
+                snippetBlock(result, result.title ? 'mt-2' : 'mt-3',
+                    'line-clamp-5 hyphens-auto font-serif text-base leading-[1.75] text-proseBody dark:text-proseInvertBody'),
                 renderResultSignals(result, resp)
             ]);
         }
@@ -727,14 +744,14 @@
                 meta,
                 hasTitle ? h('h2', { class: 'mt-2 font-serif text-[1.4rem] leading-tight text-proseLinks decoration-slate-300 decoration-1 underline-offset-4 group-hover:underline dark:text-proseInvertLinks dark:decoration-slate-600' }, [result.title]) : null,
                 result.heading ? h('div', { class: 'mt-1.5 font-sans text-sm text-slate-500 dark:text-slate-400' }, ['§ ' + result.heading]) : null,
-                result.snippet ? h('p', {
-                    class: hasTitle
-                        ? 'mt-2.5 font-serif text-[1.05rem] leading-relaxed text-proseBody dark:text-proseInvertBody ' + (result.type === 'sequence' ? 'line-clamp-6' : 'line-clamp-3')
-                        : 'mt-2.5 line-clamp-4 font-serif text-[1.15rem] leading-relaxed text-proseLinks decoration-slate-300 decoration-1 underline-offset-4 group-hover:underline dark:text-proseInvertLinks dark:decoration-slate-600'
-                }, snippetNodes(result.snippet)) : null,
+                snippetBlock(result, 'mt-2.5', hasTitle
+                    ? 'font-serif text-[1.05rem] leading-relaxed text-proseBody dark:text-proseInvertBody ' + (result.type === 'sequence' ? 'line-clamp-6' : 'line-clamp-3')
+                    : 'line-clamp-4 font-serif text-[1.15rem] leading-relaxed text-proseLinks decoration-slate-300 decoration-1 underline-offset-4 group-hover:underline dark:text-proseInvertLinks dark:decoration-slate-600'),
                 renderResultSignals(result, resp)
             ]);
 
+            // Larger screens show the image beside the whole result. Small
+            // screens float it into the snippet instead (see snippetBlock).
             var thumb = result.image_url
                 ? h('div', { class: 'hidden shrink-0 self-center sm:block' }, [image(result.image_url, 'aspect-square w-36 rounded-lg object-cover shadow-sm ring-1 ring-black/5 md:w-40')])
                 : null;
