@@ -3408,6 +3408,10 @@ video {
   color: rgb(148 163 184 / var(--tw-text-opacity, 1));
 }
 
+.empty\:hidden:empty {
+  display: none;
+}
+
 .hover\:\!border-slate-500:hover {
   --tw-border-opacity: 1 !important;
   border-color: rgb(100 116 139 / var(--tw-border-opacity, 1)) !important;
