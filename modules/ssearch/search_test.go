@@ -77,8 +77,16 @@ func TestBuildSearchQuery(t *testing.T) {
 
 		body := BuildSearchQuery(params)
 		require.Equal(t, map[string]any{"model": RerankModel, "attribute": "context_text", "query": "postgres"}, body["rerank_by"])
-		for _, q := range body["queries"].([]any) {
+		queries := body["queries"].([]any)
+		for _, q := range queries {
 			require.Contains(t, q.(map[string]any)["include_attributes"], "context_text")
+			require.Equal(t, rerankCandidatesPerSubquery, q.(map[string]any)["limit"].(map[string]any)["total"])
+		}
+		require.Equal(t, rerankCandidatesPerSubquery*len(queries), body["limit"])
+
+		// Signals keep the full candidate count so ranks match fast mode's.
+		for _, q := range BuildSignalsQuery(params)["queries"].([]any) {
+			require.Equal(t, candidatesPerSubquery, q.(map[string]any)["limit"].(map[string]any)["total"])
 		}
 	})
 }
