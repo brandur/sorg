@@ -108,7 +108,7 @@
         search: ['Search', 'Turbopuffer’s time for the request that produced the results, including embedding the query. While typing, it’s the only request; after ↵, it includes running the reranking model.'],
         signals: ['Signals', 'The keyword, semantic, and fuzzy searches, run unfused so each result’s rank in each is known. While typing, they’re fused in the search API; after ↵, they run alongside the reranked search.'],
         facets: ['Facets', 'Counts of keyword matches by type and year, which power the filter pills. They come back in the same Turbopuffer request as the signals.'],
-        fusion: ['Fusion', 'Combining the signals’ rankings into one with RRF. It runs in the search API rather than Turbopuffer, so one Turbopuffer request returns the signals and facets together.'],
+        fusion: ['Fusion', 'Combining the signals’ rankings into one with RRF. It runs in the search API after Turbopuffer returns, which lets one Turbopuffer request return the signals and facets together.'],
         cache: ['Hot / warm / cold', 'How much data came from Turbopuffer’s SSD and memory cache versus object storage (slower). Warm is a mix.'],
         roundtrip: ['Round trip', 'Time measured by your browser, including the hop to the search API on Lambda, and the search API’s own round trip to Turbopuffer.'],
         index: ['Index', 'Chunks in the Turbopuffer namespace: content split into sections of up to ~2,000 characters, each with a 1,024-dimension Nemotron embedding.']
@@ -320,12 +320,21 @@
                 h('span', { class: 'block' }, [compact ? 'in parallel' : 'parallel to search'])
             ]);
         } else {
-            var single = fusionOf(resp) === 'none';
-            secondLabel = term('fusion', 'Fusion');
-            secondValue = msFine(resp.timing.fusion_ms);
+            // Turbopuffer only times the request as a whole, but its query
+            // execution time includes embedding the query, so what's left is
+            // the time spent running the signal and facet subqueries. Fusing
+            // them happens afterwards, in the search API.
+            var hasFacets = (s.returns || []).indexOf('facets') !== -1;
+            var execMS = typeof s.query_execution_ms === 'number' ? s.query_execution_ms : s.server_total_ms;
+            secondLabel = hasFacets
+                ? h('span', {}, [term('signals', 'Signals'), ' / ', term('facets', 'facets')])
+                : term('signals', 'Signals');
+            secondValue = ms(Math.max(0, execMS - (s.embedding_ms || 0)));
             secondDetail = h('span', {}, [
-                h('span', { class: 'block' }, [single ? 'one signal, unfused' : compact ? 'RRF in search API' : 'RRF in the search API']),
-                h('span', { class: 'block' }, [compact ? '1 request' : '1 Turbopuffer request'])
+                h('span', { class: 'block' }, [compact ? 'in same request' : 'in the same request']),
+                h('span', { class: 'block' }, fusionOf(resp) === 'none'
+                    ? ['one signal, unfused']
+                    : ['+ ', msFine(resp.timing.fusion_ms), ' ', term('fusion', compact ? 'RRF' : 'RRF fusion')])
             ]);
         }
 
