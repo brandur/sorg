@@ -39,6 +39,11 @@
     if (!modalRoot) return;
     var API_URL = (modalRoot.getAttribute('data-api-url') || '/api').replace(/\/$/, '');
 
+    // In production, the API is on the same origin, behind CloudFront and
+    // running on Lambda. In development, it's a local server.
+    var API_PROD = API_URL.charAt(0) === '/';
+    var API_HOST = API_PROD ? 'Lambda' : 'local server';
+
     //////////////////////////////////////////////////////////////////////////
     // Helpers
     //////////////////////////////////////////////////////////////////////////
@@ -353,7 +358,7 @@
             ]);
         } else {
             roundTripDetail = h('span', {}, [
-                h('span', { class: 'block' }, [ms(resp.timing.total_ms) + ' in Lambda']),
+                h('span', { class: 'block' }, [ms(resp.timing.total_ms) + ' in ' + API_HOST]),
                 roundTrips.length ? h('span', { class: 'block' }, [ms(Math.max.apply(null, roundTrips)) + (compact ? ' Turbopuffer' : ' to Turbopuffer')]) : null
             ]);
         }
@@ -438,21 +443,17 @@
 
         var waited = firstByte - reqStart;
         var api = resp.timing.total_ms;
-        // In production, the API is on the same origin, behind CloudFront and
-        // running on Lambda. In development, it's a local server.
-        var prod = API_URL.charAt(0) === '/';
-        var apiHost = prod ? 'Lambda' : 'local server';
         if (resp.cachedBy) {
             var cache = { browser: 'browser cache', cloudfront: 'CloudFront cache' }[resp.cachedBy] || 'cache';
-            row(cache, 1, 'network', reqStart, waited, { note: apiHost + ' skipped' });
+            row(cache, 1, 'network', reqStart, waited, { note: API_HOST + ' skipped' });
         } else if (!(api <= waited)) {
             row('request', 1, 'network', reqStart, waited);
         } else {
             var leg = (waited - api) / 2;
-            row(prod ? 'you → CloudFront → Lambda' : 'you → local server', 1, 'network', reqStart, leg, { est: true });
+            row(API_PROD ? 'you → CloudFront → Lambda' : 'you → local server', 1, 'network', reqStart, leg, { est: true });
             var lambda = reqStart + leg;
             var instance = resp.timing.instance_request;
-            row(apiHost, 1, 'code', lambda, api, {
+            row(API_HOST, 1, 'code', lambda, api, {
                 note: instance === 1 ? 'fresh instance' : instance ? 'warm instance' : null
             });
 
@@ -483,7 +484,7 @@
                 // that order inside it.
                 var server = Math.min(r.server_total_ms || 0, c.send_ms + c.wait_ms);
                 var half = (c.send_ms + c.wait_ms - server) / 2;
-                row(apiHost + ' → Turbopuffer', 3, 'network', at, half, { est: true });
+                row(API_HOST + ' → Turbopuffer', 3, 'network', at, half, { est: true });
                 at += half;
                 row('Turbopuffer', 3, 'tpuf', at, server, { note: r.cache_temperature ? r.cache_temperature + ' cache' : null });
                 var embed = Math.min(r.embedding_ms || 0, server);
@@ -492,7 +493,7 @@
                 if (embed || rerank) row('query', 4, 'tpuf', at + embed, server - embed - rerank);
                 if (rerank) row('reranking', 4, 'tpuf', at + server - rerank, rerank);
                 at += server;
-                row('Turbopuffer → ' + apiHost, 3, 'network', at, half, { est: true });
+                row('Turbopuffer → ' + API_HOST, 3, 'network', at, half, { est: true });
                 at += half;
                 if (c.read_ms >= 0.1) row('download', 3, 'network', at, c.read_ms);
                 at += c.read_ms;
@@ -503,7 +504,7 @@
                 row(fusionOf(resp) === 'rrf' ? 'RRF fusion' : 'merge results', 2, 'code',
                     lambda + (resp.timing.fusion_start_ms || 0), resp.timing.fusion_ms);
             }
-            row(prod ? 'Lambda → CloudFront → you' : 'local server → you', 1, 'network', lambda + api, leg, { est: true });
+            row(API_PROD ? 'Lambda → CloudFront → you' : 'local server → you', 1, 'network', lambda + api, leg, { est: true });
         }
 
         if (respEnd > firstByte) row('download', 1, 'network', firstByte, respEnd - firstByte);
