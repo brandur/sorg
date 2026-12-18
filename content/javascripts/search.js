@@ -331,7 +331,7 @@
                 : term('signals', 'Signals');
             secondValue = ms(Math.max(0, execMS - (s.embedding_ms || 0)));
             secondDetail = h('span', {}, [
-                h('span', { class: 'block' }, [compact ? 'in same request' : 'in the same request']),
+                h('span', { class: 'block' }, ['in one API request']),
                 h('span', { class: 'block' }, fusionOf(resp) === 'none'
                     ? ['one signal, unfused']
                     : ['+ ', msFine(resp.timing.fusion_ms), ' ', term('fusion', compact ? 'RRF' : 'RRF fusion')])
@@ -352,7 +352,7 @@
             ]);
         } else {
             roundTripDetail = h('span', {}, [
-                h('span', { class: 'block' }, [ms(resp.timing.total_ms) + ' in search API']),
+                h('span', { class: 'block' }, [ms(resp.timing.total_ms) + ' in Lambda']),
                 roundTrips.length ? h('span', { class: 'block' }, [ms(Math.max.apply(null, roundTrips)) + (compact ? ' Turbopuffer' : ' to Turbopuffer')]) : null
             ]);
         }
