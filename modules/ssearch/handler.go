@@ -18,15 +18,18 @@ type Handler struct {
 	Searcher *Searcher
 	Logger   *slog.Logger
 
-	// AllowOrigin, if set, is returned as Access-Control-Allow-Origin. It's
-	// only needed in development where the site and API are served from
-	// different ports. In production they share an origin via CloudFront.
+	// AllowOrigin, if set, is returned as Access-Control-Allow-Origin and
+	// Timing-Allow-Origin (which lets the page see whether a response came
+	// from the browser's cache). It's only needed in development where the
+	// site and API are served from different ports. In production they share
+	// an origin via CloudFront.
 	AllowOrigin string
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if h.AllowOrigin != "" {
 		w.Header().Set("Access-Control-Allow-Origin", h.AllowOrigin)
+		w.Header().Set("Timing-Allow-Origin", h.AllowOrigin)
 	}
 
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {

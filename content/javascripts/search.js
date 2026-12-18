@@ -110,7 +110,7 @@
         facets: ['Facets', 'Counts of keyword matches by type and year, which power the filter pills. They come back in the same Turbopuffer request as the signals.'],
         fusion: ['Fusion', 'Combining the signals’ rankings into one with RRF. It runs in the search API after Turbopuffer returns, which lets one Turbopuffer request return the signals and facets together.'],
         cache: ['Hot / warm / cold', 'How much data came from Turbopuffer’s SSD and memory cache versus object storage (slower). Warm is a mix.'],
-        roundtrip: ['Round trip', 'Time measured by your browser, including the hop to the search API on Lambda, and the search API’s own round trip to Turbopuffer.'],
+        roundtrip: ['Round trip', 'Time measured by your browser, including the hop to the search API on Lambda, and the search API’s own round trip to Turbopuffer. Repeat searches within 5 minutes are cached by your browser or CloudFront, and skip the search API entirely.'],
         index: ['Index', 'Chunks in the Turbopuffer namespace: content split into sections of up to ~2,000 characters, each with a 1,024-dimension Nemotron embedding.']
     };
 
@@ -341,10 +341,21 @@
         // The search API's longest round trip to Turbopuffer, network
         // included, when it reports one.
         var roundTrips = reqs.map(function (r) { return r.round_trip_ms; }).filter(function (n) { return typeof n === 'number'; });
-        var roundTripDetail = h('span', {}, [
-            h('span', { class: 'block' }, [ms(resp.timing.total_ms) + ' in search API']),
-            roundTrips.length ? h('span', { class: 'block' }, [ms(Math.max.apply(null, roundTrips)) + (compact ? ' Turbopuffer' : ' to Turbopuffer')]) : null
-        ]);
+        var roundTripDetail;
+        if (resp.cachedBy) {
+            // Served from a cache, so the search API wasn't involved, and all
+            // its timings are from when the search first ran.
+            var cacheName = resp.cachedBy === 'browser' ? 'browser' : resp.cachedBy === 'cloudfront' ? 'CloudFront' : null;
+            roundTripDetail = h('span', {}, [
+                h('span', { class: 'block' }, [cacheName ? 'from ' + cacheName + ' cache' : 'from cache']),
+                h('span', { class: 'block' }, [(compact ? 'initially took ' : 'search initially took ') + ms(resp.timing.total_ms)])
+            ]);
+        } else {
+            roundTripDetail = h('span', {}, [
+                h('span', { class: 'block' }, [ms(resp.timing.total_ms) + ' in search API']),
+                roundTrips.length ? h('span', { class: 'block' }, [ms(Math.max.apply(null, roundTrips)) + (compact ? ' Turbopuffer' : ' to Turbopuffer')]) : null
+            ]);
+        }
 
         return h('div', {
             class: compact
@@ -399,6 +410,22 @@
     //////////////////////////////////////////////////////////////////////////
 
     var warmed = false;
+
+    // cachedBy says which cache served an API response: 'browser' (its HTTP
+    // cache, so no network at all), 'cloudfront', or null if it came from the
+    // search API. API responses are cacheable for 5 minutes.
+    function cachedBy(resp, started) {
+        // A response from the browser's cache transfers no bytes. Resource
+        // timing only reports sizes for same-origin requests (or ones that
+        // allow it with Timing-Allow-Origin), so others never look cached.
+        // Only an entry from this request counts: browsers stop recording
+        // entries once their buffer is full.
+        var entries = window.performance && performance.getEntriesByName ? performance.getEntriesByName(resp.url) : [];
+        var entry = entries[entries.length - 1];
+        if (entry && entry.startTime >= started - 1 && entry.transferSize === 0 && entry.decodedBodySize > 0) return 'browser';
+        if (/^(Hit|RefreshHit) from cloudfront/i.test(resp.headers.get('x-cache') || '')) return 'cloudfront';
+        return null;
+    }
 
     // Asks Turbopuffer to start loading the index into cache as soon as
     // someone shows intent to search, so that their first query is fast.
@@ -456,6 +483,7 @@
             .then(function (resp) {
                 return resp.json().catch(function () { return {}; }).then(function (body) {
                     if (!resp.ok) throw new Error(body.error || ('HTTP ' + resp.status));
+                    body.cachedBy = cachedBy(resp, started);
                     return body;
                 });
             })
@@ -463,6 +491,9 @@
                 if (seq !== self.seq) return;
                 self.inflight = null;
                 body.clientMS = performance.now() - started;
+                // A round trip faster than the search API's own time can only
+                // have come from a cache, even one that couldn't be identified.
+                if (!body.cachedBy && body.timing && body.clientMS < body.timing.total_ms) body.cachedBy = 'unknown';
                 self.onResult(body, params);
             })
             .catch(function (err) {

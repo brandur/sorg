@@ -395,6 +395,7 @@ func TestSearchAndHandler(t *testing.T) {
 		require.Equal(t, http.StatusOK, rec.Code)
 		require.Equal(t, "public, max-age=300", rec.Header().Get("Cache-Control"))
 		require.Equal(t, "*", rec.Header().Get("Access-Control-Allow-Origin"))
+		require.Equal(t, "*", rec.Header().Get("Timing-Allow-Origin"))
 
 		var resp SearchResponse
 		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &resp))
