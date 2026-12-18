@@ -98,7 +98,7 @@
     // the glossary on /search (pages/search.tmpl.html), which isn't available
     // in the popup on other pages. Keep the two in sync.
     var TERMS = {
-        hybrid: ['Hybrid search', 'Several searches run at once, each finding results a different way, and their rankings are combined into one.'],
+        hybrid: ['Hybrid search', 'A combination of keyword search, which matches the exact words you typed, and semantic search, which matches by meaning, plus typo-tolerant fuzzy matching on titles. All run at once, and their rankings are combined into one list with RRF.'],
         keyword: ['Keyword', 'Matches the words you typed. “#1” is this result’s rank in keyword search, and the number in parentheses is its BM25 score (higher is better).'],
         bm25: ['bm25 · keyword rank', 'This result’s rank in keyword search, which matches the words you typed and scores them with BM25, the standard full-text ranking function.'],
         semantic: ['Semantic', 'Matches by meaning, comparing embedding vectors. “#1” is this result’s rank in semantic search, and the number is cosine distance (lower is closer; under ~0.65 is a strong match, over ~0.8 weak).'],
