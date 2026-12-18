@@ -101,15 +101,16 @@
         fuzzy: ['Fuzzy', 'Typo-tolerant title matching, for short queries. “#1” is this result’s rank in it.'],
         recency: ['Recency', 'A boost for newer content: 1.0 today, 0.5 at three years old, toward 0 after. Added to the keyword score.'],
         sections: ['Sections', 'How many of this result’s chunks matched. Content is indexed in sections of up to ~2,000 characters, merged back into one result.'],
-        rrf: ['RRF', 'Reciprocal rank fusion: each signal gives a result weight ÷ (k + rank), and the score is the sum. The default way to combine signals.'],
+        rrf: ['RRF', 'Reciprocal rank fusion: each signal gives a result weight ÷ (k + rank), and the score is the sum. Computed in the search API from the signals’ ranks.'],
         similarity: ['Similarity', 'Only semantic search ran (the query was all common words), so the score is 1 − cosine distance instead of RRF.'],
         rerank: ['Rerank', 'This result’s relevance score from zerank-2, a model that reads the query and each result together. Higher is better.'],
         zerank: ['zerank-2', 'ZeroEntropy’s reranking model. It reads the query and each result together, catching nuance embeddings miss, but is too slow to run over the whole index, so it only reranks the top candidates.'],
-        search: ['Search', 'Turbopuffer’s time for the main search request, including embedding the query and, when reranking, running the model.'],
-        signals: ['Signals', 'The keyword, semantic, and fuzzy searches, rerun unfused as a separate parallel request to get each result’s rank in each.'],
-        facets: ['Facets', 'Counts of keyword matches by type and year, from a third parallel request. They power the filter pills.'],
+        search: ['Search', 'Turbopuffer’s time for the request that produced the results, including embedding the query. While typing, it’s the only request; after ↵, it includes running the reranking model.'],
+        signals: ['Signals', 'The keyword, semantic, and fuzzy searches, run unfused so each result’s rank in each is known. While typing, they’re fused in the search API; after ↵, they run alongside the reranked search.'],
+        facets: ['Facets', 'Counts of keyword matches by type and year, which power the filter pills. They come back in the same Turbopuffer request as the signals.'],
+        fusion: ['Fusion', 'Combining the signals’ rankings into one with RRF. It runs in the search API rather than Turbopuffer, so one Turbopuffer request returns the signals and facets together.'],
         cache: ['Hot / warm / cold', 'How much data came from Turbopuffer’s SSD and memory cache versus object storage (slower). Warm is a mix.'],
-        roundtrip: ['Round trip', 'Time measured by your browser, including the hop to the search API on Lambda.'],
+        roundtrip: ['Round trip', 'Time measured by your browser, including the hop to the search API on Lambda, and the search API’s own round trip to Turbopuffer.'],
         index: ['Index', 'Chunks in the Turbopuffer namespace: content split into sections of up to ~2,000 characters, each with a 1,024-dimension Nemotron embedding.']
     };
 
@@ -240,10 +241,39 @@
     // request, round trip, and index size. Styled after the site's editorial
     // look rather than a dashboard: small-caps labels and serif figures. The
     // compact variant is for the Cmd+K popup.
+    // timingRequests lists the Turbopuffer requests a search made, the first
+    // being the one that produced results. Responses from before the API
+    // itemized requests (which CloudFront may still have cached) instead
+    // have a timing for each of search, signals, and facets, each from its
+    // own request.
+    function timingRequests(resp) {
+        var t = resp.timing;
+        if (t.requests) return t.requests;
+        var reqs = [
+            Object.assign({ name: 'search', returns: ['results'] }, t.search),
+            Object.assign({ name: 'signals', returns: ['ranks'] }, t.signals)
+        ];
+        if (t.facets) reqs.push(Object.assign({ name: 'facets', returns: ['facets'] }, t.facets));
+        return reqs;
+    }
+
+    // fusionOf says how results were ranked: 'rrf', 'rerank', or 'none' (a
+    // single signal), working out older responses from the request sent.
+    function fusionOf(resp) {
+        if (resp.fusion) return resp.fusion;
+        if (resp.mode === 'rerank') return 'rerank';
+        return resp.request && resp.request.rerank_by ? 'rrf' : 'none';
+    }
+
+    // msFine formats a duration that might be well under a millisecond.
+    function msFine(n) {
+        return typeof n === 'number' && n < 1 ? n.toFixed(2) + ' ms' : ms(n);
+    }
+
     function statsGrid(resp, compact) {
-        var s = resp.timing.search;
-        var sig = resp.timing.signals;
-        var fac = resp.timing.facets;
+        var reqs = timingRequests(resp);
+        var s = reqs[0];
+        var others = reqs.slice(1);
 
         function stat(label, value, detail) {
             return h('div', { class: 'flex flex-col justify-center text-center ' + (compact ? 'px-3 py-2.5 sm:px-5 sm:py-4' : 'px-4 py-3.5 md:px-9 md:py-9') }, [
@@ -266,20 +296,45 @@
             timings.length ? h('span', { class: 'block' }, [timings.join(', ')]) : null
         ]);
 
-        // Signals and facets are separate requests, so show both. Facets are
-        // skipped for queries without keywords.
-        var parallelValue = fac
-            ? h('span', {}, [ms(sig.server_total_ms).replace(' ms', ''), h('span', { class: 'px-1 text-slate-300 dark:text-slate-600' }, ['/']), ms(fac.server_total_ms)])
-            : ms(sig.server_total_ms);
-        var parallelLabel = fac
-            ? h('span', {}, [term('signals', 'Signals'), ' / ', term('facets', 'facets')])
-            : term('signals', 'Signals');
+        // The second box shows any requests made alongside the one that
+        // produced results (signals and facets when reranking). While typing,
+        // there's just one request, and results are fused in the search API,
+        // so it shows that instead.
+        var secondLabel, secondValue, secondDetail;
+        if (others.length) {
+            var returns = [].concat.apply([], others.map(function (r) { return r.returns || []; }));
+            var hasFacets = returns.indexOf('facets') !== -1;
+            secondLabel = hasFacets
+                ? h('span', {}, [term('signals', 'Signals'), ' / ', term('facets', 'facets')])
+                : term('signals', 'Signals');
+            secondValue = h('span', {}, others.map(function (r, i) {
+                var value = ms(r.server_total_ms);
+                return i < others.length - 1
+                    ? h('span', {}, [value.replace(' ms', ''), h('span', { class: 'px-1 text-slate-300 dark:text-slate-600' }, ['/'])])
+                    : value;
+            }));
+            // What the requests returned, in the same order as the values,
+            // then how they relate to the main search.
+            secondDetail = h('span', {}, [
+                h('span', { class: 'block' }, [others.length > 1 ? 'ranks / counts' : hasFacets ? 'ranks + counts' : 'ranks']),
+                h('span', { class: 'block' }, [compact ? 'in parallel' : 'parallel to search'])
+            ]);
+        } else {
+            var single = fusionOf(resp) === 'none';
+            secondLabel = term('fusion', 'Fusion');
+            secondValue = msFine(resp.timing.fusion_ms);
+            secondDetail = h('span', {}, [
+                h('span', { class: 'block' }, [single ? 'one signal, unfused' : compact ? 'RRF in search API' : 'RRF in the search API']),
+                h('span', { class: 'block' }, [compact ? '1 request' : '1 Turbopuffer request'])
+            ]);
+        }
 
-        // Say what each request returns, in the same order as the values, then
-        // how it relates to the main search.
-        var parallelDetail = h('span', {}, [
-            h('span', { class: 'block' }, [fac ? 'ranks / counts' : 'ranks']),
-            h('span', { class: 'block' }, [compact ? 'in parallel' : 'parallel to search'])
+        // The search API's longest round trip to Turbopuffer, network
+        // included, when it reports one.
+        var roundTrips = reqs.map(function (r) { return r.round_trip_ms; }).filter(function (n) { return typeof n === 'number'; });
+        var roundTripDetail = h('span', {}, [
+            h('span', { class: 'block' }, [ms(resp.timing.total_ms) + ' in search API']),
+            roundTrips.length ? h('span', { class: 'block' }, [ms(Math.max.apply(null, roundTrips)) + (compact ? ' Turbopuffer' : ' to Turbopuffer')]) : null
         ]);
 
         return h('div', {
@@ -290,8 +345,8 @@
                 : 'grid grid-cols-2 py-2.5 md:grid-cols-4 md:divide-x md:divide-slate-300 md:py-0 dark:md:divide-slate-700'
         }, [
             stat(term('search', 'Search'), ms(s.server_total_ms), searchDetail),
-            stat(parallelLabel, parallelValue, parallelDetail),
-            stat(term('roundtrip', 'Round trip'), ms(resp.clientMS), ms(resp.timing.total_ms) + ' in search API'),
+            stat(secondLabel, secondValue, secondDetail),
+            stat(term('roundtrip', 'Round trip'), ms(resp.clientMS), roundTripDetail),
             stat(term('index', 'Index'), (s.approx_namespace_size || 0).toLocaleString(), compact ? 'chunks' : 'chunks, 1,024-dim Nemotron vectors')
         ]);
     }
@@ -870,9 +925,9 @@
             });
             if (typeof x.recency === 'number') items.push(['recency', x.recency.toFixed(2)]);
             if (x.fused_chunks > 1) items.push(['sections', String(x.fused_chunks)]);
-            // A search with a single subquery isn't fused (see BuildSearchQuery), and
+            // A search with a single subquery isn't fused (see fuseRRF), and
             // its score is a cosine similarity.
-            var unfused = resp.mode !== 'rerank' && !resp.request.rerank_by;
+            var unfused = fusionOf(resp) === 'none';
             items.push(resp.mode === 'rerank'
                 ? ['rerank', result.score.toPrecision(4)]
                 : unfused ? ['similarity', result.score.toFixed(3)] : ['rrf', result.score.toFixed(4)]);

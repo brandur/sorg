@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -41,8 +42,14 @@ const (
 	rrfWeightSemantic = 1.2
 	rrfWeightFuzzy    = 0.5
 
+	// rrfK is RRF's rank constant: a result at rank r (1-based) in a signal
+	// contributes weight / (rrfK + r). 60 is the conventional value, and is
+	// what Turbopuffer uses, so scores match those it produced when fusion
+	// ran inside Turbopuffer.
+	rrfK = 60
+
 	// candidatesPerSubquery is the number of documents each subquery
-	// contributes to RRF fusion, and to the signals request.
+	// contributes to RRF fusion, and to x-ray ranks.
 	candidatesPerSubquery = 20
 
 	// rerankCandidatesPerSubquery is the number of documents each subquery
@@ -71,8 +78,8 @@ const (
 type Mode string
 
 const (
-	// ModeFast fuses subquery results with reciprocal rank fusion (RRF) inside
-	// Turbopuffer. It's cheap and fast enough to run on every keystroke.
+	// ModeFast fuses subquery results with reciprocal rank fusion (RRF) in the
+	// search API. It's cheap and fast enough to run on every keystroke.
 	ModeFast Mode = "fast"
 
 	// ModeRerank sends the union of subquery candidates through a
@@ -141,10 +148,22 @@ type SearchResponse struct {
 	Facets  Facets    `json:"facets"`
 	Timing  Timing    `json:"timing"`
 
+	// Fusion is how Results were ranked: "rrf" (fused in the search API),
+	// "rerank" (by a model in Turbopuffer), or "none" (a single semantic
+	// subquery, so its raw ranking).
+	Fusion string `json:"fusion"`
+
 	// Request is the exact query body that was sent to Turbopuffer to produce
 	// Results, shown in x-ray mode.
 	Request any `json:"request"`
 }
+
+// Fusion values for SearchResponse.Fusion.
+const (
+	FusionNone   = "none"
+	FusionRerank = "rerank"
+	FusionRRF    = "rrf"
+)
 
 // Result is a single search result.
 type Result struct {
@@ -205,22 +224,54 @@ type Facet struct {
 
 // Timing is latency information for x-ray mode.
 type Timing struct {
-	// Search is Turbopuffer's performance information for the main (fused)
-	// search request.
-	Search Performance `json:"search"`
+	// Requests has an entry for every request sent to Turbopuffer, all of
+	// which run in parallel. The first is always the one that produced
+	// Results.
+	Requests []*RequestTiming `json:"requests"`
 
-	// Signals is performance for the request that fetches per-subquery
-	// ranks.
-	Signals Performance `json:"signals"`
-
-	// Facets is performance for the request that counts results by type and
-	// year. It's nil when facets weren't queried (see BuildFacetsQuery).
-	Facets *Performance `json:"facets,omitempty"`
+	// FusionMS is the time the search API spent combining Turbopuffer's
+	// results: RRF and merging chunks into one result per document.
+	FusionMS float64 `json:"fusion_ms"`
 
 	// TotalMS is the time spent in the search API, including network round
 	// trips to Turbopuffer.
 	TotalMS float64 `json:"total_ms"`
+
+	// Search, Signals, and Facets are the Turbopuffer performance of the
+	// requests that returned results, signal ranks, and facets. More than
+	// one can be the same request. They predate Requests, and are kept so
+	// that pages with older JavaScript still cached in browsers keep
+	// working. Facets is nil when facets weren't queried.
+	Search  Performance  `json:"search"`
+	Signals Performance  `json:"signals"`
+	Facets  *Performance `json:"facets,omitempty"`
 }
+
+// RequestTiming is the timing of a single request to Turbopuffer.
+type RequestTiming struct {
+	// Name identifies the request: "search" for the one that produced
+	// results, or "signals" for the one that fetched signal ranks and facets
+	// alongside a reranked search.
+	Name string `json:"name"`
+
+	// Returns lists what the request returned: any of "results", "ranks",
+	// and "facets".
+	Returns []string `json:"returns"`
+
+	// Performance is Turbopuffer's own report of the request's cost.
+	Performance
+
+	// RoundTripMS is the request's duration as measured by the search API,
+	// including the network round trip to Turbopuffer.
+	RoundTripMS float64 `json:"round_trip_ms"`
+}
+
+// Values for RequestTiming.Returns.
+const (
+	ReturnsFacets  = "facets"
+	ReturnsRanks   = "ranks"
+	ReturnsResults = "results"
+)
 
 // Searcher runs searches against a Turbopuffer namespace.
 type Searcher struct {
@@ -228,21 +279,18 @@ type Searcher struct {
 	Namespace string
 }
 
-// Search runs a search. It sends up to three requests to Turbopuffer in
-// parallel:
+// Search runs a search.
 //
-//  1. The search itself: a multi-query with keyword (BM25), semantic (ANN on
-//     embeddings computed by Turbopuffer), and fuzzy title subqueries, whose
-//     results are fused server-side by RRF or by a reranking model.
+// In fast mode, it's a single multi-query to Turbopuffer, with a subquery
+// for each signal: keyword (BM25), semantic (ANN on embeddings computed by
+// Turbopuffer), and fuzzy title matching. Their results come back unfused,
+// which shows how each result was found, and are combined by RRF here (see
+// fuseRRF). Aggregations counting keyword matches by type and year ride
+// along in the same request.
 //
-//  2. A "signals" request running the same subqueries unfused. Fused results
-//     don't say which subquery each result came from, so this is what shows
-//     how each result was found.
-//
-//  3. A "facets" request with aggregations counting results by type and
-//     year. Turbopuffer doesn't allow aggregations in a reranked multi-query.
-//     Facets could share a request with signals, but a separate request lets
-//     the UI show what each costs.
+// In rerank mode, that request (trimmed to just ranks and facets) runs in
+// parallel with a second one that reranks the subqueries' candidates with a
+// model inside Turbopuffer.
 func (s *Searcher) Search(ctx context.Context, params *SearchParams) (*SearchResponse, error) {
 	start := time.Now()
 
@@ -250,37 +298,71 @@ func (s *Searcher) Search(ctx context.Context, params *SearchParams) (*SearchRes
 		return nil, err
 	}
 
-	searchBody := BuildSearchQuery(params)
-	signalsBody := BuildSignalsQuery(params)
-	facetsBody := BuildFacetsQuery(params)
+	facets := FacetQueries(params) != nil
+	signalsReq := &tpufRequest{body: BuildSignalsQuery(params, params.Mode == ModeFast)}
+	var rerankReq *tpufRequest
+	requests := []*tpufRequest{signalsReq}
 
-	var searchResp, signalsResp, facetsResp *QueryResponse
+	if params.Mode == ModeRerank {
+		rerankReq = &tpufRequest{
+			timing: &RequestTiming{Name: "search", Returns: []string{ReturnsResults}},
+			body:   BuildRerankQuery(params),
+		}
+		signalsReq.timing = &RequestTiming{Name: "signals", Returns: []string{ReturnsRanks}}
+		requests = []*tpufRequest{rerankReq, signalsReq}
+	} else {
+		signalsReq.timing = &RequestTiming{Name: "search", Returns: []string{ReturnsResults, ReturnsRanks}}
+	}
+	if facets {
+		signalsReq.timing.Returns = append(signalsReq.timing.Returns, ReturnsFacets)
+	}
+
 	group, groupCtx := errgroup.WithContext(ctx)
-	group.Go(func() error {
-		var err error
-		searchResp, err = s.Client.Query(groupCtx, s.Namespace, searchBody)
-		return err
-	})
-	group.Go(func() error {
-		var err error
-		signalsResp, err = s.Client.Query(groupCtx, s.Namespace, signalsBody)
-		return err
-	})
-	if facetsBody != nil {
+	for _, req := range requests {
 		group.Go(func() error {
-			var err error
-			facetsResp, err = s.Client.Query(groupCtx, s.Namespace, facetsBody)
-			return err
+			reqStart := time.Now()
+			resp, err := s.Client.Query(groupCtx, s.Namespace, req.body)
+			if err != nil {
+				return err
+			}
+			req.resp = resp
+			req.timing.Performance = resp.Performance
+			req.timing.RoundTripMS = msSince(reqStart)
+			return nil
 		})
 	}
 	if err := group.Wait(); err != nil {
 		return nil, xerrors.Errorf("error querying turbopuffer: %w", err)
 	}
 
-	resp := assembleResponse(params, searchResp, signalsResp, facetsResp)
-	resp.Request = searchBody
-	resp.Timing.TotalMS = float64(time.Since(start).Microseconds()) / 1000
+	var rerankResp *QueryResponse
+	if rerankReq != nil {
+		rerankResp = rerankReq.resp
+	}
+	resp := assembleResponse(params, rerankResp, signalsReq.resp)
+	resp.Request = requests[0].body
+	resp.Timing.Requests = make([]*RequestTiming, len(requests))
+	for i, req := range requests {
+		resp.Timing.Requests[i] = req.timing
+	}
+	resp.Timing.Search = requests[0].timing.Performance
+	resp.Timing.Signals = signalsReq.timing.Performance
+	if facets {
+		resp.Timing.Facets = &signalsReq.timing.Performance
+	}
+	resp.Timing.TotalMS = msSince(start)
 	return resp, nil
+}
+
+// tpufRequest is a request to Turbopuffer made as part of a search.
+type tpufRequest struct {
+	body   map[string]any
+	resp   *QueryResponse
+	timing *RequestTiming
+}
+
+func msSince(t time.Time) float64 {
+	return float64(time.Since(t).Microseconds()) / 1000
 }
 
 //
@@ -420,12 +502,34 @@ func highlightExpr(query string) []any {
 	}}
 }
 
-// subquery builds the subquery for a signal. When forSignals is true, it's
-// trimmed down to only what's needed to compute ranks for x-ray.
-func subquery(params *SearchParams, signal string, forSignals bool) map[string]any {
+// subqueryKind is what a subquery is used for, which determines what it
+// returns.
+type subqueryKind int
+
+const (
+	// subqueryRanks returns only what's needed for a document's rank in a
+	// signal, for x-ray.
+	subqueryRanks subqueryKind = iota
+
+	// subqueryResults returns everything needed to display results, and
+	// ranks for x-ray. Used in fast mode.
+	subqueryResults
+
+	// subqueryRerank returns everything needed to display results and for
+	// the reranking model to read. Used in rerank mode.
+	subqueryRerank
+)
+
+// subquery builds the subquery for a signal.
+func subquery(params *SearchParams, signal string, kind subqueryKind) map[string]any {
+	limit := candidatesPerSubquery
+	if kind == subqueryRerank {
+		limit = rerankCandidatesPerSubquery
+	}
+
 	sq := map[string]any{
 		"limit": map[string]any{
-			"total": candidateLimit(params, forSignals),
+			"total": limit,
 			// Return at most one chunk per document so that a long article
 			// doesn't crowd out everything else.
 			"per": map[string]any{"attributes": []string{"doc_id"}, "limit": 1},
@@ -448,106 +552,106 @@ func subquery(params *SearchParams, signal string, forSignals bool) map[string]a
 		sq["filters"] = filters
 	}
 
-	if forSignals {
-		sq["include_attributes"] = []string{"doc_id"}
-		if signal == SignalKeyword {
-			sq["compute_attributes"] = map[string]any{"recency": recencyExpr(params.Now)}
-		}
-		return sq
+	// Keyword results carry the recency boost that was added to their score,
+	// for x-ray. The reranked request doesn't need it (its x-ray comes from
+	// the signals request), and leaves it out because fused subqueries must
+	// all compute the same attributes.
+	computed := map[string]any{}
+	if signal == SignalKeyword && kind != subqueryRerank {
+		computed["recency"] = recencyExpr(params.Now)
 	}
 
-	attrs := slices.Clone(includeAttributes)
-	if params.Mode == ModeRerank {
-		// The reranker reads the attribute it scores from each subquery's
-		// results, so it has to be included.
-		attrs = append(attrs, "context_text")
+	if kind == subqueryRanks {
+		sq["include_attributes"] = []string{"doc_id"}
+	} else {
+		attrs := slices.Clone(includeAttributes)
+		if kind == subqueryRerank {
+			// The reranker reads the attribute it scores from each
+			// subquery's results, so it has to be included.
+			attrs = append(attrs, "context_text")
+		}
+		sq["include_attributes"] = attrs
+		computed["highlight"] = highlightExpr(params.Query)
 	}
-	sq["include_attributes"] = attrs
-	sq["compute_attributes"] = map[string]any{
-		"highlight": highlightExpr(params.Query),
+	if len(computed) > 0 {
+		sq["compute_attributes"] = computed
 	}
 	return sq
 }
 
-// candidateLimit is the number of documents a subquery contributes. The
-// signals request always uses the full count so ranks are comparable across
-// modes.
-func candidateLimit(params *SearchParams, forSignals bool) int {
-	if params.Mode == ModeRerank && !forSignals {
-		return rerankCandidatesPerSubquery
-	}
-	return candidatesPerSubquery
-}
-
-// BuildSearchQuery builds the main search request: subqueries fused by RRF or
-// a reranking model.
-func BuildSearchQuery(params *SearchParams) map[string]any {
-	sigs := signals(params)
-
-	queries := make([]any, len(sigs))
-	weights := make([]float64, len(sigs))
-	for i, sig := range sigs {
-		queries[i] = subquery(params, sig, false)
-		weights[i] = map[string]float64{
-			SignalKeyword:  rrfWeightKeyword,
-			SignalSemantic: rrfWeightSemantic,
-			SignalFuzzy:    rrfWeightFuzzy,
-		}[sig]
+// BuildSignalsQuery builds the request that runs each signal's subquery
+// unfused, giving each document's rank in each signal, followed by facet
+// aggregations (see FacetQueries). In fast mode, it's the only request, so
+// withResults has its subqueries return everything needed to display
+// results, which are fused by fuseRRF.
+func BuildSignalsQuery(params *SearchParams, withResults bool) map[string]any {
+	kind := subqueryRanks
+	if withResults {
+		kind = subqueryResults
 	}
 
-	// Ask for every fused candidate rather than just the top results. Each
-	// subquery returns at most one chunk per document, but different
-	// subqueries can pick different chunks of the same document (keyword
-	// search matching an article's intro and semantic search matching a
-	// later section). Fusion happens per row ID, so those come back as
-	// separate rows, and are merged back into one result per document by
-	// mergeByDocument.
-	body := map[string]any{
-		"queries": queries,
-		"limit":   candidateLimit(params, false) * len(queries),
+	var queries []any
+	for _, sig := range signals(params) {
+		queries = append(queries, subquery(params, sig, kind))
 	}
-	switch {
-	case isUnfused(params):
-		// RRF needs at least two subqueries to fuse. With only one (a query
-		// of all stopwords), send it unfused.
-		delete(body, "limit")
-	case params.Mode == ModeRerank:
-		body["rerank_by"] = map[string]any{
-			"model":     RerankModel,
-			"attribute": "context_text",
-			"query":     params.Query,
-		}
-	default:
-		body["rerank_by"] = []any{"RRF", map[string]any{"weights": weights}}
-	}
-	return body
-}
-
-// BuildSignalsQuery builds the request running the search's subqueries
-// unfused, which gives each document's rank in each signal.
-func BuildSignalsQuery(params *SearchParams) map[string]any {
-	sigs := signals(params)
-
-	queries := make([]any, 0, len(sigs))
-	for _, sig := range sigs {
-		queries = append(queries, subquery(params, sig, true))
-	}
+	queries = append(queries, FacetQueries(params)...)
 	return map[string]any{"queries": queries}
 }
 
-// BuildFacetsQuery builds the request counting results by type and year, or
+// BuildRerankQuery builds the rerank mode search request, which sends the
+// union of the subqueries' candidates through a reranking model in
+// Turbopuffer.
+//
+// It asks for every candidate rather than just the top results. Each
+// subquery returns at most one chunk per document, but different subqueries
+// can pick different chunks of the same document (keyword search matching
+// an article's intro and semantic search matching a later section). Those
+// are reranked as separate rows, and are merged back into one result per
+// document by mergeByDocument.
+func BuildRerankQuery(params *SearchParams) map[string]any {
+	sigs := signals(params)
+
+	queries := make([]any, len(sigs))
+	for i, sig := range sigs {
+		queries[i] = subquery(params, sig, subqueryRerank)
+	}
+	return map[string]any{
+		"queries": queries,
+		"limit":   rerankCandidatesPerSubquery * len(queries),
+		"rerank_by": map[string]any{
+			"model":     RerankModel,
+			"attribute": "context_text",
+			"query":     params.Query,
+		},
+	}
+}
+
+// rrfWeight is the weight of a signal in RRF.
+func rrfWeight(signal string) float64 {
+	switch signal {
+	case SignalKeyword:
+		return rrfWeightKeyword
+	case SignalSemantic:
+		return rrfWeightSemantic
+	case SignalFuzzy:
+		return rrfWeightFuzzy
+	}
+	return 0
+}
+
+// FacetQueries builds aggregations counting results by type and year, or
 // returns nil if the query has no keyword signal to count.
 //
 // Facets count distinct documents (not chunks) with a keyword match.
 // Semantic search matches everything to some degree, so it can't contribute
 // meaningful counts. Type counts ignore the type filter so that every type
 // chip shows a count even while one is selected.
-func BuildFacetsQuery(params *SearchParams) map[string]any {
+func FacetQueries(params *SearchParams) []any {
 	if !slices.Contains(signals(params), SignalKeyword) {
 		return nil
 	}
 
-	return map[string]any{"queries": []any{
+	return []any{
 		map[string]any{
 			"aggregate_by": map[string]any{"count": []any{"CountDistinct", "doc_id"}},
 			"group_by":     []string{"type"},
@@ -558,12 +662,65 @@ func BuildFacetsQuery(params *SearchParams) map[string]any {
 			"group_by":     []string{"year"},
 			"filters":      andFilters(typeFilter(params.Types), lexicalFilter(params.Query)),
 		},
-	}}
+	}
 }
 
 //
 // Response assembly
 //
+
+// fuseRRF combines unfused subquery results (one per signal, in the order of
+// signals) with weighted reciprocal rank fusion, returning one row per chunk
+// with its fused score in `$dist`, best first. This is what Turbopuffer's
+// RRF produced when fusion ran there, so rows go through mergeByDocument the
+// same way.
+//
+// A chunk returned by more than one subquery gets the sum of their
+// contributions. Ties keep the order chunks were first seen in.
+//
+// With a single subquery (a query of all stopwords) there's nothing to fuse,
+// and its rows are returned as is, with cosine distances.
+func fuseRRF(params *SearchParams, results []QueryResult) []Row {
+	if isUnfused(params) {
+		if len(results) == 0 {
+			return nil
+		}
+		return results[0].Rows
+	}
+
+	type chunk struct {
+		row   Row
+		score float64
+	}
+	var chunks []*chunk
+	byID := make(map[string]*chunk)
+
+	for i, sig := range signals(params) {
+		if i >= len(results) {
+			break
+		}
+		weight := rrfWeight(sig)
+		for rank, row := range results[i].Rows {
+			c, ok := byID[row.ID()]
+			if !ok {
+				c = &chunk{row: row}
+				byID[row.ID()] = c
+				chunks = append(chunks, c)
+			}
+			c.score += weight / float64(rrfK+rank+1)
+		}
+	}
+
+	sort.SliceStable(chunks, func(i, j int) bool { return chunks[i].score > chunks[j].score })
+
+	rows := make([]Row, len(chunks))
+	for i, c := range chunks {
+		row := maps.Clone(c.row)
+		row["$dist"], _ = json.Marshal(c.score)
+		rows[i] = row
+	}
+	return rows
+}
 
 // mergeByDocument combines fused rows into one result per document.
 //
@@ -574,9 +731,9 @@ func BuildFacetsQuery(params *SearchParams) map[string]any {
 // contribution exactly once. With model reranking, each chunk was scored
 // independently against the query, so the best chunk's score is used.
 //
-// When the search wasn't fused (a single semantic subquery; see
-// BuildSearchQuery), rows carry cosine distances where lower is better, so
-// they're converted to similarities to keep higher scores better.
+// When the search wasn't fused (a single semantic subquery; see fuseRRF),
+// rows carry cosine distances where lower is better, so they're converted to
+// similarities to keep higher scores better.
 //
 // The chunk shown is the highest scoring one, unless a lower scoring chunk
 // has highlighted keyword matches and it doesn't.
@@ -620,8 +777,8 @@ func mergeByDocument(params *SearchParams, rows []Row) []*Result {
 	return results
 }
 
-// isUnfused returns true if the search request has a single subquery and
-// no rerank_by, so its results are that subquery's raw ranking.
+// isUnfused returns true if a fast search has a single subquery, so there's
+// nothing to fuse and its results are that subquery's raw ranking.
 func isUnfused(params *SearchParams) bool {
 	return len(signals(params)) == 1 && params.Mode == ModeFast
 }
@@ -882,22 +1039,39 @@ func utf16Len(s string) int {
 	return n
 }
 
-func assembleResponse(params *SearchParams, searchResp, signalsResp, facetsResp *QueryResponse) *SearchResponse {
+// assembleResponse builds a response from Turbopuffer's results.
+// signalsResp has a result for each signal (see signals) followed by facet
+// aggregations. In rerank mode, rerankResp has the reranked results.
+// Otherwise, results are fused from signalsResp.
+func assembleResponse(params *SearchParams, rerankResp, signalsResp *QueryResponse) *SearchResponse {
 	sigs := signals(params)
+	signalResults := signalsResp.Results[:min(len(sigs), len(signalsResp.Results))]
+	facetResults := signalsResp.Results[len(signalResults):]
 
 	resp := &SearchResponse{
 		Query:   params.Query,
 		Mode:    params.Mode,
 		Results: []*Result{},
 		Facets:  Facets{Types: []Facet{}, Years: []Facet{}},
-		Timing: Timing{
-			Search:  searchResp.Performance,
-			Signals: signalsResp.Performance,
-		},
 	}
-	if facetsResp != nil {
-		resp.Timing.Facets = &facetsResp.Performance
+
+	fusionStart := time.Now()
+	var rows []Row
+	switch {
+	case rerankResp != nil:
+		resp.Fusion = FusionRerank
+		if len(rerankResp.Results) > 0 {
+			rows = rerankResp.Results[0].Rows
+		}
+	case isUnfused(params):
+		resp.Fusion = FusionNone
+		rows = fuseRRF(params, signalResults)
+	default:
+		resp.Fusion = FusionRRF
+		rows = fuseRRF(params, signalResults)
 	}
+	resp.Results = mergeByDocument(params, rows)
+	resp.Timing.FusionMS = msSince(fusionStart)
 
 	// Ranks and scores of each document in each unfused subquery. These are
 	// keyed by document rather than chunk ID because a subquery may have
@@ -909,23 +1083,23 @@ func assembleResponse(params *SearchParams, searchResp, signalsResp, facetsResp 
 	hits := make(map[string]map[string]signalHit)
 	recency := make(map[string]float64)
 	for i, sig := range sigs {
-		if i >= len(signalsResp.Results) {
+		if i >= len(signalResults) {
 			break
 		}
-		for rank, row := range signalsResp.Results[i].Rows {
+		for rank, row := range signalResults[i].Rows {
 			docID := row.String("doc_id")
 			if hits[docID] == nil {
 				hits[docID] = make(map[string]signalHit)
 			}
-			hits[docID][sig] = signalHit{rank: rank + 1, score: row.Dist()}
+			// A document's first row is its best in the signal. Subqueries
+			// return one chunk per document, so there's only ever one.
+			if _, ok := hits[docID][sig]; !ok {
+				hits[docID][sig] = signalHit{rank: rank + 1, score: row.Dist()}
+			}
 			if _, ok := row["recency"]; ok {
 				recency[docID] = row.Float("recency")
 			}
 		}
-	}
-
-	if len(searchResp.Results) > 0 {
-		resp.Results = mergeByDocument(params, searchResp.Results[0].Rows)
 	}
 
 	for _, result := range resp.Results {
@@ -938,11 +1112,8 @@ func assembleResponse(params *SearchParams, searchResp, signalsResp, facetsResp 
 		}
 	}
 
-	if facetsResp == nil {
-		return resp
-	}
-	if len(facetsResp.Results) > 0 {
-		resp.Facets.Types = facetsFrom(facetsResp.Results[0].AggregationGroups, "type")
+	if len(facetResults) > 0 {
+		resp.Facets.Types = facetsFrom(facetResults[0].AggregationGroups, "type")
 		// Present types in a consistent order rather than by count so that
 		// chips don't jump around while typing.
 		sort.SliceStable(resp.Facets.Types, func(i, j int) bool {
@@ -950,8 +1121,8 @@ func assembleResponse(params *SearchParams, searchResp, signalsResp, facetsResp 
 				slices.Index(AllTypes, fmt.Sprint(resp.Facets.Types[j].Value))
 		})
 	}
-	if len(facetsResp.Results) > 1 {
-		resp.Facets.Years = facetsFrom(facetsResp.Results[1].AggregationGroups, "year")
+	if len(facetResults) > 1 {
+		resp.Facets.Years = facetsFrom(facetResults[1].AggregationGroups, "year")
 		sort.SliceStable(resp.Facets.Years, func(i, j int) bool {
 			return toFloat(resp.Facets.Years[i].Value) > toFloat(resp.Facets.Years[j].Value)
 		})

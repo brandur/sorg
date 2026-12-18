@@ -10,18 +10,26 @@ Text inside `<code>` and `<pre>` is recorded in a `code_ranges` attribute: a fla
 
 Diffing happens client-side rather than with a conditional write because Turbopuffer embeds before evaluating write conditions, so a conditional upsert would re-embed (and bill for) the whole site on every deploy.
 
-**Querying.** Each search sends up to three requests to Turbopuffer in parallel:
+**Querying.** While typing (fast mode), each search is a single Turbopuffer multi-query. It has a subquery for each signal, plus two `CountDistinct` aggregations that count keyword matches by type and year for the facet chips:
 
-1. A multi-query with up to three subqueries, fused inside Turbopuffer:
-    * **Keyword:** BM25 over title (×3), heading (×1.5), and body, plus prefix matching on the last word for search-as-you-type, plus a recency `Decay` boost.
-    * **Semantic:** ANN over embeddings, with the query embedded by Turbopuffer (`["Embed", q]`).
-    * **Fuzzy title:** typo-tolerant title matching for short queries ("idempotncy").
+* **Keyword:** BM25 over title (×3), heading (×1.5), and body, plus prefix matching on the last word for search-as-you-type, plus a recency `Decay` boost.
+* **Semantic:** ANN over embeddings, with the query embedded by Turbopuffer (`["Embed", q]`).
+* **Fuzzy title:** typo-tolerant title matching for short queries ("idempotncy").
 
-    While typing, results are fused with weighted reciprocal rank fusion (RRF). Pressing enter instead reranks the candidates with the `zeroentropy/zerank-2` cross-encoder. Every subquery returns at most one chunk per document (`limit.per`), and the API merges a document's fused chunks back into one result. With RRF, summing those rows' scores is exactly document-level RRF.
+The subqueries come back unfused, and the search API combines them with weighted reciprocal rank fusion (`fuseRRF` in `modules/ssearch/search.go`). Weights are keyword 1, semantic 1.2 and fuzzy 0.5, and k is 60, which is what Turbopuffer's RRF uses. When this was built, fusing in the API was checked against Turbopuffer's server-side RRF on 30 query and type-filter combinations, and gave identical results and scores. Running fusion in the API means the per-signal ranks shown under each result come from the same rows as the results. Before, a second, unfused request fetched those ranks, and a third fetched the facets, so one Turbopuffer request now does the work of three.
 
-2. The same subqueries unfused. The per-signal ranks shown under each result come from these, since fused results don't say which subquery found them.
+Every subquery returns at most one chunk per document (`limit.per`). The API merges a document's chunks into one result (`mergeByDocument`). Summing its chunks' RRF scores is exactly document-level RRF.
 
-3. `CountDistinct` aggregations grouped by type and year, which feed the facet chips. Turbopuffer doesn't allow aggregations in a reranked multi-query, so they can't be part of request 1. They could share request 2, but a separate request lets the stats show what each costs. Queries with no keyword terms (only stopwords) skip this request.
+Pressing enter instead reranks the candidates with the `zeroentropy/zerank-2` cross-encoder (rerank mode). This needs Turbopuffer to fuse with `rerank_by`, which doesn't allow aggregations, so rerank mode sends two requests in parallel:
+
+1. The reranked search (`BuildRerankQuery`), with 10 candidates per subquery to keep the model's latency down.
+2. The same signals-and-facets request as fast mode, trimmed to return only IDs, for x-ray ranks and facet counts (`BuildSignalsQuery` with `withResults` false).
+
+A query of only stopwords ("how do i") has no keyword signal, so it's semantic search alone. It has nothing to fuse, and no facets.
+
+**Telemetry.** Every response itemizes its Turbopuffer requests in `timing.requests`. Each entry has a name (`search` for the request that produced results, `signals` for the extra request in rerank mode), what the request returned (`results`, `ranks`, `facets`), Turbopuffer's own `performance` fields, and `round_trip_ms` as measured by the search API, network included. `timing.fusion_ms` is the time spent fusing and merging in the API, and `fusion` says how results were ranked (`rrf`, `rerank`, or `none`). The stats boxes are built from these, and the Lambda logs per-request timings too.
+
+The older `timing.search`, `timing.signals`, and `timing.facets` fields are still filled in, describing whichever request returned each. Browsers can have an older `search.js` cached for up to an hour after a deploy, and it reads those fields. The current `search.js` also handles responses without `timing.requests`, which CloudFront may have cached from before the change.
 
 Snippets come from Turbopuffer's `Highlight` on the body, with fragments ranked by BM25 so that results found only by semantic search still get a relevant sentence.
 

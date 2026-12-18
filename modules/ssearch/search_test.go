@@ -30,65 +30,118 @@ func TestSearchParamsValidate(t *testing.T) {
 	require.EqualError(t, (&SearchParams{Query: "x", Mode: "slow"}).Validate(), `unknown mode: "slow"`)
 }
 
-func TestBuildSearchQuery(t *testing.T) {
+func TestBuildQueries(t *testing.T) {
 	t.Run("FastWithAllSignals", func(t *testing.T) {
 		params := &SearchParams{Query: "postgres", Types: []string{TypeArticle}, Now: testNow}
 		require.NoError(t, params.Validate())
 
-		body := BuildSearchQuery(params)
+		// Fast mode is a single request: each signal unfused, then facets.
+		body := BuildSignalsQuery(params, true)
+		require.NotContains(t, body, "rerank_by")
 		queries := body["queries"].([]any)
-		require.Len(t, queries, 3) // keyword, semantic, fuzzy
-		require.Equal(t, 60, body["limit"])
-		require.Equal(t, []any{"RRF", map[string]any{"weights": []float64{rrfWeightKeyword, rrfWeightSemantic, rrfWeightFuzzy}}}, body["rerank_by"])
+		require.Len(t, queries, 5) // keyword, semantic, fuzzy, type facets, year facets
+
+		keyword := queries[0].(map[string]any)
+		require.Equal(t, candidatesPerSubquery, keyword["limit"].(map[string]any)["total"])
+		require.Contains(t, keyword["include_attributes"], "body")
+		require.Contains(t, keyword["compute_attributes"], "highlight")
+		require.Contains(t, keyword["compute_attributes"], "recency")
 
 		semantic := queries[1].(map[string]any)
 		require.Equal(t, []any{"context_text", "ANN", []any{"Embed", "postgres"}}, semantic["rank_by"])
 		require.Equal(t, []any{"type", "In", []string{TypeArticle}}, semantic["filters"])
 		require.NotContains(t, semantic["include_attributes"], "context_text")
+		require.NotContains(t, semantic["compute_attributes"], "recency")
 
-		// Every fused subquery must define highlight identically.
-		for _, q := range queries {
-			require.Equal(t, queries[0].(map[string]any)["compute_attributes"], q.(map[string]any)["compute_attributes"])
-		}
+		require.Contains(t, queries[3].(map[string]any), "aggregate_by")
+		require.Contains(t, queries[4].(map[string]any), "aggregate_by")
 	})
 
 	t.Run("LongQuerySkipsFuzzy", func(t *testing.T) {
 		params := &SearchParams{Query: "why do microservices hurt so much", Now: testNow}
 		require.NoError(t, params.Validate())
-		require.Len(t, BuildSearchQuery(params)["queries"], 2)
+		require.Len(t, signals(params), 2)
+		require.Len(t, BuildSignalsQuery(params, true)["queries"], 4)
 	})
 
 	t.Run("StopwordsOnlyIsSemanticOnly", func(t *testing.T) {
 		params := &SearchParams{Query: "how do i", Now: testNow}
 		require.NoError(t, params.Validate())
 
-		body := BuildSearchQuery(params)
-		require.Len(t, body["queries"], 1)
-		require.NotContains(t, body, "rerank_by")
-		require.NotContains(t, body, "limit")
-
-		require.Len(t, BuildSignalsQuery(params)["queries"], 1)
-		require.Nil(t, BuildFacetsQuery(params)) // no keyword signal to count
+		require.Nil(t, FacetQueries(params)) // no keyword signal to count
+		require.Len(t, BuildSignalsQuery(params, true)["queries"], 1)
 	})
 
 	t.Run("Rerank", func(t *testing.T) {
 		params := &SearchParams{Query: "postgres", Mode: ModeRerank, Now: testNow}
 		require.NoError(t, params.Validate())
 
-		body := BuildSearchQuery(params)
+		body := BuildRerankQuery(params)
 		require.Equal(t, map[string]any{"model": RerankModel, "attribute": "context_text", "query": "postgres"}, body["rerank_by"])
 		queries := body["queries"].([]any)
+		require.Len(t, queries, 3)
 		for _, q := range queries {
-			require.Contains(t, q.(map[string]any)["include_attributes"], "context_text")
-			require.Equal(t, rerankCandidatesPerSubquery, q.(map[string]any)["limit"].(map[string]any)["total"])
+			q := q.(map[string]any)
+			require.Contains(t, q["include_attributes"], "context_text")
+			require.Equal(t, rerankCandidatesPerSubquery, q["limit"].(map[string]any)["total"])
+			// Fused subqueries must define computed attributes identically.
+			require.Equal(t, queries[0].(map[string]any)["compute_attributes"], q["compute_attributes"])
 		}
 		require.Equal(t, rerankCandidatesPerSubquery*len(queries), body["limit"])
 
-		// Signals keep the full candidate count so ranks match fast mode's.
-		for _, q := range BuildSignalsQuery(params)["queries"].([]any) {
-			require.Equal(t, candidatesPerSubquery, q.(map[string]any)["limit"].(map[string]any)["total"])
+		// The signals request alongside it is trimmed to ranks, but keeps
+		// the full candidate count so ranks match fast mode's.
+		signalsQueries := BuildSignalsQuery(params, false)["queries"].([]any)
+		require.Len(t, signalsQueries, 5)
+		for _, q := range signalsQueries[:3] {
+			q := q.(map[string]any)
+			require.Equal(t, []string{"doc_id"}, q["include_attributes"])
+			require.Equal(t, candidatesPerSubquery, q["limit"].(map[string]any)["total"])
 		}
 	})
+}
+
+func TestFuseRRF(t *testing.T) {
+	row := func(id string) Row {
+		return Row{"id": mustJSON(id), "doc_id": mustJSON(strings.Split(id, "#")[0]), "$dist": mustJSON(0.5)}
+	}
+	params := &SearchParams{Query: "postgres", Now: testNow}
+	require.NoError(t, params.Validate())
+	require.Equal(t, []string{SignalKeyword, SignalSemantic, SignalFuzzy}, signals(params))
+
+	rows := fuseRRF(params, []QueryResult{
+		{Rows: []Row{row("a#0"), row("b#0")}}, // keyword
+		{Rows: []Row{row("b#0"), row("a#1")}}, // semantic
+		{Rows: []Row{row("c#0")}},             // fuzzy
+	})
+
+	var ids []string
+	scores := make(map[string]float64)
+	for _, r := range rows {
+		ids = append(ids, r.ID())
+		scores[r.ID()] = r.Dist()
+	}
+	// b#0 was ranked by two signals, so its contributions are summed.
+	require.Equal(t, []string{"b#0", "a#1", "a#0", "c#0"}, ids)
+	require.InDelta(t, 1.0/62+1.2/61, scores["b#0"], 1e-12)
+	require.InDelta(t, 1.2/62, scores["a#1"], 1e-12)
+	require.InDelta(t, 1.0/61, scores["a#0"], 1e-12)
+	require.InDelta(t, 0.5/61, scores["c#0"], 1e-12)
+
+	// Merged by document, a's chunks sum to exact document-level RRF.
+	results := mergeByDocument(params, rows)
+	require.Equal(t, "a", results[1].DocID)
+	require.InDelta(t, 1.0/61+1.2/62, results[1].Score, 1e-12)
+	require.Equal(t, 2, results[1].XRay.FusedChunks)
+
+	// Input rows aren't modified.
+	require.InDelta(t, 0.5, row("b#0").Dist(), 1e-12)
+
+	// A single signal isn't fused.
+	params = &SearchParams{Query: "how do i", Now: testNow}
+	require.NoError(t, params.Validate())
+	unfused := []Row{row("a#0")}
+	require.Equal(t, unfused, fuseRRF(params, []QueryResult{{Rows: unfused}}))
 }
 
 func TestMergeByDocument(t *testing.T) {
@@ -238,40 +291,32 @@ func (f *fakeTurbopuffer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// The facets request is all aggregations.
-	if queries, _ := body["queries"].([]any); len(queries) > 0 {
-		if _, ok := queries[0].(map[string]any)["aggregate_by"]; ok {
-			_, _ = w.Write([]byte(`{
-				"results": [
-					{"aggregation_groups": [{"type": "fragment", "count": 2}, {"type": "article", "count": 5}]},
-					{"aggregation_groups": [{"year": 2017, "count": 3}, {"year": 2024, "count": 4}]}
-				],
-				"performance": {"server_total_ms": 8, "cache_temperature": "hot"}
-			}`))
-			return
-		}
-	}
-
-	// The signals request is the one without rerank_by.
-	if _, ok := body["rerank_by"]; !ok {
+	// Rerank mode's search request fuses its subqueries with a model.
+	if _, ok := body["rerank_by"]; ok {
 		_, _ = w.Write([]byte(`{
-			"results": [
-				{"rows": [{"id": "article:a:0", "doc_id": "article:a", "$dist": 12.5, "recency": 0.25}]},
-				{"rows": [{"id": "fragment:b:2", "doc_id": "fragment:b", "$dist": 0.31}, {"id": "article:a:4", "doc_id": "article:a", "$dist": 0.4}]},
-				{"rows": []}
-			],
-			"performance": {"server_total_ms": 20, "cache_temperature": "hot"}
+			"results": [{"rows": [
+				{"id": "fragment:b:2", "doc_id": "fragment:b", "type": "fragment", "title": "B", "url": "/fragments/b#x", "$dist": 0.9, "body": "Fragment B."},
+				{"id": "article:a:0", "doc_id": "article:a", "type": "article", "title": "A", "url": "/a", "published_at": "2017-01-01T00:00:00Z", "$dist": 0.7, "body": "Article A."}
+			]}],
+			"performance": {"server_total_ms": 50, "cache_temperature": "hot", "embedding_ms": 12, "reranking_ms": 30}
 		}`))
 		return
 	}
 
+	// The signals request has a result for each signal (keyword, semantic,
+	// and fuzzy for "postgres"), then type and year facets.
 	_, _ = w.Write([]byte(`{
-		"results": [{"rows": [
-			{"id": "article:a:0", "doc_id": "article:a", "type": "article", "title": "A", "url": "/a", "published_at": "2017-01-01T00:00:00Z", "$dist": 0.0164, "body": "Article A."},
-			{"id": "fragment:b:2", "doc_id": "fragment:b", "type": "fragment", "title": "B", "url": "/fragments/b#x", "$dist": 0.0197, "body": "Fragment B."},
-			{"id": "article:a:4", "doc_id": "article:a", "type": "article", "title": "A", "url": "/a#y", "$dist": 0.0161, "body": "Later in A."}
-		]}],
-		"performance": {"server_total_ms": 30, "cache_temperature": "hot", "embedding_ms": 12}
+		"results": [
+			{"rows": [{"id": "article:a:0", "doc_id": "article:a", "type": "article", "title": "A", "url": "/a", "published_at": "2017-01-01T00:00:00Z", "$dist": 12.5, "recency": 0.25, "body": "Article A."}]},
+			{"rows": [
+				{"id": "fragment:b:2", "doc_id": "fragment:b", "type": "fragment", "title": "B", "url": "/fragments/b#x", "$dist": 0.31, "body": "Fragment B."},
+				{"id": "article:a:4", "doc_id": "article:a", "type": "article", "title": "A", "url": "/a#y", "$dist": 0.4, "body": "Later in A."}
+			]},
+			{"rows": []},
+			{"aggregation_groups": [{"type": "fragment", "count": 2}, {"type": "article", "count": 5}]},
+			{"aggregation_groups": [{"year": 2017, "count": 3}, {"year": 2024, "count": 4}]}
+		],
+		"performance": {"server_total_ms": 20, "cache_temperature": "hot", "embedding_ms": 12}
 	}`))
 }
 
@@ -286,23 +331,60 @@ func TestSearchAndHandler(t *testing.T) {
 	t.Run("Search", func(t *testing.T) {
 		resp, err := searcher.Search(context.Background(), &SearchParams{Query: "postgres", Now: testNow})
 		require.NoError(t, err)
+		require.Equal(t, FusionRRF, resp.Fusion)
 
+		// a is keyword #1 (one chunk) and semantic #2 (another chunk). b is
+		// semantic #1.
 		require.Len(t, resp.Results, 2)
 		a := resp.Results[0]
 		require.Equal(t, "article:a", a.DocID)
-		require.InDelta(t, 0.0325, a.Score, 1e-9)
+		require.InDelta(t, 1.0/61+1.2/62, a.Score, 1e-12)
+		require.Equal(t, 2, a.XRay.FusedChunks)
 		require.Equal(t, map[string]int{"keyword": 1, "semantic": 2}, a.XRay.Ranks)
 		require.InDelta(t, 0.25, *a.XRay.Recency, 1e-9)
 		require.Equal(t, "fragment:b", resp.Results[1].DocID)
+		require.InDelta(t, 1.2/61, resp.Results[1].Score, 1e-12)
 
 		require.Equal(t, []Facet{{Value: "article", Count: 5}, {Value: "fragment", Count: 2}}, resp.Facets.Types)
 		require.Equal(t, []Facet{{Value: float64(2024), Count: 4}, {Value: float64(2017), Count: 3}}, resp.Facets.Years)
 
-		require.InDelta(t, 30, resp.Timing.Search.ServerTotalMS, 1e-9)
+		// One request returns everything.
+		require.Len(t, resp.Timing.Requests, 1)
+		req := resp.Timing.Requests[0]
+		require.Equal(t, "search", req.Name)
+		require.Equal(t, []string{ReturnsResults, ReturnsRanks, ReturnsFacets}, req.Returns)
+		require.InDelta(t, 20, req.ServerTotalMS, 1e-9)
+		require.InDelta(t, 12, req.EmbeddingMS, 1e-9)
+		require.Positive(t, req.RoundTripMS)
+
+		// Fields kept for older JavaScript all describe that request.
+		require.InDelta(t, 20, resp.Timing.Search.ServerTotalMS, 1e-9)
 		require.InDelta(t, 20, resp.Timing.Signals.ServerTotalMS, 1e-9)
-		require.InDelta(t, 8, resp.Timing.Facets.ServerTotalMS, 1e-9)
-		require.InDelta(t, 12, resp.Timing.Search.EmbeddingMS, 1e-9)
+		require.InDelta(t, 20, resp.Timing.Facets.ServerTotalMS, 1e-9)
 		require.NotNil(t, resp.Request)
+	})
+
+	t.Run("SearchRerank", func(t *testing.T) {
+		resp, err := searcher.Search(context.Background(), &SearchParams{Query: "postgres", Mode: ModeRerank, Now: testNow})
+		require.NoError(t, err)
+		require.Equal(t, FusionRerank, resp.Fusion)
+
+		require.Len(t, resp.Results, 2)
+		require.Equal(t, "fragment:b", resp.Results[0].DocID)
+		require.InDelta(t, 0.9, resp.Results[0].Score, 1e-12)
+		require.Equal(t, map[string]int{"semantic": 1}, resp.Results[0].XRay.Ranks)
+		require.Len(t, resp.Facets.Types, 2)
+
+		require.Len(t, resp.Timing.Requests, 2)
+		require.Equal(t, "search", resp.Timing.Requests[0].Name)
+		require.Equal(t, []string{ReturnsResults}, resp.Timing.Requests[0].Returns)
+		require.InDelta(t, 30, resp.Timing.Requests[0].RerankingMS, 1e-9)
+		require.Equal(t, "signals", resp.Timing.Requests[1].Name)
+		require.Equal(t, []string{ReturnsRanks, ReturnsFacets}, resp.Timing.Requests[1].Returns)
+
+		require.InDelta(t, 50, resp.Timing.Search.ServerTotalMS, 1e-9)
+		require.InDelta(t, 20, resp.Timing.Signals.ServerTotalMS, 1e-9)
+		require.Contains(t, resp.Request, "rerank_by")
 	})
 
 	handler := &Handler{Searcher: searcher, AllowOrigin: "*"}

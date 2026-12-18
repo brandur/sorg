@@ -96,7 +96,7 @@
                     </div>
                     <div class="break-inside-avoid py-5 xl:pl-6">
                         <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Signals</dt>
-                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">The keyword, semantic, and fuzzy searches. “#3” is a result’s rank within one. They’re rerun as a separate parallel request to get those ranks.</dd>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">The keyword, semantic, and fuzzy searches. “#3” is a result’s rank within one. They run unfused, so each result’s rank in each is known.</dd>
                     </div>
                     <div class="break-inside-avoid py-5 xl:pl-6">
                         <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Recency</dt>
@@ -104,7 +104,11 @@
                     </div>
                     <div class="break-inside-avoid py-5 xl:pl-6">
                         <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">RRF</dt>
-                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Reciprocal rank fusion: each signal gives a result weight ÷ (k + rank), and the number is the sum. The default way to combine signals.</dd>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Reciprocal rank fusion: each signal gives a result weight ÷ (k + rank), and the number is the sum. The default way to combine signals.</dd>
+                    </div>
+                    <div class="break-inside-avoid py-5 xl:pl-6">
+                        <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Fusion</dt>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Combining the signals into one ranking. While typing, it’s RRF, computed in the search API from the signals’ ranks, so a single Turbopuffer request returns everything. After ↵, a reranking model in Turbopuffer does it instead.</dd>
                     </div>
                     <div class="break-inside-avoid py-5 xl:pl-6">
                         <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Similarity</dt>
@@ -120,7 +124,7 @@
                     </div>
                     <div class="break-inside-avoid py-5 xl:pl-6">
                         <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Facets</dt>
-                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Counts of keyword matches by type and year, from a third parallel request. They power the filter pills.</dd>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Counts of keyword matches by type and year, which power the filter pills. They come back in the same Turbopuffer request as the signals.</dd>
                     </div>
                     <div class="break-inside-avoid py-5 xl:pl-6">
                         <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Index chunks</dt>
@@ -140,7 +144,7 @@
                     </div>
                     <div class="break-inside-avoid py-5 xl:pl-6">
                         <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Round trip</dt>
-                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Time measured by your browser, including the hop to the search API on Lambda.</dd>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Time measured by your browser, including the hop to the search API on Lambda, and the search API’s own round trip to Turbopuffer.</dd>
                     </div>
                 </dl>
             </aside>

@@ -80,15 +80,27 @@ func (h *Handler) search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.logger().Info("search",
+	attrs := []any{
 		"query", params.Query,
 		"mode", params.Mode,
 		"types", strings.Join(params.Types, ","),
 		"results", len(resp.Results),
-		"turbopuffer_ms", resp.Timing.Search.ServerTotalMS,
+		"fusion", resp.Fusion,
+	}
+	// Turbopuffer's time for each request, and its round trip as seen from
+	// here (e.g. search_turbopuffer_ms and search_round_trip_ms).
+	for _, req := range resp.Timing.Requests {
+		attrs = append(attrs,
+			req.Name+"_turbopuffer_ms", req.ServerTotalMS,
+			req.Name+"_round_trip_ms", req.RoundTripMS,
+		)
+	}
+	attrs = append(attrs,
 		"cache_temperature", resp.Timing.Search.CacheTemperature,
+		"fusion_ms", resp.Timing.FusionMS,
 		"total_ms", resp.Timing.TotalMS,
 	)
+	h.logger().Info("search", attrs...)
 
 	// Identical queries return identical results until the next deploy, so
 	// let CloudFront absorb repeats.
