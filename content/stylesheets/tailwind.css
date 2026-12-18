@@ -1717,6 +1717,10 @@ video {
   z-index: 50;
 }
 
+.z-\[60\] {
+  z-index: 60;
+}
+
 .float-right {
   float: right;
 }
@@ -2132,6 +2136,10 @@ video {
   max-width: 1300px;
 }
 
+.max-w-\[17rem\] {
+  max-width: 17rem;
+}
+
 .max-w-\[190px\] {
   max-width: 190px;
 }
@@ -2255,6 +2263,10 @@ video {
 
 .animate-spin {
   animation: spin 1s linear infinite;
+}
+
+.cursor-help {
+  cursor: help;
 }
 
 .cursor-pointer {
@@ -2654,6 +2666,11 @@ video {
   background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
 }
 
+.bg-slate-900 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
+}
+
 .bg-slate-900\/25 {
   background-color: rgb(15 23 42 / 0.25);
 }
@@ -2793,6 +2810,11 @@ video {
 .py-16 {
   padding-top: 4rem;
   padding-bottom: 4rem;
+}
+
+.py-2 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
 }
 
 .py-2\.5 {
@@ -3167,6 +3189,11 @@ video {
   color: rgb(17 24 39 / var(--tw-text-opacity, 1));
 }
 
+.text-slate-200 {
+  --tw-text-opacity: 1;
+  color: rgb(226 232 240 / var(--tw-text-opacity, 1));
+}
+
 .text-slate-300 {
   --tw-text-opacity: 1;
   color: rgb(203 213 225 / var(--tw-text-opacity, 1));
@@ -3223,12 +3250,24 @@ video {
   text-decoration-color: #94a3b8;
 }
 
+.decoration-slate-400\/60 {
+  text-decoration-color: rgb(148 163 184 / 0.6);
+}
+
+.decoration-dotted {
+  text-decoration-style: dotted;
+}
+
 .decoration-1 {
   text-decoration-thickness: 1px;
 }
 
 .underline-offset-4 {
   text-underline-offset: 4px;
+}
+
+.underline-offset-\[3px\] {
+  text-underline-offset: 3px;
 }
 
 .antialiased {
@@ -4464,6 +4503,11 @@ video {
   background-color: rgb(209 213 219 / var(--tw-bg-opacity, 1));
 }
 
+.dark\:bg-slate-100:where(.dark, .dark *) {
+  --tw-bg-opacity: 1;
+  background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1));
+}
+
 .dark\:bg-slate-200:where(.dark, .dark *) {
   --tw-bg-opacity: 1;
   background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1));
@@ -4557,6 +4601,11 @@ video {
   color: rgb(71 85 105 / var(--tw-text-opacity, 1));
 }
 
+.dark\:text-slate-700:where(.dark, .dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(51 65 85 / var(--tw-text-opacity, 1));
+}
+
 .dark\:text-slate-900:where(.dark, .dark *) {
   --tw-text-opacity: 1;
   color: rgb(15 23 42 / var(--tw-text-opacity, 1));
@@ -4569,6 +4618,10 @@ video {
 
 .dark\:text-white\/50:where(.dark, .dark *) {
   color: rgb(255 255 255 / 0.5);
+}
+
+.dark\:decoration-slate-500\/70:where(.dark, .dark *) {
+  text-decoration-color: rgb(100 116 139 / 0.7);
 }
 
 .dark\:decoration-slate-600:where(.dark, .dark *) {

@@ -84,6 +84,97 @@
         return TYPES[type] || { label: type, plural: type, dot: 'bg-slate-400' };
     }
 
+    //////////////////////////////////////////////////////////////////////////
+    // Term tooltips
+    //////////////////////////////////////////////////////////////////////////
+
+    // TERMS are short definitions for jargon shown in search results and
+    // stats, shown in a tooltip when a term is hovered. They're condensed from
+    // the glossary on /search (pages/search.tmpl.html), which isn't available
+    // in the popup on other pages. Keep the two in sync.
+    var TERMS = {
+        hybrid: ['Hybrid search', 'Several searches run at once, each finding results a different way, and their rankings are combined into one.'],
+        keyword: ['Keyword', 'Matches the words you typed. “#1” is this result’s rank in keyword search, and the number in parentheses is its BM25 score (higher is better).'],
+        bm25: ['bm25 · keyword rank', 'This result’s rank in keyword search, which matches the words you typed and scores them with BM25, the standard full-text ranking function.'],
+        semantic: ['Semantic', 'Matches by meaning, comparing embedding vectors. “#1” is this result’s rank in semantic search, and the number is cosine distance (lower is closer; under ~0.65 is a strong match, over ~0.8 weak).'],
+        vec: ['vec · semantic rank', 'This result’s rank in semantic (vector) search, which matches by meaning using embeddings.'],
+        fuzzy: ['Fuzzy', 'Typo-tolerant title matching, for short queries. “#1” is this result’s rank in it.'],
+        recency: ['Recency', 'A boost for newer content: 1.0 today, 0.5 at three years old, toward 0 after. Added to the keyword score.'],
+        sections: ['Sections', 'How many of this result’s chunks matched. Content is indexed in sections of up to ~2,000 characters, merged back into one result.'],
+        rrf: ['RRF', 'Reciprocal rank fusion: each signal gives a result weight ÷ (k + rank), and the score is the sum. The default way to combine signals.'],
+        similarity: ['Similarity', 'Only semantic search ran (the query was all common words), so the score is 1 − cosine distance instead of RRF.'],
+        rerank: ['Rerank', 'This result’s relevance score from zerank-2, a model that reads the query and each result together. Higher is better.'],
+        zerank: ['zerank-2', 'ZeroEntropy’s reranking model. It reads the query and each result together, catching nuance embeddings miss, but is too slow to run over the whole index, so it only reranks the top candidates.'],
+        search: ['Search', 'Turbopuffer’s time for the main search request, including embedding the query and, when reranking, running the model.'],
+        signals: ['Signals', 'The keyword, semantic, and fuzzy searches, rerun unfused as a separate parallel request to get each result’s rank in each.'],
+        facets: ['Facets', 'Counts of keyword matches by type and year, from a third parallel request. They power the filter pills.'],
+        cache: ['Hot / warm / cold', 'How much data came from Turbopuffer’s SSD and memory cache versus object storage (slower). Warm is a mix.'],
+        roundtrip: ['Round trip', 'Time measured by your browser, including the hop to the search API on Lambda.'],
+        index: ['Index', 'Chunks in the Turbopuffer namespace: content split into sections of up to ~2,000 characters, each with a 1,024-dimension Nemotron embedding.']
+    };
+
+    var TERM_CLASS = 'cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-slate-500/70';
+
+    // term wraps content in an element that shows a definition from TERMS on
+    // hover. Pass a class to replace the default dotted underline.
+    function term(key, children, cls) {
+        return h('span', { 'data-term': key, class: cls === undefined ? TERM_CLASS : cls }, Array.isArray(children) ? children : [children]);
+    }
+
+    // A single tooltip element is shared by all terms. It's positioned with
+    // fixed coordinates so it works the same on the page and in the popup.
+    var tooltipEl = null;
+    var tooltipTarget = null;
+
+    function showTooltip(target) {
+        var def = TERMS[target.getAttribute('data-term')];
+        if (!def) return;
+        if (!tooltipEl) {
+            tooltipEl = h('div', {
+                id: 'search_tooltip',
+                role: 'tooltip',
+                class: 'pointer-events-none fixed z-[60] max-w-[17rem] rounded-md bg-slate-900 px-3 py-2 font-sans text-xs normal-case leading-snug tracking-normal text-slate-200 shadow-lg dark:bg-slate-100 dark:text-slate-700'
+            });
+            document.body.appendChild(tooltipEl);
+        }
+        clear(tooltipEl);
+        tooltipEl.appendChild(h('div', { class: 'mb-0.5 font-semibold text-white dark:text-slate-900' }, [def[0]]));
+        tooltipEl.appendChild(h('div', {}, [def[1]]));
+        tooltipEl.classList.remove('hidden');
+        tooltipTarget = target;
+        target.setAttribute('aria-describedby', 'search_tooltip');
+
+        // Below the term, centered on it, kept inside the viewport and
+        // flipped above the term if there's no room below.
+        var r = target.getBoundingClientRect();
+        var w = tooltipEl.offsetWidth, th = tooltipEl.offsetHeight, gap = 6, margin = 8;
+        var left = Math.min(Math.max(r.left + r.width / 2 - w / 2, margin), window.innerWidth - w - margin);
+        var top = r.bottom + gap;
+        if (top + th > window.innerHeight - margin) top = Math.max(margin, r.top - gap - th);
+        tooltipEl.style.left = left + 'px';
+        tooltipEl.style.top = top + 'px';
+    }
+
+    function hideTooltip() {
+        if (!tooltipEl || !tooltipTarget) return;
+        tooltipEl.classList.add('hidden');
+        tooltipTarget.removeAttribute('aria-describedby');
+        tooltipTarget = null;
+    }
+
+    document.addEventListener('mouseover', function (e) {
+        var target = e.target.closest ? e.target.closest('[data-term]') : null;
+        if (target === tooltipTarget) return;
+        if (target) showTooltip(target);
+        else hideTooltip();
+    });
+    // Content under a tooltip can move or be replaced (scrolling, new results
+    // while typing, closing the popup), so hide it rather than leave it
+    // pointing at nothing.
+    window.addEventListener('scroll', hideTooltip, true);
+    window.addEventListener('resize', hideTooltip);
+    document.addEventListener('keydown', hideTooltip);
+
     function typeDot(type) {
         return h('span', { class: 'inline-block h-2 w-2 shrink-0 rounded-full ' + typeInfo(type).dot, 'aria-hidden': 'true' });
     }
@@ -171,7 +262,7 @@
         if (s.embedding_ms) timings.push(ms(s.embedding_ms) + (compact ? ' embed' : ' embedding'));
         if (s.reranking_ms) timings.push(ms(s.reranking_ms) + ' rerank');
         var searchDetail = h('span', {}, [
-            h('span', { class: 'block' }, [s.cache_temperature + ' cache' + (cacheSource ? ' (' + cacheSource + ')' : '')]),
+            h('span', { class: 'block' }, [term('cache', s.cache_temperature + ' cache'), cacheSource ? ' (' + cacheSource + ')' : '']),
             timings.length ? h('span', { class: 'block' }, [timings.join(', ')]) : null
         ]);
 
@@ -180,7 +271,9 @@
         var parallelValue = fac
             ? h('span', {}, [ms(sig.server_total_ms).replace(' ms', ''), h('span', { class: 'px-1 text-slate-300 dark:text-slate-600' }, ['/']), ms(fac.server_total_ms)])
             : ms(sig.server_total_ms);
-        var parallelLabel = fac ? 'Signals / facets' : 'Signals';
+        var parallelLabel = fac
+            ? h('span', {}, [term('signals', 'Signals'), ' / ', term('facets', 'facets')])
+            : term('signals', 'Signals');
 
         // Say what each request returns, in the same order as the values, then
         // how it relates to the main search.
@@ -196,10 +289,10 @@
                 ? 'grid grid-cols-2 py-1.5 sm:grid-cols-4 sm:divide-x sm:divide-slate-200 sm:py-0 dark:sm:divide-slate-700/80'
                 : 'grid grid-cols-2 py-2.5 md:grid-cols-4 md:divide-x md:divide-slate-300 md:py-0 dark:md:divide-slate-700'
         }, [
-            stat('Search', ms(s.server_total_ms), searchDetail),
+            stat(term('search', 'Search'), ms(s.server_total_ms), searchDetail),
             stat(parallelLabel, parallelValue, parallelDetail),
-            stat('Round trip', ms(resp.clientMS), ms(resp.timing.total_ms) + ' in search API'),
-            stat('Index', (s.approx_namespace_size || 0).toLocaleString(), compact ? 'chunks' : 'chunks, 1,024-dim Nemotron vectors')
+            stat(term('roundtrip', 'Round trip'), ms(resp.clientMS), ms(resp.timing.total_ms) + ' in search API'),
+            stat(term('index', 'Index'), (s.approx_namespace_size || 0).toLocaleString(), compact ? 'chunks' : 'chunks, 1,024-dim Nemotron vectors')
         ]);
     }
 
@@ -463,8 +556,9 @@
             var signals = signalParts(result);
             var meta = h('div', { class: 'hidden shrink-0 flex-col items-end gap-1 pt-0.5 font-sans text-[11px] text-slate-500 dark:text-slate-400 sm:flex' }, [
                 h('span', { class: 'flex items-center gap-1.5' }, [typeDot(result.type), info.label].concat(result.published_at ? [h('span', { class: 'text-slate-300 dark:text-slate-600', 'aria-hidden': 'true' }, ['·']), formatDate(result.published_at, true)] : [])),
-                signals.length ? h('span', { class: 'flex gap-1', title: 'Rank in each Turbopuffer search signal' }, signals.map(function (sig) {
-                    return h('span', { class: 'rounded bg-slate-200/70 px-1 font-mono text-[10px] text-slate-600 group-aria-selected:bg-white/70 dark:bg-slate-800 dark:text-slate-300 dark:group-aria-selected:bg-slate-700' }, [({ keyword: 'bm25', semantic: 'vec', fuzzy: 'fuzzy' })[sig[0]] + ' ' + sig[1]]);
+                signals.length ? h('span', { class: 'flex gap-1' }, signals.map(function (sig) {
+                    var label = ({ keyword: 'bm25', semantic: 'vec', fuzzy: 'fuzzy' })[sig[0]];
+                    return term(label, label + ' ' + sig[1], 'cursor-help rounded bg-slate-200/70 px-1 font-mono text-[10px] text-slate-600 group-aria-selected:bg-white/70 dark:bg-slate-800 dark:text-slate-300 dark:group-aria-selected:bg-slate-700');
                 })) : null
             ]);
 
@@ -602,8 +696,8 @@
                 ? 'Top ' + resp.results.length + ' results for “' + resp.query + '”'
                 : '';
             modeEl.appendChild(resp.mode === 'rerank'
-                ? h('span', {}, ['Reranked by ', h('span', { class: 'font-medium text-slate-700 dark:text-slate-200' }, ['zerank-2'])])
-                : h('span', {}, ['Hybrid, fused by RRF', h('span', { class: 'hidden sm:inline' }, [' · press ', h('kbd', { class: 'search_kbd' }, ['↵']), ' to rerank'])]));
+                ? h('span', {}, ['Reranked by ', term('zerank', 'zerank-2', TERM_CLASS + ' font-medium text-slate-700 dark:text-slate-200')])
+                : h('span', {}, [term('hybrid', 'Hybrid'), ', fused by ', term('rrf', 'RRF'), h('span', { class: 'hidden sm:inline' }, [' · press ', h('kbd', { class: 'search_kbd' }, ['↵']), ' to rerank'])]));
 
             if (!resp.results.length) {
                 emptyEl.textContent = 'No results for “' + resp.query + '”.';
@@ -784,7 +878,7 @@
                 : unfused ? ['similarity', result.score.toFixed(3)] : ['rrf', result.score.toFixed(4)]);
 
             return h('div', { class: 'mt-3 flex flex-wrap gap-x-4 gap-y-1 font-sans text-[11px] text-slate-400 dark:text-slate-500' }, items.map(function (item) {
-                return h('span', {}, [item[0] + ' ', h('span', { class: 'font-mono text-slate-600 dark:text-slate-400' }, [item[1]])]);
+                return h('span', {}, [term(item[0], item[0]), ' ', h('span', { class: 'font-mono text-slate-600 dark:text-slate-400' }, [item[1]])]);
             }));
         }
 
