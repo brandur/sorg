@@ -7,6 +7,7 @@ import (
 	"maps"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -249,6 +250,9 @@ type Timing struct {
 
 // RequestTiming is the timing of a single request to Turbopuffer.
 type RequestTiming struct {
+	// Performance is Turbopuffer's own report of the request's cost.
+	Performance
+
 	// Name identifies the request: "search" for the one that produced
 	// results, or "signals" for the one that fetched signal ranks and facets
 	// alongside a reranked search.
@@ -257,9 +261,6 @@ type RequestTiming struct {
 	// Returns lists what the request returned: any of "results", "ranks",
 	// and "facets".
 	Returns []string `json:"returns"`
-
-	// Performance is Turbopuffer's own report of the request's cost.
-	Performance
 
 	// RoundTripMS is the request's duration as measured by the search API,
 	// including the network round trip to Turbopuffer.
@@ -590,11 +591,13 @@ func BuildSignalsQuery(params *SearchParams, withResults bool) map[string]any {
 		kind = subqueryResults
 	}
 
-	var queries []any
-	for _, sig := range signals(params) {
+	sigs := signals(params)
+	facets := FacetQueries(params)
+	queries := make([]any, 0, len(sigs)+len(facets))
+	for _, sig := range sigs {
 		queries = append(queries, subquery(params, sig, kind))
 	}
-	queries = append(queries, FacetQueries(params)...)
+	queries = append(queries, facets...)
 	return map[string]any{"queries": queries}
 }
 
@@ -695,12 +698,13 @@ func fuseRRF(params *SearchParams, results []QueryResult) []Row {
 	var chunks []*chunk
 	byID := make(map[string]*chunk)
 
-	for i, sig := range signals(params) {
-		if i >= len(results) {
+	sigs := signals(params)
+	for i, result := range results {
+		if i >= len(sigs) {
 			break
 		}
-		weight := rrfWeight(sig)
-		for rank, row := range results[i].Rows {
+		weight := rrfWeight(sigs[i])
+		for rank, row := range result.Rows {
 			c, ok := byID[row.ID()]
 			if !ok {
 				c = &chunk{row: row}
@@ -716,7 +720,7 @@ func fuseRRF(params *SearchParams, results []QueryResult) []Row {
 	rows := make([]Row, len(chunks))
 	for i, c := range chunks {
 		row := maps.Clone(c.row)
-		row["$dist"], _ = json.Marshal(c.score)
+		row["$dist"] = json.RawMessage(strconv.FormatFloat(c.score, 'g', -1, 64))
 		rows[i] = row
 	}
 	return rows

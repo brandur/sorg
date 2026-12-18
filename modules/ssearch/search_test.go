@@ -115,7 +115,7 @@ func TestFuseRRF(t *testing.T) {
 		{Rows: []Row{row("c#0")}},             // fuzzy
 	})
 
-	var ids []string
+	ids := make([]string, 0, len(rows))
 	scores := make(map[string]float64)
 	for _, r := range rows {
 		ids = append(ids, r.ID())
