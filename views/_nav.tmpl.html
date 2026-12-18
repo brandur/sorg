@@ -50,8 +50,10 @@
             </li>
         </ul>
     </div>
+    {{- /* The toggle is taller than the nav's text, so it's nudged up on desktop to
+         center on the same line. */ -}}
     <div class="flex justify-center
-                py-1 md:pl-4 md:pr-6
+                py-1 md:-mt-1 md:pl-4 md:pr-6
                 md:w-36">
         {{template "views/_dark_mode_toggle.tmpl.html" .}}
     </div>

@@ -1,49 +1,24 @@
 <!--
-    Based originally on [1], but the only remaining parts are the tri-state
-    radio and a few Tailwind themes. All styles, JavaScript, copy, and icons
-    have been heavily customized.
-
-    [1] https://codepen.io/colinaut/pen/dyNpdOV
+    Tri-state light/auto/dark toggle. A segmented control of three radios with
+    a thumb that slides under the selected one. Styles are in
+    `tailwind_custom.css` under `.theme_toggle`, and behavior in
+    `_dark_mode_js.tmpl.html`, which checks the radio matching the saved theme
+    and listens for changes on any of them.
 -->
-<div class="relative theme_toggle">
-    <!-- Gets a Z-index so it's on top of the slider track, which makes the slider track clickable. -->
-    <div class="relative flex items-center h-4 z-10">
-        <label class="w-16 h-6 pr-4 relative flex items-center justify-end">
-            <input value="light" name="theme_toggle_state" type="radio" class="opacity-0 absolute block w-full h-full inset-0 cursor-pointer" />
-            <span class="transition-opacity opacity-50 cursor-pointer">
-                <!-- Light 🌙 🌕 -->
-                <span class="h-4 w-4 block">
-                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <g clip-path="url(#a)" fill="#000000">
-                            <path d="M12 0a1 1 0 0 1 1 1v4a1 1 0 1 1-2 0V1a1 1 0 0 1 1-1ZM4.929 3.515a1 1 0 0 0-1.414 1.414l2.828 2.828a1 1 0 0 0 1.414-1.414L4.93 3.515ZM1 11a1 1 0 1 0 0 2h4a1 1 0 1 0 0-2H1ZM18 12a1 1 0 0 1 1-1h4a1 1 0 1 1 0 2h-4a1 1 0 0 1-1-1ZM17.657 16.243a1 1 0 0 0-1.414 1.414l2.828 2.828a1 1 0 1 0 1.414-1.414l-2.828-2.828ZM7.757 17.657a1 1 0 1 0-1.414-1.414L3.515 19.07a1 1 0 1 0 1.414 1.414l2.828-2.828ZM20.485 4.929a1 1 0 0 0-1.414-1.414l-2.828 2.828a1 1 0 1 0 1.414 1.414l2.828-2.828ZM13 19a1 1 0 1 0-2 0v4a1 1 0 1 0 2 0v-4ZM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/>
-                        </g>
-                        <defs>
-                            <clipPath id="a">
-                                <path fill="#ffffff" d="M0 0h24v24H0z"/>
-                            </clipPath>
-                        </defs>
-                    </svg>
-                </span>
-            </span>
-        </label>
-        <label class="w-6 h-6 relative">
-            <input value="auto" name="theme_toggle_state" type="radio" checked class="opacity-0 absolute block w-full h-full inset-0 cursor-pointer" />
-            <span class="absolute hidden text-[0.5rem] text-proseBody font-bold tracking-tighter -top-2.5 left-1/2 transform -translate-x-1/2 opacity-50 transition-opacity cursor-pointer uppercase dark:text-proseInvertBody md:block">Auto</span>
-        </label>
-        <label class="w-16 h-6 pl-4 relative flex items-center">
-            <input value="dark" name="theme_toggle_state" type="radio" class="opacity-0 absolute block w-full h-full inset-0 cursor-pointer" />
-            <span class="font-bold opacity-50 transition-opacity cursor-pointer">
-                <span class="h-4 w-4 block">
-                    <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M13.719 1.8A8.759 8.759 0 1 1 1.8 13.719c3.335 1.867 7.633 1.387 10.469-1.449 2.837-2.837 3.318-7.134 1.45-10.47z"/>
-                    </svg>
-                </span>
-                <!-- 🌑 ☼ Dark -->
-            </span>
-        </label>
-    </div>
-    <div class="absolute top-0 left-1/2 transform -translate-x-1/2">
-        <div class="track w-12 h-4 bg-white border border-slate-200 rounded-lg shadow-inner dark:bg-[#2e3440] dark:border-slate-700"></div>
-        <div class="track_dot bg-[#f3f2e6] border-slate-300 transition-all duration-300 ease-in-out absolute top-0 left-4 w-4 h-4 border rounded-lg dark:bg-proseInvertBody dark:border-black"></div>
-    </div>
+<div class="theme_toggle" role="radiogroup" aria-label="Appearance">
+    <label title="Light">
+        <input value="light" name="theme_toggle_state" type="radio" />
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"/></svg>
+        <span class="sr-only">Light</span>
+    </label>
+    <label title="Auto (follow system)">
+        <input value="auto" name="theme_toggle_state" type="radio" checked />
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.25"/><path d="M6 14h4M8 11v3"/></svg>
+        <span class="sr-only">Auto</span>
+    </label>
+    <label title="Dark">
+        <input value="dark" name="theme_toggle_state" type="radio" />
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.5 5.5 0 1 1 6.4 2.5a4.5 4.5 0 0 0 7.1 7.1z"/></svg>
+        <span class="sr-only">Dark</span>
+    </label>
 </div>

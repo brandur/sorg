@@ -1673,18 +1673,6 @@ video {
   inset: 0px;
 }
 
-.-top-2\.5 {
-  top: -0.625rem;
-}
-
-.left-1\/2 {
-  left: 50%;
-}
-
-.left-4 {
-  left: 1rem;
-}
-
 .left-5 {
   left: 1.25rem;
 }
@@ -2072,14 +2060,6 @@ video {
   width: 83.333333%;
 }
 
-.w-12 {
-  width: 3rem;
-}
-
-.w-16 {
-  width: 4rem;
-}
-
 .w-2 {
   width: 0.5rem;
 }
@@ -2244,11 +2224,6 @@ video {
   flex-basis: 80px;
 }
 
-.-translate-x-1\/2 {
-  --tw-translate-x: -50%;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
-}
-
 .-translate-y-1\/2 {
   --tw-translate-y: -50%;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
@@ -2348,10 +2323,6 @@ video {
 
 .items-stretch {
   align-items: stretch;
-}
-
-.justify-end {
-  justify-content: flex-end;
 }
 
 .justify-center {
@@ -2589,11 +2560,6 @@ video {
 .border-t-slate-600 {
   --tw-border-opacity: 1;
   border-top-color: rgb(71 85 105 / var(--tw-border-opacity, 1));
-}
-
-.bg-\[\#f3f2e6\] {
-  --tw-bg-opacity: 1;
-  background-color: rgb(243 242 230 / var(--tw-bg-opacity, 1));
 }
 
 .bg-\[\#f6f5e9\] {
@@ -2934,10 +2900,6 @@ video {
   padding-right: 8rem;
 }
 
-.pr-4 {
-  padding-right: 1rem;
-}
-
 .pt-0\.5 {
   padding-top: 0.125rem;
 }
@@ -2995,10 +2957,6 @@ video {
 .text-8xl {
   font-size: 6rem;
   line-height: 1;
-}
-
-.text-\[0\.5rem\] {
-  font-size: 0.5rem;
 }
 
 .text-\[0\.65rem\] {
@@ -3301,10 +3259,6 @@ video {
   opacity: 0;
 }
 
-.opacity-50 {
-  opacity: 0.5;
-}
-
 .opacity-60 {
   opacity: 0.6;
 }
@@ -3318,12 +3272,6 @@ video {
 .shadow-2xl {
   --tw-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   --tw-shadow-colored: 0 25px 50px -12px var(--tw-shadow-color);
-  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
-}
-
-.shadow-inner {
-  --tw-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
-  --tw-shadow-colored: inset 0 2px 4px 0 var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
@@ -3397,20 +3345,8 @@ video {
   transition-duration: 150ms;
 }
 
-.transition-all {
-  transition-property: all;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 150ms;
-}
-
 .transition-colors {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 150ms;
-}
-
-.transition-opacity {
-  transition-property: opacity;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
@@ -3423,14 +3359,6 @@ video {
 
 .duration-150 {
   transition-duration: 150ms;
-}
-
-.duration-300 {
-  transition-duration: 300ms;
-}
-
-.ease-in-out {
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .prose-p\:hyphens-auto :is(:where(p):not(:where([class~="not-prose"],[class~="not-prose"] *))) {
@@ -4004,6 +3932,10 @@ video {
     margin-bottom: 4rem;
   }
 
+  .md\:-mt-1 {
+    margin-top: -0.25rem;
+  }
+
   .md\:-mt-10 {
     margin-top: -2.5rem;
   }
@@ -4448,11 +4380,6 @@ video {
   border-color: rgb(71 85 105 / var(--tw-border-opacity, 1)) !important;
 }
 
-.dark\:border-black:where(.dark, .dark *) {
-  --tw-border-opacity: 1;
-  border-color: rgb(0 0 0 / var(--tw-border-opacity, 1));
-}
-
 .dark\:border-slate-200:where(.dark, .dark *) {
   --tw-border-opacity: 1;
   border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
@@ -4486,11 +4413,6 @@ video {
   border-top-color: rgb(203 213 225 / var(--tw-border-opacity, 1));
 }
 
-.dark\:bg-\[\#2e3440\]:where(.dark, .dark *) {
-  --tw-bg-opacity: 1;
-  background-color: rgb(46 52 64 / var(--tw-bg-opacity, 1));
-}
-
 .dark\:bg-amber-300\/25:where(.dark, .dark *) {
   background-color: rgb(252 211 77 / 0.25);
 }
@@ -4522,11 +4444,6 @@ video {
 .dark\:bg-emerald-900:where(.dark, .dark *) {
   --tw-bg-opacity: 1;
   background-color: rgb(6 78 59 / var(--tw-bg-opacity, 1));
-}
-
-.dark\:bg-proseInvertBody:where(.dark, .dark *) {
-  --tw-bg-opacity: 1;
-  background-color: rgb(209 213 219 / var(--tw-bg-opacity, 1));
 }
 
 .dark\:bg-slate-100:where(.dark, .dark *) {
