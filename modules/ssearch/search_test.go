@@ -101,6 +101,16 @@ func TestBuildQueries(t *testing.T) {
 	})
 }
 
+func TestLexicalFilter(t *testing.T) {
+	prefix := map[string]any{"last_as_prefix": true}
+	require.Equal(t, []any{"Or", []any{
+		[]any{"title", "ContainsAnyToken", "postgres queues", prefix},
+		[]any{"heading", "ContainsAnyToken", "postgres queues", prefix},
+		// No prefix matching on body: it's very slow (see lexicalFilter).
+		[]any{"body", "ContainsAnyToken", "postgres queues"},
+	}}, lexicalFilter("why postgres queues"))
+}
+
 func TestFuseRRF(t *testing.T) {
 	row := func(id string) Row {
 		return Row{"id": mustJSON(id), "doc_id": mustJSON(strings.Split(id, "#")[0]), "$dist": mustJSON(0.5)}

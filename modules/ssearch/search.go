@@ -462,14 +462,20 @@ func keywordRankBy(params *SearchParams) []any {
 // lexicalFilter matches documents containing at least one non-stopword query
 // token in any text field. It's needed on the keyword subquery because the
 // recency term in its rank_by would otherwise give every document a nonzero
-// score.
+// score. Facet counts use it too.
+//
+// The last word is matched as a prefix (for search-as-you-type) in title and
+// heading, but not in body. Prefix matching on body made this filter cost
+// ~140 ms per query on a ~2,700-row namespace, most of a search's time in
+// Turbopuffer, while leaving results unchanged in testing. See "Performance
+// notes" in docs/search.md before adding it back.
 func lexicalFilter(query string) []any {
 	query = contentTokens(query)
-	opts := map[string]any{"last_as_prefix": true}
+	prefix := map[string]any{"last_as_prefix": true}
 	return []any{"Or", []any{
-		[]any{"title", "ContainsAnyToken", query, opts},
-		[]any{"heading", "ContainsAnyToken", query, opts},
-		[]any{"body", "ContainsAnyToken", query, opts},
+		[]any{"title", "ContainsAnyToken", query, prefix},
+		[]any{"heading", "ContainsAnyToken", query, prefix},
+		[]any{"body", "ContainsAnyToken", query},
 	}}
 }
 

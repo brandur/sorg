@@ -12,7 +12,7 @@ Diffing happens client-side rather than with a conditional write because Turbopu
 
 **Querying.** While typing (fast mode), each search is a single Turbopuffer multi-query. It has a subquery for each signal, plus two `CountDistinct` aggregations that count keyword matches by type and year for the facet chips:
 
-* **Keyword:** BM25 over title (×3), heading (×1.5), and body, plus prefix matching on the last word for search-as-you-type, plus a recency `Decay` boost.
+* **Keyword:** BM25 over title (×3), heading (×1.5), and body, plus prefix matching on the last word for search-as-you-type, plus a recency `Decay` boost. A filter limits it to documents containing a query word, since the recency boost would otherwise score every document. The filter prefix-matches the last word in title and heading but not body, which is very slow (see "Performance notes").
 * **Semantic:** ANN over embeddings, with the query embedded by Turbopuffer (`["Embed", q]`).
 * **Fuzzy title:** typo-tolerant title matching for short queries ("idempotncy").
 
@@ -45,6 +45,25 @@ Snippets come from Turbopuffer's `Highlight` on the body, with fragments ranked 
 `timing.instance_request` counts searches handled by the serving process, so 1 means a fresh instance, like a Lambda cold start. Responses also carry a `Server-Timing` header with the main numbers, which browsers show in their developer tools. When a response came from a cache, the trace shows a single cache row in place of the search API, since its timings are from when the search first ran.
 
 **Serving.** The API (`modules/ssearch`) runs as a Lambda (`lambdas/search`) behind CloudFront at `/api/*`, so the browser calls it from the same origin and never sees the Turbopuffer key. Its function URL uses `AWS_IAM` auth with CloudFront origin access control, so only CloudFront can call it. CloudFront caches results for five minutes per query, and reserved concurrency caps cost under abuse. When a search box is focused or the Cmd+K popup opens, the page calls `/api/warm`, which asks Turbopuffer to warm its cache (`hint_cache_warm`) so the first query is fast.
+
+## Performance notes
+
+Findings from benchmarking query variants against the production namespace (December 2026, ~2,700 rows), so future changes don't have to rediscover them. Server times exclude query embedding, which adds ~45 ms whenever the query text hasn't been embedded recently.
+
+**Full-text search dominates, not vector search.** Timed alone, a trivial query took ~15 ms, semantic ANN ~18 ms, and fuzzy title matching ~13 ms, while the keyword (BM25) subquery took ~183 ms and the facet aggregations ~162 ms. Both of the slow ones used the lexical filter.
+
+**Prefix matching on `body` in the lexical filter was the cost.** `lexicalFilter` used to match the query's last word as a prefix (`last_as_prefix`) in title, heading, *and* body. Dropping it for body alone took the keyword subquery from ~177 ms to ~38 ms, and the whole fast-mode multi-query from ~184 ms to ~40 ms (median). The prefix term in the keyword *ranking* (`bm25Prefix` on body) is cheap, about 8 ms, so it stays. Results were unchanged: the same top 10 for 20 whole-word and 16 partial-word queries ("postg", "job que"), with the same top 3 in every case. Partial words are still covered by prefix matching on title and heading, the body prefix term in the ranking, and the semantic and fuzzy signals. Facet counts changed by 1–3 for some queries, and oddly went *up* without body prefix matching (e.g. "postgres" counted 49 fragments instead of 48), which suggests the prefix version missed some documents. That, and its cost on such a small namespace, may be worth raising with Turbopuffer. Don't add body prefix matching back to the filter without measuring it.
+
+**Things that didn't help:**
+
+* **Splitting the multi-query into parallel requests** (one per signal, plus facets) was slower: ~293 ms wall time vs. ~231 ms from a laptop, since the search waits for the slowest of four requests, and it doubled total Turbopuffer time. Multi-query has no meaningful overhead per subquery.
+* **Eventual consistency** (`"consistency": {"level": "eventual"}`) saved ~2 ms. The index was up to date, so strong consistency's check against object storage is cheap.
+* **Dropping facets** (~8 ms) or **highlighting** (~6 ms), or **halving candidates** to 10 per signal (no gain, and 15% of the top 10 changed).
+* **Dropping the fuzzy signal** gained nothing, and changed the top 3 for 30% of queries.
+
+The production namespace was about twice as slow as the dev namespace on the keyword path (183 vs. 95 ms) with identical content. Its vector index reports roughly twice its row count, likely left over from reindexing. A fresh namespace may help, separately from the above.
+
+To rerun a benchmark like this, write a test in `modules/ssearch` behind a build tag (so it's not part of the normal suite) that builds bodies with `BuildSignalsQuery`, modifies them, queries a real namespace with `TURBOPUFFER_API_KEY`, and compares `performance.server_total_ms` and the fused top results from `fuseRRF` and `mergeByDocument`. Warm each query first so cached embeddings don't favor whichever variant runs second, and shuffle variant order between rounds.
 
 ## Namespaces
 
