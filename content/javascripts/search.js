@@ -111,6 +111,7 @@
         fusion: ['Fusion', 'Combining the signals’ rankings into one with RRF. It runs in the Lambda after Turbopuffer returns, which lets one Turbopuffer request return the signals and facets together.'],
         cache: ['Hot / warm / cold', 'How much data came from Turbopuffer’s SSD and memory cache versus object storage (slower). Warm is a mix.'],
         roundtrip: ['Round trip', 'Time measured by your browser, including the hop to the Lambda (a small Go function on AWS Lambda that sends your search to Turbopuffer and combines the results) and its own round trip to Turbopuffer. Repeat searches within 5 minutes are cached by your browser or CloudFront, and skip the Lambda entirely.'],
+        nemotron: ['Nemotron 3.5 8B', 'NVIDIA’s embedding model, which turns text into vectors that capture its meaning. Turbopuffer runs it on each chunk when indexing and on each query. Large for its kind, at 8 billion parameters.'],
         index: ['Index', 'Chunks in the Turbopuffer namespace: content split into sections of up to ~2,000 characters, each with a 1,024-dimension Nemotron embedding.']
     };
 
@@ -367,7 +368,7 @@
             stat(term('search', 'Search'), ms(s.server_total_ms), searchDetail),
             stat(secondLabel, secondValue, secondDetail),
             stat(term('roundtrip', 'Round trip'), ms(resp.clientMS), roundTripDetail),
-            stat(term('index', 'Index'), (s.approx_namespace_size || 0).toLocaleString(), compact ? 'chunks' : 'chunks, 1,024-dim Nemotron vectors')
+            stat(term('index', 'Index'), (s.approx_namespace_size || 0).toLocaleString(), compact ? 'chunks' : h('span', {}, ['chunks, 1,024-dim ', term('nemotron', 'Nemotron'), ' vectors']))
         ]);
     }
 
