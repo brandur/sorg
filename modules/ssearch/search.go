@@ -234,6 +234,14 @@ type Timing struct {
 	// results: RRF and merging chunks into one result per document.
 	FusionMS float64 `json:"fusion_ms"`
 
+	// FusionStartMS is when fusion started, in milliseconds since the search
+	// did.
+	FusionStartMS float64 `json:"fusion_start_ms"`
+
+	// InstanceRequest is how many searches the serving process has handled,
+	// including this one. 1 means a fresh instance, like a Lambda cold start.
+	InstanceRequest int64 `json:"instance_request,omitempty"`
+
 	// TotalMS is the time spent in the search API, including network round
 	// trips to Turbopuffer.
 	TotalMS float64 `json:"total_ms"`
@@ -265,6 +273,15 @@ type RequestTiming struct {
 	// RoundTripMS is the request's duration as measured by the search API,
 	// including the network round trip to Turbopuffer.
 	RoundTripMS float64 `json:"round_trip_ms"`
+
+	// StartMS is when the request started, in milliseconds since the search
+	// did. Requests run in parallel, so they all start at about the same
+	// time.
+	StartMS float64 `json:"start_ms"`
+
+	// Client breaks down the round trip as seen by the search API:
+	// connecting, sending, waiting, and reading the response.
+	Client *ClientTiming `json:"client,omitempty"`
 }
 
 // Values for RequestTiming.Returns.
@@ -329,6 +346,8 @@ func (s *Searcher) Search(ctx context.Context, params *SearchParams) (*SearchRes
 			req.resp = resp
 			req.timing.Performance = resp.Performance
 			req.timing.RoundTripMS = msSince(reqStart)
+			req.timing.StartMS = durationMS(reqStart.Sub(start))
+			req.timing.Client = resp.Client
 			return nil
 		})
 	}
@@ -340,7 +359,10 @@ func (s *Searcher) Search(ctx context.Context, params *SearchParams) (*SearchRes
 	if rerankReq != nil {
 		rerankResp = rerankReq.resp
 	}
+	// Fusion is the first thing assembleResponse does.
+	fusionStart := durationMS(time.Since(start))
 	resp := assembleResponse(params, rerankResp, signalsReq.resp)
+	resp.Timing.FusionStartMS = fusionStart
 	resp.Request = requests[0].body
 	resp.Timing.Requests = make([]*RequestTiming, len(requests))
 	for i, req := range requests {
@@ -363,7 +385,7 @@ type tpufRequest struct {
 }
 
 func msSince(t time.Time) float64 {
-	return float64(time.Since(t).Microseconds()) / 1000
+	return durationMS(time.Since(t))
 }
 
 //

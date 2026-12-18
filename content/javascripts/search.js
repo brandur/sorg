@@ -101,16 +101,16 @@
         fuzzy: ['Fuzzy', 'Typo-tolerant title matching, for short queries. “#1” is this result’s rank in it.'],
         recency: ['Recency', 'A boost for newer content: 1.0 today, 0.5 at three years old, toward 0 after. Added to the keyword score.'],
         sections: ['Sections', 'How many of this result’s chunks matched. Content is indexed in sections of up to ~2,000 characters, merged back into one result.'],
-        rrf: ['RRF', 'Reciprocal rank fusion: each signal gives a result weight ÷ (k + rank), and the score is the sum. Computed in the search API from the signals’ ranks.'],
+        rrf: ['RRF', 'Reciprocal rank fusion: each signal gives a result weight ÷ (k + rank), and the score is the sum. Computed in the Lambda from the signals’ ranks.'],
         similarity: ['Similarity', 'Only semantic search ran (the query was all common words), so the score is 1 − cosine distance instead of RRF.'],
         rerank: ['Rerank', 'This result’s relevance score from zerank-2, a model that reads the query and each result together. Higher is better.'],
         zerank: ['zerank-2', 'ZeroEntropy’s reranking model. It reads the query and each result together, catching nuance embeddings miss, but is too slow to run over the whole index, so it only reranks the top candidates.'],
         search: ['Search', 'Turbopuffer’s time for the request that produced the results, including embedding the query. While typing, it’s the only request; after ↵, it includes running the reranking model.'],
-        signals: ['Signals', 'The keyword, semantic, and fuzzy searches, run unfused so each result’s rank in each is known. While typing, they’re fused in the search API; after ↵, they run alongside the reranked search.'],
+        signals: ['Signals', 'The keyword, semantic, and fuzzy searches, run unfused so each result’s rank in each is known. While typing, they’re fused in the Lambda; after ↵, they run alongside the reranked search.'],
         facets: ['Facets', 'Counts of keyword matches by type and year, which power the filter pills. They come back in the same Turbopuffer request as the signals.'],
-        fusion: ['Fusion', 'Combining the signals’ rankings into one with RRF. It runs in the search API after Turbopuffer returns, which lets one Turbopuffer request return the signals and facets together.'],
+        fusion: ['Fusion', 'Combining the signals’ rankings into one with RRF. It runs in the Lambda after Turbopuffer returns, which lets one Turbopuffer request return the signals and facets together.'],
         cache: ['Hot / warm / cold', 'How much data came from Turbopuffer’s SSD and memory cache versus object storage (slower). Warm is a mix.'],
-        roundtrip: ['Round trip', 'Time measured by your browser, including the hop to the search API on Lambda, and the search API’s own round trip to Turbopuffer. Repeat searches within 5 minutes are cached by your browser or CloudFront, and skip the search API entirely.'],
+        roundtrip: ['Round trip', 'Time measured by your browser, including the hop to the Lambda (a small Go function on AWS Lambda that sends your search to Turbopuffer and combines the results) and its own round trip to Turbopuffer. Repeat searches within 5 minutes are cached by your browser or CloudFront, and skip the Lambda entirely.'],
         index: ['Index', 'Chunks in the Turbopuffer namespace: content split into sections of up to ~2,000 characters, each with a 1,024-dimension Nemotron embedding.']
     };
 
@@ -371,6 +371,204 @@
         ]);
     }
 
+    //////////////////////////////////////////////////////////////////////////
+    // Trace waterfall
+    //////////////////////////////////////////////////////////////////////////
+
+    var TRACE_COLORS = {
+        total: 'bg-slate-400 dark:bg-slate-500',
+        network: 'bg-sky-500',
+        tpuf: 'bg-amber-500',
+        code: 'bg-emerald-500',
+        browser: 'bg-violet-500'
+    };
+
+    var TRACE_LEGEND = [
+        ['network', 'network'],
+        ['tpuf', 'Turbopuffer'],
+        ['code', 'our code'],
+        ['browser', 'browser']
+    ];
+
+    function traceMS(n) {
+        if (n < 0.1) return '<0.1 ms';
+        return (n < 10 ? Math.round(n * 10) / 10 : Math.round(n)) + ' ms';
+    }
+
+    // traceRows lays out a response's phases on one timeline, in milliseconds
+    // since the browser started the request. Where only a round trip is
+    // known, each direction is estimated as half of what's left after the
+    // time spent at the other end, and marked as an estimate.
+    function traceRows(resp) {
+        var b = resp.browser;
+        if (!b || !resp.timing) return null;
+        var t0 = b.started;
+        var rows = [];
+
+        function row(label, depth, kind, start, dur, opts) {
+            if (!(dur >= 0)) return;
+            opts = opts || {};
+            rows.push({ label: label, depth: depth, kind: kind, start: Math.max(0, start), dur: dur, note: opts.note, est: opts.est, title: opts.title });
+        }
+
+        var end = (b.painted || b.rendered || b.parsed) - t0;
+        row(resp.mode === 'rerank' ? 'reranked search' : 'search', 0, 'total', 0, end);
+
+        // The browser's own view of the request, if resource timing has it.
+        var e = b.entry;
+        var reqStart = 0;
+        var firstByte = b.headers - t0;
+        var respEnd = firstByte;
+        if (e && e.responseStart > 0) {
+            var dns = e.domainLookupEnd > e.domainLookupStart;
+            var connect = e.connectEnd > e.connectStart;
+            var setupStart = dns ? e.domainLookupStart : connect ? e.connectStart : e.requestStart;
+            if (setupStart - t0 >= 0.5) row('queued', 1, 'browser', 0, setupStart - t0);
+            if (dns) row('DNS lookup', 1, 'network', e.domainLookupStart - t0, e.domainLookupEnd - e.domainLookupStart);
+            if (connect) {
+                var tcpEnd = e.secureConnectionStart || e.connectEnd;
+                row('connect', 1, 'network', e.connectStart - t0, tcpEnd - e.connectStart);
+                if (e.secureConnectionStart) row('TLS handshake', 1, 'network', e.secureConnectionStart - t0, e.connectEnd - e.secureConnectionStart);
+            }
+            reqStart = e.requestStart - t0;
+            firstByte = e.responseStart - t0;
+            respEnd = e.responseEnd - t0;
+        }
+
+        var waited = firstByte - reqStart;
+        var api = resp.timing.total_ms;
+        // In production, the API is on the same origin, behind CloudFront and
+        // running on Lambda. In development, it's a local server.
+        var prod = API_URL.charAt(0) === '/';
+        var apiHost = prod ? 'Lambda' : 'local server';
+        if (resp.cachedBy) {
+            var cache = { browser: 'browser cache', cloudfront: 'CloudFront cache' }[resp.cachedBy] || 'cache';
+            row(cache, 1, 'network', reqStart, waited, { note: apiHost + ' skipped' });
+        } else if (!(api <= waited)) {
+            row('request', 1, 'network', reqStart, waited);
+        } else {
+            var leg = (waited - api) / 2;
+            row(prod ? 'you → CloudFront → Lambda' : 'you → local server', 1, 'network', reqStart, leg, { est: true });
+            var lambda = reqStart + leg;
+            var instance = resp.timing.instance_request;
+            row(apiHost, 1, 'code', lambda, api, {
+                note: instance === 1 ? 'fresh instance' : instance ? 'warm instance' : null
+            });
+
+            timingRequests(resp).forEach(function (r) {
+                var start = lambda + (r.start_ms || 0);
+                var c = r.client;
+                var note = !c ? null : c.conn === 'reused' ? 'reused' : 'new conn';
+                var title = !c ? null : c.conn === 'reused'
+                    ? 'Over an open connection' + (c.idle_ms ? ', idle for ' + (c.idle_ms >= 1000 ? (c.idle_ms / 1000).toFixed(1) + ' s' : traceMS(c.idle_ms)) : '')
+                    : 'Over a new connection, which needed a TCP and TLS handshake first';
+                row('Turbopuffer · ' + r.name, 2, 'tpuf', start, r.round_trip_ms || r.server_total_ms, { note: note, title: title });
+                if (!c) return;
+
+                var at = start;
+                if (c.encode_ms >= 0.1) row('encode JSON', 3, 'code', at, c.encode_ms);
+                at += c.encode_ms;
+                if (c.conn === 'new') {
+                    var parts = [];
+                    if (c.dns_ms) parts.push('DNS ' + traceMS(c.dns_ms));
+                    if (c.connect_ms) parts.push('TCP ' + traceMS(c.connect_ms));
+                    if (c.tls_ms) parts.push('TLS ' + traceMS(c.tls_ms));
+                    row('connect', 3, 'network', at, c.conn_ms, { note: parts.join(' · ') || null });
+                }
+                at += c.conn_ms;
+
+                // Turbopuffer's server time sits between the two network
+                // legs. Its embedding, search, and reranking are laid out in
+                // that order inside it.
+                var server = Math.min(r.server_total_ms || 0, c.send_ms + c.wait_ms);
+                var half = (c.send_ms + c.wait_ms - server) / 2;
+                row(apiHost + ' → Turbopuffer', 3, 'network', at, half, { est: true });
+                at += half;
+                row('Turbopuffer', 3, 'tpuf', at, server, { note: r.cache_temperature ? r.cache_temperature + ' cache' : null });
+                var embed = Math.min(r.embedding_ms || 0, server);
+                var rerank = Math.min(r.reranking_ms || 0, server - embed);
+                if (embed) row('embedding', 4, 'tpuf', at, embed);
+                if (embed || rerank) row('query', 4, 'tpuf', at + embed, server - embed - rerank);
+                if (rerank) row('reranking', 4, 'tpuf', at + server - rerank, rerank);
+                at += server;
+                row('Turbopuffer → ' + apiHost, 3, 'network', at, half, { est: true });
+                at += half;
+                if (c.read_ms >= 0.1) row('download', 3, 'network', at, c.read_ms);
+                at += c.read_ms;
+                if (c.decode_ms >= 0.1) row('decode JSON', 3, 'code', at, c.decode_ms);
+            });
+
+            if (resp.timing.fusion_ms !== undefined) {
+                row(fusionOf(resp) === 'rrf' ? 'RRF fusion' : 'merge results', 2, 'code',
+                    lambda + (resp.timing.fusion_start_ms || 0), resp.timing.fusion_ms);
+            }
+            row(prod ? 'Lambda → CloudFront → you' : 'local server → you', 1, 'network', lambda + api, leg, { est: true });
+        }
+
+        if (respEnd > firstByte) row('download', 1, 'network', firstByte, respEnd - firstByte);
+        var readStart = Math.max(respEnd, b.headers - t0);
+        if (b.read - t0 > readStart) row('read body', 1, 'browser', readStart, b.read - t0 - readStart);
+        row('parse JSON', 1, 'browser', b.read - t0, b.parsed - b.read);
+        if (b.rendered) row('render', 1, 'browser', b.parsed - t0, b.rendered - b.parsed);
+        if (b.painted) row('paint', 1, 'browser', b.rendered - t0, b.painted - b.rendered);
+
+        return { rows: rows, end: end };
+    }
+
+    function traceWaterfall(resp) {
+        var data = traceRows(resp);
+        if (!data) return h('p', { class: 'font-sans text-xs text-slate-500' }, ['No trace for this response.']);
+        var scale = data.end > 0 ? 100 / data.end : 0;
+
+        // Identifying details first, as in a tracing tool's header.
+        var reqs = timingRequests(resp);
+        var meta = [];
+        reqs.forEach(function (r) {
+            if (r.client && r.client.trace_id) meta.push('trace_id ' + r.client.trace_id + (reqs.length > 1 ? ' (' + r.name + ')' : ''));
+        });
+        if (reqs[0] && reqs[0].cache_temperature) meta.push(reqs[0].cache_temperature);
+        if (reqs[0] && reqs[0].approx_namespace_size) meta.push(reqs[0].approx_namespace_size.toLocaleString() + ' chunks');
+        if (resp.cachedBy) meta.push('from ' + ({ browser: 'browser', cloudfront: 'CloudFront' }[resp.cachedBy] || '') + ' cache');
+
+        var legend = h('div', { class: 'flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-[11px] text-slate-500 dark:text-slate-400' },
+            TRACE_LEGEND.map(function (item) {
+                return h('span', { class: 'inline-flex items-center gap-1.5' }, [
+                    h('span', { class: 'inline-block h-2 w-2 rounded-sm ' + TRACE_COLORS[item[0]] }), item[1]
+                ]);
+            }));
+
+        var rows = data.rows.map(function (r) {
+            var left = r.start * scale;
+            var width = r.dur * scale;
+            return h('div', { class: 'grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_4rem] items-center gap-x-3 py-[3px] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_4.5rem]' }, [
+                h('div', {
+                    class: 'truncate font-mono text-[11px] ' + (r.depth === 0 ? 'font-semibold text-slate-900 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300'),
+                    style: 'padding-left:' + (r.depth * 0.75) + 'rem',
+                    title: r.title || r.label
+                }, [r.label, r.note ? h('span', { class: 'hidden text-slate-400 sm:inline dark:text-slate-500' }, [' · ' + r.note]) : null]),
+                h('div', { class: 'relative h-2.5' }, [
+                    h('div', {
+                        class: 'absolute top-0 h-full rounded-sm ' + TRACE_COLORS[r.kind],
+                        style: 'left:' + Math.min(left, 100) + '%;width:max(2px,' + Math.min(width, 100 - Math.min(left, 100)) + '%)'
+                    })
+                ]),
+                h('div', {
+                    class: 'text-right font-mono text-[11px] tabular-nums ' + (r.depth <= 1 ? 'text-slate-900 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'),
+                    title: r.est ? 'Estimated: half of a round trip, less the time spent at the other end' : null
+                }, [(r.est ? '≈' : '') + traceMS(r.dur)])
+            ]);
+        });
+
+        return h('div', { class: 'mt-3 border-l-2 border-slate-300 py-1 pl-4 dark:border-slate-600' }, [
+            legend,
+            meta.length ? h('div', { class: 'mt-2 font-mono text-[11px] text-slate-500 dark:text-slate-400' }, [meta.join(' · ')]) : null,
+            h('div', { class: 'mt-2' }, rows),
+            h('p', { class: 'mt-2 font-sans text-[11px] text-slate-500 dark:text-slate-400' }, [
+                '≈ estimated: a network round trip is measured, but not each direction, so each gets half of what’s left after the time spent at the other end.'
+            ])
+        ]);
+    }
+
     // compactJSON pretty prints JSON, but keeps arrays and objects on one line
     // when they fit. Turbopuffer queries are built from many small
     // expressions like ["body", "BM25", "postgres"], which standard pretty
@@ -411,6 +609,15 @@
 
     var warmed = false;
 
+    // resourceEntry returns the browser's resource timing entry for a
+    // response, or null if there isn't one. Only an entry from this request
+    // counts: browsers stop recording entries once their buffer is full.
+    function resourceEntry(resp, started) {
+        var entries = window.performance && performance.getEntriesByName ? performance.getEntriesByName(resp.url) : [];
+        var entry = entries[entries.length - 1];
+        return entry && entry.startTime >= started - 1 ? entry : null;
+    }
+
     // cachedBy says which cache served an API response: 'browser' (its HTTP
     // cache, so no network at all), 'cloudfront', or null if it came from the
     // search API. API responses are cacheable for 5 minutes.
@@ -418,11 +625,8 @@
         // A response from the browser's cache transfers no bytes. Resource
         // timing only reports sizes for same-origin requests (or ones that
         // allow it with Timing-Allow-Origin), so others never look cached.
-        // Only an entry from this request counts: browsers stop recording
-        // entries once their buffer is full.
-        var entries = window.performance && performance.getEntriesByName ? performance.getEntriesByName(resp.url) : [];
-        var entry = entries[entries.length - 1];
-        if (entry && entry.startTime >= started - 1 && entry.transferSize === 0 && entry.decodedBodySize > 0) return 'browser';
+        var entry = resourceEntry(resp, started);
+        if (entry && entry.transferSize === 0 && entry.decodedBodySize > 0) return 'browser';
         if (/^(Hit|RefreshHit) from cloudfront/i.test(resp.headers.get('x-cache') || '')) return 'cloudfront';
         return null;
     }
@@ -437,13 +641,17 @@
 
     // Searcher runs searches for one UI, debouncing input and making sure
     // that responses arriving out of order never overwrite newer ones.
-    function Searcher(onStart, onResult, onError) {
+    //
+    // onPainted, if given, is called once results have been rendered and
+    // painted, when a response's browser timings (resp.browser) are complete.
+    function Searcher(onStart, onResult, onError, onPainted) {
         this.seq = 0;
         this.inflight = null;
         this.timer = null;
         this.onStart = onStart;
         this.onResult = onResult;
         this.onError = onError;
+        this.onPainted = onPainted;
     }
 
     Searcher.prototype.schedule = function (params) {
@@ -479,11 +687,26 @@
         var started = performance.now();
         this.onStart(params);
 
+        // Moments in the request's life in the browser, for the trace
+        // waterfall. All are on the performance.now() clock, as are resource
+        // timing entries.
+        var browser = { started: started };
+
         fetch(API_URL + '/search?' + query.toString(), { signal: controller.signal })
             .then(function (resp) {
-                return resp.json().catch(function () { return {}; }).then(function (body) {
+                browser.headers = performance.now();
+                return resp.text().then(function (text) {
+                    browser.read = performance.now();
+                    var body;
+                    try {
+                        body = JSON.parse(text);
+                    } catch (e) {
+                        body = {};
+                    }
+                    browser.parsed = performance.now();
                     if (!resp.ok) throw new Error(body.error || ('HTTP ' + resp.status));
                     body.cachedBy = cachedBy(resp, started);
+                    browser.entry = resourceEntry(resp, started);
                     return body;
                 });
             })
@@ -491,10 +714,22 @@
                 if (seq !== self.seq) return;
                 self.inflight = null;
                 body.clientMS = performance.now() - started;
+                body.browser = browser;
                 // A round trip faster than the search API's own time can only
                 // have come from a cache, even one that couldn't be identified.
                 if (!body.cachedBy && body.timing && body.clientMS < body.timing.total_ms) body.cachedBy = 'unknown';
                 self.onResult(body, params);
+                browser.rendered = performance.now();
+                // The browser paints after the next animation frame's
+                // callbacks run, so a task queued from one runs just after.
+                if (self.onPainted) {
+                    requestAnimationFrame(function () {
+                        setTimeout(function () {
+                            browser.painted = performance.now();
+                            if (seq === self.seq) self.onPainted(body);
+                        }, 0);
+                    });
+                }
             })
             .catch(function (err) {
                 if (err.name === 'AbortError' || seq !== self.seq) return;
@@ -736,7 +971,8 @@
                 spinner.classList.add('hidden');
                 lastResponse = null;
                 render('Search failed: ' + err.message);
-            }
+            },
+            function (resp) { renderTrace(resp); }
         );
 
         function readURL() {
@@ -977,28 +1213,52 @@
             }));
         }
 
+        // The panel is rebuilt for every search, so remember which sections
+        // are open to keep them that way while typing.
+        var openSections = {};
+        var traceBox = null;
+
+        function section(key, title, content) {
+            return h('details', {
+                class: 'group/section mt-3 px-2',
+                open: !!openSections[key],
+                ontoggle: function (e) { openSections[key] = e.target.open; }
+            }, [
+                // A custom marker, since the native one's spacing can't be styled
+                // consistently across browsers.
+                h('summary', { class: 'flex cursor-pointer select-none list-none items-center gap-[7px] font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 [&::-webkit-details-marker]:hidden' }, [
+                    h('span', { class: 'text-[9px] transition-transform group-open/section:rotate-90', 'aria-hidden': 'true' }, ['▶']),
+                    title
+                ]),
+                content
+            ]);
+        }
+
         function renderStatsPanel(resp) {
             clear(statsPanel);
+            traceBox = null;
             if (!resp) {
                 statsPanel.classList.add('hidden');
                 return;
             }
             statsPanel.classList.remove('hidden');
 
+            traceBox = h('div', {}, [traceWaterfall(resp)]);
             statsPanel.appendChild(h('div', {}, [
                 h('div', { class: 'border-y border-slate-300 dark:border-slate-700' }, [statsGrid(resp, false)]),
-                h('details', { class: 'group/query mt-3 px-2' }, [
-                    // A custom marker, since the native one's spacing can't be styled
-                    // consistently across browsers.
-                    h('summary', { class: 'flex cursor-pointer select-none list-none items-center gap-[7px] font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 [&::-webkit-details-marker]:hidden' }, [
-                        h('span', { class: 'text-[9px] transition-transform group-open/query:rotate-90', 'aria-hidden': 'true' }, ['▶']),
-                        'Turbopuffer query'
-                    ]),
-                    h('pre', { class: 'mt-3 max-h-[32rem] overflow-auto border-l-2 border-slate-300 py-1 pl-4 font-mono text-[11px] leading-[1.45] text-slate-700 dark:border-slate-600 dark:text-slate-300' }, [
-                        compactJSON(resp.request)
-                    ])
-                ])
+                section('trace', 'Trace', traceBox),
+                section('query', 'Turbopuffer query', h('pre', { class: 'mt-3 max-h-[32rem] overflow-auto border-l-2 border-slate-300 py-1 pl-4 font-mono text-[11px] leading-[1.45] text-slate-700 dark:border-slate-600 dark:text-slate-300' }, [
+                    compactJSON(resp.request)
+                ]))
             ]));
+        }
+
+        // Once results have been painted, the trace can include rendering
+        // and painting them.
+        function renderTrace(resp) {
+            if (!traceBox || resp !== lastResponse) return;
+            clear(traceBox);
+            traceBox.appendChild(traceWaterfall(resp));
         }
 
         //

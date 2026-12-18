@@ -285,6 +285,7 @@ func (f *fakeTurbopuffer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.mu.Unlock()
 
 	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("X-Trace-Id", "fake-trace")
 
 	if strings.HasSuffix(r.URL.Path, "/hint_cache_warm") {
 		_, _ = w.Write([]byte(`{"status":"ACCEPTED"}`))
@@ -356,6 +357,12 @@ func TestSearchAndHandler(t *testing.T) {
 		require.InDelta(t, 20, req.ServerTotalMS, 1e-9)
 		require.InDelta(t, 12, req.EmbeddingMS, 1e-9)
 		require.Positive(t, req.RoundTripMS)
+		require.GreaterOrEqual(t, req.StartMS, 0.0)
+		require.NotNil(t, req.Client)
+		require.Contains(t, []string{"new", "reused"}, req.Client.Conn)
+		require.Positive(t, req.Client.ResponseBytes)
+		require.Equal(t, "fake-trace", req.Client.TraceID)
+		require.GreaterOrEqual(t, resp.Timing.FusionStartMS, req.StartMS)
 
 		// Fields kept for older JavaScript all describe that request.
 		require.InDelta(t, 20, resp.Timing.Search.ServerTotalMS, 1e-9)
@@ -400,6 +407,20 @@ func TestSearchAndHandler(t *testing.T) {
 		var resp SearchResponse
 		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &resp))
 		require.Len(t, resp.Results, 2)
+
+		// The handler's first search, so a fresh instance.
+		require.Equal(t, int64(1), resp.Timing.InstanceRequest)
+		serverTiming := rec.Header().Get("Server-Timing")
+		require.Contains(t, serverTiming, `app;dur=`)
+		require.Contains(t, serverTiming, `tpuf-search;dur=20;desc="Turbopuffer search"`)
+		require.Contains(t, serverTiming, `embed-search;dur=12`)
+		require.Contains(t, serverTiming, `instance;desc="fresh"`)
+
+		rec = httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/api/search?q=postgres", nil))
+		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &resp))
+		require.Equal(t, int64(2), resp.Timing.InstanceRequest)
+		require.NotContains(t, rec.Header().Get("Server-Timing"), "instance")
 	})
 
 	t.Run("HandlerBadRequest", func(t *testing.T) {
@@ -506,4 +527,30 @@ func TestWindowSnippetCodeRanges(t *testing.T) {
 	require.Equal(t, [][2]int{{4, 15}, {37, 44}}, snippet.CodeRanges)
 	require.Equal(t, "fmt.Println", snippet.Text[4:15])
 	require.Equal(t, "tput to", snippet.Text[37:44])
+}
+
+func TestClientTiming(t *testing.T) {
+	server := httptest.NewServer(&fakeTurbopuffer{})
+	defer server.Close()
+
+	// A client of its own, so its first request needs a new connection.
+	client := &Client{APIKey: "key", BaseURL: server.URL, HTTPClient: &http.Client{Transport: &http.Transport{}}}
+	body := map[string]any{"queries": []any{}}
+
+	resp, err := client.Query(context.Background(), "ns", body)
+	require.NoError(t, err)
+	timing := resp.Client
+	require.Equal(t, "new", timing.Conn)
+	require.Positive(t, timing.ConnMS)
+	require.Positive(t, timing.ConnectMS) // plain HTTP, so no TLS
+	require.Zero(t, timing.TLSMS)
+	require.Positive(t, timing.WaitMS)
+	require.Positive(t, timing.ResponseBytes)
+	require.Equal(t, "fake-trace", timing.TraceID)
+
+	// The connection is kept open and reused.
+	resp, err = client.Query(context.Background(), "ns", body)
+	require.NoError(t, err)
+	require.Equal(t, "reused", resp.Client.Conn)
+	require.Zero(t, resp.Client.ConnectMS)
 }

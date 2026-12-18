@@ -108,7 +108,7 @@
                     </div>
                     <div class="break-inside-avoid py-5 xl:pl-6">
                         <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Fusion</dt>
-                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Combining the signals into one ranking. While typing, it’s RRF, computed in the search API from the signals’ ranks, so a single Turbopuffer request returns everything. After ↵, a reranking model in Turbopuffer does it instead.</dd>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Combining the signals into one ranking. While typing, it’s RRF, computed in the Lambda from the signals’ ranks, so a single Turbopuffer request returns everything. After ↵, a reranking model in Turbopuffer does it instead.</dd>
                     </div>
                     <div class="break-inside-avoid py-5 xl:pl-6">
                         <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Similarity</dt>
@@ -144,7 +144,7 @@
                     </div>
                     <div class="break-inside-avoid py-5 xl:pl-6">
                         <dt class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Round trip</dt>
-                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Time measured by your browser, including the hop to the search API on Lambda, and the search API’s own round trip to Turbopuffer.</dd>
+                        <dd class="mt-0.5 text-pretty font-serif text-sm leading-snug text-proseBody dark:text-proseInvertBody">Time measured by your browser, including the hop to the Lambda (a small Go function on AWS Lambda that sends your search to Turbopuffer and combines the results) and its own round trip to Turbopuffer.</dd>
                     </div>
                 </dl>
             </aside>

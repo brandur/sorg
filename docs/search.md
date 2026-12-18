@@ -35,6 +35,15 @@ The older `timing.search`, `timing.signals`, and `timing.facets` fields are stil
 
 Snippets come from Turbopuffer's `Highlight` on the body, with fragments ranked by BM25 so that results found only by semantic search still get a relevant sentence.
 
+**Trace.** The search page's stats panel has a collapsible "Trace" waterfall that lays out every phase of a search on one timeline, from the browser starting the request to the results being painted. It's assembled from four sources:
+
+* **The browser's Resource Timing entry** for the request: connection setup, request sent, first byte, and download. `search.js` also times reading and parsing the body, rendering, and the next painted frame (a `requestAnimationFrame` callback plus a queued task).
+* **The search API's own timing** (`timing.total_ms`), placed in the middle of the time to first byte. The network legs on either side are each half of what's left, and marked as estimates (≈), since only round trips can be measured, not each direction.
+* **Client-side timing of each Turbopuffer request** (`timing.requests[].client`), recorded with Go's `net/http/httptrace` in `modules/ssearch/tpuf.go`: whether the connection was new or reused (and how long it had been idle), DNS, TCP, and TLS for new ones, sending, waiting for the first byte, reading, and decoding. It also has Turbopuffer's `x-trace-id`, which Turbopuffer can use to look up a request. Each request's `start_ms` places it relative to the search's start, and `fusion_start_ms` does the same for fusion.
+* **Turbopuffer's `performance`**: server time, split into embedding, query, and reranking. Its network legs are again half of the round trip left after server time.
+
+`timing.instance_request` counts searches handled by the serving process, so 1 means a fresh instance, like a Lambda cold start. Responses also carry a `Server-Timing` header with the main numbers, which browsers show in their developer tools. When a response came from a cache, the trace shows a single cache row in place of the search API, since its timings are from when the search first ran.
+
 **Serving.** The API (`modules/ssearch`) runs as a Lambda (`lambdas/search`) behind CloudFront at `/api/*`, so the browser calls it from the same origin and never sees the Turbopuffer key. Its function URL uses `AWS_IAM` auth with CloudFront origin access control, so only CloudFront can call it. CloudFront caches results for five minutes per query, and reserved concurrency caps cost under abuse. When a search box is focused or the Cmd+K popup opens, the page calls `/api/warm`, which asks Turbopuffer to warm its cache (`hint_cache_warm`) so the first query is fast.
 
 ## Namespaces

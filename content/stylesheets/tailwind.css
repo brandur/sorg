@@ -1992,6 +1992,10 @@ video {
   display: flex;
 }
 
+.inline-flex {
+  display: inline-flex;
+}
+
 .table {
   display: table;
 }
@@ -2026,6 +2030,10 @@ video {
 
 .h-2 {
   height: 0.5rem;
+}
+
+.h-2\.5 {
+  height: 0.625rem;
 }
 
 .h-3 {
@@ -2310,6 +2318,10 @@ video {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.grid-cols-\[minmax\(0\2c 9\.5rem\)_minmax\(0\2c 1fr\)_4rem\] {
+  grid-template-columns: minmax(0,9.5rem) minmax(0,1fr) 4rem;
+}
+
 .flex-col {
   flex-direction: column;
 }
@@ -2384,6 +2396,11 @@ video {
 
 .gap-\[7px\] {
   gap: 7px;
+}
+
+.gap-x-3 {
+  -moz-column-gap: 0.75rem;
+       column-gap: 0.75rem;
 }
 
 .gap-x-4 {
@@ -2850,6 +2867,11 @@ video {
 .py-8 {
   padding-top: 2rem;
   padding-bottom: 2rem;
+}
+
+.py-\[3px\] {
+  padding-top: 3px;
+  padding-bottom: 3px;
 }
 
 .pb-1 {
@@ -3524,7 +3546,7 @@ video {
   outline-offset: 2px;
 }
 
-.group\/query[open] .group-open\/query\:rotate-90 {
+.group\/section[open] .group-open\/section\:rotate-90 {
   --tw-rotate: 90deg;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
@@ -3910,6 +3932,10 @@ video {
 
   .sm\:grid-cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .sm\:grid-cols-\[minmax\(0\2c 17rem\)_minmax\(0\2c 1fr\)_4\.5rem\] {
+    grid-template-columns: minmax(0,17rem) minmax(0,1fr) 4.5rem;
   }
 
   .sm\:gap-8 {
@@ -4511,6 +4537,11 @@ video {
 .dark\:bg-slate-200:where(.dark, .dark *) {
   --tw-bg-opacity: 1;
   background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1));
+}
+
+.dark\:bg-slate-500:where(.dark, .dark *) {
+  --tw-bg-opacity: 1;
+  background-color: rgb(100 116 139 / var(--tw-bg-opacity, 1));
 }
 
 .dark\:bg-slate-700:where(.dark, .dark *) {
