@@ -21,7 +21,7 @@ In this issue: thinking through whether it's still viable to sell software in th
 
 ## Minimum Viable Unit of Saleable Software (#minimum-viable-unit)
 
-Yesterday I published [The Minimum Viable Unit of Saleable Software](/mvuss).
+Yesterday I published [The Minimum Viable Unit of Saleable Software](/minimum-viable-unit).
 
 Here's the broad thesis: LLMs have completely changed the calculus in buy vs. build decisions, making it plausible to build even large software projects with unbelievable speed.
 
