@@ -125,6 +125,10 @@ The Lambda, its function URL, and the CloudFront origin and behavior are created
 
 The script shows the CloudFront config diff and asks before applying it.
 
+## Alternatives to Lambda
+
+Running the API as an always-on server on Lightsail was trialled and rolled back. It helped mostly with bursts of overlapping searches, which wasn't worth maintaining a box. See [search_lightsail_trial.md](search_lightsail_trial.md) for the setup, benchmarks, and gotchas, if it's worth revisiting.
+
 ## Changing the schema or embedding model
 
 Vectors from different models aren't comparable, and attribute types can't change in place. For changes like these, bump the namespace version (`brandur-org-search-v2`) in `modules/ssearch/indexer.go` and in `TURBOPUFFER_NAMESPACE`'s default in `main.go`. Then index into the new namespace and deploy the Lambda. Delete the old namespace once nothing reads from it.
