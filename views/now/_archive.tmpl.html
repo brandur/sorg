@@ -1,0 +1,117 @@
+{{- /*
+    List of now entries. When adding a new entry, move the old current entry
+    into its own page under `pages/now/`, move the "current" marker to a new
+    row at the top of this list, and give the new row the year if it starts
+    a new one (taking the year off the row below it).
+
+    Year, date, and title all live in a single baseline-aligned flex row so
+    that their text lines up regardless of font size. The first row of each
+    year shows the year and gets extra top margin.
+*/ -}}
+
+{{- define "now_archive_row_class" -}}flex items-baseline py-1{{- end -}}
+{{- define "now_archive_year_class" -}}font-mono font-bold mr-4 shrink-0 text-proseLinks text-right text-xs tracking-tighter w-10 dark:text-proseInvertLinks{{- end -}}
+{{- define "now_archive_date_class" -}}font-mono shrink-0 text-slate-500 text-xs tracking-tighter w-14 dark:text-slate-400{{- end -}}
+{{- define "now_archive_link_class" -}}border-b-[1px] border-b-slate-200 font-serif text-proseLinks aria-[current=page]:border-b-proseLinks aria-[current=page]:font-semibold dark:aria-[current=page]:border-b-proseInvertLinks hover:border-b-black dark:border-b-slate-700 dark:text-proseInvertLinks dark:hover:border-b-proseInvertLinks{{- end -}}
+
+<div id="now-archive" class="max-w-[625px] mx-auto mt-16">
+    <div class="flex items-center gap-5 mb-10">
+        <div class="flex-grow h-px bg-gradient-to-r from-transparent to-slate-300 dark:to-slate-600"></div>
+        <h2 class="font-sans font-semibold text-[0.7rem] text-slate-500 -mr-[0.25em] tracking-[0.25em] uppercase dark:text-slate-400">Archive</h2>
+        <div class="flex-grow h-px bg-gradient-to-l from-transparent to-slate-300 dark:to-slate-600"></div>
+    </div>
+
+    <ul>
+        <li class="{{template "now_archive_row_class"}}">
+            <span class="{{template "now_archive_year_class"}}">2026</span>
+            <span class="{{template "now_archive_date_class"}}">Jul 25</span>
+            <span class="min-w-0"><a href="/now" class="{{template "now_archive_link_class"}}">Austin, post-Stainless, onto River</a> <span class="bg-slate-200 font-sans font-semibold ml-1 px-1.5 py-0.5 rounded text-[0.6rem] text-slate-600 uppercase tracking-wide dark:bg-slate-700 dark:text-slate-300">Current</span></span>
+        </li>
+
+        <li class="{{template "now_archive_row_class"}} mt-4">
+            <span class="{{template "now_archive_year_class"}}">2025</span>
+            <span class="{{template "now_archive_date_class"}}">Oct 17</span>
+            <span class="min-w-0"><a href="/now/2025-10-17" class="{{template "now_archive_link_class"}}">A month of diving in Indonesia</a></span>
+        </li>
+        <li class="{{template "now_archive_row_class"}}">
+            <span class="{{template "now_archive_year_class"}}"></span>
+            <span class="{{template "now_archive_date_class"}}">Apr 4</span>
+            <span class="min-w-0"><a href="/now/2025-04-04" class="{{template "now_archive_link_class"}}">Back in San Francisco</a></span>
+        </li>
+
+        <li class="{{template "now_archive_row_class"}} mt-4">
+            <span class="{{template "now_archive_year_class"}}">2024</span>
+            <span class="{{template "now_archive_date_class"}}">Dec 19</span>
+            <span class="min-w-0"><a href="/now/2024-12-19" class="{{template "now_archive_link_class"}}">Calgary for the holidays</a></span>
+        </li>
+        <li class="{{template "now_archive_row_class"}}">
+            <span class="{{template "now_archive_year_class"}}"></span>
+            <span class="{{template "now_archive_date_class"}}">Oct 19</span>
+            <span class="min-w-0"><a href="/now/2024-10-19" class="{{template "now_archive_link_class"}}">Back from Rails World</a></span>
+        </li>
+        <li class="{{template "now_archive_row_class"}}">
+            <span class="{{template "now_archive_year_class"}}"></span>
+            <span class="{{template "now_archive_date_class"}}">Sep 4</span>
+            <span class="min-w-0"><a href="/now/2024-09-04" class="{{template "now_archive_link_class"}}">Home from DC</a></span>
+        </li>
+        <li class="{{template "now_archive_row_class"}}">
+            <span class="{{template "now_archive_year_class"}}"></span>
+            <span class="{{template "now_archive_date_class"}}">Aug 11</span>
+            <span class="min-w-0"><a href="/now/2024-08-11" class="{{template "now_archive_link_class"}}">Pen testing, Q3, DC</a></span>
+        </li>
+        <li class="{{template "now_archive_row_class"}}">
+            <span class="{{template "now_archive_year_class"}}"></span>
+            <span class="{{template "now_archive_date_class"}}">Jul 8</span>
+            <span class="min-w-0"><a href="/now/2024-07-08" class="{{template "now_archive_link_class"}}">RBAC, Python</a></span>
+        </li>
+        <li class="{{template "now_archive_row_class"}}">
+            <span class="{{template "now_archive_year_class"}}"></span>
+            <span class="{{template "now_archive_date_class"}}">May 5</span>
+            <span class="min-w-0"><a href="/now/2024-05-05" class="{{template "now_archive_link_class"}}">A month in Berlin</a></span>
+        </li>
+        <li class="{{template "now_archive_row_class"}}">
+            <span class="{{template "now_archive_year_class"}}"></span>
+            <span class="{{template "now_archive_date_class"}}">Apr 9</span>
+            <span class="min-w-0"><a href="/now/2024-04-09" class="{{template "now_archive_link_class"}}">Shipping Crunchy Bridge</a></span>
+        </li>
+
+        <li class="{{template "now_archive_row_class"}} mt-4">
+            <span class="{{template "now_archive_year_class"}}">2022</span>
+            <span class="{{template "now_archive_date_class"}}">Dec 8</span>
+            <span class="min-w-0"><a href="/now/2022-12-08" class="{{template "now_archive_link_class"}}">Calgary, on the edge of 2023</a></span>
+        </li>
+
+        <li class="{{template "now_archive_row_class"}} mt-4">
+            <span class="{{template "now_archive_year_class"}}">2020</span>
+            <span class="{{template "now_archive_date_class"}}">Apr 5</span>
+            <span class="min-w-0"><a href="/now/2020-04-05" class="{{template "now_archive_link_class"}}">Sheltering in place</a></span>
+        </li>
+
+        <li class="{{template "now_archive_row_class"}} mt-4">
+            <span class="{{template "now_archive_year_class"}}">2019</span>
+            <span class="{{template "now_archive_date_class"}}">Dec 31</span>
+            <span class="min-w-0"><a href="/now/2019-12-31" class="{{template "now_archive_link_class"}}">The eve of a new decade</a></span>
+        </li>
+        <li class="{{template "now_archive_row_class"}}">
+            <span class="{{template "now_archive_year_class"}}"></span>
+            <span class="{{template "now_archive_date_class"}}">Jun 5</span>
+            <span class="min-w-0"><a href="/now/2019-06-05" class="{{template "now_archive_link_class"}}">Berlin</a></span>
+        </li>
+
+        <li class="{{template "now_archive_row_class"}} mt-4">
+            <span class="{{template "now_archive_year_class"}}">2018</span>
+            <span class="{{template "now_archive_date_class"}}">Apr 20</span>
+            <span class="min-w-0"><a href="/now/2018-04-20" class="{{template "now_archive_link_class"}}">San Francisco, at Stripe</a></span>
+        </li>
+    </ul>
+</div>
+
+{{- /* Mark the entry being viewed so it stands out in the list. */ -}}
+<script>
+    (() => {
+        const path = window.location.pathname.replace(/\/$/, "");
+        for (const a of document.querySelectorAll("#now-archive a")) {
+            if (a.getAttribute("href") === path) a.setAttribute("aria-current", "page");
+        }
+    })();
+</script>
