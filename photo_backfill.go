@@ -19,7 +19,6 @@ import (
 
 	"github.com/brandur/modulir"
 	"github.com/brandur/modulir/modules/mfile"
-	"github.com/brandur/modulir/modules/mimage"
 	"github.com/brandur/sorg/modules/scommon"
 )
 
@@ -45,8 +44,8 @@ const (
 	photoBackfillURL = "https://brandur.org/photographs"
 )
 
-// errPhotoNotPublished is returned when a photo has a marker, but production
-// doesn't have a file for it.
+// errPhotoNotPublished is returned when a photo was thought to be published,
+// but production doesn't have a file for it.
 var errPhotoNotPublished = errors.New("photo not found in production")
 
 // The active backfiller, or nil when backfilling isn't enabled, which is the
@@ -56,10 +55,10 @@ var photoBackfill *photoBackfiller
 // photoBackfiller downloads resized photos that are missing locally from
 // production.
 //
-// A photo's marker says that production has its resized files, and lets a build
-// skip it. That's all CI needs, but it leaves a fresh checkout with markers for
-// photos that it doesn't have. A backfiller fills those in from the background
-// so that the build never waits on it.
+// A build skips photos that production already has (see publishedPhotos).
+// That's all CI needs, but it leaves a fresh checkout without the photos. A
+// backfiller fills those in from the background so that the build never waits
+// on it.
 type photoBackfiller struct {
 	baseURL    string
 	client     *http.Client
@@ -105,17 +104,14 @@ func startPhotoBackfill() {
 	go photoBackfill.run(context.Background())
 }
 
-// add tells the backfiller about a photo. It's called for every photo on every
-// build loop, so it does as little as possible and leaves looking at the
-// filesystem to the background. Safe to call on a nil backfiller.
-func (b *photoBackfiller) add(targetDir, targetSlug, targetExt string, sizes []mimage.PhotoSize) {
+// add tells the backfiller about a published photo that's missing files
+// locally. slug is the photo's path relative to the photographs directory
+// without an extension, and files are its files relative to the same. It may
+// be called for the same photo on every build loop until its files arrive, so
+// it does as little as possible and leaves looking at the filesystem to the
+// background. Safe to call on a nil backfiller.
+func (b *photoBackfiller) add(slug string, files []string) {
 	if b == nil {
-		return
-	}
-
-	slug, err := filepath.Rel(b.photosDir, filepath.Join(targetDir, targetSlug))
-	if err != nil {
-		b.log.Errorf("Photo backfill: %v", err)
 		return
 	}
 
@@ -127,11 +123,7 @@ func (b *photoBackfiller) add(targetDir, targetSlug, targetExt string, sizes []m
 	}
 	b.known[slug] = struct{}{}
 
-	photo := &backfillPhoto{slug: slug}
-	for _, size := range sizes {
-		photo.files = append(photo.files, slug+size.Suffix+targetExt)
-	}
-	b.pending = append(b.pending, photo)
+	b.pending = append(b.pending, &backfillPhoto{slug: slug, files: files})
 
 	select {
 	case b.wake <- struct{}{}:
@@ -204,16 +196,11 @@ func (b *photoBackfiller) fetchPending(ctx context.Context) error {
 	return nil
 }
 
-// missing reduces photos to those with a marker, but which don't have all their
-// files. Those without a marker aren't in production yet, and are handled by
-// the build, which makes them from their originals.
+// missing reduces photos to those which don't have all their files, and their
+// files to the ones that are missing.
 func (b *photoBackfiller) missing(photos []*backfillPhoto) []*backfillPhoto {
 	var missing []*backfillPhoto
 	for _, photo := range photos {
-		if !mfile.Exists(filepath.Join(b.photosDir, photo.slug+".marker")) {
-			continue
-		}
-
 		files := slices.DeleteFunc(slices.Clone(photo.files), func(file string) bool {
 			return mfile.Exists(filepath.Join(b.photosDir, file))
 		})
@@ -254,7 +241,7 @@ func (b *photoBackfiller) fetchBatch(ctx context.Context, photos []*backfillPhot
 				switch {
 				case errors.Is(err, errPhotoNotPublished):
 					// Retrying won't help, so report it and move on.
-					b.log.Errorf("Photo backfill: %s has a marker, but production doesn't have %s",
+					b.log.Errorf("Photo backfill: %s was thought to be published, but production doesn't have %s",
 						photo.slug, file)
 				case err != nil:
 					errs = append(errs, err)

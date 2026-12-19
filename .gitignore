@@ -3,6 +3,9 @@
 .envrc
 
 /content/images/talks/*.backup/
+# Marker files tracked finished photos before published lists replaced them.
+# Ignore any left behind on machines that made them.
+/content/photographs/**/*.marker
 /content/photographs/**/*.jpg
 /content/photographs/**/*.png
 /content/photographs/**/*.webp

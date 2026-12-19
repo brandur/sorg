@@ -43,6 +43,7 @@ Starts the build loop that watches for local changes and runs
 when they're detected. A webserver is started on PORT (default
 5002).`),
 		Run: func(_ *cobra.Command, _ []string) {
+			initPhotoPublished()
 			modulir.Build(getModulirConfig(), build)
 		},
 	}
@@ -55,6 +56,7 @@ when they're detected. A webserver is started on PORT (default
 Runs the build loop one time and places the result in TARGET_DIR
 (default ./public/).`),
 		Run: func(_ *cobra.Command, _ []string) {
+			initPhotoPublished()
 			if conf.PhotoBackfill {
 				startPhotoBackfill()
 			}
@@ -228,6 +230,13 @@ type Conf struct {
 	// missing locally from production in the background. Has no effect on
 	// `sorg build`.
 	PhotoBackfill bool `env:"PHOTO_BACKFILL,default=true"`
+
+	// PhotosPublishedFile is a list of the photo files that production
+	// already has, one per line relative to the photographs directory. CI
+	// makes it by listing the production bucket right before building (see
+	// `make photographs-list-published`). If unset, the list that CI uploads
+	// to production is fetched instead. See docs/photographs.md.
+	PhotosPublishedFile string `env:"PHOTOS_PUBLISHED_FILE"`
 
 	// PNGQuantBin is the location of the `pnqquant` binary (a PNG optimizer). If
 	// configured, PNGs are passed through an optimization pass after resizing

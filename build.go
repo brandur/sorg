@@ -1676,16 +1676,78 @@ var defaultPhotoSizesNoCrop = []mimage.PhotoSize{
 	{Suffix: "_large@2x", Width: 3000, CropSettings: nil},
 }
 
-// Fetches and resizes an image unless its marker says that's already been done,
-// in which case its resized files may be backfilled from production instead.
-// All photos should go through here rather than using mimage directly.
+// Photos whose resized files are all known to exist locally, keyed by their
+// path without an extension. Lets a build loop skip checking the filesystem for
+// them again. Deleting a photo's files needs a restart to have them remade.
+var photosComplete sync.Map
+
+// Fetches and resizes an image, unless that's already been done. All photos
+// should go through here rather than using mimage directly.
+//
+// A photo that has all its resized files locally is done. Otherwise, if it's
+// already published to production, it doesn't need to be made again: `sorg
+// loop` downloads its files in the background, and `sorg build` skips it,
+// because nothing it builds needs the files. Only a photo that production
+// doesn't have is fetched from its original URL and resized. See
+// docs/photographs.md.
 func fetchAndResizeImage(c *modulir.Context,
 	u *url.URL, targetDir, targetSlug, targetExt string,
 	cropGravity mimage.PhotoGravity, photoSizes []mimage.PhotoSize,
 ) (bool, error) {
-	photoBackfill.add(targetDir, targetSlug, targetExt, photoSizes)
+	sourceNoExt := filepath.Join(targetDir, targetSlug)
+	if _, ok := photosComplete.Load(sourceNoExt); ok {
+		return false, nil
+	}
 
-	return mimage.FetchAndResizeImage(c, u, targetDir, targetSlug, targetExt, cropGravity, photoSizes)
+	photosDir := filepath.Join(c.SourceDir, "content", "photographs")
+	slug, err := filepath.Rel(photosDir, sourceNoExt)
+	if err != nil || strings.HasPrefix(slug, "..") {
+		return false, xerrors.Errorf("photo '%s' isn't in the photographs directory", sourceNoExt)
+	}
+
+	files := make([]string, len(photoSizes))
+	complete := true
+	for i, size := range photoSizes {
+		files[i] = slug + size.Suffix + targetExt
+		if complete && !mfile.Exists(filepath.Join(photosDir, files[i])) {
+			complete = false
+		}
+	}
+	if complete {
+		photosComplete.Store(sourceNoExt, struct{}{})
+		return false, nil
+	}
+
+	switch photoPublished.status(context.Background(), files) {
+	case photoStatusPublished:
+		photoBackfill.add(slug, files)
+		return false, nil
+
+	case photoStatusUnknown:
+		// Probably offline, which would make fetching the original fail too.
+		// The next build tries again.
+		c.Log.Infof("Skipping photo '%s' because it's unknown whether it's published", slug)
+		return false, nil
+
+	case photoStatusUnpublished:
+	}
+
+	// mimage skips a photo that has a marker file, which were used to track
+	// finished photos before published lists. Clear one that might have been
+	// left behind, and the one mimage leaves after resizing.
+	removeMarker := func() {
+		if err := os.Remove(sourceNoExt + ".marker"); err != nil && !os.IsNotExist(err) {
+			c.Log.Errorf("Error removing marker for photo '%s': %v", slug, err)
+		}
+	}
+	removeMarker()
+	defer removeMarker()
+
+	executed, err := mimage.FetchAndResizeImage(c, u, targetDir, targetSlug, targetExt, cropGravity, photoSizes)
+	if err == nil {
+		photosComplete.Store(sourceNoExt, struct{}{})
+	}
+	return executed, err
 }
 
 func fetchAndResizePhoto(c *modulir.Context, targetDir string, photo *Photo) (bool, error) {
@@ -1761,7 +1823,8 @@ func fetchAndResizePhotoTwitter(c *modulir.Context, targetDir string,
 		mimage.PhotoGravityCenter, twitterPhotoSizes)
 }
 
-// TODO: Needs to be refactored to respect markers.
+// TODO: Needs to be refactored to skip videos that production already has,
+// like photos do.
 //
 // TODO: Needs to be refactored to do a less manual fetch (probably in Modulir).
 //

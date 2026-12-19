@@ -148,6 +148,7 @@ jobs:
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWSAccessKeyID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWSSecretAccessKey }}
+      PHOTOS_PUBLISHED_FILE: /tmp/photos-published.txt
 
     needs:
       - check_and_test
@@ -181,10 +182,10 @@ jobs:
           check-latest: true
           go-version-file: "go.mod"
 
-      # Download any markers that have not yet been committed to Git to save
-      # redoing download/resize work.
-      - name: "Download photo markers"
-        run: make photographs-download-markers
+      # List the photos that production already has so that the build only
+      # fetches and resizes new ones. See docs/photographs.md.
+      - name: "List published photos"
+        run: make photographs-list-published
 
       - name: "Build: Development"
         run: make build
@@ -206,6 +207,7 @@ jobs:
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWSAccessKeyID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWSSecretAccessKey }}
+      PHOTOS_PUBLISHED_FILE: /tmp/photos-published.txt
       # Set at the job level so that steps can check for its presence in `if`.
       TURBOPUFFER_API_KEY: ${{ secrets.TURBOPUFFER_API_KEY }}
 
@@ -241,10 +243,10 @@ jobs:
           check-latest: true
           go-version-file: "go.mod"
 
-      # Download any markers that have not yet been committed to Git to save
-      # redoing download/resize work.
-      - name: "Download photo markers"
-        run: make photographs-download-markers
+      # List the photos that production already has so that the build only
+      # fetches and resizes new ones. See docs/photographs.md.
+      - name: "List published photos"
+        run: make photographs-list-published
 
       - name: "Build: Production"
         run: make build
@@ -256,6 +258,12 @@ jobs:
         env:
           S3_BUCKET: brandur.org
           TARGET_DIR: ./public
+
+      # Publish the list of photos that production has, now including this
+      # deploy's new ones, for builds without AWS access like on development
+      # machines. See docs/photographs.md.
+      - name: "Publish photo list"
+        run: make photographs-publish-list
 
       # Sync search documents produced by the build to Turbopuffer. Runs after
       # deploy so that new results never link to pages that don't exist yet.

@@ -17,52 +17,59 @@ The process works like this:
       at the end to a `?dl=1` ("dl" is "download").
 3. Add and commit the entry in Git and push to GitHub.
 4. The build process pulls the image down from Dropbox,
-   resizes it into a number of sizes, then pushes them to
-   an S3 bucket `brandur.org-photographs`.
+   resizes it into a number of sizes, and deploys them with
+   the rest of the site.
 
-## Marker files
+Nothing else needs committing afterwards.
 
-To prevent the same images from being downloaded with every
-build, "marker" files (`content/photographs/*.marker`) are
-used to represent that the work has been done. Marker files
-are stored in Git while JPGs are not (for size reasons).
+## Which photos get made
 
-The build process skips resizing for any photos that have
-markers, but since it won't modify the Git repository
-itself, markers still need to be committed manually every
-so often.
+Resized photos aren't stored in Git (they're too big), so a
+build needs to know which photos it has to make, and which
+have been made already. For each photo, in order:
 
-To commit a marker:
+1. If all of its resized files exist locally, it's done.
+2. If production already has them (it's _published_), it
+   doesn't need to be made again. `sorg loop` downloads its
+   files from brandur.org in the background (see below).
+   `sorg build` skips it, because nothing it builds needs
+   the files.
+3. Otherwise, it's fetched from its original URL and
+   resized, which needs ImageMagick.
 
-1. **Make sure the build process has run successfully at
-   least once in CI** (if you commit a marker before it
-   gets a chance to run, no resized images will be uploaded
-   to S3).
+Whether production has a photo comes from a list of the
+photo files it has:
 
-2. Make sure Graphics Magick is installed:
+* **In CI**, before building, `make
+  photographs-list-published` lists the production bucket's
+  `photographs/` into `PHOTOS_PUBLISHED_FILE`. That's
+  authoritative, so only photos that aren't in it are made,
+  and nothing is downloaded. After deploying, `make
+  photographs-publish-list` uploads a fresh list to
+  [brandur.org/photographs/_published.txt][list].
 
-    ```
-    brew install graphicsmagick
-    ```
+* **Elsewhere**, like on a development machine, the build
+  fetches that list from production instead. A photo that's
+  not in it is checked against production directly, because
+  the list may not have caught up yet, like right after a
+  `git pull` that brings in a photo that CI just deployed.
+  Only a photo that production doesn't have at all is made
+  locally, which is normally one you just added.
 
-3. Run the build/resize process locally:
+If production can't be reached, photos that are missing
+locally are skipped until a later build.
 
-    ```
-    make build
-    ```
-
-4. Add and commit the resulting marker file (but not the
-   general `.jpg`s which are `.gitignore`ed) to Git and
-   push to GitHub.
+[list]: https://brandur.org/photographs/_published.txt
 
 ## Getting photos locally
 
-A fresh checkout has markers, but none of the photos they
-stand for. `sorg loop` (run by `make dev`) fills those in: after
-its first build, it looks for photos that have a marker but
-are missing files, and downloads their resized versions from
-brandur.org in the background. No AWS credentials or
-ImageMagick are needed.
+A fresh checkout has none of the resized photos. `sorg loop`
+(run by `make dev`) fills them in: photos that production
+has but are missing locally are downloaded from brandur.org
+in the background, so the build never waits on them. That
+includes photos that arrive later in a `git pull` while the
+loop is running. No AWS credentials or ImageMagick are
+needed.
 
 * The newest photos in each directory are fetched first. The
   full set is about 1 GB.
@@ -71,15 +78,49 @@ ImageMagick are needed.
 * If offline, it retries periodically.
 * Set `PHOTO_BACKFILL=false` to turn it off.
 
-`sorg build`, which is what CI uses, never does this. It
-continues to skip any photo that has a marker.
+`sorg build` never does this.
 
-If the backfill logs that a photo "has a marker, but
-production doesn't have" a file, the marker was probably
-committed before CI had processed the photo. To have CI
-process it, delete the marker from Git and also from the S3
-cache, because CI downloads markers from there too:
+A photo is remembered as finished once its files are found,
+so if they're deleted while `sorg loop` runs, restart it to
+have them made or downloaded again.
+
+## Recovering from a lost bucket
+
+CI won't build if production has no photographs at all,
+because it would try to remake every photo from its original
+in one run. That would take longer than the job's timeout,
+and some old originals may no longer be downloadable.
+
+Instead, copy them back from the cache bucket,
+`brandur.org-photographs`, which CI uploads every photo it
+makes to (see `make photographs-upload`):
 
 ``` sh
-aws s3 rm s3://brandur.org-photographs/<slug>.marker
+make photographs-restore
+```
+
+After that, CI sees them as published and carries on
+normally.
+
+If brandur.org can't be reached from a development machine,
+photos missing locally are skipped, including a newly added
+one, because there's no way to know whether production has
+them. To make them locally from their originals anyway,
+treat nothing as published:
+
+``` sh
+PHOTOS_PUBLISHED_FILE=/dev/null make dev
+```
+
+## Marker files
+
+Before published lists, empty `.marker` files committed to
+Git tracked which photos were finished. They needed a second
+commit after CI had processed each new photo, or the photo
+would never be made. They're no longer used, and any left in
+`content/photographs` are ignored by Git and the build. To
+clear them out:
+
+``` sh
+find content/photographs -name '*.marker' -delete
 ```

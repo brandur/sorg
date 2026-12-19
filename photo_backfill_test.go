@@ -10,11 +10,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-
-	"github.com/brandur/modulir/modules/mimage"
 )
-
-var testBackfillSizes = []mimage.PhotoSize{{Suffix: ""}, {Suffix: "@2x"}}
 
 func TestPhotoBackfiller(t *testing.T) {
 	setup := func(t *testing.T, handler http.HandlerFunc) *photoBackfiller {
@@ -48,39 +44,28 @@ func TestPhotoBackfiller(t *testing.T) {
 
 	t.Run("FetchesOnlyMissingFiles", func(t *testing.T) {
 		b := setup(t, servePath)
-		write(t, b, "sequences/001.marker", "")
 		write(t, b, "sequences/001.jpg", "local")
 
-		b.add(filepath.Join(b.photosDir, "sequences"), "001", ".jpg", testBackfillSizes)
+		b.add("sequences/001", []string{"sequences/001.jpg", "sequences/001@2x.jpg"})
 		require.NoError(t, b.fetchPending(t.Context()))
 
 		requireContent(t, b, "sequences/001.jpg", "local")
 		requireContent(t, b, "sequences/001@2x.jpg", "/photographs/sequences/001@2x.jpg")
 	})
 
-	t.Run("SkipsPhotosWithoutMarker", func(t *testing.T) {
-		b := setup(t, servePath)
-
-		b.add(b.photosDir, "001", ".jpg", testBackfillSizes)
-		require.NoError(t, b.fetchPending(t.Context()))
-
-		require.NoFileExists(t, filepath.Join(b.photosDir, "001.jpg"))
-	})
-
 	t.Run("AddsEachPhotoOnce", func(t *testing.T) {
 		b := setup(t, servePath)
 
-		b.add(b.photosDir, "001", ".jpg", testBackfillSizes)
-		b.add(b.photosDir, "001", ".jpg", testBackfillSizes)
+		b.add("001", []string{"001.jpg", "001@2x.jpg"})
+		b.add("001", []string{"001.jpg", "001@2x.jpg"})
 
 		require.Len(t, b.pending, 1)
 	})
 
 	t.Run("NotFoundIsNotRetried", func(t *testing.T) {
 		b := setup(t, http.NotFound)
-		write(t, b, "001.marker", "")
 
-		b.add(b.photosDir, "001", ".jpg", testBackfillSizes)
+		b.add("001", []string{"001.jpg", "001@2x.jpg"})
 		require.NoError(t, b.fetchPending(t.Context()))
 
 		require.Empty(t, b.pending)
@@ -96,9 +81,8 @@ func TestPhotoBackfiller(t *testing.T) {
 			}
 			servePath(w, r)
 		})
-		write(t, b, "001.marker", "")
 
-		b.add(b.photosDir, "001", ".jpg", testBackfillSizes)
+		b.add("001", []string{"001.jpg", "001@2x.jpg"})
 		require.Error(t, b.fetchPending(t.Context()))
 		require.Len(t, b.pending, 1)
 
@@ -112,9 +96,8 @@ func TestPhotoBackfiller(t *testing.T) {
 			w.Header().Set("Content-Length", "100")
 			_, _ = w.Write([]byte("partial"))
 		})
-		write(t, b, "001.marker", "")
 
-		b.add(b.photosDir, "001", ".jpg", testBackfillSizes)
+		b.add("001", []string{"001.jpg", "001@2x.jpg"})
 		require.Error(t, b.fetchPending(t.Context()))
 
 		require.NoFileExists(t, filepath.Join(b.photosDir, "001.jpg"))
@@ -122,7 +105,7 @@ func TestPhotoBackfiller(t *testing.T) {
 
 	t.Run("NilIsNoOp", func(_ *testing.T) {
 		var b *photoBackfiller
-		b.add("dir", "001", ".jpg", testBackfillSizes)
+		b.add("001", []string{"001.jpg"})
 	})
 }
 
