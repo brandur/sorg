@@ -41,26 +41,29 @@
         {{IncludeMarkdown .Ctx "content/markdown/uses.md"}}
     </div>
 
-    <!--
+    <div class="container max-w-[800px] mx-auto my-8">
+        <div id="changelog" class="max-w-[625px] mx-auto mt-24">
+            <div class="flex items-center gap-5 mb-10">
+                <div class="flex-grow h-px bg-gradient-to-r from-transparent to-slate-300 dark:to-slate-600"></div>
+                <h2 class="font-sans font-semibold text-[0.7rem] text-slate-500 -mr-[0.25em] tracking-[0.25em] uppercase dark:text-slate-400"><a href="#changelog">Changelog</a></h2>
+                <div class="flex-grow h-px bg-gradient-to-l from-transparent to-slate-300 dark:to-slate-600"></div>
+            </div>
 
-    <div class="container hyphens-auto max-w-[800px] mx-auto my-8
-            prose prose-sm dark:prose-invert
-            prose-a:border-b-[1px] prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
-            hover:prose-a:border-b-slate-200
-            prose-code:prose-a:text-xs prose-code:prose-p:text-sm
-            prose-h2:text-sm
-            prose-a:prose-h2:border-b-0 prose-a:prose-h2:font-bold
-            prose-p:font-serif
-            prose-p:prose-blockquote:font-sans
-            prose-strong:font-mono prose-strong:text-xs
-            prose-ol:font-serif
-            prose-ul:font-serif
-            prose-ul:prose-ul:text-base
-            ">
-        {{IncludeMarkdown .Ctx "content/markdown/uses-changelog.md"}}
+            {{- /*
+                Each entry is a Markdown bullet starting with a bold date, like
+                `* **2026/12/19** Switched to Neovim.`. The date is pulled out
+                into a column to the left of the entry's text.
+            */}}
+            <div class="font-serif leading-relaxed text-sm text-slate-700 dark:text-slate-300
+                [&_a]:border-b-[1px] [&_a]:border-b-slate-300 hover:[&_a]:border-b-black dark:[&_a]:border-b-slate-600 dark:hover:[&_a]:border-b-slate-200
+                [&_code]:font-mono [&_code]:text-xs
+                [&_li]:my-3 [&_li]:pl-24 [&_li]:relative
+                [&_li>strong:first-child]:absolute [&_li>strong:first-child]:font-mono [&_li>strong:first-child]:font-normal [&_li>strong:first-child]:left-0 [&_li>strong:first-child]:text-slate-500 [&_li>strong:first-child]:text-xs [&_li>strong:first-child]:top-[0.2em] [&_li>strong:first-child]:tracking-tighter dark:[&_li>strong:first-child]:text-slate-400
+                ">
+                {{IncludeMarkdown .Ctx "content/markdown/uses-changelog.md"}}
+            </div>
+        </div>
     </div>
-
-    -->
 
 </div>
 
