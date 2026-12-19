@@ -52,6 +52,50 @@ Legitimately the funniest / most understated DB merch I've ever encountered. [tu
     slug = "turbopuffer-infra-nyc-merch-1"
 
 [[atoms]]
+  published_at = 2026-12-17T10:33:00-05:00
+  description = """\
+I'm trying to understand Turbopuffer's product better, so I assembled what's perhaps the most over-engineered search function on a blog, EVER.
+
+There's now a dedicated [brandur.org/search](/search) page, and ⌘-K anywhere pops open a modal.
+
+It runs two signals in one Turbopuffer API call:
+
+* Full-text search using BM25 keyword matching.
+* Semantic vector search using ANN by cosine distance.
+
+Results are combined using faster RRF (reciprocal rank fusion) as you type, and reranked with zerank-2 (slower, but better) when you push Enter.
+
+I wanted to see into as much of the internal machinery as possible, so both show stats/diagnostics:
+
+* Total search time
+* Hot (memory/SSD) or cold (object store) cache
+* Network v. API time
+* Raw result scores
+* Embedding model (Nemotron 3.5 8B)
+* Algo names (BM25, RRF, zerank-2, etc)
+
+An old boss used to say, "If building something is too hard right now, just wait until it's easy". I've thought about building a site search function for 10+ years without doing it, and BOY did this ever come true. S-tier search. Idea → implementation in <24 hours.
+
+Full write-up to come!
+"""
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/oio5pdyhqivj52rotautl/search_tokyo_light-2x.webp?rlkey=tndra3e2vpegx7jiznlwnn57m&dl=1"
+    no_crop = true
+    slug = "search-tokyo-light"
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/2pujf9zge2nd36s4fnbfb/search_tokyo_dark-2x.webp?rlkey=0dizcjbccce42u4afyhybt6j0&dl=1"
+    no_crop = true
+    slug = "search-tokyo-dark"
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/t6fbnigdbnxspknnorxf4/search_modal_postgres_light-2x.webp?rlkey=7q2asryg00avq8eglkje5yn6d&dl=1"
+    no_crop = true
+    slug = "search-modal-postgres-light"
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/6v9pew7ydwav894y30zm0/search_modal_postgres_dark-2x.webp?rlkey=kjffbd9axnjtfhz0zbf3hy2e2&dl=1"
+    no_crop = true
+    slug = "search-modal-postgres-dark"
+
+[[atoms]]
   published_at = 2026-12-16T06:37:12-05:00
   description = """\
 I had someone reply to a tweet the other day to say that although iPhones melt into inoperable slop the second a single drop of water touches the screen, the same is not true of Chinese smartphones — developed in muggy China, engineers invested more effort in working screens.
