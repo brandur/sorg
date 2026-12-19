@@ -30,7 +30,7 @@ This site is a static set of HTML, JS, CSS, and image files built using a [custo
 
 It was previously running [Ruby/Sinatra stack](https://github.com/brandur/org), hosted on Heroku, and using CloudFlare as a CDN.
 
-The [search function](/search) function rums through Turbopuffer to give me an opportunity to dogfood our product and give me a test bed for changes. It uses a hybrid keyword (full-text) and semantic (vector) search along with multiple ranking algorithms, and is gratuitously over-engineered for this blog.
+The [search function](/search) runs through Turbopuffer to give me an opportunity to dogfood our product and give me a test bed for changes. It uses a hybrid keyword (full-text) and semantic (vector) search along with multiple ranking algorithms, and is gratuitously over-engineered for this blog.
 
 ## Design (#design)
 
