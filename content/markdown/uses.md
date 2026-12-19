@@ -32,7 +32,7 @@
 
     * I expect to transition off Canon eventually, possibly by surrendering and embracing the supremacy of our smartphone overlords, which seems inevitable given the rate of change over the last ten years.
 
-* **<span id="leica-q3">[Leica Q3](#leica-q3):</span>** Yes, I have a Leica. I often pack it on trips because it's about the same size/weight as a second, fast lens for my R6. I want an alternate for low light, and the Q3's unobtrusiveness is a better fit for that anyway.
+* **<span id="leica-q3">[Leica Q3](#leica-q3):</span>** Yes, I have a Leica. I often pack it on trips because it's about the same size/weight as a second, fast lens for my R6. I want an alternate for low light, and the Q3's unobtrusiveness is a better fit for shooting at night.
 
     * The Q3 is a beautiful little unit, but I won't endorse it either. Leica's prices were already absurd in 2015, and have been going straight to the moon ever since, far outpacing even substantial inflation. So for that price you get incredible quality, right? Well, sort of. The hardware is nice, but the software is so bad that I miss shots thanks to the 3-5 seconds it takes the camera to turn on.
 
