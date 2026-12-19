@@ -34,7 +34,7 @@
 
 * **<span id="leica-q3">[Leica Q3](#leica-q3):</span>** Yes, I have a Leica. I often pack it on trips because it's about the same size/weight as a second, fast lens for my R6. I want an alternate for low light, and the Q3's unobtrusiveness is a better fit for that anyway.
 
-    * The Q3 is a beautiful little unit, but I can't give it a recommendation either. Leica's prices were already absurd in 2015, and have been going straight to the moon ever since, far outpacing even substantial inflation. So for that price you get incredible quality, right? Well, sort of. The hardware is nice, but the software is so bad that I miss shots thanks to the 3-5 seconds it takes the camera to turn on.
+    * The Q3 is a beautiful little unit, but I won't endorse it either. Leica's prices were already absurd in 2015, and have been going straight to the moon ever since, far outpacing even substantial inflation. So for that price you get incredible quality, right? Well, sort of. The hardware is nice, but the software is so bad that I miss shots thanks to the 3-5 seconds it takes the camera to turn on.
 
 * **<span id="kindle">[Kindle](#kindle):</span>** After about a decade, I started using a Kindle again. In the intervening years, smartphones have gotten bigger while the Kindle stayed the same. An iPhone Pro Max is the same size as a Kindle, and much heavier. Unlike iPad, I can throw a Kindle into any pocket for trips without thinking about the size/weight tradeoff. Modern models are USB-C and backlit.
 
