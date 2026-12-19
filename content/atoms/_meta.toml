@@ -11,6 +11,16 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-19T11:30:00-06:00
+  description = """\
+Updated [now](/now/2026-12-19), on a month diving in the Philippines, joining Turbopuffer, a company Christmas party in Wakefield, and better database rankings.
+"""
+  [[atoms.photos]]
+    link_url = "/now/2026-12-19"
+    original_image_url = "https://www.dropbox.com/scl/fi/xflh5dzartm6f97ro3ukm/2W4A9837-crop2.jpg?rlkey=g1tv4hyfi6u9kxyuxyfv8c3y3&dl=1"
+    slug = "the-mill-wakefield"
+
+[[atoms]]
   published_at = 2026-12-16T06:37:12-05:00
   description = """\
 I had someone reply to a tweet the other day to say that although iPhones melt into inoperable slop the second a single drop of water touches the screen, the same is not true of Chinese smartphones — developed in muggy China, engineers invested more effort in working screens.
@@ -214,7 +224,7 @@ Published fragment [The paradox of free time](/fragments/paradox-of-free-time), 
 [[atoms]]
   published_at = 2026-07-25T22:41:13-05:00
   description = """\
-Updated [now](/now), on moving to Austin, working on River, and life after Stainless.
+Updated [now](/now/2026-07-25), on moving to Austin, working on River, and life after Stainless.
 """
 
 [[atoms]]
@@ -687,7 +697,7 @@ The realist in me knows that a new high-effort, low-endorphin social protocol ca
   description = """\
 Published [sequence 094](/sequences/094), sky blue.
 
-A random shot of the high towers of the Financial District in downtown San Francisco. Used as the poster image for my latest [now](/now) update, which touches lightly on journaling, OpenTelemetry, and transaction anomalies.
+A random shot of the high towers of the Financial District in downtown San Francisco. Used as the poster image for my latest [now](/now/2025-04-04) update, which touches lightly on journaling, OpenTelemetry, and transaction anomalies.
 """
   [[atoms.photos]]
     link_url = "/sequences/094"
@@ -1258,7 +1268,7 @@ On off days, I sometimes wonder if I'm bought into some narratives too strongly.
 [[atoms]]
   published_at = 2024-07-08T12:46:00-07:00
   description = """\
-Updated [now](/now), on RBAC and Python.
+Updated [now](/now/2024-07-08), on RBAC and Python.
 """
 
 [[atoms]]
@@ -1638,10 +1648,10 @@ Published [sequence 076](/sequences/074), Five Elephants.
 [[atoms]]
   published_at = 2024-05-05T09:48:11+02:00
   description = """\
-Updated [now](/now), and published the same photo as [sequence 075](/sequences/075).
+Updated [now](/now/2024-05-05), and published the same photo as [sequence 075](/sequences/075).
 """
   [[atoms.photos]]
-    link_url = "/now"
+    link_url = "/now/2024-05-05"
     original_image_url = "https://www.dropbox.com/scl/fi/p91ixntk6udt4tk71bx5b/2W4A5289-stayery-table-crop.jpg?rlkey=npwlad9mjjtaahx1li1tlyjiu&st=ceo92vl1&dl=1"
     slug = "stayery-berlin"
 
@@ -3095,7 +3105,7 @@ Published fragment [Lean = fast](/fragments/lean-fast), on the unreasonable effe
 [[atoms]]
   published_at = 2023-04-09T14:02:28-07:00
   description = """\
-Updated [now](/now) with recent features shipped and a new run commute.
+Updated [now](/now/2024-04-09) with recent features shipped and a new run commute.
 """
 
 [[atoms]]
@@ -4315,7 +4325,7 @@ Each atom's slug is its published timestamp converted to bytes and base32-encode
 [[atoms]]
   published_at = 2022-12-28T14:08:13-07:00
   description = """\
-I updated my [now](/now) page for the first time in almost three years. It may have been an awful couple years, but at least a great week for this site?
+I updated my [now](/now/2022-12-08) page for the first time in almost three years. It may have been an awful couple years, but at least a great week for this site?
 """
 
 [[atoms]]

@@ -1,8 +1,11 @@
 {{- /*
-    List of now entries. When adding a new entry, move the old current entry
-    into its own page under `pages/now/`, move the "current" marker to a new
-    row at the top of this list, and give the new row the year if it starts
-    a new one (taking the year off the row below it).
+    List of now entries. Each entry gets its own page under `pages/now/` as
+    soon as it's published, so that atoms can link to a stable URL, and
+    `/now` shows the latest. When adding a new entry, change the old current
+    row to link to its own page, move the "current" marker (and its
+    `data-permalink`) to a new row at the top of this list, and give the new
+    row the year if it starts a new one (taking the year off the row below
+    it).
 
     Year, date, and title all live in a single baseline-aligned flex row so
     that their text lines up regardless of font size. The first row of each
@@ -24,8 +27,13 @@
     <ul>
         <li class="{{template "now_archive_row_class"}}">
             <span class="{{template "now_archive_year_class"}}">2026</span>
+            <span class="{{template "now_archive_date_class"}}">Dec 19</span>
+            <span class="min-w-0"><a href="/now" data-permalink="/now/2026-12-19" class="{{template "now_archive_link_class"}}">The Philippines, Turbopuffer, Wakefield</a> <span class="bg-slate-200 font-sans font-semibold ml-1 px-1.5 py-0.5 rounded text-[0.6rem] text-slate-600 uppercase tracking-wide dark:bg-slate-700 dark:text-slate-300">Current</span></span>
+        </li>
+        <li class="{{template "now_archive_row_class"}}">
+            <span class="{{template "now_archive_year_class"}}"></span>
             <span class="{{template "now_archive_date_class"}}">Jul 25</span>
-            <span class="min-w-0"><a href="/now" class="{{template "now_archive_link_class"}}">Austin, post-Stainless, onto River</a> <span class="bg-slate-200 font-sans font-semibold ml-1 px-1.5 py-0.5 rounded text-[0.6rem] text-slate-600 uppercase tracking-wide dark:bg-slate-700 dark:text-slate-300">Current</span></span>
+            <span class="min-w-0"><a href="/now/2026-07-25" class="{{template "now_archive_link_class"}}">Austin, post-Stainless, onto River</a></span>
         </li>
 
         <li class="{{template "now_archive_row_class"}} mt-4">
@@ -111,7 +119,7 @@
     (() => {
         const path = window.location.pathname.replace(/\/$/, "");
         for (const a of document.querySelectorAll("#now-archive a")) {
-            if (a.getAttribute("href") === path) a.setAttribute("aria-current", "page");
+            if (a.getAttribute("href") === path || a.dataset.permalink === path) a.setAttribute("aria-current", "page");
         }
     })();
 </script>
