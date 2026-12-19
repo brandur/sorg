@@ -12,7 +12,7 @@ import (
 
 // Handler serves the search API over HTTP. It's mounted behind CloudFront at
 // /api/* via a Lambda function URL in production, and run directly by
-// `sorg search-serve` in development.
+// `sorg search-serve` in development and on the Lightsail server.
 //
 //	GET .../search?q=<query>&types=article,fragment&mode=fast|rerank
 //	GET .../warm

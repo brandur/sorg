@@ -1,0 +1,11 @@
+# Deploys a new search API binary if CI has published one. Run by
+# search-api-update.timer.
+
+[Unit]
+Description=Deploy the latest search API release
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/search-api-update

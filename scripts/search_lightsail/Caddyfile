@@ -1,0 +1,37 @@
+# Caddy config for the search API's Lightsail origin. Installed to
+# /etc/caddy/Caddyfile by scripts/search_lightsail_setup.sh.
+#
+# Caddy gets and renews a certificate for search.brandur.org automatically.
+# Only CloudFront should call this; the search API rejects requests without
+# CloudFront's X-Origin-Secret header (see docs/search.md).
+
+# Proxies to the search API. Snippets must come before they are imported.
+(search_api) {
+	reverse_proxy 127.0.0.1:8080 {
+		# While the server restarts for a deploy, retry instead of failing.
+		lb_try_duration 5s
+		lb_try_interval 100ms
+	}
+}
+
+search.brandur.org {
+	encode zstd gzip
+
+	# While trialling the server alongside the Lambda, CloudFront routes
+	# /api-next/* here. Rewrite to /api/* so the handler sees the same paths
+	# as it does in Lambda.
+	handle /api-next/* {
+		uri strip_prefix /api-next
+		rewrite * /api{uri}
+		import search_api
+	}
+
+	# After cutover, CloudFront routes /api/* here unchanged.
+	handle /api/* {
+		import search_api
+	}
+
+	handle {
+		respond "not found" 404
+	}
+}

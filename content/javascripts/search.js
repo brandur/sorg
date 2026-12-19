@@ -37,7 +37,35 @@
 
     var modalRoot = document.getElementById('search_modal');
     if (!modalRoot) return;
-    var API_URL = (modalRoot.getAttribute('data-api-url') || '/api').replace(/\/$/, '');
+    var API_URL = searchAPIURL((modalRoot.getAttribute('data-api-url') || '/api').replace(/\/$/, ''));
+
+    // searchAPIURL lets a reader opt into the search API being trialled at
+    // /api-next (see docs/search.md) to compare it with /api. Visit any page
+    // with ?search_api=next to switch for this browser, or ?search_api=default
+    // to switch back. Only these fixed values are accepted, so a link can't
+    // point someone's searches at an arbitrary server. It only applies when
+    // the API is served from this origin at /api, so `make dev` is unaffected.
+    function searchAPIURL(url) {
+        var KEY = 'search_api';
+        var choice = null;
+        try {
+            var param = new URLSearchParams(window.location.search).get(KEY);
+            if (param === 'next') {
+                window.localStorage.setItem(KEY, 'next');
+            } else if (param === 'default') {
+                window.localStorage.removeItem(KEY);
+            }
+            choice = window.localStorage.getItem(KEY);
+        } catch (e) {
+            // localStorage can be unavailable (e.g. blocked by privacy
+            // settings), in which case use the default.
+        }
+        if (choice === 'next' && url === '/api') {
+            console.info('search: using /api-next (switch back with ?search_api=default)');
+            return '/api-next';
+        }
+        return url;
+    }
 
     // In production, the API is on the same origin, behind CloudFront and
     // running on Lambda. In development, it's a local server.

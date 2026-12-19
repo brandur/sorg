@@ -125,6 +125,59 @@ The Lambda, its function URL, and the CloudFront origin and behavior are created
 
 The script shows the CloudFront config diff and asks before applying it.
 
+## Lightsail server (trial)
+
+The search API also runs on an AWS Lightsail instance as an always-on Go process. It's being trialled alongside the Lambda, and doesn't replace it yet. Lambda cold starts are the main motivation. A cold first search took about 1s (642ms inside the search code, mostly connecting to Turbopuffer) against about 200ms warm. A keep-warm ping keeps only one instance warm, and overlapping searches while typing need more than one, because a cancelled browser request doesn't stop the Lambda. One process handles any number of concurrent searches, and keeps its connections to Turbopuffer open.
+
+    browser ── brandur.org/api-next/* ── CloudFront ── https://search.brandur.org/api-next/*
+                                         (adds X-Origin-Secret)     Caddy (TLS, rewrites to /api/*)
+                                                                    └─ sorg search-serve on 127.0.0.1:8080
+
+**The box.** `brandur-org-search` in us-east-1: Debian 13 on the $5/month `nano_3_0` plan (512 MB, 2 vCPUs, x86_64; Lightsail has no ARM), with a static IP. It needs IPv4, because Turbopuffer's API has no AAAA record. `search.brandur.org` is an A record in Cloudflare. It must stay DNS-only (not proxied), since CloudFront connects to it directly and Caddy gets its certificate with an HTTP challenge. The firewall allows 80 and 443 from anywhere. SSH (port 22) is allowed only from the IP that last ran the setup script's `instance` step, and from Lightsail's browser console. SSH accepts keys only, as `admin`. `unattended-upgrades` installs security updates daily, including Caddy's, which comes from Debian. It reboots at 09:30 UTC if an update needs it.
+
+**The server.** systemd runs `sorg search-serve` as the unprivileged `search` user (`scripts/search_lightsail/search-api.service`, sandboxed and limited to 256 MB):
+
+    sorg search-serve --host 127.0.0.1 --port 8080 --allow-origin= --require-origin-secret --keepalive 30s
+
+`--allow-origin=` turns off the wildcard CORS headers that `make dev` needs, because CloudFront serves the API from the site's origin. `--keepalive` asks Turbopuffer to warm its cache every 30 seconds, which keeps a connection to it open, so a search after a quiet period doesn't pay for a new TLS handshake. The server keeps up to 16 idle connections to Turbopuffer for 5 minutes, so concurrent searches don't each open one. On SIGTERM it stops accepting connections and lets in-flight requests finish, and Caddy retries for up to 5 seconds while it restarts. `GET /healthz` reports whether it's up. Caddy doesn't proxy that path, so it's only reachable on the box.
+
+`/etc/search-api/env` holds `TURBOPUFFER_READ_API_KEY` (the read-only key) and `SEARCH_ORIGIN_SECRETS`. It's owned by `search` with mode 0400. Logs are JSON in journald: `sudo journalctl -u search-api -f`.
+
+**Only CloudFront can call it.** CloudFront's origin for the box adds an `X-Origin-Secret` custom header. CloudFront overwrites the header if a viewer sends one. The server rejects requests without a matching value with a 403 (`ssearch.RequireOriginSecret`, compared in constant time), and `--require-origin-secret` makes it refuse to start without one. The secret is a random 32-byte hex string. It's stored in two places: the box's env file and the distribution config. Anyone who can read the distribution config can read the secret. The setup script redacts it in the diffs it shows.
+
+To rotate it with no downtime:
+
+    scripts/search_lightsail_setup.sh add-origin-secret     # box accepts old and new
+    CLOUDFRONT_ID=... scripts/search_lightsail_setup.sh cloudfront   # CloudFront sends the new one
+    # Wait until the distribution is deployed (aws cloudfront wait distribution-deployed --id ...)
+    scripts/search_lightsail_setup.sh prune-origin-secrets  # box accepts only the new one
+
+**Testing it side by side.** CloudFront routes `/api-next/*` to the box, with the same cache and origin request policies as `/api/*`. Caddy rewrites `/api-next/...` to `/api/...`, so the handler sees the same paths as in Lambda. Caddy also proxies `/api/*` unchanged, so that cutting over is a CloudFront-only change. To make the site use it in your browser, visit any page with `?search_api=next`, which `search.js` remembers in localStorage, and `?search_api=default` to switch back. It accepts only those two values, and has no effect under `make dev`.
+
+To compare uncached latency, vary `q`. The cache policy keys only on `q`, `types`, and `mode`, so adding any other query parameter still hits CloudFront's cache.
+
+**Setup.** `scripts/search_lightsail_setup.sh` creates everything, and is safe to rerun. Each step can also be run alone:
+
+    export CLOUDFRONT_ID=... CLOUDFLARE_ACCOUNT_ID=... TURBOPUFFER_READ_API_KEY=<read-only key>
+    scripts/search_lightsail_setup.sh            # bucket, instance, configure, cloudfront
+    scripts/search_lightsail_setup.sh configure  # e.g. reapply config after changing scripts/search_lightsail/
+
+`configure` copies `scripts/search_lightsail/` to the box and runs `bootstrap.sh` as root, which installs packages, the systemd units, the Caddyfile, and the unattended-upgrades config. It installs the secrets over SSH stdin, so they aren't in user data, command lines, or output. It keeps an existing origin secret and updater key. The `cloudfront` step shows the distribution config diff and asks before applying it.
+
+**Deploys.** The box pulls releases rather than CI pushing them, so CI needs no SSH access and port 22 stays closed to the internet:
+
+1. `make search-server-deploy` builds sorg for linux/amd64 and uploads it to `s3://brandur-org-search-releases/releases/<version>/sorg-linux-amd64`. Then it writes `<version> <sha256>` to `s3://brandur-org-search-releases/current`. The bucket is private, and old releases expire after 60 days. CI's IAM user (`brandur-org-user`) can put objects in it.
+2. Every 30 seconds, `search-api-update.timer` on the box runs `search-api-update.sh`. If `current` names a version that isn't running, it downloads the binary and checks its SHA-256. Then it points `/opt/search-api/current` at it and restarts the server. If `/healthz` and an `/api/warm` round trip to Turbopuffer don't pass within 10 seconds, it rolls back and doesn't retry that version. The script reads S3 with `curl --aws-sigv4` using the `brandur-org-search-server` IAM user's key, which can only read the bucket. Lightsail instances have no IAM roles. The key is in `/etc/search-api/updater.env` (root, 0600).
+
+CI doesn't run `make search-server-deploy` yet. The proposal is to add it right after "Search: Deploy Lambda", so that it also runs after indexing. Until then, the box runs whatever was last published by hand, and it's worth publishing again if a change affects the API. To see what's running: `ssh admin@search.brandur.org 'readlink /opt/search-api/current; sudo journalctl -u search-api-update -n 20'`.
+
+**Cutting over (not done yet).** Once the box has proved itself:
+
+1. Add the deploy step to CI, so the box gets every release.
+2. In the distribution, point the `/api/*` behavior's `TargetOriginId` at `brandur-org-search-lightsail`, and keep the cache and origin request policies the same. Caddy already proxies `/api/*`, so nothing changes on the box.
+3. Keep the Lambda and its deploy step for a while as a fallback. Rolling back means pointing `/api/*` back at `brandur-org-search-lambda`.
+4. Later, remove `/api-next/*`, the `?search_api=next` override in `search.js`, the Lambda (`lambdas/search`, its CI step, and `scripts/search_lambda_setup.sh`), and update the "Serving" section above.
+
 ## Changing the schema or embedding model
 
-Vectors from different models aren't comparable, and attribute types can't change in place. For changes like these, bump the namespace version (`brandur-org-search-v2`) in `modules/ssearch/indexer.go` and in `TURBOPUFFER_NAMESPACE`'s default in `main.go`. Then index into the new namespace and deploy the Lambda. Delete the old namespace once nothing reads from it.
+Vectors from different models aren't comparable, and attribute types can't change in place. For changes like these, bump the namespace version (`brandur-org-search-v2`) in `modules/ssearch/indexer.go` and in `TURBOPUFFER_NAMESPACE`'s default in `main.go`. Then index into the new namespace and deploy the Lambda (and the Lightsail server, if it's in use). Delete the old namespace once nothing reads from it.

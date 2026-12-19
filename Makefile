@@ -184,6 +184,33 @@ search-lambda-deploy: check-aws-keys search-lambda-build
 	aws lambda wait function-updated-v2 --region $(SEARCH_LAMBDA_REGION) \
 		--function-name $(SEARCH_LAMBDA_FUNCTION)
 
+# Bucket and build settings for the search API on Lightsail, which runs
+# `sorg search-serve`. See scripts/search_lightsail_setup.sh for one-time
+# setup. Lightsail instances are x86_64.
+SEARCH_SERVER_BUCKET ?= brandur-org-search-releases
+SEARCH_SERVER_BUILD_DIR := tmp/search-server
+SEARCH_SERVER_VERSION ?= $(shell git rev-parse --short=12 HEAD)$(shell git diff --quiet HEAD || echo -dirty-$$(date +%s))
+
+# Builds sorg for the search API's Lightsail instance.
+.PHONY: search-server-build
+search-server-build:
+	rm -rf $(SEARCH_SERVER_BUILD_DIR)
+	mkdir -p $(SEARCH_SERVER_BUILD_DIR)
+	GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
+		-o $(SEARCH_SERVER_BUILD_DIR)/sorg-linux-amd64 .
+
+# Publishes a release for the search API's Lightsail instance, which checks
+# for one every 30 seconds and deploys it (scripts/search_lightsail/
+# search-api-update.sh). The binary is uploaded first, then `current` is
+# pointed at it.
+.PHONY: search-server-deploy
+search-server-deploy: check-aws-keys search-server-build
+	@sha256=$$(shasum -a 256 $(SEARCH_SERVER_BUILD_DIR)/sorg-linux-amd64 | cut -d' ' -f1) && \
+		aws s3 cp --only-show-errors $(SEARCH_SERVER_BUILD_DIR)/sorg-linux-amd64 \
+			s3://$(SEARCH_SERVER_BUCKET)/releases/$(SEARCH_SERVER_VERSION)/sorg-linux-amd64 && \
+		echo "$(SEARCH_SERVER_VERSION) $$sha256" | aws s3 cp --only-show-errors - s3://$(SEARCH_SERVER_BUCKET)/current && \
+		echo "Published search API $(SEARCH_SERVER_VERSION) ($$sha256)"
+
 # Invalidates CloudFront's cache for paths specified in PATHS.
 
 # Usage:

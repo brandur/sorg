@@ -13,6 +13,7 @@ import (
 	"github.com/brandur/modulir"
 	"github.com/brandur/modulir/modules/mimage"
 	"github.com/brandur/sorg/modules/scommon"
+	"github.com/brandur/sorg/modules/ssearch"
 )
 
 //////////////////////////////////////////////////////////////////////////////
@@ -111,23 +112,34 @@ Requires TURBOPUFFER_API_KEY with write access. Run a build first.`),
 		"Report what would change without writing anything")
 	rootCmd.AddCommand(searchIndexCommand)
 
-	var searchPort int
+	searchServeOpts := &searchServeOptions{}
 	searchServeCommand := &cobra.Command{
 		Use:   "search-serve",
-		Short: "Serve the search API locally",
+		Short: "Serve the search API",
 		Long: strings.TrimSpace(`
-Serves the search API (the same handler that runs in Lambda in
-production) for local development. Run the site with
-SEARCH_API_URL=http://localhost:5003/api to use it. Uses the read-only
-TURBOPUFFER_READ_API_KEY, or falls back to TURBOPUFFER_API_KEY.`),
+Serves the search API (the same handler that runs in Lambda). Run the site
+with SEARCH_API_URL=http://localhost:5003/api to use it locally. Uses the
+read-only TURBOPUFFER_READ_API_KEY, or falls back to TURBOPUFFER_API_KEY.
+
+The defaults suit local development. In production it runs behind Caddy
+and CloudFront with --allow-origin= --require-origin-secret, and
+SEARCH_ORIGIN_SECRETS set. See docs/search.md.`),
 		Run: func(_ *cobra.Command, _ []string) {
-			if err := searchServe(searchPort); err != nil {
+			searchServeOpts.OriginSecrets = ssearch.ParseOriginSecrets(conf.SearchOriginSecrets)
+			if err := searchServe(searchServeOpts); err != nil {
 				fmt.Fprintf(os.Stderr, "Error serving: %v\n", err)
 				os.Exit(1)
 			}
 		},
 	}
-	searchServeCommand.Flags().IntVar(&searchPort, "port", 5003, "Port to listen on")
+	searchServeCommand.Flags().StringVar(&searchServeOpts.Host, "host", "localhost", "Host to listen on")
+	searchServeCommand.Flags().IntVar(&searchServeOpts.Port, "port", 5003, "Port to listen on")
+	searchServeCommand.Flags().StringVar(&searchServeOpts.AllowOrigin, "allow-origin", "*",
+		"Access-Control-Allow-Origin and Timing-Allow-Origin to send; empty to send neither")
+	searchServeCommand.Flags().DurationVar(&searchServeOpts.KeepaliveInterval, "keepalive", 0,
+		"Ping Turbopuffer this often to keep a connection to it open; 0 to disable")
+	searchServeCommand.Flags().BoolVar(&searchServeOpts.RequireOriginSecret, "require-origin-secret", false,
+		"Refuse to start unless SEARCH_ORIGIN_SECRETS is set")
 	rootCmd.AddCommand(searchServeCommand)
 
 	if err := envdecode.Decode(&conf); err != nil {
@@ -242,6 +254,12 @@ type Conf struct {
 	// routes /api/* to a Lambda function URL. In development, run
 	// `sorg search-serve` and point this at it (`make dev` does this).
 	SearchAPIURL string `env:"SEARCH_API_URL,default=/api"`
+
+	// SearchOriginSecrets is a comma-separated list of secrets, one of which
+	// requests to `sorg search-serve` must carry in X-Origin-Secret. CloudFront
+	// adds it, so requests without it didn't come through CloudFront. Unset in
+	// development. More than one allows rotation; see docs/search.md.
+	SearchOriginSecrets string `env:"SEARCH_ORIGIN_SECRETS"`
 
 	// SearchDocumentsDir is where the build writes search-documents.json for
 	// `sorg search-index` to send to Turbopuffer.

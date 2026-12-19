@@ -1,0 +1,53 @@
+# The search API (`sorg search-serve`). Installed to /etc/systemd/system by
+# scripts/search_lightsail_setup.sh. Deploys swap /opt/search-api/current
+# and restart this (see search-api-update.sh).
+
+[Unit]
+Description=brandur.org search API
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/opt/search-api/current/sorg
+ConditionPathExists=/etc/search-api/env
+
+[Service]
+User=search
+Group=search
+# Contains TURBOPUFFER_READ_API_KEY and SEARCH_ORIGIN_SECRETS. Owned by search
+# with mode 0400.
+EnvironmentFile=/etc/search-api/env
+WorkingDirectory=/opt/search-api
+ExecStart=/opt/search-api/current/sorg search-serve \
+    --host 127.0.0.1 --port 8080 \
+    --allow-origin= --require-origin-secret --keepalive 30s
+Restart=always
+RestartSec=1
+# The server finishes in-flight requests on SIGTERM, for up to 15s.
+TimeoutStopSec=30
+MemoryMax=256M
+
+# Sandboxing. The server only needs to make outbound HTTPS requests and
+# listen on loopback.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
