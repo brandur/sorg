@@ -37,6 +37,21 @@ Updated [now](/now/2026-12-19), on a month diving in the Philippines, joining Tu
     slug = "the-mill-wakefield"
 
 [[atoms]]
+  published_at = 2026-12-18T10:52:00-05:00
+  description = """\
+Legitimately the funniest / most understated DB merch I've ever encountered. [turbopuffer](https://turbopuffer.com) × [infra.nyc](https://infra.nyc) collab.
+"""
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/gjamk9gdm36m1rnlhbsw8/L1000359.JPG?rlkey=ehn2kvwu6sq3x8qm009usrq2z&dl=1"
+    slug = "turbopuffer-infra-nyc-merch-2"
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/h5n3d4o871fv778in7u3v/L1000360.JPG?rlkey=qzqx95ef1mtaibf4tuzfz8vcw&dl=1"
+    slug = "turbopuffer-infra-nyc-merch-3"
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/k134zbyknmj20fltba86u/L1000362.JPG?rlkey=6fm8eocwaxk884ka1znrchcvn&dl=1"
+    slug = "turbopuffer-infra-nyc-merch-1"
+
+[[atoms]]
   published_at = 2026-12-16T06:37:12-05:00
   description = """\
 I had someone reply to a tweet the other day to say that although iPhones melt into inoperable slop the second a single drop of water touches the screen, the same is not true of Chinese smartphones — developed in muggy China, engineers invested more effort in working screens.
