@@ -43,6 +43,17 @@ const (
 	rrfWeightSemantic = 1.2
 	rrfWeightFuzzy    = 0.5
 
+	// exactMatchMaxDocs is the most documents a fast search's words can
+	// match for documents containing them to be listed before any that
+	// don't. Few matches means a specific term, like a name ("sinatra"), and
+	// then a document that contains it beats one that's only semantically
+	// similar, which RRF alone doesn't ensure: a result at keyword rank 5
+	// scores below one at semantic rank 8. Vague queries match hundreds of
+	// documents on common words, where semantic matches are often better.
+	// Tuned on ~2,700 documents. See "Preferring exact matches" in
+	// docs/search.md.
+	exactMatchMaxDocs = 15
+
 	// rrfK is RRF's rank constant: a result at rank r (1-based) in a signal
 	// contributes weight / (rrfK + r). 60 is the conventional value, and is
 	// what Turbopuffer uses, so scores match those it produced when fusion
@@ -899,7 +910,10 @@ func fuseRRF(params *SearchParams, results []QueryResult) []Row {
 //
 // The chunk shown is the highest scoring one, unless a lower scoring chunk
 // has highlighted keyword matches and it doesn't.
-func mergeByDocument(params *SearchParams, rows []Row) []*Result {
+//
+// Documents in preferred, if any, are listed before all others (see
+// exactMatchMaxDocs), each group keeping its order by score.
+func mergeByDocument(params *SearchParams, rows []Row, preferred map[string]bool) []*Result {
 	var results []*Result
 	byDoc := make(map[string]*Result)
 	unfused := isUnfused(params)
@@ -932,11 +946,50 @@ func mergeByDocument(params *SearchParams, rows []Row) []*Result {
 		}
 	}
 
-	sort.SliceStable(results, func(i, j int) bool { return results[i].Score > results[j].Score })
+	sort.SliceStable(results, func(i, j int) bool {
+		if pi, pj := preferred[results[i].DocID], preferred[results[j].DocID]; pi != pj {
+			return pi
+		}
+		return results[i].Score > results[j].Score
+	})
 	if len(results) > params.Limit {
 		results = results[:params.Limit]
 	}
 	return results
+}
+
+// exactMatches returns the documents matching a fast search's words if
+// there are few enough of them to be listed first (see exactMatchMaxDocs),
+// or nil otherwise.
+//
+// The count comes from the type facet, which counts distinct documents with
+// a keyword match. With a type filter, only the selected types count, since
+// the facet ignores the filter. With exactMatchMaxDocs below
+// candidatesPerSubquery, the keyword subquery has returned all of them.
+func exactMatches(params *SearchParams, signalResults, facetResults []QueryResult) map[string]bool {
+	if params.Mode != ModeFast || isUnfused(params) || len(facetResults) == 0 {
+		return nil
+	}
+	keyword := slices.Index(signals(params), SignalKeyword)
+	if keyword < 0 || keyword >= len(signalResults) {
+		return nil
+	}
+
+	var count int
+	for _, f := range facetsFrom(facetResults[0].AggregationGroups, "type") {
+		if len(params.Types) == 0 || slices.Contains(params.Types, fmt.Sprint(f.Value)) {
+			count += f.Count
+		}
+	}
+	if count == 0 || count > exactMatchMaxDocs {
+		return nil
+	}
+
+	matches := make(map[string]bool)
+	for _, row := range signalResults[keyword].Rows {
+		matches[row.String("doc_id")] = true
+	}
+	return matches
 }
 
 // isUnfused returns true if a fast search has a single subquery, so there's
@@ -1234,7 +1287,7 @@ func assembleResponse(params *SearchParams, rerankResp, signalsResp *QueryRespon
 		resp.Fusion = FusionRRF
 		rows = fuseRRF(params, signalResults)
 	}
-	resp.Results = mergeByDocument(params, rows)
+	resp.Results = mergeByDocument(params, rows, exactMatches(params, signalResults, facetResults))
 	resp.Timing.FusionMS = msSince(fusionStart)
 
 	// Ranks and scores of each document in each unfused subquery. These are

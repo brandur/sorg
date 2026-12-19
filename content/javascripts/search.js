@@ -106,7 +106,7 @@
         fuzzy: ['Fuzzy', 'Typo-tolerant title matching, for short queries. “#1” is this result’s rank in it.'],
         recency: ['Recency', 'A boost for newer content: 1.0 today, 0.5 at three years old, toward 0 after. Added to the keyword score.'],
         sections: ['Sections', 'How many of this result’s chunks matched. Content is indexed in sections of up to ~2,000 characters, merged back into one result.'],
-        rrf: ['RRF', 'Reciprocal rank fusion: each signal gives a result weight ÷ (k + rank), and the score is the sum. Computed in our AWS Lambda function from the signals’ ranks.'],
+        rrf: ['RRF', 'Reciprocal rank fusion: each signal gives a result weight ÷ (k + rank), and the score is the sum. Computed in our AWS Lambda function from the signals’ ranks. When only a few documents contain the words you typed, they’re listed first.'],
         similarity: ['Similarity', 'Only semantic search ran (the query was all common words), so the score is 1 − cosine distance instead of RRF.'],
         rerank: ['Rerank', 'This result’s relevance score from zerank-2, a model that reads the query and each result together. Higher is better.'],
         zerank: ['zerank-2', 'ZeroEntropy’s reranking model. It reads the query and each result together, catching nuance embeddings miss, but is too slow to run over the whole index, so it only reranks the top candidates.'],

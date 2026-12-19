@@ -20,6 +20,21 @@ The subqueries come back unfused, and the search API combines them with weighted
 
 Every subquery returns at most one chunk per document (`limit.per`). The API merges a document's chunks into one result (`mergeByDocument`). Summing its chunks' RRF scores is exactly document-level RRF.
 
+**Preferring exact matches.** When a fast search's words match 15 or fewer documents (`exactMatchMaxDocs`, counted from the type facet, and only the selected types when filtered), documents containing them are listed before all others, each group in RRF order (`exactMatches`). Few matches means a specific term like a name, and RRF alone let documents that never mention it outrank ones that do: for "sinatra", the about page was keyword #5 but missed the semantic top 10, scoring 1/65 ≈ 0.0154 against 1.2/68 ≈ 0.0176 for a semantic-only #8. Vague queries ("how to be productive") match hundreds of documents on common words, where semantic matches are better, so they're left alone. So the RRF scores shown on results aren't always in descending order.
+
+This was tuned in December 2026 on 45 queries (names, topics, and vague questions), fusing production's signal rankings offline under each variant and scoring against the reranker's top 10 with nDCG@10. Results:
+
+| Variant | nDCG@10 |
+|---|---|
+| Current RRF | 0.838 |
+| Prefer exact matches, ≤15 matching documents | 0.845 |
+| Prefer exact matches, ≤25 | 0.844 |
+| Prefer exact matches, always | 0.762 |
+| Semantic weight 1.0 (equal to keyword) | 0.809 |
+| Neutral recency (0.5) for undated pages | 0.838 (no change) |
+
+At ≤15, "sinatra", "kubernetes", "leica", "kindle", and "tailwind" improved, and "mongodb" got worse (a post saying "Mongo" isn't a keyword match, so it drops below ones that say "mongodb"). Always preferring exact matches wrecked vague queries (0.77 → 0.18 for "how to be productive") and stemming collisions ("cycling" matches "lifecycle"). The threshold is an absolute count tuned on ~2,700 documents, so revisit it if the site grows a lot.
+
 Pressing enter instead reranks the candidates with the `zeroentropy/zerank-2` cross-encoder (rerank mode). This needs Turbopuffer to fuse with `rerank_by`, which doesn't allow aggregations, so rerank mode sends two requests in parallel:
 
 1. The reranked search (`BuildRerankQuery`), with 10 candidates per subquery to keep the model's latency down.

@@ -221,7 +221,7 @@ func TestFuseRRF(t *testing.T) {
 	require.InDelta(t, 0.5/61, scores["c#0"], 1e-12)
 
 	// Merged by document, a's chunks sum to exact document-level RRF.
-	results := mergeByDocument(params, rows)
+	results := mergeByDocument(params, rows, nil)
 	require.Equal(t, "a", results[1].DocID)
 	require.InDelta(t, 1.0/61+1.2/62, results[1].Score, 1e-12)
 	require.Equal(t, 2, results[1].XRay.FusedChunks)
@@ -258,7 +258,7 @@ func TestMergeByDocument(t *testing.T) {
 	}
 
 	t.Run("RRFSumsScores", func(t *testing.T) {
-		results := mergeByDocument(&SearchParams{Query: "postgres", Mode: ModeFast, Limit: 2}, rows)
+		results := mergeByDocument(&SearchParams{Query: "postgres", Mode: ModeFast, Limit: 2}, rows, nil)
 		require.Len(t, results, 2)
 
 		require.Equal(t, "a", results[0].DocID)
@@ -273,7 +273,7 @@ func TestMergeByDocument(t *testing.T) {
 	})
 
 	t.Run("RerankTakesMax", func(t *testing.T) {
-		results := mergeByDocument(&SearchParams{Query: "postgres", Mode: ModeRerank, Limit: 10}, rows)
+		results := mergeByDocument(&SearchParams{Query: "postgres", Mode: ModeRerank, Limit: 10}, rows, nil)
 		require.Len(t, results, 3)
 		require.Equal(t, "b", results[0].DocID)
 		require.InDelta(t, 0.016, results[1].Score, 1e-9)
@@ -286,9 +286,80 @@ func TestMergeByDocument(t *testing.T) {
 			row("a:0", "a", 0.30, ""),
 			row("b:0", "b", 0.20, ""),
 			row("c:0", "c", 0.40, ""),
-		})
+		}, nil)
 		require.Equal(t, []string{"b", "a", "c"}, []string{results[0].DocID, results[1].DocID, results[2].DocID})
 		require.InDelta(t, 0.80, results[0].Score, 1e-9)
+	})
+
+	// Preferred documents come first even with lower scores, and the limit
+	// applies after, so they aren't cut.
+	t.Run("PreferredFirst", func(t *testing.T) {
+		results := mergeByDocument(&SearchParams{Query: "postgres", Mode: ModeFast, Limit: 2}, rows, map[string]bool{"c": true})
+		require.Equal(t, []string{"c", "a"}, []string{results[0].DocID, results[1].DocID})
+		require.InDelta(t, 0.010, results[0].Score, 1e-9)
+	})
+}
+
+func TestExactMatches(t *testing.T) {
+	keywordRows := func(docIDs ...string) QueryResult {
+		rows := make([]Row, 0, len(docIDs))
+		for _, d := range docIDs {
+			rows = append(rows, Row{"id": mustJSON(d + ":0"), "doc_id": mustJSON(d)})
+		}
+		return QueryResult{Rows: rows}
+	}
+	typeFacet := func(counts map[string]int) []QueryResult {
+		groups := make([]map[string]any, 0, len(counts))
+		for typ, n := range counts {
+			groups = append(groups, map[string]any{"type": typ, "count": float64(n)})
+		}
+		return []QueryResult{{AggregationGroups: groups}}
+	}
+
+	// signalResults in the order of signals(params), with keyword results
+	// for the given documents and none for other signals.
+	signalResults := func(params *SearchParams, docIDs ...string) []QueryResult {
+		var results []QueryResult
+		for _, sig := range signals(params) {
+			if sig == SignalKeyword {
+				results = append(results, keywordRows(docIDs...))
+			} else {
+				results = append(results, QueryResult{})
+			}
+		}
+		return results
+	}
+
+	fast := &SearchParams{Query: "sinatra", Mode: ModeFast}
+
+	t.Run("FewMatches", func(t *testing.T) {
+		got := exactMatches(fast, signalResults(fast, "page:about", "article:a"), typeFacet(map[string]int{"page": 1, "article": 1}))
+		require.Equal(t, map[string]bool{"page:about": true, "article:a": true}, got)
+	})
+
+	t.Run("ManyMatches", func(t *testing.T) {
+		got := exactMatches(fast, signalResults(fast, "article:a"), typeFacet(map[string]int{"article": exactMatchMaxDocs + 1}))
+		require.Nil(t, got)
+	})
+
+	t.Run("NoMatches", func(t *testing.T) {
+		require.Nil(t, exactMatches(fast, signalResults(fast), typeFacet(map[string]int{})))
+	})
+
+	// The facet ignores the type filter, so only selected types count.
+	t.Run("TypeFilter", func(t *testing.T) {
+		params := &SearchParams{Query: "sinatra", Mode: ModeFast, Types: []string{TypePage}}
+		facets := typeFacet(map[string]int{"page": 1, "article": exactMatchMaxDocs})
+		require.Equal(t, map[string]bool{"page:about": true}, exactMatches(params, signalResults(params, "page:about"), facets))
+	})
+
+	t.Run("Rerank", func(t *testing.T) {
+		params := &SearchParams{Query: "sinatra", Mode: ModeRerank}
+		require.Nil(t, exactMatches(params, signalResults(params, "page:about"), typeFacet(map[string]int{"page": 1})))
+	})
+
+	t.Run("NoFacets", func(t *testing.T) {
+		require.Nil(t, exactMatches(fast, signalResults(fast, "page:about"), nil))
 	})
 }
 
