@@ -10,6 +10,7 @@ module.exports = {
         "./content/markdown/**/*.md",
         "./layouts/**/*.{html,js}",
         "./modules/stemplate/work_history.go",
+        "./now.go",
         "./pages/**/*.{html,js}",
         "./views/_*.ace",
         "./views/**/*.{html,js}"

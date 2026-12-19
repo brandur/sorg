@@ -1,0 +1,117 @@
+{{- /*
+    Every now page: `/now` for the current entry (`.IsIndex`), and
+    `/now/<date>` for each entry, including the current one. Rendered by
+    `renderNow` in `now.go` from the entries in `content/markdown/now/`.
+*/ -}}
+
+{{- template "layouts/atoms.tmpl.html" . -}}
+
+{{- define "title" -}}Now{{if not .IsIndex}}: {{.Entry.Date.Format "Jan 2, 2006"}}{{end}}{{.TitleSuffix}}{{- end -}}
+
+{{- define "now_archive_row_class" -}}flex items-baseline py-1{{- end -}}
+{{- define "now_archive_year_class" -}}font-mono font-bold mr-4 shrink-0 text-proseLinks text-right text-xs tracking-tighter w-10 dark:text-proseInvertLinks{{- end -}}
+{{- define "now_archive_date_class" -}}font-mono shrink-0 text-slate-500 text-xs tracking-tighter w-14 dark:text-slate-400{{- end -}}
+{{- define "now_archive_link_class" -}}border-b-[1px] border-b-slate-200 font-serif text-proseLinks aria-[current=page]:border-b-proseLinks aria-[current=page]:font-semibold dark:aria-[current=page]:border-b-proseInvertLinks hover:border-b-black dark:border-b-slate-700 dark:text-proseInvertLinks dark:hover:border-b-proseInvertLinks{{- end -}}
+
+{{- define "atoms_content" -}}
+
+<div class="mb-12 mt-0 md:mb-24 md:mt-16 px-4">
+    <div class="my-16">
+        <h1 class="font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
+            <a href="/now">Now</a>
+        </h1>
+
+        <div class="container max-w-[625px] mx-auto
+            prose prose-lg dark:prose-invert
+            prose-a:border-b-[1px] prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
+            hover:prose-a:border-slate-200
+            prose-p:text-center prose-p:italic
+            ">
+            {{- if .IsIndex}}
+            <p>
+                A now page is an occasionally updated summary of what I'm working on and what I'm thinking about based on the original concept from <a href="https://sive.rs/nowff">Derek Sivers</a>. See
+                <a href="/atoms">atoms</a> for a more frequently changing stream.
+            </p>
+            {{- else}}
+            <p>
+                An {{if ne .Entry .Current}}archived {{end}}entry from {{.Entry.Date.Format "Jan 2, 2006"}}. See <a href="/now">the current now page</a> for what I'm up to these days.
+            </p>
+            {{- end}}
+        </div>
+    </div>
+
+    <div class="container hyphens-auto max-w-[800px] mx-auto my-8
+            prose prose-lg dark:prose-invert
+            prose-a:border-b-[1px] prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
+            hover:prose-a:border-b-slate-200
+            prose-code:prose-a:text-xs prose-code:prose-p:text-sm
+            prose-h2:text-sm prose-h2:mb-1 prose-a:prose-h2:border-b-0 prose-a:prose-h2:font-bold
+            prose-p:font-serif
+            prose-p:prose-blockquote:font-sans
+            prose-strong:font-sans
+            prose-ol:font-serif
+            prose-ul:font-serif
+            ">
+        {{.Entry.Content}}
+
+        {{- if .IsIndex}}
+
+        <div class="mb-16 not-prose">
+            <p class="font-serif italic my-1 leading-normal not-prose text-sm tracking-tight">This page was last updated on
+                <span class="font-bold">{{.Entry.Date.Format "Jan 2, 2006"}}</span>.
+            </p>
+        </div>
+
+        {{- /* Entries used to live on this page, so redirect old anchors to their new homes. */ -}}
+        <script>
+            if (window.location.hash === "#rbac") window.location.replace("/now/2024-07-08#rbac");
+        </script>
+        {{- end}}
+    </div>
+
+    <div class="container max-w-[800px] mx-auto my-8">
+        <div id="now-archive" class="max-w-[625px] mx-auto mt-16">
+            <div class="flex items-center gap-5 mb-10">
+                <div class="flex-grow h-px bg-gradient-to-r from-transparent to-slate-300 dark:to-slate-600"></div>
+                <h2 class="font-sans font-semibold text-[0.7rem] text-slate-500 -mr-[0.25em] tracking-[0.25em] uppercase dark:text-slate-400">Archive</h2>
+                <div class="flex-grow h-px bg-gradient-to-l from-transparent to-slate-300 dark:to-slate-600"></div>
+            </div>
+
+            {{- /*
+                Year, date, and title share a baseline-aligned flex row so that
+                their text lines up regardless of font size. The first row of
+                each year shows the year, and gets extra top margin after the
+                first year. The current entry links to `/now`, and to be marked
+                when viewed at its permalink too, carries it in data-permalink.
+            */}}
+            <ul>
+                {{- range $i, $year := .Years}}
+                {{- range $j, $entry := $year.Entries}}
+                <li class="{{template "now_archive_row_class"}}{{if and (eq $j 0) (ne $i 0)}} mt-4{{end}}">
+                    <span class="{{template "now_archive_year_class"}}">{{if eq $j 0}}{{$year.Year}}{{end}}</span>
+                    <span class="{{template "now_archive_date_class"}}">{{$entry.Date.Format "Jan 2"}}</span>
+                    {{- if eq $entry $.Current}}
+                    <span class="min-w-0"><a href="/now" data-permalink="{{$entry.URL}}" class="{{template "now_archive_link_class"}}">{{$entry.Title}}</a> <span class="bg-slate-200 font-sans font-semibold ml-1 px-1.5 py-0.5 rounded text-[0.6rem] text-slate-600 uppercase tracking-wide dark:bg-slate-700 dark:text-slate-300">Current</span></span>
+                    {{- else}}
+                    <span class="min-w-0"><a href="{{$entry.URL}}" class="{{template "now_archive_link_class"}}">{{$entry.Title}}</a></span>
+                    {{- end}}
+                </li>
+                {{- end}}
+                {{- end}}
+            </ul>
+        </div>
+
+        {{- /* Mark the entry being viewed so it stands out in the list. */}}
+        <script>
+            (() => {
+                const path = window.location.pathname.replace(/\/$/, "");
+                for (const a of document.querySelectorAll("#now-archive a")) {
+                    if (a.getAttribute("href") === path || a.dataset.permalink === path) a.setAttribute("aria-current", "page");
+                }
+            })();
+        </script>
+    </div>
+
+</div>
+
+{{- end -}}

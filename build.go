@@ -462,6 +462,19 @@ func build(c *modulir.Context) []error {
 		}
 	}
 
+	// Now page entries, which render like pages and are indexed like them
+	{
+		c.AddJob("now", func() (bool, error) {
+			executed, err := renderNow(ctx, c, pages, &pagesMu)
+			if executed {
+				pagesMu.Lock()
+				pagesChanged = true
+				pagesMu.Unlock()
+			}
+			return executed, err
+		})
+	}
+
 	//
 	// Passages
 	//
