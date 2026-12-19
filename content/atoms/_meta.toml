@@ -11,6 +11,22 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-19T12:08:40-06:00
+  description = """\
+Next week, our monorepo at Turbopuffer should be fully compatible with [Mr Boxington](https://mr-boxington.jdx.dev).
+
+I ran build stats for last week and got suspicious that Mr Boxington had saved "only" 20 GB in Rust build artifacts. Given our monorepo size and my number of worktrees, it should be much higher.
+
+Builds were being passed through because it didn't know about the `-Znext-solver=no` flag (now fixed thanks to [quick work by Jeff Dickey](https://x.com/jdxcode/status/2134312566809674081)).
+
+If you think you're using Mr Boxington in a bigger project with lots of flag usage, etc., it's worth asking your LLM to check it's really in use. Skips generate "bypassed" lines like this in build output:
+
+```txt
+mbx[cache]: 0 hits, 0 misses, 187 bypassed; 0 B downloaded, 0 B uploaded, 0 B stored locally
+```
+"""
+
+[[atoms]]
   published_at = 2026-12-19T11:30:00-06:00
   description = """\
 Updated [now](/now/2026-12-19), on a month diving in the Philippines, joining Turbopuffer, a company Christmas party in Wakefield, and better database rankings.
