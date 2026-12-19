@@ -1,7 +1,8 @@
 {{- /*
     List of now entries. Each entry gets its own page under `pages/now/` as
     soon as it's published, so that atoms can link to a stable URL, and
-    `/now` shows the latest. When adding a new entry, change the old current
+    `/now` shows the latest. An entry's heading ends in `(#entry)` so that
+    its link anchor reads better than the default `#section-0`. When adding a new entry, change the old current
     row to link to its own page, move the "current" marker (and its
     `data-permalink`) to a new row at the top of this list, and give the new
     row the year if it starts a new one (taking the year off the row below
