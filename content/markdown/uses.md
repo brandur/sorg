@@ -48,11 +48,11 @@
 
 * Terminal suite:
 
-    * **<span id="neovim">[Neovim](#neovim):</span>** Modal editors are one of the greatest innovations in computing history (and amazingly, one of the earliest). I used Vim for years before switching to VSCode because it was so much better integrated and didn't require that I spent hours tweaking obscure configuration. I recently switched to Neovim after realizing that I almost never code by hand anymore.
+    * **<span id="neovim">[Neovim](#neovim):</span>** Modal editors are one of the greatest innovations in computing history (and amazingly, one of the earliest). I used Vim for years before switching to VSCode because it was so much better integrated and didn't require that I spend hours tweaking obscure configuration. I recently switched to Neovim after realizing that I ~never code by hand anymore, and LLMs now fix the obscure configuration for me.
 
-    * **<span id="rex">[Rex](#rex):</span>** The world's best terminal. I used to use a combination of iTerm2 and Tmux, but Rex does more, better, faster. It manages sessions (tab groups), tabs, and panes beautifully, and gives me an easy way to keep an eye on running LLMs. Polish is the true hallmark of a great product, and Rex is one of the most polished products ever created.
+    * **<span id="rex">[Rex](#rex):</span>** The world's best terminal. I used to use a combination of iTerm2 and Tmux, but Rex does more, better, faster. It manages sessions (tab groups), tabs, and panes beautifully, and gives me an easy way to keep an eye on running LLMs, both local and remote. It's a better SSH than SSH. Polish is the sign of a great product, and Rex is one of the most polished products ever created.
 
-    * **<span id="zsh">[Zsh](#zsh):</span>** A better shell than Bash. People tell me that I should use Fish instead. I tried it for a few days, but didn't find enough in there that I loved to justify the migration effort.
+    * **<span id="zsh">[Zsh](#zsh):</span>** A superior Bash, which isn't a controversial opinion anymore. People tell me that I should use Fish instead. I tried it, but didn't find enough in there to justify the migration effort.
 
 * Mac apps:
 
