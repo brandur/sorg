@@ -3105,7 +3105,7 @@ Published fragment [Lean = fast](/fragments/lean-fast), on the unreasonable effe
 [[atoms]]
   published_at = 2023-04-09T14:02:28-07:00
   description = """\
-Updated [now](/now/2024-04-09) with recent features shipped and a new run commute.
+Updated [now](/now/2023-04-09) with recent features shipped and a new run commute.
 """
 
 [[atoms]]
@@ -4325,7 +4325,7 @@ Each atom's slug is its published timestamp converted to bytes and base32-encode
 [[atoms]]
   published_at = 2022-12-28T14:08:13-07:00
   description = """\
-I updated my [now](/now/2022-12-08) page for the first time in almost three years. It may have been an awful couple years, but at least a great week for this site?
+I updated my [now](/now/2022-12-28) page for the first time in almost three years. It may have been an awful couple years, but at least a great week for this site?
 """
 
 [[atoms]]
