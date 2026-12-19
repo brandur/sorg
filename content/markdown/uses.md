@@ -28,11 +28,15 @@
 
 * **<span id="canon-r6">[Canon R6](#canon-r6):</span>** Most photos on this site are shot with a Canon R6, which I've been shooting with for ~4 years. It's full-frame (a must) and uses Canon's RF lenses, which are admired industrywide. As good as smartphone cameras have gotten, I still lug this thing around because the detail and crispness of a full frame attached to real glass is that much better.
 
-    * Despite that, I wouldn't give Canon more than a weak recommendation. Their software is awful, they make consumer-hostile decisions like that cameras won't charge over USB-C while they're turned on so that Canon can sell you a proprietary power delivery kit extra, and their claim of weather sealing on premium products like their USM lenses is extremely dubious (as I found out the hard way recently).
+    * Despite that, I wouldn't give Canon more than a weak recommendation. Their software is awful, they make consumer-hostile decisions like that cameras won't charge over USB-C while they're turned on so that Canon can sell you a proprietary power delivery kit extra, and their claim of weather sealing on premium products like their USM lenses is extremely dubious (I found this out the hard way trying to wash dirt off a lens while on [the John Muir Trail](/john-muir-trail)).
 
-    * I expect to transition off Canon eventually, possibly by surrending and embracing the supremacy of our smartphone overlords, which seems inevitable given the rate of change over the last ten years.
+    * I expect to transition off Canon eventually, possibly by surrendering and embracing the supremacy of our smartphone overlords, which seems inevitable given the rate of change over the last ten years.
 
-* **<span id="kindle">[Kindle](#kindle):</span>** After about a decade, I started using a Kindle again. In the intervening years, smartphones have gotten bigger while the Kindle stayed the same. An iPhone Pro Max is the same size as a Kindle, and much heavier. Unlike iPad, I can throw a Kindle into any pocket for trips without thinking about the size/weight tradeoff). Modern models are USB-C and backlit.
+* **<span id="leica-q3">[Leica Q3](#leica-q3):</span>** Yes, I have a Leica. I often pack it on trips because it's about the same size/weight as a second, fast lens for my R6. I want an alternate for low light, and the Q3's unobtrusiveness is a better fit for that anyway.
+
+    * The Q3 is a beautiful little unit, but I can't give it a recommendation either. Leica's prices were already absurd in 2015, and have been going straight to the moon ever since, far outpacing even substantial inflation. So for that price you get incredible quality, right? Well, sort of. The hardware is nice, but the software is so bad that I miss shots thanks to the 3-5 seconds it takes the camera to turn on.
+
+* **<span id="kindle">[Kindle](#kindle):</span>** After about a decade, I started using a Kindle again. In the intervening years, smartphones have gotten bigger while the Kindle stayed the same. An iPhone Pro Max is the same size as a Kindle, and much heavier. Unlike iPad, I can throw a Kindle into any pocket for trips without thinking about the size/weight tradeoff. Modern models are USB-C and backlit.
 
 * More Apple gear, which I love, but worry increasingly is stagnating compared to the Jobs era:
 
