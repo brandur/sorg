@@ -45,7 +45,7 @@ var workHistory = []workHistoryEntry{
 	{Name: "Crunchy Data", URL: "https://www.crunchydata.com/", Start: "2021-04", End: "2025-06", Acquired: true, Color: "#0f64f8"},
 	{Name: "Snowflake", URL: "https://www.snowflake.com/", Start: "2025-06", End: "2025-12", Color: "#29b5e8"},
 	{Name: "Stainless", URL: "https://www.stainless.com/", Start: "2025-12", End: "2026-05", Acquired: true, Color: "#141413", DarkColor: "#e7e5e4"},
-	{Name: "River (founder)", URL: "https://riverqueue.com/", Start: "2026-06", Color: "#c0dcf8"},
+	{Name: "River (co-founder)", URL: "https://riverqueue.com/", Start: "2026-06", Color: "#c0dcf8"},
 	{Name: "Turbopuffer", URL: "https://turbopuffer.com/", Start: "2026-12", Color: "#eb6834"},
 }
 
