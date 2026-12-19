@@ -110,7 +110,7 @@
         similarity: ['Similarity', 'Only semantic search ran (the query was all common words), so the score is 1 − cosine distance instead of RRF.'],
         rerank: ['Rerank', 'This result’s relevance score from zerank-2, a model that reads the query and each result together. Higher is better.'],
         zerank: ['zerank-2', 'ZeroEntropy’s reranking model. It reads the query and each result together, catching nuance embeddings miss, but is too slow to run over the whole index, so it only reranks the top candidates.'],
-        search: ['Search', 'Turbopuffer’s time for the request that produced the results, including embedding the query. While typing, it’s the only request; after ↵, it includes running the reranking model.'],
+        search: ['Search', 'Turbopuffer’s time for the request that produced the results, including embedding the query. While typing, it’s the only request; after ↵, it includes running the reranking model, usually split across two requests in parallel, in which case it’s the slower one.'],
         signals: ['Signals', 'The keyword, semantic, and fuzzy searches, run unfused so each result’s rank in each is known. While typing, they’re fused in the Lambda; after ↵, they run alongside the reranked search.'],
         facets: ['Facets', 'Counts of keyword matches by type and year, which power the filter pills. They come back in the same Turbopuffer request as the signals.'],
         fusion: ['Fusion', 'Combining the signals’ rankings into one with RRF. It runs in the Lambda after Turbopuffer returns, which lets one Turbopuffer request return the signals and facets together.'],
@@ -276,10 +276,29 @@
         return typeof n === 'number' && n < 1 ? n.toFixed(2) + ' ms' : ms(n);
     }
 
+    // resultsRequest combines the requests that produced results into one
+    // for display. A rerank can be split across parallel requests, so
+    // timings are of the slowest, and `parallel` says how many there were.
+    function resultsRequest(reqs) {
+        if (reqs.length === 1) return reqs[0];
+        function slowest(key) {
+            return Math.max.apply(null, reqs.map(function (r) { return r[key] || 0; }));
+        }
+        return Object.assign({}, reqs[0], {
+            server_total_ms: slowest('server_total_ms'),
+            query_execution_ms: slowest('query_execution_ms'),
+            embedding_ms: slowest('embedding_ms'),
+            reranking_ms: slowest('reranking_ms'),
+            parallel: reqs.length
+        });
+    }
+
     function statsGrid(resp, compact) {
         var reqs = timingRequests(resp);
-        var s = reqs[0];
-        var others = reqs.slice(1);
+        var resultReqs = reqs.filter(function (r) { return (r.returns || []).indexOf('results') !== -1; });
+        if (!resultReqs.length) resultReqs = reqs.slice(0, 1);
+        var s = resultsRequest(resultReqs);
+        var others = reqs.filter(function (r) { return resultReqs.indexOf(r) === -1; });
 
         function stat(label, value, detail) {
             return h('div', { class: 'flex flex-col justify-center text-center ' + (compact ? 'px-3 py-2.5 sm:px-5 sm:py-4' : 'px-4 py-3.5 md:px-9 md:py-9') }, [
@@ -297,6 +316,7 @@
         var timings = [];
         if (s.embedding_ms) timings.push(ms(s.embedding_ms) + (compact ? ' embed' : ' embedding'));
         if (s.reranking_ms) timings.push(ms(s.reranking_ms) + ' rerank');
+        if (s.parallel) timings.push(s.parallel + ' in parallel');
         var searchDetail = h('span', {}, [
             h('span', { class: 'block' }, [term('cache', s.cache_temperature + ' cache'), cacheSource ? ' (' + cacheSource + ')' : '']),
             timings.length ? h('span', { class: 'block' }, [timings.join(', ')]) : null
@@ -646,7 +666,19 @@
     //
     // onPainted, if given, is called once results have been rendered and
     // painted, when a response's browser timings (resp.browser) are complete.
+    // candidatesKey identifies a search for rerank candidates, normalized as
+    // the API normalizes it.
+    function candidatesKey(q, types) {
+        return q.trim().replace(/\s+/g, ' ') + '|' + (types || []).slice().sort().join(',');
+    }
+
+    // MAX_CANDIDATES caps how many searches' rerank candidates a searcher
+    // remembers, since typing makes a search for every pause.
+    var MAX_CANDIDATES = 50;
+
     function Searcher(onStart, onResult, onError, onPainted) {
+        // Rerank candidates from fast searches, by candidatesKey.
+        this.candidates = {};
         this.seq = 0;
         this.inflight = null;
         this.timer = null;
@@ -681,7 +713,14 @@
 
         var query = new URLSearchParams({ q: q });
         if (params.types && params.types.length) query.set('types', params.types.join(','));
-        if (params.mode === 'rerank') query.set('mode', 'rerank');
+        if (params.mode === 'rerank') {
+            query.set('mode', 'rerank');
+            // The chunks a fast search of the same query found, so that the
+            // rerank can score them without retrieving them again. They're
+            // signed by the API, and it ignores them if they don't match.
+            var candidates = this.candidates[candidatesKey(q, params.types)];
+            if (candidates) query.set('candidates', candidates);
+        }
 
         var seq = this.seq;
         var controller = new AbortController();
@@ -713,6 +752,10 @@
                 });
             })
             .then(function (body) {
+                if (body.rerank_candidates) {
+                    if (Object.keys(self.candidates).length >= MAX_CANDIDATES) self.candidates = {};
+                    self.candidates[candidatesKey(q, params.types)] = body.rerank_candidates;
+                }
                 if (seq !== self.seq) return;
                 self.inflight = null;
                 body.clientMS = performance.now() - started;

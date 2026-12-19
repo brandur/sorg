@@ -30,8 +30,19 @@ func NewClient(apiKey, region string) *Client {
 	return &Client{
 		APIKey:     apiKey,
 		BaseURL:    "https://" + region + ".turbopuffer.com",
-		HTTPClient: &http.Client{Timeout: 60 * time.Second},
+		HTTPClient: &http.Client{Timeout: 60 * time.Second, Transport: newTransport()},
 	}
+}
+
+// newTransport returns an HTTP transport for Turbopuffer. Its API speaks only
+// HTTP/1.1, so every request in flight at once needs its own connection, and
+// a search can make several at once. Go's default keeps only two idle
+// connections per host, so any more would open (and TLS handshake) a new
+// connection on every search.
+func newTransport() *http.Transport {
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.MaxIdleConnsPerHost = 8
+	return transport
 }
 
 // APIError is an error returned by the Turbopuffer API.

@@ -60,6 +60,16 @@ const (
 	// top results after reranking.
 	rerankCandidatesPerSubquery = 10
 
+	// rerankParts is how many parallel requests a rerank by chunk ID is split
+	// into. Each call to the reranking model has a high fixed cost, but
+	// scoring two halves at once was still ~20 ms faster than scoring
+	// everything in one call, and more parts didn't help further. Scores from
+	// the model are absolute, so the parts' results merge by score.
+	rerankParts = 2
+
+	// maxRerankCandidates caps the chunk IDs accepted in a candidates token.
+	maxRerankCandidates = 3 * rerankCandidatesPerSubquery
+
 	// minFuzzyQueryChars is the shortest query that gets a fuzzy title
 	// subquery. Shorter queries produce too many spurious fuzzy matches.
 	minFuzzyQueryChars = 5
@@ -106,6 +116,12 @@ type SearchParams struct {
 	// Now is used as the origin of the recency boost. Defaults to the current
 	// time, and is mainly here for testing.
 	Now time.Time
+
+	// Candidates is an optional signed list of chunk IDs to rerank, taken
+	// from a fast search's SearchResponse.RerankCandidates for the same query
+	// and types. With valid candidates, rerank mode scores them directly
+	// instead of retrieving them again. An invalid token is ignored.
+	Candidates string
 }
 
 // Validate normalizes and checks params.
@@ -155,8 +171,15 @@ type SearchResponse struct {
 	Fusion string `json:"fusion"`
 
 	// Request is the exact query body that was sent to Turbopuffer to produce
-	// Results, shown in x-ray mode.
+	// Results, shown in x-ray mode. When results came from several parallel
+	// requests, it's a list of their bodies.
 	Request any `json:"request"`
+
+	// RerankCandidates, in fast mode, is a signed list of the chunks a rerank
+	// of the same query would score: the union of each signal's top
+	// candidates. Sending it back as the `candidates` parameter of a rerank
+	// search skips retrieving them again. It's opaque to the browser.
+	RerankCandidates string `json:"rerank_candidates,omitempty"`
 }
 
 // Fusion values for SearchResponse.Fusion.
@@ -263,7 +286,9 @@ type RequestTiming struct {
 
 	// Name identifies the request: "search" for the one that produced
 	// results, or "signals" for the one that fetched signal ranks and facets
-	// alongside a reranked search.
+	// alongside a reranked search. A rerank of given candidates is split
+	// across parallel requests named "search-1", "search-2", and so on,
+	// which all return results.
 	Name string `json:"name"`
 
 	// Returns lists what the request returned: any of "results", "ranks",
@@ -304,11 +329,15 @@ type Searcher struct {
 // Turbopuffer), and fuzzy title matching. Their results come back unfused,
 // which shows how each result was found, and are combined by RRF here (see
 // fuseRRF). Aggregations counting keyword matches by type and year ride
-// along in the same request.
+// along in the same request. The response includes the chunks a rerank of
+// the same search would score, signed (see RerankCandidates).
 //
 // In rerank mode, that request (trimmed to just ranks and facets) runs in
-// parallel with a second one that reranks the subqueries' candidates with a
-// model inside Turbopuffer.
+// parallel with a rerank by a model inside Turbopuffer. Given valid
+// candidates from a fast search, the rerank scores those chunks directly,
+// split across parallel requests (see BuildRerankByIDQueries). Otherwise,
+// it's one request that retrieves the candidates and reranks them (see
+// BuildRerankQuery).
 func (s *Searcher) Search(ctx context.Context, params *SearchParams) (*SearchResponse, error) {
 	start := time.Now()
 
@@ -318,21 +347,20 @@ func (s *Searcher) Search(ctx context.Context, params *SearchParams) (*SearchRes
 
 	facets := FacetQueries(params) != nil
 	signalsReq := &tpufRequest{body: BuildSignalsQuery(params, params.Mode == ModeFast)}
-	var rerankReq *tpufRequest
-	requests := []*tpufRequest{signalsReq}
+	var resultsReqs []*tpufRequest
 
 	if params.Mode == ModeRerank {
-		rerankReq = &tpufRequest{
-			timing: &RequestTiming{Name: "search", Returns: []string{ReturnsResults}},
-			body:   BuildRerankQuery(params),
-		}
+		resultsReqs = s.rerankRequests(params)
 		signalsReq.timing = &RequestTiming{Name: "signals", Returns: []string{ReturnsRanks}}
-		requests = []*tpufRequest{rerankReq, signalsReq}
 	} else {
 		signalsReq.timing = &RequestTiming{Name: "search", Returns: []string{ReturnsResults, ReturnsRanks}}
 	}
 	if facets {
 		signalsReq.timing.Returns = append(signalsReq.timing.Returns, ReturnsFacets)
+	}
+	requests := append(slices.Clone(resultsReqs), signalsReq)
+	if len(resultsReqs) == 0 {
+		resultsReqs = []*tpufRequest{signalsReq}
 	}
 
 	group, groupCtx := errgroup.WithContext(ctx)
@@ -356,14 +384,29 @@ func (s *Searcher) Search(ctx context.Context, params *SearchParams) (*SearchRes
 	}
 
 	var rerankResp *QueryResponse
-	if rerankReq != nil {
-		rerankResp = rerankReq.resp
+	if params.Mode == ModeRerank {
+		resps := make([]*QueryResponse, len(resultsReqs))
+		for i, req := range resultsReqs {
+			resps[i] = req.resp
+		}
+		rerankResp = mergeReranked(resps)
 	}
 	// Fusion is the first thing assembleResponse does.
 	fusionStart := durationMS(time.Since(start))
 	resp := assembleResponse(params, rerankResp, signalsReq.resp)
 	resp.Timing.FusionStartMS = fusionStart
-	resp.Request = requests[0].body
+	if len(resultsReqs) == 1 {
+		resp.Request = resultsReqs[0].body
+	} else {
+		bodies := make([]any, len(resultsReqs))
+		for i, req := range resultsReqs {
+			bodies[i] = req.body
+		}
+		resp.Request = bodies
+	}
+	if params.Mode == ModeFast {
+		resp.RerankCandidates = signCandidates(s.candidateKey(), params, rerankCandidates(params, signalsReq.resp))
+	}
 	resp.Timing.Requests = make([]*RequestTiming, len(requests))
 	for i, req := range requests {
 		resp.Timing.Requests[i] = req.timing
@@ -375,6 +418,33 @@ func (s *Searcher) Search(ctx context.Context, params *SearchParams) (*SearchRes
 	}
 	resp.Timing.TotalMS = msSince(start)
 	return resp, nil
+}
+
+// rerankRequests builds the requests for a rerank mode search's results:
+// a rerank of params's candidates split across parallel requests if they're
+// valid, or otherwise one request that retrieves its own candidates.
+func (s *Searcher) rerankRequests(params *SearchParams) []*tpufRequest {
+	ids := verifyCandidates(s.candidateKey(), params, params.Candidates)
+	if ids == nil {
+		return []*tpufRequest{{
+			timing: &RequestTiming{Name: "search", Returns: []string{ReturnsResults}},
+			body:   BuildRerankQuery(params),
+		}}
+	}
+
+	bodies := BuildRerankByIDQueries(params, ids)
+	reqs := make([]*tpufRequest, len(bodies))
+	for i, body := range bodies {
+		name := "search"
+		if len(bodies) > 1 {
+			name = "search-" + strconv.Itoa(i+1)
+		}
+		reqs[i] = &tpufRequest{
+			timing: &RequestTiming{Name: name, Returns: []string{ReturnsResults}},
+			body:   body,
+		}
+	}
+	return reqs
 }
 
 // tpufRequest is a request to Turbopuffer made as part of a search.
@@ -655,6 +725,66 @@ func BuildRerankQuery(params *SearchParams) map[string]any {
 			"query":     params.Query,
 		},
 	}
+}
+
+// BuildRerankByIDQueries builds the requests for a rerank of given chunks
+// (see SearchParams.Candidates), splitting them into rerankParts requests to
+// run in parallel. Each scores its chunks directly, without retrieving them
+// by any signal, so they skip query embedding and retrieval too.
+//
+// Benchmarked against BuildRerankQuery on the same candidates, results were
+// identical, and Turbopuffer's time dropped from ~142 ms to ~112 ms for
+// skipping retrieval, and to ~92 ms when split in two. See "Performance
+// notes" in docs/search.md.
+func BuildRerankByIDQueries(params *SearchParams, ids []string) []map[string]any {
+	attrs := append(slices.Clone(includeAttributes), "context_text")
+	size := (len(ids) + rerankParts - 1) / rerankParts
+	var bodies []map[string]any
+	for part := range slices.Chunk(ids, max(size, 1)) {
+		idsAny := make([]any, len(part))
+		for i, id := range part {
+			idsAny[i] = id
+		}
+		bodies = append(bodies, map[string]any{
+			// Order doesn't matter, since the model reorders everything, but
+			// a query needs a rank_by.
+			"rank_by":            []any{"id", "asc"},
+			"filters":            andFilters(typeFilter(params.Types), []any{"id", "In", idsAny}),
+			"limit":              len(part),
+			"include_attributes": attrs,
+			"compute_attributes": map[string]any{"highlight": highlightExpr(params.Query)},
+			"rerank_by": map[string]any{
+				"model":     RerankModel,
+				"attribute": "context_text",
+				"query":     params.Query,
+			},
+		})
+	}
+	return bodies
+}
+
+// mergeReranked combines the results of parallel rerank requests into one
+// response, ordered by score as Turbopuffer orders a single one: highest
+// first, then by ID.
+func mergeReranked(resps []*QueryResponse) *QueryResponse {
+	if len(resps) == 1 {
+		return resps[0]
+	}
+	var rows []Row
+	for _, r := range resps {
+		if len(r.Results) > 0 {
+			rows = append(rows, r.Results[0].Rows...)
+		} else {
+			rows = append(rows, r.Rows...)
+		}
+	}
+	sort.SliceStable(rows, func(i, j int) bool {
+		if di, dj := rows[i].Dist(), rows[j].Dist(); di != dj {
+			return di > dj
+		}
+		return rows[i].ID() < rows[j].ID()
+	})
+	return &QueryResponse{Results: []QueryResult{{Rows: rows}}}
 }
 
 // rrfWeight is the weight of a signal in RRF.
@@ -1094,6 +1224,8 @@ func assembleResponse(params *SearchParams, rerankResp, signalsResp *QueryRespon
 		resp.Fusion = FusionRerank
 		if len(rerankResp.Results) > 0 {
 			rows = rerankResp.Results[0].Rows
+		} else {
+			rows = rerankResp.Rows
 		}
 	case isUnfused(params):
 		resp.Fusion = FusionNone

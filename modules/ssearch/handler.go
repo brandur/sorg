@@ -57,8 +57,9 @@ func (h *Handler) search(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 
 	params := &SearchParams{
-		Query: query.Get("q"),
-		Mode:  Mode(query.Get("mode")),
+		Query:      query.Get("q"),
+		Mode:       Mode(query.Get("mode")),
+		Candidates: query.Get("candidates"),
 	}
 	if types := query.Get("types"); types != "" {
 		params.Types = strings.Split(types, ",")
@@ -172,7 +173,7 @@ func serverTiming(timing Timing) string {
 			metrics = append(metrics, fmt.Sprintf(`embed-%s;dur=%d;desc="Embedding, %s"`, req.Name, int64(req.EmbeddingMS), req.Name))
 		}
 		if req.RerankingMS > 0 {
-			metrics = append(metrics, fmt.Sprintf(`rerank;dur=%d;desc="Reranking"`, int64(req.RerankingMS)))
+			metrics = append(metrics, fmt.Sprintf(`rerank-%s;dur=%d;desc="Reranking, %s"`, req.Name, int64(req.RerankingMS), req.Name))
 		}
 		if req.Client != nil {
 			metrics = append(metrics, fmt.Sprintf(`conn-%s;desc=%q`, req.Name, req.Client.Conn))

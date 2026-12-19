@@ -3,9 +3,12 @@ package ssearch
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -28,6 +31,85 @@ func TestSearchParamsValidate(t *testing.T) {
 		"query must be at most 200 characters")
 	require.EqualError(t, (&SearchParams{Query: "x", Types: []string{"tweet"}}).Validate(), `unknown type: "tweet"`)
 	require.EqualError(t, (&SearchParams{Query: "x", Mode: "slow"}).Validate(), `unknown mode: "slow"`)
+}
+
+func toJSONValue(t *testing.T, v any) any {
+	t.Helper()
+	data, err := json.Marshal(v)
+	require.NoError(t, err)
+	var out any
+	require.NoError(t, json.Unmarshal(data, &out))
+	return out
+}
+
+func TestRerankCandidateTokens(t *testing.T) {
+	key := []byte("key")
+	params := &SearchParams{Query: "postgres", Types: []string{"fragment", "article"}}
+	ids := []string{"article:a:0", "fragment:b:2"}
+	token := signCandidates(key, params, ids)
+	require.True(t, strings.HasPrefix(token, "article:a:0,fragment:b:2."))
+
+	require.Equal(t, ids, verifyCandidates(key, params, token))
+	// Types are signed regardless of order.
+	require.Equal(t, ids, verifyCandidates(key, &SearchParams{Query: "postgres", Types: []string{"article", "fragment"}}, token))
+
+	for name, bad := range map[string]struct {
+		params *SearchParams
+		token  string
+		key    []byte
+	}{
+		"OtherQuery":  {&SearchParams{Query: "sqlite", Types: params.Types}, token, key},
+		"OtherTypes":  {&SearchParams{Query: "postgres"}, token, key},
+		"OtherKey":    {params, token, []byte("other")},
+		"Tampered":    {params, strings.Replace(token, "article:a:0", "article:z:0", 1), key},
+		"NoSignature": {params, "article:a:0,fragment:b:2", key},
+		"Empty":       {params, "", key},
+	} {
+		require.Nil(t, verifyCandidates(bad.key, bad.params, bad.token), name)
+	}
+
+	// Too many IDs are refused even when signed.
+	many := make([]string, maxRerankCandidates+1)
+	for i := range many {
+		many[i] = fmt.Sprintf("article:a:%d", i)
+	}
+	require.Nil(t, verifyCandidates(key, params, signCandidates(key, params, many)))
+	require.Empty(t, signCandidates(key, params, nil))
+}
+
+func TestBuildRerankByIDQueries(t *testing.T) {
+	params := &SearchParams{Query: "postgres", Types: []string{"article"}, Mode: ModeRerank}
+	ids := make([]string, 17)
+	for i := range ids {
+		ids[i] = fmt.Sprintf("article:a:%d", i)
+	}
+	bodies := BuildRerankByIDQueries(params, ids)
+	require.Len(t, bodies, rerankParts)
+	require.Len(t, filteredIDs(bodies[0]["filters"]), 9)
+	require.Len(t, filteredIDs(bodies[1]["filters"]), 8)
+	require.Equal(t, 9, bodies[0]["limit"])
+	require.Contains(t, bodies[0]["include_attributes"], "context_text")
+	require.Equal(t, map[string]any{"model": RerankModel, "attribute": "context_text", "query": "postgres"}, bodies[0]["rerank_by"])
+	require.Equal(t, toJSONValue(t, []any{"And", []any{typeFilter(params.Types), []any{"id", "In", ids[:9]}}}), toJSONValue(t, bodies[0]["filters"]))
+
+	// A single candidate is one request.
+	require.Len(t, BuildRerankByIDQueries(params, ids[:1]), 1)
+}
+
+func TestMergeReranked(t *testing.T) {
+	row := func(id string, dist float64) Row {
+		return Row{"id": json.RawMessage(strconv.Quote(id)), "$dist": json.RawMessage(strconv.FormatFloat(dist, 'f', -1, 64))}
+	}
+	merged := mergeReranked([]*QueryResponse{
+		{QueryResult: QueryResult{Rows: []Row{row("c", 0.9), row("a", 0.5)}}},
+		{QueryResult: QueryResult{Rows: []Row{row("d", 0.7), row("b", 0.5)}}},
+	})
+	ids := make([]string, 0, len(merged.Results[0].Rows))
+	for _, r := range merged.Results[0].Rows {
+		ids = append(ids, r.ID())
+	}
+	// By score, with ties broken by ID.
+	require.Equal(t, []string{"c", "d", "a", "b"}, ids)
 }
 
 func TestBuildQueries(t *testing.T) {
@@ -302,6 +384,21 @@ func (f *fakeTurbopuffer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// A rerank of given chunk IDs (in an "id In" filter) scores each one.
+	if ids := filteredIDs(body["filters"]); ids != nil {
+		rows := map[string]string{
+			"article:a:0":  `{"id": "article:a:0", "doc_id": "article:a", "type": "article", "title": "A", "url": "/a", "published_at": "2017-01-01T00:00:00Z", "$dist": 0.7, "body": "Article A."}`,
+			"article:a:4":  `{"id": "article:a:4", "doc_id": "article:a", "type": "article", "title": "A", "url": "/a#y", "$dist": 0.5, "body": "Later in A."}`,
+			"fragment:b:2": `{"id": "fragment:b:2", "doc_id": "fragment:b", "type": "fragment", "title": "B", "url": "/fragments/b#x", "$dist": 0.9, "body": "Fragment B."}`,
+		}
+		var out []string
+		for _, id := range ids {
+			out = append(out, rows[id])
+		}
+		fmt.Fprintf(w, `{"rows": [%s], "performance": {"server_total_ms": 35, "cache_temperature": "hot", "reranking_ms": 25}}`, strings.Join(out, ","))
+		return
+	}
+
 	// Rerank mode's search request fuses its subqueries with a model.
 	if _, ok := body["rerank_by"]; ok {
 		_, _ = w.Write([]byte(`{
@@ -329,6 +426,28 @@ func (f *fakeTurbopuffer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		],
 		"performance": {"server_total_ms": 20, "cache_temperature": "hot", "embedding_ms": 12}
 	}`))
+}
+
+// filteredIDs returns the IDs in an ["id", "In", [...]] filter anywhere in
+// filters, or nil if there's none.
+func filteredIDs(filters any) []string {
+	f, ok := filters.([]any)
+	if !ok {
+		return nil
+	}
+	if len(f) == 3 && f[0] == "id" && f[1] == "In" {
+		var ids []string
+		for _, id := range f[2].([]any) {
+			ids = append(ids, id.(string))
+		}
+		return ids
+	}
+	for _, sub := range f {
+		if ids := filteredIDs(sub); ids != nil {
+			return ids
+		}
+	}
+	return nil
 }
 
 func TestSearchAndHandler(t *testing.T) {
@@ -379,6 +498,10 @@ func TestSearchAndHandler(t *testing.T) {
 		require.InDelta(t, 20, resp.Timing.Signals.ServerTotalMS, 1e-9)
 		require.InDelta(t, 20, resp.Timing.Facets.ServerTotalMS, 1e-9)
 		require.NotNil(t, resp.Request)
+
+		// Candidates for a rerank are each signal's top chunks, signed.
+		require.Equal(t, []string{"article:a:0", "fragment:b:2", "article:a:4"},
+			verifyCandidates(searcher.candidateKey(), &SearchParams{Query: "postgres"}, resp.RerankCandidates))
 	})
 
 	t.Run("SearchRerank", func(t *testing.T) {
@@ -404,7 +527,72 @@ func TestSearchAndHandler(t *testing.T) {
 		require.Contains(t, resp.Request, "rerank_by")
 	})
 
+	fast, err := searcher.Search(context.Background(), &SearchParams{Query: "postgres", Now: testNow})
+	require.NoError(t, err)
+	candidates := fast.RerankCandidates
+
+	t.Run("SearchRerankCandidates", func(t *testing.T) {
+		resp, err := searcher.Search(context.Background(), &SearchParams{Query: "postgres", Mode: ModeRerank, Now: testNow, Candidates: candidates})
+		require.NoError(t, err)
+		require.Equal(t, FusionRerank, resp.Fusion)
+
+		// The candidates are scored in two parallel requests, whose results
+		// merge by score. Both of a's chunks were scored, and its best
+		// counts.
+		require.Len(t, resp.Results, 2)
+		require.Equal(t, "fragment:b", resp.Results[0].DocID)
+		require.InDelta(t, 0.9, resp.Results[0].Score, 1e-12)
+		require.Equal(t, "article:a", resp.Results[1].DocID)
+		require.InDelta(t, 0.7, resp.Results[1].Score, 1e-12)
+		require.Equal(t, 2, resp.Results[1].XRay.FusedChunks)
+		require.Equal(t, map[string]int{"semantic": 1}, resp.Results[0].XRay.Ranks)
+		require.Len(t, resp.Facets.Types, 2)
+
+		require.Len(t, resp.Timing.Requests, 3)
+		for i, name := range []string{"search-1", "search-2"} {
+			require.Equal(t, name, resp.Timing.Requests[i].Name)
+			require.Equal(t, []string{ReturnsResults}, resp.Timing.Requests[i].Returns)
+			require.InDelta(t, 25, resp.Timing.Requests[i].RerankingMS, 1e-9)
+		}
+		require.Equal(t, "signals", resp.Timing.Requests[2].Name)
+		require.InDelta(t, 35, resp.Timing.Search.ServerTotalMS, 1e-9)
+
+		bodies, ok := resp.Request.([]any)
+		require.True(t, ok)
+		require.Len(t, bodies, 2)
+		require.Equal(t, []string{"article:a:0", "fragment:b:2"}, filteredIDs(toJSONValue(t, bodies[0]).(map[string]any)["filters"]))
+		require.Equal(t, []string{"article:a:4"}, filteredIDs(toJSONValue(t, bodies[1]).(map[string]any)["filters"]))
+	})
+
+	t.Run("SearchRerankBadCandidates", func(t *testing.T) {
+		// Candidates signed for another query, or tampered with, are ignored,
+		// and the rerank retrieves its own.
+		for _, params := range []*SearchParams{
+			{Query: "sqlite", Mode: ModeRerank, Now: testNow, Candidates: candidates},
+			{Query: "postgres", Mode: ModeRerank, Now: testNow, Candidates: "article:x:0," + candidates},
+		} {
+			resp, err := searcher.Search(context.Background(), params)
+			require.NoError(t, err)
+			require.Len(t, resp.Timing.Requests, 2)
+			require.Equal(t, "search", resp.Timing.Requests[0].Name)
+			require.Contains(t, resp.Request, "queries")
+		}
+	})
+
 	handler := &Handler{Searcher: searcher, AllowOrigin: "*"}
+
+	t.Run("HandlerRerankCandidates", func(t *testing.T) {
+		// Its own handler, so as not to count toward the instance requests
+		// that HandlerSearch checks.
+		handler := &Handler{Searcher: searcher, AllowOrigin: "*"}
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequestWithContext(context.Background(), http.MethodGet,
+			"/api/search?q=postgres&mode=rerank&candidates="+url.QueryEscape(candidates), nil))
+		require.Equal(t, http.StatusOK, rec.Code)
+		serverTiming := rec.Header().Get("Server-Timing")
+		require.Contains(t, serverTiming, `tpuf-search-1;dur=35`)
+		require.Contains(t, serverTiming, `rerank-search-2;dur=25`)
+	})
 
 	t.Run("HandlerSearch", func(t *testing.T) {
 		rec := httptest.NewRecorder()
