@@ -6,17 +6,21 @@
     <img src="/photographs/about/self-portrait-2023-03.jpg" alt=""Selfie April 2023" class="lg:rounded-lg w-full">
 </div>
 
-I'm an engineer at [Snowflake](https://www.snowflake.com/), where I spend a lot of time talking about and working with my favorite database, Postgres. I joined Snowflake by way of the acquisition of Crunchy Data, where I worked on Crunchy Bridge, the company's managed Postgres product.
+I'm an engineer at [Turbopuffer](https://turbopuffer.com/). It's a company that makes a database, but not the kind I've traditionally advocated for. I'm a novice to search and vector DBs, but [it's been fun learning about it](/search).
 
-I recently spent five and a half years at Stripe, where I helped design, build, and run our API, and maintain our public-facing developer tooling. Stripe's API design ethos is notable for aiming to make complex flows _as easy as possible_, while still providing enough flexibility to facilitate even the most complex flows.
+{{WorkHistoryChart}}
 
-Before that, I spent four years at Heroku, where I helped create our V3 API and refine and operate its central supporting services. I'm still a strong believer that developers at every product company shouldn't be spending too much time thinking about infrastructure, and have access to a deployment mechanism as easy as `git push heroku master`.
+I recently had the quickest acquisition turnaround of my life, joining Stainless to build SDKs in Dec 2025 and being out by May 2026. This was a perfect opportunity to go [work on a side project](/minimum-viable-unit) full-time while hitting a few spots I'd always wanted to go in Southeast Asia, so I took it.
 
-Having written software professionally for many years now, I'm convinced that the default result given our modern processes and tools are products with undesirable levels of fragility. These days I'm especially interested in ways to improve the robustness and longevity of software, and reduce toil in operating it. I have little doubt that powerfully type-safe languages which expose more problems at compile time are the future.
+Prior to Stainless, I did four years working on hosted Postgres called Crunchy Bridge. This was the _calmest_ job I've ever had -- we had a small, stable team and worked on largely self-directed features. The product was never a runaway success (this is a very crowded space after all), but we were acquired in 2025 for $250M by Snowflake and Bridge's code was used as the basis for a Snowflake Postgres offering.
+
+I spent five and a half years at Stripe, where I helped design, build, and run the API, and maintain our public-facing developer tooling. Stripe's API design ethos is notable for aiming to make complex flows _as easy as possible_, while still providing enough flexibility to facilitate even the most complex flows.
+
+Before that, I was at Heroku for four years, where I helped create our V3 API and refine and operate its central supporting services. I'm still a strong believer that developers at every product company shouldn't be spending too much time thinking about infrastructure, and have access to a deployment mechanism as easy as `git push heroku master`.
 
 I live in Austin. Before that I lived briefly in Seattle, and before that, San Francisco for over a decade. I'm from Calgary, Alberta, Canada's best city.
 
-My favorite movie is Sofia Coppola's _Lost in Translation_. My favorite book is Michael Crichton's _Rising Sun_ (although I like [a lot of others](/reading)). I also like running, photography, history, meditation, urban design, and metal.
+My favorite movie is Sofia Coppola's _Lost in Translation_. My favorite book is Michael Crichton's _Rising Sun_ (although I like [a lot of others](/reading)). I like to run and [take photos](/sequences).
 
 I publish to this blog with some frequency, most often tweet-sized [atoms](/atoms), then short-form [fragments](/fragments), and longer [articles](/articles) less frequently. I have an email newsletter called [Nanoglyph](/newsletter#nanoglyph) that I've been delinquent on recently. If you like the content here, you should [check out a sample edition](/nanoglyphs/018-ractors) and consider subscribing.
 
@@ -25,6 +29,8 @@ I publish to this blog with some frequency, most often tweet-sized [atoms](/atom
 This site is a static set of HTML, JS, CSS, and image files built using a [custom Go executable](https://github.com/brandur/sorg), stored on S3, and served by a number of worldwide edge locations by CloudFront to help ensure great performance around the globe. It's deployed automatically by CI as code lands in its master branch on GitHub. The architecture is based on the idea of [the Intrinsic Static Site](/aws-intrinsic-static).
 
 It was previously running [Ruby/Sinatra stack](https://github.com/brandur/org), hosted on Heroku, and using CloudFlare as a CDN.
+
+The [search function](/search) function rums through Turbopuffer to give me an opportunity to dogfood our product and give me a test bed for changes. It uses a hybrid keyword (full-text) and semantic (vector) search along with multiple ranking algorithms, and is gratuitously over-engineered for this blog.
 
 ## Design (#design)
 

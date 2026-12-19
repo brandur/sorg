@@ -41,6 +41,7 @@ var FuncMap = template.FuncMap{
 	"TimeInLocal":             timeInLocal,
 	"URLBaseExt":              urlBaseExt,
 	"URLBaseFile":             urlBaseFile,
+	"WorkHistoryChart":        workHistoryChart,
 }
 
 // LocalLocation is the location to show times in which use FormatTimeLocal.
