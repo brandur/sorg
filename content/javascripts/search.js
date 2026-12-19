@@ -115,7 +115,7 @@
         facets: ['Facets', 'Counts of keyword matches by type and year, which power the filter pills. They come back in the same Turbopuffer request as the signals.'],
         fusion: ['Fusion', 'Combining the signals’ rankings into one with RRF. It runs in the Lambda after Turbopuffer returns, which lets one Turbopuffer request return the signals and facets together.'],
         cache: ['Hot / warm / cold', 'How much data came from Turbopuffer’s SSD and memory cache versus object storage (slower). Warm is a mix.'],
-        roundtrip: ['Round trip', 'Time measured by your browser, including the hop to the Lambda (a small Go function on AWS Lambda that sends your search to Turbopuffer and combines the results) and its own round trip to Turbopuffer. Repeat searches within 5 minutes are cached by your browser or CloudFront, and skip the Lambda entirely.'],
+        roundtrip: ['Round trip', 'Time measured by your browser, including the hop to the Lambda (a small Go function on AWS Lambda that sends your search to Turbopuffer and combines the results) and its own round trip to Turbopuffer. Repeat searches within 5 minutes are cached by your browser or CloudFront, and skip the Lambda entirely. On the search page, pausing while typing starts the rerank in the background, so it’s often ready by the time you press ↵.'],
         nemotron: ['Nemotron 3.5 8B', 'NVIDIA’s embedding model, which turns text into vectors that capture its meaning. Turbopuffer runs it on each chunk when indexing and on each query. Large for its kind, at 8 billion parameters.'],
         index: ['Index', 'Chunks in the Turbopuffer namespace: content split into sections of up to ~2,000 characters, each with a 1,024-dimension Nemotron embedding.']
     };
@@ -368,7 +368,15 @@
         // included, when it reports one.
         var roundTrips = reqs.map(function (r) { return r.round_trip_ms; }).filter(function (n) { return typeof n === 'number'; });
         var roundTripDetail;
-        if (resp.cachedBy) {
+        if (resp.prefetched) {
+            // Reranked in the background while typing paused, and shown from
+            // there when enter was pressed.
+            var readyMS = resp.prefetched.readyMS;
+            roundTripDetail = h('span', {}, [
+                h('span', { class: 'block' }, [compact ? 'in background' : 'ran as you typed']),
+                h('span', { class: 'block' }, [readyMS < 1 ? (compact ? 'ready on ↵' : 'ready instantly on ↵') : 'ready ' + ms(readyMS) + ' after ↵'])
+            ]);
+        } else if (resp.cachedBy) {
             // Served from a cache, so the search API wasn't involved, and all
             // its timings are from when the search first ran.
             var cacheName = resp.cachedBy === 'browser' ? 'browser' : resp.cachedBy === 'cloudfront' ? 'CloudFront' : null;
@@ -438,7 +446,8 @@
         }
 
         var end = (b.painted || b.rendered || b.parsed) - t0;
-        row(resp.mode === 'rerank' ? 'reranked search' : 'search', 0, 'total', 0, end);
+        row(resp.mode === 'rerank' ? 'reranked search' : 'search', 0, 'total', 0, end,
+            { note: resp.prefetched ? 'in the background' : null });
 
         // The browser's own view of the request, if resource timing has it.
         var e = b.entry;
@@ -550,6 +559,7 @@
         });
         if (reqs[0] && reqs[0].cache_temperature) meta.push(reqs[0].cache_temperature);
         if (reqs[0] && reqs[0].approx_namespace_size) meta.push(reqs[0].approx_namespace_size.toLocaleString() + ' chunks');
+        if (resp.prefetched) meta.push('reranked in the background');
         if (resp.cachedBy) meta.push('from ' + ({ browser: 'browser', cloudfront: 'CloudFront' }[resp.cachedBy] || '') + ' cache');
 
         var legend = h('div', { class: 'flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-[11px] text-slate-500 dark:text-slate-400' },
@@ -661,11 +671,6 @@
         fetch(API_URL + '/warm').catch(function () {});
     }
 
-    // Searcher runs searches for one UI, debouncing input and making sure
-    // that responses arriving out of order never overwrite newer ones.
-    //
-    // onPainted, if given, is called once results have been rendered and
-    // painted, when a response's browser timings (resp.browser) are complete.
     // candidatesKey identifies a search for rerank candidates, normalized as
     // the API normalizes it.
     function candidatesKey(q, types) {
@@ -676,9 +681,32 @@
     // remembers, since typing makes a search for every pause.
     var MAX_CANDIDATES = 50;
 
-    function Searcher(onStart, onResult, onError, onPainted) {
+    // Background reranks. With prefetchRerank on, once typing has paused for
+    // PREFETCH_DELAY_MS after a fast search's results came back, the searcher
+    // reranks the same search in the background, so that pressing enter can
+    // show the reranked results right away. Queries shorter than
+    // PREFETCH_MIN_CHARS aren't worth a call to the model. Background results
+    // are used for up to PREFETCH_TTL_MS, as long as an API response is
+    // cacheable, and at most MAX_PREFETCHES are kept.
+    var PREFETCH_DELAY_MS = 500;
+    var PREFETCH_MIN_CHARS = 3;
+    var PREFETCH_TTL_MS = 5 * 60 * 1000;
+    var MAX_PREFETCHES = 20;
+
+    // Searcher runs searches for one UI, debouncing input and making sure
+    // that responses arriving out of order never overwrite newer ones.
+    //
+    // onPainted, if given, is called once results have been rendered and
+    // painted, when a response's browser timings (resp.browser) are complete.
+    //
+    // options.prefetchRerank turns on background reranks (see above).
+    function Searcher(onStart, onResult, onError, onPainted, options) {
         // Rerank candidates from fast searches, by candidatesKey.
         this.candidates = {};
+        // Background reranks by URL: { promise, at }.
+        this.prefetches = {};
+        this.prefetchRerank = !!(options && options.prefetchRerank);
+        this.prefetchTimer = null;
         this.seq = 0;
         this.inflight = null;
         this.timer = null;
@@ -691,25 +719,22 @@
     Searcher.prototype.schedule = function (params) {
         var self = this;
         clearTimeout(this.timer);
+        clearTimeout(this.prefetchTimer);
         this.timer = setTimeout(function () { self.run(params); }, DEBOUNCE_MS);
     };
 
     Searcher.prototype.cancel = function () {
         clearTimeout(this.timer);
+        clearTimeout(this.prefetchTimer);
         if (this.inflight) this.inflight.abort();
         this.inflight = null;
         this.seq++;
     };
 
-    Searcher.prototype.run = function (params) {
-        var self = this;
-        this.cancel();
-
+    // url returns the API URL for a search, or null if there's no query.
+    Searcher.prototype.url = function (params) {
         var q = (params.q || '').trim();
-        if (!q) {
-            this.onResult(null, params);
-            return;
-        }
+        if (!q) return null;
 
         var query = new URLSearchParams({ q: q });
         if (params.types && params.types.length) query.set('types', params.types.join(','));
@@ -721,19 +746,23 @@
             var candidates = this.candidates[candidatesKey(q, params.types)];
             if (candidates) query.set('candidates', candidates);
         }
+        return API_URL + '/search?' + query.toString();
+    };
 
-        var seq = this.seq;
-        var controller = new AbortController();
-        this.inflight = controller;
+    // request fetches a search, resolving to its response body with the
+    // browser's timings for it (body.browser) and its round trip
+    // (body.clientMS) attached. Rerank candidates in fast responses are
+    // remembered for later reranks.
+    Searcher.prototype.request = function (url, params, signal) {
+        var self = this;
         var started = performance.now();
-        this.onStart(params);
 
         // Moments in the request's life in the browser, for the trace
         // waterfall. All are on the performance.now() clock, as are resource
         // timing entries.
         var browser = { started: started };
 
-        fetch(API_URL + '/search?' + query.toString(), { signal: controller.signal })
+        return fetch(url, { signal: signal })
             .then(function (resp) {
                 browser.headers = performance.now();
                 return resp.text().then(function (text) {
@@ -748,22 +777,93 @@
                     if (!resp.ok) throw new Error(body.error || ('HTTP ' + resp.status));
                     body.cachedBy = cachedBy(resp, started);
                     browser.entry = resourceEntry(resp, started);
+                    body.browser = browser;
+                    body.clientMS = browser.parsed - started;
+                    // A round trip faster than the search API's own time can
+                    // only have come from a cache, even one that couldn't be
+                    // identified.
+                    if (!body.cachedBy && body.timing && body.clientMS < body.timing.total_ms) body.cachedBy = 'unknown';
+                    if (body.rerank_candidates) {
+                        if (Object.keys(self.candidates).length >= MAX_CANDIDATES) self.candidates = {};
+                        self.candidates[candidatesKey(params.q, params.types)] = body.rerank_candidates;
+                    }
                     return body;
                 });
-            })
+            });
+    };
+
+    // prefetch starts a background rerank of params's search, unless one
+    // has already run.
+    Searcher.prototype.prefetch = function (params) {
+        var self = this;
+        if (document.visibilityState === 'hidden') return;
+        var url = this.url({ q: params.q, types: params.types, mode: 'rerank' });
+        var existing = this.prefetches[url];
+        if (!url || (existing && performance.now() - existing.at < PREFETCH_TTL_MS)) return;
+
+        if (Object.keys(this.prefetches).length >= MAX_PREFETCHES) this.prefetches = {};
+        var entry = { at: performance.now() };
+        entry.promise = this.request(url, params);
+        // A failed background rerank is forgotten, so that pressing enter
+        // tries again.
+        entry.promise.catch(function () {
+            if (self.prefetches[url] === entry) delete self.prefetches[url];
+        });
+        this.prefetches[url] = entry;
+    };
+
+    Searcher.prototype.run = function (params) {
+        var self = this;
+        this.cancel();
+
+        var url = this.url(params);
+        if (!url) {
+            this.onResult(null, params);
+            return;
+        }
+
+        var seq = this.seq;
+        var requested = performance.now();
+        this.onStart(params);
+
+        // A rerank already running or done in the background is used rather
+        // than starting another, falling back to a request of its own if it
+        // failed.
+        var prefetch = params.mode === 'rerank' && this.prefetches[url];
+        if (prefetch && requested - prefetch.at >= PREFETCH_TTL_MS) prefetch = null;
+        var promise;
+        if (prefetch) {
+            promise = prefetch.promise.then(function (body) {
+                // When the results were ready to show after enter was
+                // pressed: 0 if the background rerank had already finished.
+                body.prefetched = { readyMS: Math.max(0, performance.now() - requested) };
+                return body;
+            }, function () {
+                return self.request(url, params);
+            });
+        } else {
+            var controller = new AbortController();
+            this.inflight = controller;
+            promise = this.request(url, params, controller.signal);
+        }
+
+        promise
             .then(function (body) {
-                if (body.rerank_candidates) {
-                    if (Object.keys(self.candidates).length >= MAX_CANDIDATES) self.candidates = {};
-                    self.candidates[candidatesKey(q, params.types)] = body.rerank_candidates;
-                }
                 if (seq !== self.seq) return;
                 self.inflight = null;
-                body.clientMS = performance.now() - started;
-                body.browser = browser;
-                // A round trip faster than the search API's own time can only
-                // have come from a cache, even one that couldn't be identified.
-                if (!body.cachedBy && body.timing && body.clientMS < body.timing.total_ms) body.cachedBy = 'unknown';
                 self.onResult(body, params);
+
+                // Fast results the user then pauses on are likely to be
+                // reranked next, so start that in the background.
+                if (self.prefetchRerank && params.mode !== 'rerank' && body.rerank_candidates &&
+                    params.q.trim().length >= PREFETCH_MIN_CHARS) {
+                    self.prefetchTimer = setTimeout(function () { self.prefetch(params); }, PREFETCH_DELAY_MS);
+                }
+
+                // A background rerank's browser timings are from when it
+                // ran, not from showing it, so rendering it isn't added.
+                if (body.prefetched) return;
+                var browser = body.browser;
                 browser.rendered = performance.now();
                 // The browser paints after the next animation frame's
                 // callbacks run, so a task queued from one runs just after.
@@ -1017,7 +1117,11 @@
                 lastResponse = null;
                 render('Search failed: ' + err.message);
             },
-            function (resp) { renderTrace(resp); }
+            function (resp) { renderTrace(resp); },
+            // Pressing enter on this page reranks, so pausing while typing
+            // starts the rerank in the background. Not in the popup, where
+            // enter opens a result instead.
+            { prefetchRerank: true }
         );
 
         function readURL() {
