@@ -37,6 +37,39 @@ Updated [now](/now/2026-12-19), on a month diving in the Philippines, joining Tu
     slug = "the-mill-wakefield"
 
 [[atoms]]
+  title = "Blog search V2"
+  published_at = 2026-12-19T09:28:00-06:00
+  description = """\
+Continued from my addition of an [overengineered blog search](/atoms/#hgm23f2) function a few days ago. It was pretty good, but it could be better.
+
+Perf improvements:
+
+* Typing (fast search): remove prefix matching on body in keyword filter ~184 → ~40 ms w/ identical results.
+* Rerank: drop 20 → 10 candidates per signal 272 → 210 ms median, and p90 678 → 251 ms.
+* Rerank fast search's chunks by ID in 2 parallel requests ~150 → ~93 ms.
+* Rerank in background when typing pauses ~200 ms → 15–28 ms (perceived).
+
+Totals:
+
+* Typing (fast search): warm search ~230 ms → ~65 ms (3.5x).
+* Reranking on ↵: ~272 ms → ~93 ms (3x); often feels instant from run-on-pause.
+
+I moved the search proxy to a dedicated VPS instead of AWS Lambda, but reverted. It saved a few ms (and more at higher concurrency), but not worth the headache. I might ship this whole project to Cloudflare though -- Lambda cold starts are so brutal.
+
+I copied our CEO's idea in putting in a per-search waterfall trace. It looks really nice, but the stats also help identify where to put optimization effort.
+
+Dogfooding own product found 3x clear bugs and 9x possible improvements, most non-trivial around perf and/or ergonomics (e.g. no IPv6?!?).
+"""
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/mc04x732k0xwryw49niny/search_kyoto_trace_light-2x.webp?rlkey=d8rslvbgg707jtes7rk9lx99f&dl=1"
+    no_crop = true
+    slug = "search-kyoto-trace-light"
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/usz4htq06yxb2gp91rui9/search_kyoto_trace_dark-2x.webp?rlkey=xbhwi9lofzz63alsaaklzarsj&dl=1"
+    no_crop = true
+    slug = "search-kyoto-trace-dark"
+
+[[atoms]]
   published_at = 2026-12-18T10:52:00-05:00
   description = """\
 Legitimately the funniest / most understated DB merch I've ever encountered. [turbopuffer](https://turbopuffer.com) × [infra.nyc](https://infra.nyc) collab.
