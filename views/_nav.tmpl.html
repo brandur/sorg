@@ -1,37 +1,46 @@
-<div data-search-skip class="flex flex-col md:flex-row
+{{- /* Stacked (name, nav, toggle) until there's room for everything on one
+     line, at lg. */ -}}
+<div data-search-skip class="flex flex-col lg:flex-row
             font-sans font-semibold text-xs
-            py-4 md:py-6">
+            py-4 lg:py-6">
     <div class="flex justify-center
-                py-1 md:pl-6  md:pr-4 
-                md:w-36">
+                py-1 lg:pl-6 lg:pr-4
+                lg:w-36">
         <a class="font-extrabold nav_item text-black hover:text-slate-500 text-xs tracking-tighter dark:text-slate-200 dark:hover:text-slate-400" href="/">brandur.org</a>
     </div>
     <div class="flex justify-center
                 flex-1
                 px-4 py-1">
-        <ul class="flex items-baseline tracking-normal md:tracking-wider uppercase">
-            <li class="mr-2 md:mr-4">
+        {{- /* Every item is shown at every size. Too wide for one line on a phone, the
+             list wraps into two balanced lines at a break after Newsletter, which
+             goes away at md where there's room for one line. The break is an empty
+             line of its own whose height spaces the two lines, chosen so the space
+             between them looks the same as above and below them. Gaps rather than
+             margins keep each line centered. */ -}}
+        <ul class="flex flex-wrap items-baseline justify-center gap-x-2 tracking-normal uppercase md:gap-x-4 md:tracking-wider">
+            <li>
                 <a class="nav_item block text-black hover:text-slate-500 dark:text-slate-200 dark:hover:text-slate-400" href="/articles">Articles</a>
             </li>
-            <li class="mr-2 md:mr-4">
+            <li>
                 <a class="nav_item block text-black hover:text-slate-500 dark:text-slate-200 dark:hover:text-slate-400" href="/atoms">Atoms</a>
             </li>
-            <li class="mr-2 md:mr-4">
+            <li>
                 <a class="nav_item block text-black hover:text-slate-500 dark:text-slate-200 dark:hover:text-slate-400" href="/fragments">Fragments</a>
             </li>
-            <li class="mr-2 md:mr-4">
+            <li>
                 <a class="nav_item block text-black hover:text-slate-500 dark:text-slate-200 dark:hover:text-slate-400" href="/newsletter">Newsletter</a>
             </li>
-            <li class="mr-2 md:mr-4 hidden lg:block">
+            <li class="basis-full h-1.5 md:hidden" aria-hidden="true"></li>
+            <li>
                 <a class="nav_item block text-black hover:text-slate-500 dark:text-slate-200 dark:hover:text-slate-400" href="/sequences">Sequences</a>
             </li>
-            <li class="mr-2 md:mr-4 hidden md:block">
+            <li>
                 <a class="nav_item block text-black hover:text-slate-500 dark:text-slate-200 dark:hover:text-slate-400" href="/now">Now</a>
             </li>
-            <li class="mr-2 md:mr-4 hidden md:block">
+            <li>
                 <a class="nav_item block text-black hover:text-slate-500 dark:text-slate-200 dark:hover:text-slate-400" href="/uses">Uses</a>
             </li>
-            <li class="mr-2 md:mr-4">
+            <li>
                 <a class="nav_item block text-black hover:text-slate-500 dark:text-slate-200 dark:hover:text-slate-400" href="/about">About</a>
             </li>
             <li>
@@ -50,11 +59,11 @@
             </li>
         </ul>
     </div>
-    {{- /* The toggle is taller than the nav's text, so it's nudged up on desktop to
-         center on the same line. */ -}}
+    {{- /* The toggle is taller than the nav's text, so it's nudged up when side by
+         side to center on the same line. */ -}}
     <div class="flex justify-center
-                py-1 md:-mt-1 md:pl-4 md:pr-6
-                md:w-36">
+                py-1 lg:-mt-1 lg:pl-4 lg:pr-6
+                lg:w-36">
         {{template "views/_dark_mode_toggle.tmpl.html" .}}
     </div>
 </div>
