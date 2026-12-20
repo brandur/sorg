@@ -150,3 +150,31 @@ func TestURLBaseFile(t *testing.T) {
 	assert.Equal(t, "video.mp4", urlBaseFile("https://example.com/video.mp4"))
 	assert.Equal(t, "video.webm", urlBaseFile("https://example.com/video.webm"))
 }
+
+func TestTimeZoneAbbr(t *testing.T) {
+	at := func(value string) time.Time {
+		parsed, err := time.Parse(time.RFC3339, value)
+		assert.NoError(t, err)
+		return parsed
+	}
+
+	// US zones, in and out of daylight saving.
+	assert.Equal(t, "CST", timeZoneAbbr(at("2026-12-19T09:28:00-06:00")))
+	assert.Equal(t, "CDT", timeZoneAbbr(at("2026-07-04T09:28:00-05:00")))
+	assert.Equal(t, "EST", timeZoneAbbr(at("2026-12-18T10:52:00-05:00")))
+	assert.Equal(t, "EDT", timeZoneAbbr(at("2026-07-04T09:28:00-04:00")))
+	assert.Equal(t, "MDT", timeZoneAbbr(at("2026-07-04T09:28:00-06:00")))
+	assert.Equal(t, "PST", timeZoneAbbr(at("2021-01-04T09:28:00-08:00")))
+	assert.Equal(t, "PDT", timeZoneAbbr(at("2021-07-04T09:28:00-07:00")))
+
+	// European zones.
+	assert.Equal(t, "BST", timeZoneAbbr(at("2023-05-10T09:28:00+01:00")))
+	assert.Equal(t, "CEST", timeZoneAbbr(at("2024-05-10T09:28:00+02:00")))
+	assert.Equal(t, "EEST", timeZoneAbbr(at("2025-06-10T09:28:00+03:00")))
+
+	// Elsewhere, an offset.
+	assert.Equal(t, "UTC+8", timeZoneAbbr(at("2026-09-10T09:28:00+08:00")))
+	assert.Equal(t, "UTC+12", timeZoneAbbr(at("2024-03-10T09:28:00+12:00")))
+	assert.Equal(t, "UTC+5:30", timeZoneAbbr(at("2024-03-10T09:28:00+05:30")))
+	assert.Equal(t, "GMT", timeZoneAbbr(at("2024-03-10T09:28:00Z"))) // London in winter
+}

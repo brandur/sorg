@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	_ "time/tzdata" // zone lookups don't depend on the machine having a database
 
 	"github.com/brandur/modulir/modules/mtemplate"
 )
@@ -39,6 +40,7 @@ var FuncMap = template.FuncMap{
 	"Sub":                     sub,
 	"ToStars":                 toStars,
 	"TimeInLocal":             timeInLocal,
+	"TimeZoneAbbr":            timeZoneAbbr,
 	"URLBaseExt":              urlBaseExt,
 	"URLBaseFile":             urlBaseFile,
 	"WorkHistoryChart":        workHistoryChart,
@@ -279,4 +281,56 @@ func urlBaseFile(urlStr string) string {
 	}
 
 	return filepath.Base(u.Path)
+}
+
+// abbrZones are zones that might explain a time's UTC offset, in order of
+// preference. At any given moment, the US zones all have different offsets
+// from each other, as do the European ones, so an offset picks out at most
+// one zone of each group, along with whether daylight saving was in effect.
+var abbrZones = func() []*time.Location {
+	names := []string{
+		"America/Los_Angeles",
+		"America/Denver",
+		"America/Chicago",
+		"America/New_York",
+		"Europe/London",
+		"Europe/Berlin",
+		"Europe/Athens",
+	}
+
+	zones := make([]*time.Location, len(names))
+	for i, name := range names {
+		zone, err := time.LoadLocation(name)
+		if err != nil {
+			panic(err)
+		}
+		zones[i] = zone
+	}
+	return zones
+}()
+
+// timeZoneAbbr returns an abbreviation for the time zone a time was in, like
+// "CST" or "PDT", based on its UTC offset and date. Times with an offset that
+// doesn't match a US or European zone at that moment get one like "UTC+8",
+// since abbreviations elsewhere are often ambiguous.
+func timeZoneAbbr(t time.Time) string {
+	_, offset := t.Zone()
+
+	for _, zone := range abbrZones {
+		if abbr, zoneOffset := t.In(zone).Zone(); zoneOffset == offset {
+			return abbr
+		}
+	}
+
+	sign := "+"
+	if offset < 0 {
+		sign = "-"
+		offset = -offset
+	}
+
+	hours, minutes := offset/3600, offset%3600/60
+	if minutes != 0 {
+		return fmt.Sprintf("UTC%s%d:%02d", sign, hours, minutes)
+	}
+	return fmt.Sprintf("UTC%s%d", sign, hours)
 }

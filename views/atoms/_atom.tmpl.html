@@ -4,7 +4,7 @@
             <div class="font-bold my-1 leading-normal text-xs text-proseLinks tracking-tighter dark:text-proseInvertLinks">
                 <a href="#{{.Atom.Slug}}" class="leading-3">
                     {{FormatTime .Atom.PublishedAt "2006 / Jan 2"}}
-                    {{FormatTime .Atom.PublishedAt "15:04 PST"}}
+                    {{FormatTime .Atom.PublishedAt "15:04"}} {{TimeZoneAbbr .Atom.PublishedAt}}
                 </a>
                 <a href="/atoms/{{.Atom.Slug}}" class="mx-0.5 opacity-60">🔗</a>
             </div>
