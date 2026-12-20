@@ -1892,7 +1892,6 @@ func getLocals(locals map[string]any) map[string]any {
 	defaults := map[string]any{
 		"AbsoluteURL":       conf.AbsoluteURL,
 		"EnableGoatCounter": conf.EnableGoatCounter,
-		"GoogleAnalyticsID": conf.GoogleAnalyticsID,
 		"LocalFonts":        conf.LocalFonts,
 		"Release":           Release,
 		"SearchAPIURL":      conf.SearchAPIURL,
