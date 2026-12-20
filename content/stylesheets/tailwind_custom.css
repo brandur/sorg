@@ -320,3 +320,24 @@ html.dark .prose tbody tr {
 .prose td[align] {
     white-space: nowrap;
 }
+
+/*
+ * Inline code in fragments: no literal backticks (Tailwind Typography adds
+ * them), normal weight, and a soft background instead. Code blocks are
+ * unaffected.
+ */
+.fragment_content :not(pre) > code {
+    background-color: rgba(15, 23, 42, 0.06);
+    border-radius: 0.25rem;
+    font-weight: 500;
+    padding: 0.1em 0.35em;
+}
+
+.fragment_content :not(pre) > code::before,
+.fragment_content :not(pre) > code::after {
+    content: none;
+}
+
+html.dark .fragment_content :not(pre) > code {
+    background-color: rgba(255, 255, 255, 0.08);
+}
