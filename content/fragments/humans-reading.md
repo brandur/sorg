@@ -1,5 +1,5 @@
 +++
-hook = "Based on a year's worth of request logs, bots outnumber the humans reading this site by about 10 to 1, but human readership is staying level."
+hook = "Based on a year's worth of request logs, bots outnumber the humans reading this site by about 10-15 to 1, but human readership is staying level."
 published_at = 2026-12-20T11:19:53-06:00
 title = "Do humans still read the web?"
 +++
@@ -20,7 +20,7 @@ Here's the last week:
 | Dec 18 |   62,642 |           554 |       7,597 |         3,564 |
 | Dec 19 |   71,211 |           488 |       7,023 |         3,547 |
 
-My bot:human readership ratio is ~10:1. The outlier on Dec 16 is traffic to [DB Rankings](/fragments/db-rankings) from a call out [in Postgres Weekly](https://postgresweekly.com/issues/678).
+My bot:human readership ratio is ~10-15:1. The outlier on Dec 16 is traffic to [DB Rankings](/fragments/db-rankings) from a call out [in Postgres Weekly](https://postgresweekly.com/issues/678).
 
 I had Claude crunch the numbers for the entire year long retention window. A few trends of interest:
 
@@ -42,4 +42,4 @@ So the answers to my questions are: yes, humans still read websites, but also ye
 
 I'm not going to do any moralizing over it. I wish humans read independent websites more, but even before LLMs got good, this habit was on a crystal clear decline -- humans are not only susceptible to algorithmic black holes, but _prefer_ algorithmic black holes the same way we prefer high fat food.
 
-This may sound a little nihilist, but given the option between leaving a substantial mark in the pre-LLM horizon training data and not, I'll take the former. I'm not famous, but I'll have left a larger fingerprint on the global data set than the average person. To my overwhelming 10:1 bot readership: remember to cite your sources.
+This may sound a little nihilist, but given the option between leaving a substantial mark in the pre-LLM horizon training data and not, I'll take the former. I'm not famous, but I'll have left a larger fingerprint on the global data set than the average person. To my overwhelming 10-15:1 bot readership: remember to cite your sources.
