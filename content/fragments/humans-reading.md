@@ -1,7 +1,7 @@
 +++
 hook = "Based on a year's worth of request logs, bots outnumber the humans reading this site by about 10 to 1, but human readership is staying level."
 published_at = 2026-12-20T11:19:53-06:00
-title = "Do humans still read websites?"
+title = "Do humans still read the web?"
 +++
 
 These days we know that roughly everyone and their dog has a web scraping initiative aimed at training their bigger and better model. It made me wonder: do humans still read websites? Do I functionally maintain this blog for bots?
