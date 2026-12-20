@@ -31,20 +31,23 @@
             prose-a:border-b prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
             hover:prose-a:border-slate-200
             ">
-            <div class="flex flex-col gap-10">
+            <h2 class="not-prose mb-8 text-center font-sans text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">Recent writing</h2>
+
+            <div class="flex flex-col gap-9">
                 {{- range .RecentWritings -}}
                 <div>
-                    <a href="{{.URL}}" class="font-bold text-[1.05rem] !border-b !border-slate-300 hover:!border-slate-500 dark:!border-slate-600 dark:hover:!border-slate-400">{{.Title}}</a>
-                    <span class="font-sans italic pl-1 text-[#6b7280] text-[0.7rem] dark:text-[#9ca3af]">{{FormatTimeLocal .PublishedAt}}</span>
-                    <div class="font-serif mt-1.5 mb-2 text-[0.95rem]">
-                        {{.Hook}}
-                        <a href="{{.KindURL}}" class="not-prose inline font-sans rounded-lg border border-slate-300 bg-slate-50 mx-1 px-2.5 py-1.5 text-[0.7rem] font-bold text-slate-500 no-underline transition-colors duration-150 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700">{{.Kind}}</a>
+                    <div class="not-prose mb-1 font-sans text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
+                        <a href="{{.KindURL}}" class="hover:text-slate-800 dark:hover:text-slate-200">{{.Kind}}</a>
+                        <span class="mx-1 text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                        <time datetime="{{.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocal .PublishedAt}}</time>
                     </div>
+                    <a href="{{.URL}}" class="font-bold text-[1.1rem] leading-snug !border-b !border-slate-300 hover:!border-slate-500 dark:!border-slate-600 dark:hover:!border-slate-400">{{.Title}}</a>
+                    <div class="font-serif mt-2 text-[0.95rem] leading-relaxed">{{.Hook}}</div>
                 </div>
                 {{- end -}}
             </div>
 
-            <p class="mt-10 text-center text-[0.95rem] text-slate-400 dark:text-slate-500">These are a short selection of recently posted writing across all categories. See also <a href="/atoms">atoms</a> for a more frequently updated feed.</p>
+            <p class="!mt-12 text-center text-[0.85rem] leading-relaxed text-slate-500 dark:text-slate-400">These are a short selection of recently posted writing across all categories. See also <a href="/atoms" class="!border-slate-400 !text-slate-600 hover:!border-slate-600 dark:!border-slate-500 dark:!text-slate-300">atoms</a> for a more frequently updated feed.</p>
         </div>
     </div>
 </div>
