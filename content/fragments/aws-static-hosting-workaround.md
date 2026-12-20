@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Getting pretty URIs on S3 and CloudFront by uploading extensionless files with a forced `text/html` content type."
 published_at = 2016-01-05T17:49:42Z
 title = "An AWS static hosting workaround"
 +++

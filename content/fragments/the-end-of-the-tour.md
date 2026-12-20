@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "A four-star review of The End of the Tour, with Jason Segel as David Foster Wallace on the last stop of the Infinite Jest book tour."
 published_at = 2015-08-17T04:36:50Z
 title = "The End of the Tour"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Landmarks and observations from my first trip to New York, from its excellent parks to its pedestrian gridlock."
 published_at = 2014-07-16T06:46:51Z
 title = "New York"
 +++

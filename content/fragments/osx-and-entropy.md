@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Bertrand Serlet on how Apple kept engineers working on every OS X release just to stop the software from decaying."
 published_at = 2016-07-31T17:39:44Z
 title = "OSX and entropy"
 +++

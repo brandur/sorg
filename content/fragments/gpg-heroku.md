@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "The Heroku CLI reads an encrypted `.netrc.gpg` out of the box, thanks to GPG support in the netrc gem."
 published_at = 2014-12-11T21:53:11Z
 title = "GPG + the Heroku CLI"
 +++

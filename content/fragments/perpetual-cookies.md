@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Arguing that sites should let users on trusted personal machines opt into sessions that never expire, sparing them constant logins."
 published_at = 2016-07-31T23:36:34Z
 title = "Perpetual cookies"
 +++

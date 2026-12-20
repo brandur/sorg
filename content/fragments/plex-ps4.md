@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Notes on the Plex client for PS4: playback is good enough, subtitles are awkward, and it now handles all my video."
 published_at = 2015-12-07T18:33:21Z
 title = "Plex for PS4"
 +++

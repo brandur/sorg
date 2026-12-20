@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "A day-by-day record of the bands, venues, and events I saw at Wave-Gotik-Treffen 2015 in Leipzig."
 published_at = 2015-05-26T08:39:18Z
 title = "WGT 2015 brain dump"
 +++

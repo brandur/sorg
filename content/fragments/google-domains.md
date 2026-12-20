@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Moving my domains from NameCheap to Google Domains for its simpler interface and pricing."
 published_at = 2015-05-17T03:29:55Z
 title = "Google Domains"
 +++

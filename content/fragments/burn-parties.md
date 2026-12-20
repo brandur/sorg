@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Heroku's ritual for celebrating retired products by burning their effigies."
 published_at = 2016-01-30T04:03:01Z
 title = "Burn parties"
 +++

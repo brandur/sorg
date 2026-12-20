@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "My second time at Wave-Gotik-Treffen, Leipzig's goth festival: the venues, shows, and costumes, during a heat wave."
 published_at = 2014-06-29T20:01:27Z
 title = "WGT"
 +++

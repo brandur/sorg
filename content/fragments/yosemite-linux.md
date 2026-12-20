@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Yosemite gives up readability for a flat look, and the Linux desktop has a chance to pull ahead by not copying it."
 published_at = 2014-06-28T20:18:22Z
 title = "Yosemite & Linux"
 +++

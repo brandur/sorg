@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Losing out on PAX West tickets after showing up to the online queue six minutes late."
 published_at = 2016-06-08T06:55:02Z
 title = "PAX 2016 ticket royale"
 +++

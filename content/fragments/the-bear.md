@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Missing a 7 AM flight after a late night and a set of Siri-made alarms that never went off."
 published_at = 2016-01-30T16:02:10Z
 title = "The bear"
 +++

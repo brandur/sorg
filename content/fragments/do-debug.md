@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Debuggers give insight you won't get from reading code, and declining to learn one isn't a practice worth spreading."
 published_at = 2016-06-23T03:31:58Z
 title = "_Do_ debug"
 +++

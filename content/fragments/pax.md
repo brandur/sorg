@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "My first PAX Prime in Seattle, where the hours-long lineups overshadowed the games themselves."
 published_at = 2014-09-04T22:59:21Z
 title = "PAX"
 +++

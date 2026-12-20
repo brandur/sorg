@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Yosemite's installer can sit on '2 minutes remaining' for hours, and why progress bars are so often wrong."
 published_at = 2014-11-10T16:37:30Z
 title = "Yosemite & progress bars"
 +++

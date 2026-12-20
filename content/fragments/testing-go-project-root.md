@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Using `runtime.Caller` and an `init` function in a blank-imported package to run Go tests from the project root."
 published_at = 2016-07-15T16:37:30Z
 title = "Testing Go packages from project root"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "What a million-line Ruby codebase looks like when domain logic is spread everywhere because no mediator pattern ever took hold."
 published_at = 2016-04-27T16:11:28Z
 title = "Life without mediators"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Slack gets credit for fixing email's notification hell, but its always-on interruptions are much worse."
 published_at = 2016-01-10T03:18:58Z
 title = "Notification hell"
 +++

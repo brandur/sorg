@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "First impressions of Swift on its announcement day, and why Apple's economic weight behind it matters more than its features."
 published_at = 2014-06-03T09:51:57Z
 title = "Swift: day one"
 +++

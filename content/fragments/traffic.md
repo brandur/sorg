@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "San Francisco drivers ignore traffic laws because they're never enforced, putting pedestrians at risk, and the city has no will to change it."
 published_at = 2016-04-19T16:35:03Z
 title = "Traffic"
 +++

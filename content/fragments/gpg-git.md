@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Getting Git's HTTP transport to read credentials from an encrypted `.netrc.gpg` through a netrc credential helper."
 published_at = 2014-12-11T21:48:06Z
 title = "GPG + HTTP git"
 +++

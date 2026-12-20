@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "The tech industry is great at building hype around technologies, and not so great at telling people when they turn out badly."
 published_at = 2016-07-20T14:22:09Z
 title = "Hype trains"
 +++

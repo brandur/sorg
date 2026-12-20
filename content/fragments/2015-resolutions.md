@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Goals for the year in running, weight, guitar, writing, and meditation, plus a few for work."
 published_at = 2015-01-03T23:27:49Z
 title = "2015 resolutions"
 +++

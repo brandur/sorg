@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "A two-star review of The Force Awakens, a remake of A New Hope, followed by a long list of plot holes."
 published_at = 2015-12-21T05:55:14Z
 title = "Star Wars VII: The Force Awakens"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Starbucks' growth has less to do with its new reserve coffees than with selling sweet drinks dressed up as luxury items."
 published_at = 2015-12-07T17:34:10Z
 title = "Starbucks growth"
 +++

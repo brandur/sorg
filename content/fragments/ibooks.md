@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "The roundabout path of getting books and PDFs into iBooks through Dropbox, because Apple offers no good way to do it."
 published_at = 2014-09-21T17:07:10Z
 title = "iBooks & Dropbox"
 +++

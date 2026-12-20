@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Watching a shoplifter get caught at a late-night Safeway, and how living in San Francisco wears down your reaction to bad behavior."
 published_at = 2015-10-18T19:51:33Z
 title = "Safeway justice"
 +++

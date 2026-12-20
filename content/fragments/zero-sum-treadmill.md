@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "A Hacker News comment arguing that low interest rates make a zero-sum treadmill out of necessities like housing and education, instead of growth."
 published_at = 2016-06-15T18:15:50Z
 title = "The zero-sum treadmill"
 +++

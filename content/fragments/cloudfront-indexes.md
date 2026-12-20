@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Serving index pages next to extensionless URLs on CloudFront, which works because S3 isn't a filesystem."
 published_at = 2016-07-18T16:34:33Z
 title = "CloudFront indexes"
 +++

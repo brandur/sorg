@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Rob Pike on the Unix philosophy of doing one thing well, and a more practical version of it for modern programs."
 published_at = 2016-01-04T08:48:16Z
 title = "Do one thing and do it well?"
 +++

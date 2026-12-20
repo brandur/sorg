@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "A short scene from a sunny Saturday afternoon in Sausalito."
 published_at = 2014-06-06T07:20:15Z
 title = "Bicycles"
 +++

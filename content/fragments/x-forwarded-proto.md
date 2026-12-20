@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Sending an `X-Forwarded-Proto` header with Curl to make internal HTTP requests past rack-ssl's HTTPS redirect."
 published_at = 2014-05-15T09:37:33Z
 title = "X-Forwarded-Proto"
 +++

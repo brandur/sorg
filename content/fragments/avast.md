@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "An antivirus vendor flags my open-source package as malware, then tells me fixing it is my problem."
 published_at = 2016-03-31T18:10:55Z
 title = "Avast"
 +++

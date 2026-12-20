@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Finishing David Foster Wallace's notoriously difficult novel, and why I'd recommend reading it with guides close at hand."
 published_at = 2015-02-05T03:26:42Z
 title = "Infinite Jest"
 +++

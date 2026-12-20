@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Moving s3cmd's AWS credentials out of a plain text `.s3cfg` and into a GPG-encrypted file loaded by a wrapper script."
 published_at = 2014-11-10T20:27:47Z
 title = "GPG + s3cmd"
 +++

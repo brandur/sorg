@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Locking a Mac's screen with a keyboard shortcut, including from an external PC keyboard using Karabiner."
 published_at = 2016-01-22T22:28:01Z
 title = "Fast OSX screen lock"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Weeks four through six of tracking food and exercise: 11 lbs. lost, drinking as the main obstacle, and the last of these check-ins."
 published_at = 2016-07-18T15:03:47Z
 title = "Six weeks"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Younger generations became expert users of technology, but without much insight into how it works."
 published_at = 2016-02-23T22:07:50Z
 title = "Digital natives"
 +++

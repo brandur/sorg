@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "A simple way to check that a Kafka broker is reachable, using plain `telnet`."
 published_at = 2016-02-10T17:54:12Z
 title = "Testing a Kafka connection"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "A tip from my guitar teacher: set the metronome to two beats per measure so you can come back in faster after a mistake."
 published_at = 2016-04-05T02:26:11Z
 title = "Timing the guitar"
 +++

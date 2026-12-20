@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Not hosted here: running services yourself when a hosted alternative would be cheaper, safer, and less work."
 published_at = 2016-04-27T15:23:51Z
 title = "Not hosted here"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Etcd warns about unknown or overridden env vars with its prefix, and more CLIs should do the same instead of silently ignoring mistakes."
 published_at = 2016-07-29T16:30:17Z
 title = "Verified env vars"
 +++

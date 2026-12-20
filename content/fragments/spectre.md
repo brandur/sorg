@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "A two-star review of Spectre, a mediocre Bond movie whose many small problems keep it from coming together."
 published_at = 2015-11-09T05:29:20Z
 title = "Spectre"
 +++

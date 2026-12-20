@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "A rum cocktail recipe with lime, Cointreau, and egg white."
 published_at = 2014-11-27T05:11:21Z
 title = "The Cubano"
 +++

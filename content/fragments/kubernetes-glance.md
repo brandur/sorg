@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "First impressions of Kubernetes: what's impressive about it and where it still feels rough."
 published_at = 2016-04-12T04:06:32Z
 title = "A glance at Kubernetes"
 +++

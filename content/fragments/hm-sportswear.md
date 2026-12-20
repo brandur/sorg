@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Finding cheap sleeveless sports shirts at H&M that hold up against Nike's Dri Fit line for less than half the price."
 published_at = 2016-06-28T15:37:38Z
 title = "H&M sportswear"
 +++

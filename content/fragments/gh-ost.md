@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "GitHub's tool for online MySQL schema changes exists to work around problems that Postgres doesn't have."
 published_at = 2016-08-03T07:59:34Z
 title = "Gh-ost"
 +++

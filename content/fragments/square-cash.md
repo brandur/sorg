@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Sending money with Square Cash by just CCing an email address, and why I hope email keeps being used as a platform."
 published_at = 2014-05-10T13:18:19Z
 title = "Square cash & e-mail as a platform"
 +++

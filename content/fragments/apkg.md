@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Anki's `.apkg` format turns out to be a zip file holding an SQLite database with a very terse schema."
 published_at = 2014-10-26T16:40:00Z
 title = "Anki's .apkg"
 +++

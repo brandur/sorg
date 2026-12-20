@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Results and lessons from my first week of counting Calories against an aggressive 1,200 Calorie daily target."
 published_at = 2016-06-13T16:02:34Z
 title = "One week of nutritional rigor"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "The Winds of Winter won't come out before season six, so the TV show will get ahead of the books."
 published_at = 2016-01-03T00:49:07Z
 title = "Game of Thrones pessimism"
 +++

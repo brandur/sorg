@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "The good, bad, and ugly of Apple's 12-inch MacBook, from its retina display and haptic trackpad to its single USB-C port."
 published_at = 2015-05-19T13:17:50Z
 title = "Notes on the new 12\" MacBook"
 +++

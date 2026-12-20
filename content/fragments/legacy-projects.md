@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Legacy codebases improve when someone is made their maintainer and given the time and political capital to push back on bad patches."
 published_at = 2015-08-14T05:27:58Z
 title = "Legacy projects & the maintainer"
 +++

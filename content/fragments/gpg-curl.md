@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Keeping Curl's `.netrc` credentials encrypted with GPG, then decrypting them on the fly through a shell alias."
 published_at = 2014-11-10T20:14:35Z
 title = "GPG + cURL"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Go is relaxing to use because its conventions make so many decisions for you."
 published_at = 2014-06-28T20:16:22Z
 title = "Go relax"
 +++

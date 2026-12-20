@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Responsibility builds up over a long tenure at a job until there's little time left to build anything new."
 published_at = 2015-09-17T19:52:50Z
 title = "Entropy"
 +++

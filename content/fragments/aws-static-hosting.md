@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "S3 supports index documents but not HTTPS, and CloudFront supports HTTPS but not index documents."
 published_at = 2016-01-04T09:18:18Z
 title = "AWS static hosting"
 +++

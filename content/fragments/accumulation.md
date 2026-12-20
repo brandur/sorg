@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "On slowly piling up moderately useful stuff, and how much mental overhead it adds."
 published_at = 2016-02-23T21:06:03Z
 title = "Accumulation"
 +++

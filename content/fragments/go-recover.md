@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Using `defer` and `recover()` to catch and log any unhandled panic in a Go program."
 published_at = 2014-09-21T17:53:09Z
 title = "Global recovery in Go with defer"
 +++

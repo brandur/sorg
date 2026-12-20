@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Tracking food with My Fitness Pal for the first time in years, and learning that my diet is appalling."
 published_at = 2016-06-07T16:06:39Z
 title = "Calorie counting"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "A phone repair shop expected my passcode on its intake form, and was shocked when I refused to give it."
 published_at = 2015-12-25T01:09:44Z
 title = "Insecurity by instinct"
 +++

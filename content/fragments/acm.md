@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Amazon's new certificate service issues free TLS certificates, including wildcards, for CloudFront and ELB."
 published_at = 2016-01-21T20:47:11Z
 title = "AWS Certificate Manager"
 +++

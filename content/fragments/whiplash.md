@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "A four-star review of Whiplash: its shots that stay with you, Fletcher's convincing case for tough love, and the questions its ending leaves open."
 published_at = 2015-08-14T03:50:31Z
 title = "Whiplash"
 +++

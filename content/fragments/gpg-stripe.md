@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "GPG is built deep into Stripe's stack, signing commits and deploy requests without most engineers ever touching it."
 published_at = 2015-10-18T21:02:24Z
 title = "GPG at Stripe"
 +++

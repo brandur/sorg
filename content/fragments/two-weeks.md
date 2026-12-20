@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "My numbers for week two of tracking calories and exercise, plus a week without soda."
 published_at = 2016-06-20T16:30:25Z
 title = "Week two"
 +++

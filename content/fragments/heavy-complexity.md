@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Weak or missing standard libraries push modern web development toward dozens of dependencies and heavy frameworks."
 published_at = 2016-01-25T06:12:05Z
 title = "Heavy complexity"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "The closure of Borderlands Books in San Francisco, and how I feel about paper books versus digital copies."
 published_at = 2015-02-15T04:23:45Z
 title = "Paper books"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "My first meal at a Michelin two-star restaurant, Falco in Leipzig: the view, the attentive staff, an unreadable menu, and the food."
 published_at = 2014-06-11T15:04:13Z
 title = "Two stars"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Talks on developer tools still hold up Heroku, Stripe, and GitHub as role models, with few newer companies joining them."
 published_at = 2016-07-29T15:32:06Z
 title = "Where are all the new great companies?"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "My takeaways from a Google talk on standardization, aggregate services, and keeping technical debt in check."
 published_at = 2016-02-03T19:37:54Z
 title = "Google engineering principles"
 +++

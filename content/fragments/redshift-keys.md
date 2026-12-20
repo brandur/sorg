@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Querying `pg_table_def` to show a Redshift table's distkey and sortkey, and the `search_path` gotcha that can make it come up empty."
 published_at = 2015-10-26T18:25:13Z
 title = "Showing Redshift distkey & sortkey"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Releasing `json_schema`, a fully spec-compliant JSON Schema and hyper-schema validator for Ruby."
 published_at = 2014-05-24T16:17:45Z
 title = "json_ schema"
 +++

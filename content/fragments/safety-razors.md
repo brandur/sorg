@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Making the case for safety razors as cheap and effective, clearing up some misconceptions, and listing a basic starter kit."
 published_at = 2016-01-10T04:59:20Z
 title = "Safety razors"
 +++

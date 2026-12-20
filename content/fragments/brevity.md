@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "On how hard it is to write briefly, and Stephen King's rule of cutting 10% between drafts."
 published_at = 2016-04-28T16:22:06Z
 title = "On brevity"
 +++

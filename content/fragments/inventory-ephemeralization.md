@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "The gadgets my smartphone has replaced, the ones I'd like it to replace next, and the ones I want to keep."
 published_at = 2015-01-03T22:56:24Z
 title = "Inventory ephemeralization"
 +++

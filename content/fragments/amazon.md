@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Reviewing Brad Stone's book on Bezos and Amazon's ferocious rise."
 published_at = 2015-08-09T18:10:56Z
 title = "The Everything Store"
 +++

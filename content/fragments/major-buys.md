@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Advice from /r/watches on getting over buyer's anxiety and deciding whether a luxury purchase is worth it."
 published_at = 2014-07-19T20:59:12Z
 title = "Major buys"
 +++

@@ -1,10 +1,10 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Progress and practice tips after a few weeks of learning Albéniz's Asturias on guitar."
 published_at = 2016-07-25T15:17:20Z
 title = "Asturias check-in"
 +++
 
-I've been working on Issac Albeniz's guitar masterpiece _Asturias_ for a few
+I've been working on Isaac Albéniz's guitar masterpiece _Asturias_ for a few
 weeks now. It's been going better than expected, but it's always a little
 demorizalizing after realizing that playing the first 15 measures only takes
 you ~30 seconds into the song.

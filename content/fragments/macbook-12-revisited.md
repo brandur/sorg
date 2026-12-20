@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "After two weeks on the 12-inch MacBook, my old MacBook Air felt like an alien artifact."
 published_at = 2015-06-14T04:33:27Z
 title = "The 12\" MacBook revisited"
 +++

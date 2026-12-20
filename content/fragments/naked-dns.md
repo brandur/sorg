@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Proprietary DNS records like ALIAS, ANAME, and CNAME flattening have mostly answered the old case against naked domains."
 published_at = 2016-01-31T19:39:33Z
 title = "Naked DNS"
 +++

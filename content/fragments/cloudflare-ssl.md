@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "CloudFlare's free Universal SSL makes HTTPS nearly effortless, and pairs well with a Heroku app."
 published_at = 2014-11-12T04:56:26Z
 title = "CloudFlare Universal SSL"
 +++

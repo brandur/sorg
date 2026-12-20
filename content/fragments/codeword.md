@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "A piece about a closed San Francisco nightclub, scrubbed after its owner's turn to retrograde politics, with a link about Berlin's Berghain instead."
 published_at = 2016-04-07T08:44:20Z
 title = "Codeword"
 +++

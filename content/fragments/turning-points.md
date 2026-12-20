@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "On whether quickly cutting off relationships when dating in your 30s might be ending ones that would have worked."
 published_at = 2016-01-20T08:53:16Z
 title = "Turning points"
 +++

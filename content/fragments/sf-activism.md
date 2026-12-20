@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "San Francisco's housing crisis is the product of bad policy at every level of government rather than one villain, by way of an article in The Atlantic."
 published_at = 2015-12-30T18:07:41Z
 title = "SF housing and activism"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "UNWRITTEN. This should not appear on the front page."
+hook = "Pre-show ads, consolidation, and the lack of competition among Canadian movie theatres."
 published_at = 2015-12-24T19:11:16Z
 title = "Cineplex Odeon"
 +++
