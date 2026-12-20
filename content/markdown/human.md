@@ -2,7 +2,7 @@ Like the rest of the world, I've thought a lot about AI/LLMs over the last few y
 
 But although I consider their use invaluable and their proliferation inevitable, they're not an unconditional good. They're without doubt going to make many tasks faster and easier, but in the long term their use will increase cultural homogenization, decrease novelty, and atrophy human skills in everything from drawing to coding as they provide a shortcut to instant gratification without the hard work of skill development.
 
-Setting those macro questions aside, something that feels wrong to me on an ethical level is generating long form writing from short form prompts without a conspicuous disclaimer that it's not original text. Why should a reader be expected to spend their time reading something that an LLM operator did not consider valuable enough to spend their time writing?
+Setting those macro questions aside, something that feels wrong to me on an ethical level is generating long-form writing from short-form prompts without a conspicuous disclaimer that it's not original text. Why should a reader be expected to spend their time reading something that an LLM operator did not consider valuable enough to spend their time writing?
 
 My golden rule of LLM-age content consumption:
 
@@ -15,5 +15,5 @@ I'm well aware that this opens up philosophical hazards and edge cases. e.g. If 
 That brings me back to the purpose of this page: I certify that no prose on this site is LLM-generated, and as long as I maintain my faculties, it never will be. I _will_ continue to use LLMs to iterate on code and to act as the world's best editor and proofreader, but I won't waste your precious time to save mine by bulk generating the written word.
 
 <div class="mb-16 not-prose">
-    <p class="font-serif italic my-1 leading-normal not-prose text-sm tracking-tight">Written the slow way on Feb 8st, 2026. Updated Dec 20th, 2026</p>
+    <p class="font-serif italic my-1 leading-normal not-prose text-sm tracking-tight">Written the slow way on Feb 8th, 2026. Updated Dec 20th, 2026.</p>
 </div>
