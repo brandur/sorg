@@ -88,16 +88,27 @@ window.addEventListener('resize', debouncedFunction);
 <div class="container max-w-[750px] mx-auto mt-8 px-8">
     <div class="md:flex">
         <div> <!-- needed for sticky -->
-            <div class="font-mono my-1 leading-normal text-sm text-proseLinks tracking-tighter dark:text-proseInvertLinks md:sticky md:text-right md:top-5">
+            {{- /*
+                The year being read is bold, and its months are expanded below it
+                with the month being read bold too. The script at the bottom
+                marks them with aria-current as the page scrolls. The list is
+                capped at the window's height so that it stays usable on short
+                screens.
+            */}}
+            <div id="twitter-nav" class="font-mono my-1 leading-normal text-sm text-proseLinks tracking-tighter dark:text-proseInvertLinks md:sticky md:text-right md:top-5 md:max-h-[calc(100vh-2.5rem)] md:overflow-y-auto">
                 <div class="hidden md:block md:pr-6">
                     <ul>
                         {{range $year := .TweetsByYearAndMonth}}
                             <li class="pb-1">
-                                <a href="#year-{{$year.Year}}">{{$year.Year}}</a>
+                                <a href="#year-{{$year.Year}}" data-year="{{$year.Year}}" class="aria-[current=true]:font-bold">{{$year.Year}}</a>
 
-                                <!-- maybe spit out month-specific links at some point; doesn't work well if the div stays fixed -->
-                                {{range $month := .Months}}
-                                {{end}}
+                                <ul data-year-months="{{$year.Year}}" class="hidden mb-3.5 mt-4 text-[0.7rem] leading-4">
+                                    {{range $month := .Months}}
+                                        <li>
+                                            <a href="#month-{{$year.Year}}-{{Downcase $month.Month.String}}" data-month="{{$year.Year}}-{{Downcase $month.Month.String}}" class="text-slate-500 hover:text-proseLinks aria-[current=true]:font-bold aria-[current=true]:text-proseLinks dark:text-slate-400 dark:hover:text-proseInvertLinks dark:aria-[current=true]:text-proseInvertLinks">{{MonthName $month.Month}}</a>
+                                        </li>
+                                    {{end}}
+                                </ul>
                             </li>
                         {{end}}
                     </ul>
@@ -111,7 +122,7 @@ window.addEventListener('resize', debouncedFunction);
                 </a>
 
                 {{range $month := .Months}}
-                    <div class="" id="month_{{$year.Year}}_{{Downcase $month.Month.String}}">
+                    <div id="month-{{$year.Year}}-{{Downcase $month.Month.String}}" data-month-section="{{$year.Year}}-{{Downcase $month.Month.String}}" data-year="{{$year.Year}}">
                         <a href="#month-{{$year.Year}}-{{Downcase $month.Month.String}}">
                             <h3 class="font-bold mb-0 mt-3 text-xs text-proseLinks tracking-tighter dark:text-proseInvertLinks">{{MonthName $month.Month}}</h3>
                         </a>
@@ -149,5 +160,137 @@ window.addEventListener('resize', debouncedFunction);
         </div>
     </div>
 </div>
+
+<script>
+// Marks the year and month being read in the sidebar as the page scrolls,
+// expanding the year's months. The month being read is the last one whose
+// section has started above a line near the top of the window.
+(() => {
+    const nav = document.getElementById("twitter-nav");
+    const sections = [...document.querySelectorAll("[data-month-section]")];
+    if (!nav || sections.length === 0) return;
+
+    const yearLinks = new Map([...nav.querySelectorAll("a[data-year]")].map((a) => [a.dataset.year, a]));
+    const monthLinks = new Map([...nav.querySelectorAll("a[data-month]")].map((a) => [a.dataset.month, a]));
+    const monthLists = new Map([...nav.querySelectorAll("[data-year-months]")].map((ul) => [ul.dataset.yearMonths, ul]));
+
+    let current = null;
+
+    function setCurrent(section) {
+        if (section === current) return;
+
+        const previous = current;
+        current = section;
+
+        if (previous) {
+            monthLinks.get(previous.dataset.monthSection)?.removeAttribute("aria-current");
+            if (!section || previous.dataset.year !== section.dataset.year) {
+                yearLinks.get(previous.dataset.year)?.removeAttribute("aria-current");
+                monthLists.get(previous.dataset.year)?.classList.add("hidden");
+            }
+        }
+
+        if (!section) return;
+
+        yearLinks.get(section.dataset.year)?.setAttribute("aria-current", "true");
+        monthLists.get(section.dataset.year)?.classList.remove("hidden");
+
+        const monthLink = monthLinks.get(section.dataset.monthSection);
+        if (monthLink) {
+            monthLink.setAttribute("aria-current", "true");
+
+            // Keep the current month visible if the list scrolls. This moves
+            // only the list, where scrollIntoView might move the page too.
+            const navRect = nav.getBoundingClientRect();
+            const linkRect = monthLink.getBoundingClientRect();
+            if (linkRect.top < navRect.top) {
+                nav.scrollTop -= navRect.top - linkRect.top;
+            } else if (linkRect.bottom > navRect.bottom) {
+                nav.scrollTop += linkRect.bottom - navRect.bottom;
+            }
+        }
+    }
+
+    function update() {
+        const line = Math.min(150, window.innerHeight / 3);
+
+        // Sections are in page order, so search for the last one that's
+        // started above the line.
+        let lo = 0, hi = sections.length - 1, found = -1;
+        while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            if (sections[mid].getBoundingClientRect().top <= line) {
+                found = mid;
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+
+        setCurrent(found === -1 ? null : sections[found]);
+    }
+
+    let scheduled = false;
+    function schedule() {
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(() => {
+            scheduled = false;
+            update();
+        });
+    }
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+
+    // Images have no size until they load, so as ones above load, everything
+    // below moves down without the page scrolling. After a jump to a year or
+    // month, keep its heading at the top while that settles. Stop after a few
+    // seconds, or as soon as the reader scrolls themselves.
+    const PIN_DURATION_MS = 3000;
+    let pinned = null;
+    let pinnedUntil = 0;
+
+    function pin(hash) {
+        const target = hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+        if (!target || !/^(month|year)-/.test(target.id)) return;
+        pinned = target;
+        pinnedUntil = performance.now() + PIN_DURATION_MS;
+    }
+
+    function unpin() {
+        pinned = null;
+    }
+
+    function holdPin() {
+        if (!pinned) return;
+        if (performance.now() > pinnedUntil) {
+            unpin();
+            return;
+        }
+        const top = pinned.getBoundingClientRect().top;
+        if (Math.abs(top) > 1) window.scrollBy(0, top);
+    }
+
+    // Moving the page is also a reason to recheck what's being read.
+    new ResizeObserver(() => {
+        holdPin();
+        schedule();
+    }).observe(document.body);
+
+    window.addEventListener("hashchange", () => pin(location.hash));
+    document.addEventListener("click", (e) => {
+        // Clicking a link to the current hash doesn't fire hashchange.
+        const link = e.target.closest?.("a[href^='#']");
+        if (link && link.getAttribute("href") === location.hash) pin(location.hash);
+    });
+    for (const type of ["wheel", "touchstart", "keydown"]) {
+        window.addEventListener(type, unpin, { passive: true });
+    }
+
+    pin(location.hash);
+    update();
+})();
+</script>
 
 {{- end -}}

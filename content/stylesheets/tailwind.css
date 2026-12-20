@@ -1860,6 +1860,10 @@ video {
   margin-bottom: 0.75rem;
 }
 
+.mb-3\.5 {
+  margin-bottom: 0.875rem;
+}
+
 .mb-4 {
   margin-bottom: 1rem;
 }
@@ -3242,6 +3246,10 @@ video {
   line-height: .75rem;
 }
 
+.leading-4 {
+  line-height: 1rem;
+}
+
 .leading-7 {
   line-height: 1.75rem;
 }
@@ -3650,6 +3658,11 @@ video {
   background-color: rgb(255 255 255 / 0.7);
 }
 
+.hover\:text-proseLinks:hover {
+  --tw-text-opacity: 1;
+  color: rgb(17 24 39 / var(--tw-text-opacity, 1));
+}
+
 .hover\:text-slate-500:hover {
   --tw-text-opacity: 1;
   color: rgb(100 116 139 / var(--tw-text-opacity, 1));
@@ -3749,6 +3762,15 @@ video {
 
 .aria-\[current\=page\]\:font-semibold[aria-current="page"] {
   font-weight: 600;
+}
+
+.aria-\[current\=true\]\:font-bold[aria-current="true"] {
+  font-weight: 700;
+}
+
+.aria-\[current\=true\]\:text-proseLinks[aria-current="true"] {
+  --tw-text-opacity: 1;
+  color: rgb(17 24 39 / var(--tw-text-opacity, 1));
 }
 
 .group[aria-selected="true"] .group-aria-selected\:bg-slate-200\/60 {
@@ -4254,6 +4276,10 @@ video {
     display: none;
   }
 
+  .md\:max-h-\[calc\(100vh-2\.5rem\)\] {
+    max-height: calc(100vh - 2.5rem);
+  }
+
   .md\:w-40 {
     width: 10rem;
   }
@@ -4312,6 +4338,10 @@ video {
   .md\:divide-slate-300 > :not([hidden]) ~ :not([hidden]) {
     --tw-divide-opacity: 1;
     border-color: rgb(203 213 225 / var(--tw-divide-opacity, 1));
+  }
+
+  .md\:overflow-y-auto {
+    overflow-y: auto;
   }
 
   .md\:rounded-lg {
@@ -4927,6 +4957,11 @@ video {
   background-color: rgb(15 23 42 / 0.5);
 }
 
+.dark\:hover\:text-proseInvertLinks:hover:where(.dark, .dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+
 .dark\:hover\:text-slate-200:hover:where(.dark, .dark *) {
   --tw-text-opacity: 1;
   color: rgb(226 232 240 / var(--tw-text-opacity, 1));
@@ -4963,6 +4998,11 @@ video {
 .dark\:aria-\[current\=page\]\:border-b-proseInvertLinks[aria-current="page"]:where(.dark, .dark *) {
   --tw-border-opacity: 1;
   border-bottom-color: rgb(255 255 255 / var(--tw-border-opacity, 1));
+}
+
+.dark\:aria-\[current\=true\]\:text-proseInvertLinks[aria-current="true"]:where(.dark, .dark *) {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
 }
 
 .group[aria-selected="true"] .dark\:group-aria-selected\:bg-slate-700:where(.dark, .dark *) {
