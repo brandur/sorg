@@ -1,7 +1,9 @@
 package squantified
 
 import (
+	"strconv"
 	"testing"
+	"time"
 
 	assert "github.com/stretchr/testify/require"
 )
@@ -132,4 +134,23 @@ end`})),
 		`<p><a href="https://www.twitter.com/brandur" rel="nofollow">@brandur</a></p>`,
 		string(tweetTextToHTML(&Tweet{Text: `@brandur`})),
 	)
+}
+
+func TestGetTwitterByMonth(t *testing.T) {
+	assert.Nil(t, GetTwitterByMonth(nil))
+
+	// Newest first, like the data file. March has no tweets, and the April
+	// tweet is in April in UTC though not in its own time zone.
+	counts := GetTwitterByMonth([]*Tweet{
+		{CreatedAt: time.Date(2024, 3, 31, 22, 0, 0, 0, time.FixedZone("EDT", -4*60*60))},
+		{CreatedAt: time.Date(2024, 2, 20, 12, 0, 0, 0, time.UTC)},
+		{CreatedAt: time.Date(2024, 1, 15, 12, 0, 0, 0, time.UTC)},
+		{CreatedAt: time.Date(2024, 1, 3, 12, 0, 0, 0, time.UTC)},
+	})
+
+	got := make([]string, 0, len(counts))
+	for _, c := range counts {
+		got = append(got, c.Month.Format("2006-01-02")+"="+strconv.Itoa(c.Count))
+	}
+	assert.Equal(t, []string{"2024-01-01=2", "2024-02-01=1", "2024-03-01=0", "2024-04-01=1"}, got)
 }

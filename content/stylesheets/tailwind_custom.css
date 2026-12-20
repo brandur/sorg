@@ -54,8 +54,10 @@ html.dark img[src$=".svg"], .dark svg {
     filter: invert(80%);
 }
 
-/* Search icons draw with currentColor, so they already follow dark mode. */
-html.dark svg.search_icon {
+/* Search icons and charts draw with currentColor and their own dark mode
+   colors, so they already follow dark mode. */
+html.dark svg.search_icon,
+html.dark svg.chart_svg {
     filter: none;
 }
 

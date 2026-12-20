@@ -28,61 +28,317 @@
     </div>
 </div>
 
-<div class="mx-8 md:mx-10">
-    <div id="data_tweets_by_month" class=""></div>
-</div>
+{{- /*
+    Tweets over time. Drawn by the script below as a plain SVG. Counts come
+    by month, and are summed into quarters or years when the chart is too
+    narrow for one point per month to read. Hovering shows a period's count,
+    and clicking jumps to it in the list below.
+*/}}
+<figure id="tweets-chart" class="px-4 md:px-10" data-counts="{{.TweetCountsByMonth}}">
+    <figcaption class="font-sans mb-2 text-xs text-slate-500 dark:text-slate-400">
+        Tweets per <span data-chart-unit>month</span>
+    </figcaption>
+    <div class="relative" data-chart-plot>
+        <div data-chart-tooltip class="absolute hidden pointer-events-none whitespace-nowrap rounded bg-white px-2 py-1 font-sans text-xs shadow-md ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700" role="status" aria-live="polite">
+            <div data-chart-tooltip-value class="font-semibold tabular-nums text-proseLinks dark:text-proseInvertLinks"></div>
+            <div data-chart-tooltip-label class="text-slate-500 dark:text-slate-400"></div>
+        </div>
+    </div>
+</figure>
 
-<script type="module">
+<script>
+(() => {
+    const root = document.getElementById("tweets-chart");
+    const plot = root?.querySelector("[data-chart-plot]");
+    if (!plot) return;
 
-//
-// https://observablehq.com/plot/getting-started
-// https://observablehq.com/plot/features/plots
-//
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
-
-const tweetCountsByMonth = JSON.parse(`{{.TweetCountsByMonth}}`);
-
-for (const tweetCount of tweetCountsByMonth) {
-    tweetCount.month = new Date(tweetCount.month);
-}
-
-function getTargetWdith() {
-    return document.querySelector("#data_tweets_by_month").offsetWidth
-}
-
-function renderChart() {
-    const plot = Plot.gridY().plot({
-        marks: [
-            Plot.lineY(tweetCountsByMonth, { x: "month", y: "count", stroke: "#000", tip: true }),
-        ],
-        width: getTargetWdith(),
+    // Months are numbered from year zero so that periods are easy to group.
+    const months = JSON.parse(root.dataset.counts).map((d) => {
+        const date = new Date(d.month);
+        return { index: date.getUTCFullYear() * 12 + date.getUTCMonth(), count: d.count };
     });
+    if (months.length === 0) return;
 
-    const div = document.querySelector("#data_tweets_by_month");
-    div.replaceChildren();
-    div.append(plot);
-}
+    const UNITS = [
+        { months: 1, name: "month" },
+        { months: 3, name: "quarter" },
+        { months: 12, name: "year" },
+    ];
 
-renderChart()
+    // Points closer together than this make for a scribble, so a narrow chart
+    // groups months into quarters or years.
+    const MIN_POINT_SPACING_PX = 4;
 
-function debounce(func, wait) {
-    let timeout;
-    return function(...args) {
-        const context = this;
-        clearTimeout(timeout);
-        timeout = setTimeout(() => {
-            func.apply(context, args);
-        }, wait);
-    };
-}
+    // Sums months into calendar periods (quarters start in January, April,
+    // and so on). The first and last periods may be partial.
+    function group(unit) {
+        const periods = [];
+        for (const m of months) {
+            const start = m.index - (m.index % unit.months);
+            let period = periods[periods.length - 1];
+            if (!period || period.start !== start) {
+                period = { start, count: 0, firstMonth: m.index, lastMonth: m.index, latestWithTweets: null };
+                periods.push(period);
+            }
+            period.count += m.count;
+            period.lastMonth = m.index;
+            if (m.count > 0) period.latestWithTweets = m.index;
+        }
+        const now = new Date();
+        const currentMonth = now.getUTCFullYear() * 12 + now.getUTCMonth();
+        for (const p of periods) {
+            p.partial = p.lastMonth - p.firstMonth + 1 < unit.months;
+            p.inProgress = p.start + unit.months > currentMonth && p.lastMonth >= currentMonth - 1;
+        }
+        return periods;
+    }
 
-const debouncedFunction = debounce(() => {
-    renderChart()
-}, 250);
+    function periodName(period, unit) {
+        const year = Math.floor(period.start / 12);
+        const month = period.start % 12;
+        let name;
+        if (unit.months === 1) name = `${MONTH_NAMES[month]} ${year}`;
+        else if (unit.months === 3) name = `Q${month / 3 + 1} ${year}`;
+        else name = `${year}`;
+        if (period.inProgress) {
+            name += " so far";
+        } else if (period.partial) {
+            const first = MONTH_NAMES[period.firstMonth % 12].slice(0, 3);
+            const last = MONTH_NAMES[period.lastMonth % 12].slice(0, 3);
+            name += first === last ? ` (${first} only)` : ` (${first}–${last})`;
+        }
+        return name;
+    }
 
-window.addEventListener('resize', debouncedFunction);
+    // A round step for about `count` gridlines up to `max`.
+    function niceStep(max, count) {
+        const raw = Math.max(max, 1) / count;
+        const magnitude = 10 ** Math.floor(Math.log10(raw));
+        for (const m of [1, 2, 2.5, 5, 10]) {
+            if (m * magnitude >= raw) return m * magnitude;
+        }
+        return 10 * magnitude;
+    }
 
+    function el(name, attrs = {}, parent = null) {
+        const node = document.createElementNS(SVG_NS, name);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        parent?.appendChild(node);
+        return node;
+    }
+
+    const tooltip = plot.querySelector("[data-chart-tooltip]");
+    const tooltipValue = plot.querySelector("[data-chart-tooltip-value]");
+    const tooltipLabel = plot.querySelector("[data-chart-tooltip-label]");
+    const unitLabel = root.querySelector("[data-chart-unit]");
+
+    let svg = null;
+    let renderedWidth = 0;
+
+    function render() {
+        const width = plot.clientWidth;
+        if (width === 0 || width === renderedWidth) return;
+        renderedWidth = width;
+
+        const height = Math.round(Math.min(320, Math.max(160, width * 0.28)));
+        const margin = { top: 20, right: 8, bottom: 24, left: 32 };
+        const innerWidth = width - margin.left - margin.right;
+        const innerHeight = height - margin.top - margin.bottom;
+
+        const unit = UNITS.find((u) => innerWidth / Math.ceil(months.length / u.months) >= MIN_POINT_SPACING_PX) ?? UNITS[UNITS.length - 1];
+        const periods = group(unit);
+        unitLabel.textContent = unit.name;
+
+        const step = innerWidth / periods.length;
+        const x = (i) => margin.left + (i + 0.5) * step;
+        const maxCount = Math.max(...periods.map((p) => p.count));
+        const yStep = niceStep(maxCount, innerHeight < 150 ? 3 : 4);
+        const yMax = Math.ceil(maxCount / yStep) * yStep || yStep;
+        const y = (v) => margin.top + innerHeight - (v / yMax) * innerHeight;
+
+        svg?.remove();
+        svg = el("svg", {
+            width,
+            height,
+            viewBox: `0 0 ${width} ${height}`,
+            class: "chart_svg block overflow-visible font-sans text-proseLinks dark:text-proseInvertLinks cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded-sm",
+            role: "img",
+            tabindex: "0",
+        });
+        const peak = periods.reduce((a, b) => (b.count > a.count ? b : a));
+        svg.setAttribute("aria-label",
+            `Line chart of tweets per ${unit.name} from ${periodName(periods[0], unit)} to ${periodName(periods[periods.length - 1], unit)}. ` +
+            `The most was ${peak.count} in ${periodName(peak, unit)}. Use the arrow keys to read each ${unit.name}, and Enter to jump to it.`);
+
+        // Gridlines and their labels.
+        const grid = el("g", { class: "text-[10px] tabular-nums" }, svg);
+        for (let v = 0; v <= yMax; v += yStep) {
+            el("line", {
+                x1: margin.left, x2: width - margin.right, y1: y(v), y2: y(v),
+                class: v === 0 ? "stroke-slate-400 dark:stroke-slate-500" : "stroke-slate-200 dark:stroke-slate-700",
+                "stroke-width": 1, "shape-rendering": "crispEdges",
+            }, grid);
+            const label = el("text", {
+                x: margin.left - 6, y: y(v), dy: "0.32em", "text-anchor": "end",
+                class: "fill-slate-500 dark:fill-slate-400",
+            }, grid);
+            label.textContent = v.toLocaleString();
+        }
+
+        // Years along the bottom, as many as fit.
+        const firstMonth = months[0].index;
+        const xOfMonth = (m) => margin.left + ((m - periods[0].start) / unit.months) * step;
+        const firstYear = Math.ceil(firstMonth / 12);
+        const lastYear = Math.floor(months[months.length - 1].index / 12);
+        const yearWidth = (12 / unit.months) * step;
+        const every = [1, 2, 5, 10].find((n) => n * yearWidth >= 36) ?? 10;
+        for (let year = firstYear; year <= lastYear; year++) {
+            if (year % every !== 0) continue;
+            const tx = xOfMonth(year * 12);
+            if (tx < margin.left + 12 || tx > width - margin.right - 12) continue;
+            el("line", {
+                x1: tx, x2: tx, y1: y(0), y2: y(0) + 4,
+                class: "stroke-slate-400 dark:stroke-slate-500", "shape-rendering": "crispEdges",
+            }, grid);
+            const label = el("text", {
+                x: tx, y: y(0) + 16, "text-anchor": "middle",
+                class: "fill-slate-500 dark:fill-slate-400",
+            }, grid);
+            label.textContent = year;
+        }
+
+        // The area and line. A period still in progress is undercounted, so
+        // the segment to it is dashed.
+        const points = periods.map((p, i) => `${x(i).toFixed(1)},${y(p.count).toFixed(1)}`);
+        const solid = periods[periods.length - 1].inProgress && points.length > 1 ? points.slice(0, -1) : points;
+        el("path", {
+            d: `M${x(0).toFixed(1)},${y(0)}L${points.join("L")}L${x(periods.length - 1).toFixed(1)},${y(0)}Z`,
+            fill: "currentColor", "fill-opacity": 0.08,
+        }, svg);
+        const lineAttrs = { fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linejoin": "round", "stroke-linecap": "round" };
+        el("path", { ...lineAttrs, d: `M${solid.join("L")}` }, svg);
+        if (solid !== points) {
+            el("path", { ...lineAttrs, d: `M${points.slice(-2).join("L")}`, "stroke-dasharray": "3 3", "stroke-linecap": "butt" }, svg);
+        }
+
+        // Label the peak.
+        const peakIndex = periods.indexOf(peak);
+        const peakX = x(peakIndex);
+        const peakLabel = el("text", {
+            x: peakX, y: y(peak.count) - 8,
+            "text-anchor": peakX < margin.left + 40 ? "start" : peakX > width - margin.right - 40 ? "end" : "middle",
+            class: "fill-slate-600 dark:fill-slate-300 text-[10px] tabular-nums",
+        }, svg);
+        peakLabel.textContent = peak.count.toLocaleString();
+
+        // Hover and focus.
+        const crosshair = el("line", {
+            y1: margin.top, y2: y(0),
+            class: "stroke-slate-400 dark:stroke-slate-500", "stroke-width": 1,
+            "shape-rendering": "crispEdges", visibility: "hidden",
+        }, svg);
+        const dot = el("circle", {
+            r: 4, fill: "currentColor", "stroke-width": 2,
+            class: "stroke-[#f7f6ed] dark:stroke-slate-900", visibility: "hidden",
+        }, svg);
+
+        let active = null;
+
+        function show(i) {
+            active = Math.max(0, Math.min(periods.length - 1, i));
+            const p = periods[active];
+            const px = x(active);
+            const py = y(p.count);
+            crosshair.setAttribute("x1", px);
+            crosshair.setAttribute("x2", px);
+            crosshair.setAttribute("visibility", "visible");
+            dot.setAttribute("cx", px);
+            dot.setAttribute("cy", py);
+            dot.setAttribute("visibility", "visible");
+
+            tooltipValue.textContent = `${p.count.toLocaleString()} ${p.count === 1 ? "tweet" : "tweets"}`;
+            tooltipLabel.textContent = periodName(p, unit);
+            tooltip.classList.remove("hidden");
+            const tw = tooltip.offsetWidth;
+            const left = Math.max(0, Math.min(width - tw, px - tw / 2));
+            const above = py - tooltip.offsetHeight - 10;
+            tooltip.style.left = `${left}px`;
+            tooltip.style.top = `${above < 0 ? py + 12 : above}px`;
+        }
+
+        function hide() {
+            active = null;
+            crosshair.setAttribute("visibility", "hidden");
+            dot.setAttribute("visibility", "hidden");
+            tooltip.classList.add("hidden");
+        }
+
+        function indexAt(clientX) {
+            const rect = svg.getBoundingClientRect();
+            return Math.floor((clientX - rect.left - margin.left) / step);
+        }
+
+        // Jumps to the period's most recent month with tweets, since the list
+        // reads newest first.
+        function jump(i) {
+            const m = periods[i]?.latestWithTweets;
+            if (m == null) return;
+            const id = `month-${Math.floor(m / 12)}-${MONTH_NAMES[m % 12].toLowerCase()}`;
+            if (document.getElementById(id)) location.hash = id;
+        }
+
+        svg.addEventListener("pointermove", (e) => show(indexAt(e.clientX)));
+        svg.addEventListener("pointerleave", (e) => {
+            if (e.pointerType === "mouse") hide();
+        });
+        // With a mouse, hovering shows a value and a click jumps to it. A tap
+        // can't hover, so the first tap on a point shows its value and a
+        // second one jumps.
+        let pointerType = "mouse";
+        let tapped = null;
+        svg.addEventListener("pointerdown", (e) => {
+            pointerType = e.pointerType;
+        });
+        svg.addEventListener("click", (e) => {
+            const i = Math.max(0, Math.min(periods.length - 1, indexAt(e.clientX)));
+            if (pointerType === "mouse" || tapped === i) {
+                tapped = null;
+                jump(i);
+            } else {
+                tapped = i;
+                show(i);
+            }
+        });
+        svg.addEventListener("focus", () => show(active ?? periods.length - 1));
+        svg.addEventListener("blur", hide);
+        svg.addEventListener("keydown", (e) => {
+            const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1, PageDown: -12, PageUp: 12 };
+            if (e.key in moves) {
+                show((active ?? periods.length - 1) + moves[e.key]);
+            } else if (e.key === "Home") {
+                show(0);
+            } else if (e.key === "End") {
+                show(periods.length - 1);
+            } else if (e.key === "Enter" && active != null) {
+                jump(active);
+            } else if (e.key === "Escape") {
+                hide();
+                return;
+            } else {
+                return;
+            }
+            e.preventDefault();
+        });
+
+        plot.prepend(svg);
+    }
+
+    new ResizeObserver(render).observe(plot);
+    render();
+})();
 </script>
 
 <div class="container max-w-[750px] mx-auto mt-8 px-8">

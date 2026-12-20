@@ -313,26 +313,36 @@ type TweetMonthCount struct {
 	Month time.Time `json:"month"`
 }
 
+// GetTwitterByMonth counts tweets by calendar month (UTC), oldest first. Every
+// month from the first tweet's to the last's is included, with a count of zero
+// for months without tweets, so that a chart shows the gaps.
 func GetTwitterByMonth(tweets []*Tweet) []*TweetMonthCount {
-	var (
-		currentCount *TweetMonthCount
-		allCounts    []*TweetMonthCount
-	)
+	if len(tweets) < 1 {
+		return nil
+	}
 
-	// Tweets are in reverse chronological order. Iterate backwards so we get
-	// chronological order.
-	for i := len(tweets) - 1; i >= 0; i-- {
-		tweet := tweets[i]
+	monthOf := func(t time.Time) time.Time {
+		t = t.UTC()
+		return time.Date(t.Year(), t.Month(), 1, 0, 0, 0, 0, time.UTC)
+	}
 
-		if currentCount == nil || currentCount.Month.Year() != tweet.CreatedAt.Year() || currentCount.Month.Month() != tweet.CreatedAt.Month() {
-			currentCount = &TweetMonthCount{
-				Count: 1,
-				Month: time.Date(tweet.CreatedAt.Year(), tweet.CreatedAt.Month(), tweet.CreatedAt.Day(), 0, 0, 0, 0, time.UTC),
-			}
-			allCounts = append(allCounts, currentCount)
-		} else {
-			currentCount.Count++
+	counts := make(map[time.Time]int)
+	first, last := monthOf(tweets[0].CreatedAt), monthOf(tweets[0].CreatedAt)
+	for _, tweet := range tweets {
+		month := monthOf(tweet.CreatedAt)
+		counts[month]++
+
+		if month.Before(first) {
+			first = month
 		}
+		if month.After(last) {
+			last = month
+		}
+	}
+
+	var allCounts []*TweetMonthCount
+	for month := first; !month.After(last); month = month.AddDate(0, 1, 0) {
+		allCounts = append(allCounts, &TweetMonthCount{Count: counts[month], Month: month})
 	}
 
 	return allCounts
