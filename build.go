@@ -990,11 +990,15 @@ func build(c *modulir.Context) []error {
 
 	{
 		c.AddJob("twitter (no replies)", func() (bool, error) {
-			return renderTwitter(ctx, c, tweets, tweetsChanged, false)
+			return renderTwitter(ctx, c, tweets, tweetsChanged, twitterPageTimeline)
 		})
 
 		c.AddJob("twitter (with replies)", func() (bool, error) {
-			return renderTwitter(ctx, c, tweets, tweetsChanged, true)
+			return renderTwitter(ctx, c, tweets, tweetsChanged, twitterPageWithReplies)
+		})
+
+		c.AddJob("twitter (top)", func() (bool, error) {
+			return renderTwitter(ctx, c, tweets, tweetsChanged, twitterPageTop)
 		})
 	}
 
@@ -3168,32 +3172,47 @@ func renderSequencesIndex(ctx context.Context, c *modulir.Context, entries []*Se
 	return true, nil
 }
 
-func renderTwitter(ctx context.Context, c *modulir.Context, tweets []*squantified.Tweet, tweetsChanged, withReplies bool) (bool, error) {
+// twitterPage is one of the pages listing tweets.
+type twitterPage string
+
+const (
+	twitterPageTimeline    twitterPage = "index.html"
+	twitterPageTop         twitterPage = "top"
+	twitterPageWithReplies twitterPage = "with-replies"
+)
+
+const (
+	// The top tweets page shows up to this many tweets a year, each with at
+	// least this many likes.
+	twitterTopPerYear  = 10
+	twitterTopMinLikes = 5
+)
+
+func renderTwitter(ctx context.Context, c *modulir.Context, tweets []*squantified.Tweet, tweetsChanged bool, page twitterPage) (bool, error) {
 	source := scommon.ViewsDir + "/twitter/index.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
 	if !tweetsChanged && !viewsChanged {
 		return false, nil
 	}
 
-	tweetsWithoutReplies := make([]*squantified.Tweet, 0, len(tweets))
-	for _, tweet := range tweets {
-		if tweet.ReplyOrMention {
-			continue
-		}
+	// Threads are shown together under their first tweet, so the timelines
+	// list only first tweets, and counts include the rest of their threads.
+	timeline := squantified.TimelineTweets(tweets, false)
+	timelineWithReplies := squantified.TimelineTweets(tweets, true)
 
-		tweetsWithoutReplies = append(tweetsWithoutReplies, tweet)
+	ts := timeline
+	if page == twitterPageWithReplies {
+		ts = timelineWithReplies
 	}
 
-	target := "index.html"
-	ts := tweets
-	if withReplies {
-		target = "with-replies"
+	var tweetsByYearAndMonth []*squantified.TweetYear
+	if page == twitterPageTop {
+		tweetsByYearAndMonth = squantified.TopTweetsByYear(timeline, twitterTopPerYear, twitterTopMinLikes)
 	} else {
-		ts = tweetsWithoutReplies
+		tweetsByYearAndMonth = squantified.GroupTwitterByYearAndMonth(ts)
 	}
 
-	tweetsByYearAndMonth := squantified.GroupTwitterByYearAndMonth(ts)
-	tweetCountsByMonth := squantified.GetTwitterByMonth(ts)
+	tweetCountsByMonth := squantified.GetTwitterByMonth(squantified.WithThreads(ts))
 
 	tweetCountsByMonthData, err := json.Marshal(tweetCountsByMonth)
 	if err != nil {
@@ -3201,13 +3220,17 @@ func renderTwitter(ctx context.Context, c *modulir.Context, tweets []*squantifie
 	}
 
 	locals := getLocals(map[string]any{
-		"NumTweets":            len(tweetsWithoutReplies),
+		"NumTweets":            len(squantified.WithThreads(timeline)),
 		"NumTweetsWithReplies": len(tweets),
+		"Top":                  page == twitterPageTop,
+		"TopMinLikes":          twitterTopMinLikes,
+		"TopPerYear":           twitterTopPerYear,
 		"TweetCountsByMonth":   template.HTML(tweetCountsByMonthData), // chart: tweets by month
 		"TweetsByYearAndMonth": tweetsByYearAndMonth,
-		"WithReplies":          withReplies,
+		"WithReplies":          page == twitterPageWithReplies,
 	})
 
+	target := string(page)
 	err = dependencies.renderGoTemplate(ctx, c, source, path.Join(c.TargetDir, "twitter", target), locals)
 	if err != nil {
 		return true, err

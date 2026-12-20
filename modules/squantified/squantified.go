@@ -53,8 +53,10 @@ func ReadTwitterData(c *modulir.Context, source string) ([]*Tweet, error) {
 
 					ext := filepath.Ext(media.URL)
 					tweet.Images = append(tweet.Images, TweetImage{
+						Height:    media.Height,
 						URL:       fmt.Sprintf("/photographs/twitter/%v-%v%s", tweet.ID, media.ID, ext),
 						URLRetina: fmt.Sprintf("/photographs/twitter/%v-%v@2x%s", tweet.ID, media.ID, ext),
+						Width:     media.Width,
 					})
 				}
 			}
@@ -67,7 +69,102 @@ func ReadTwitterData(c *modulir.Context, source string) ([]*Tweet, error) {
 		tweet.TextHTML = tweetTextToHTML(tweet)
 	}
 
+	groupThreads(tweetDB.Tweets)
+
 	return tweetDB.Tweets, nil
+}
+
+// twitterUser is the account whose tweets these are.
+const twitterUser = "brandur"
+
+// groupThreads attaches each reply to one of our own tweets to the first tweet
+// of its thread, so the thread can be shown together. Tweets are newest first.
+func groupThreads(tweets []*Tweet) {
+	byID := make(map[int64]*Tweet, len(tweets))
+	for _, tweet := range tweets {
+		byID[tweet.ID] = tweet
+	}
+
+	// Oldest first, so a tweet's parent is placed in its thread before it is.
+	for i := len(tweets) - 1; i >= 0; i-- {
+		tweet := tweets[i]
+		if tweet.Reply == nil || !strings.EqualFold(tweet.Reply.User, twitterUser) {
+			continue
+		}
+
+		parent, ok := byID[tweet.Reply.StatusID]
+		if !ok {
+			continue
+		}
+
+		root := parent
+		if parent.ThreadRoot != nil {
+			root = parent.ThreadRoot
+		}
+
+		tweet.ThreadRoot = root
+		root.Thread = append(root.Thread, tweet)
+	}
+}
+
+// TimelineTweets returns the tweets to list on their own: everything but
+// tweets that continue a thread, which are shown with the thread's first
+// tweet, and without replies unless withReplies is set.
+func TimelineTweets(tweets []*Tweet, withReplies bool) []*Tweet {
+	timeline := make([]*Tweet, 0, len(tweets))
+	for _, tweet := range tweets {
+		if tweet.ThreadRoot != nil || (!withReplies && tweet.ReplyOrMention) {
+			continue
+		}
+		timeline = append(timeline, tweet)
+	}
+	return timeline
+}
+
+// WithThreads returns the given tweets along with the rest of their threads.
+func WithThreads(tweets []*Tweet) []*Tweet {
+	all := make([]*Tweet, 0, len(tweets))
+	for _, tweet := range tweets {
+		all = append(all, tweet)
+		all = append(all, tweet.Thread...)
+	}
+	return all
+}
+
+// TopTweetsByYear returns up to perYear of the given tweets from each year
+// with the most likes, most liked first, leaving out tweets with fewer than
+// minLikes, and retweets. Years are newest first, each with its tweets in a single
+// TweetMonth.
+func TopTweetsByYear(tweets []*Tweet, perYear, minLikes int) []*TweetYear {
+	var years []*TweetYear
+	for _, year := range GroupTwitterByYearAndMonth(tweets) {
+		var candidates []*Tweet
+		for _, month := range year.Months {
+			for _, tweet := range month.Tweets {
+				// A retweet's likes are the original's, not ours.
+				if tweet.Retweet == nil && tweet.FavoriteCount >= minLikes {
+					candidates = append(candidates, tweet)
+				}
+			}
+		}
+		if len(candidates) == 0 {
+			continue
+		}
+
+		// Stable, so that ties stay newest first.
+		sort.SliceStable(candidates, func(i, j int) bool {
+			return candidates[i].FavoriteCount > candidates[j].FavoriteCount
+		})
+		if len(candidates) > perYear {
+			candidates = candidates[:perYear]
+		}
+
+		years = append(years, &TweetYear{
+			Year:   year.Year,
+			Months: []*TweetMonth{{Tweets: candidates}},
+		})
+	}
+	return years
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -154,10 +251,36 @@ type Tweet struct {
 	// an easy way to access this information from a template.
 	ReplyOrMention bool `toml:"-"`
 
+	// Thread holds our own replies continuing a thread this tweet starts,
+	// oldest first. ThreadRoot is set on those replies, pointing back to the
+	// thread's first tweet.
+	Thread     []*Tweet `toml:"-"`
+	ThreadRoot *Tweet   `toml:"-"`
+
 	// TextHTML is Text rendered to HTML using a variety of special Twitter
 	// rules. It's rendered once and added to the struct so that it can be
 	// reused across multiple pages.
 	TextHTML template.HTML `toml:"-"`
+}
+
+// Permalink is the tweet's link on this site: on the main timeline, or for
+// replies, the page including replies. Tweets continuing a thread are on the
+// same page as its first tweet.
+func (t *Tweet) Permalink() string {
+	page := t
+	if t.ThreadRoot != nil {
+		page = t.ThreadRoot
+	}
+
+	if page.ReplyOrMention {
+		return fmt.Sprintf("/twitter/with-replies#t-%d", t.ID)
+	}
+	return fmt.Sprintf("/twitter#t-%d", t.ID)
+}
+
+// XURL is the tweet's address on X.
+func (t *Tweet) XURL() string {
+	return fmt.Sprintf("https://x.com/%s/status/%d", twitterUser, t.ID)
 }
 
 // TweetEntities contains various multimedia entries that may be contained in a
@@ -174,13 +297,55 @@ type TweetEntitiesMedia struct {
 	Type string `toml:"type"`
 	URL  string `toml:"url"`
 
+	// Height and Width are the original's dimensions in pixels, or zero if
+	// unknown. Resized copies keep its aspect ratio.
+	Height int `toml:"height"`
+	Width  int `toml:"width"`
+
 	// Internal
 	ext string `toml:"-"`
 }
 
 type TweetImage struct {
+	Height    int
 	URL       string
 	URLRetina string
+	Width     int
+}
+
+const (
+	// Tweet photos are shown at most this large in CSS pixels (the smaller
+	// resized copy is 550 wide), so a tall photo doesn't take over the page.
+	tweetImageMaxHeight = 480
+	tweetImageMaxWidth  = 550
+)
+
+// DisplaySize is the size to show the image at: its aspect ratio, fit within
+// tweetImageMaxWidth by tweetImageMaxHeight. It's zero if the image's size is
+// unknown.
+func (i TweetImage) DisplaySize() (int, int) {
+	if i.Width <= 0 || i.Height <= 0 {
+		return 0, 0
+	}
+
+	width := tweetImageMaxWidth
+	height := (i.Height*width + i.Width/2) / i.Width
+	if height > tweetImageMaxHeight {
+		height = tweetImageMaxHeight
+		width = (i.Width*height + i.Height/2) / i.Height
+	}
+	return width, height
+}
+
+// DisplayWidth and DisplayHeight are DisplaySize's two parts, for templates.
+func (i TweetImage) DisplayWidth() int {
+	w, _ := i.DisplaySize()
+	return w
+}
+
+func (i TweetImage) DisplayHeight() int {
+	_, h := i.DisplaySize()
+	return h
 }
 
 func extCanonical(originalURL string) string {

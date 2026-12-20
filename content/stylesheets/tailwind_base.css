@@ -15,6 +15,36 @@
         hyphens: none;
     }
 
+    /* Tweets on the Twitter pages. There are thousands on a page, so their
+       styles are here instead of repeated on each one. */
+    .tweet {
+        @apply -mx-2 scroll-mt-12 rounded px-2 py-0.5 target:bg-amber-200/40 dark:target:bg-slate-700/60 md:scroll-mt-4;
+    }
+
+    .tweet_text {
+        @apply [overflow-wrap:anywhere];
+    }
+
+    .tweet_text p {
+        @apply my-0.5;
+    }
+
+    .tweet_text a {
+        @apply border-b border-b-slate-300 text-proseLinks hover:border-b-black dark:border-b-slate-600 dark:text-proseInvertLinks dark:hover:border-b-proseInvertLinks;
+    }
+
+    .tweet_meta {
+        @apply mt-1 flex flex-wrap gap-x-2 font-sans text-[0.7rem] text-slate-500 dark:text-slate-400;
+    }
+
+    .tweet_meta a {
+        @apply hover:text-proseLinks hover:underline dark:hover:text-proseInvertLinks;
+    }
+
+    .tweet_thread {
+        @apply mb-1 ml-0.5 mt-2 space-y-3 border-l-2 border-slate-200 pl-3 dark:border-slate-700;
+    }
+
     /* Keyboard key hints in search. */
     .search_kbd {
         @apply inline-flex min-w-[1.3rem] items-center justify-center rounded border border-b-2 border-slate-300 bg-white px-1 font-sans text-[10px] font-medium leading-4 text-slate-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300;

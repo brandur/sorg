@@ -1,13 +1,13 @@
 {{- template "layouts/atoms.tmpl.html" . -}}
 
-{{- define "title" -}}Twitter{{.TitleSuffix}}{{- end -}}
+{{- define "title" -}}{{if .Top}}Top Tweets — {{end}}Twitter{{.TitleSuffix}}{{- end -}}
 
 {{- define "javascripts" -}}
 {{- end -}}
 
 {{- define "atoms_content" -}}
 
-<div class="mb-12 mt-0 md:mb-24 md:mt-16 px-4">
+<div class="mb-10 mt-0 md:mb-14 md:mt-16 px-4">
     <h1 class="font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
         Twitter
     </h1>
@@ -19,10 +19,12 @@
             prose-p:text-center prose-p:italic
             ">
         <p>
-            {{if not .WithReplies}}
-                {{NumberWithDelimiter ',' .NumTweets}} tweets, and <a href="/twitter/with-replies">{{NumberWithDelimiter ',' .NumTweetsWithReplies}} including replies</a>.
+            {{if .Top}}
+                The most liked of <a href="/twitter">{{NumberWithDelimiter ',' .NumTweets}} tweets</a>, up to {{.TopPerYear}} a year.
+            {{else if .WithReplies}}
+                <a href="/twitter">{{NumberWithDelimiter ',' .NumTweets}} tweets</a>, {{NumberWithDelimiter ',' .NumTweetsWithReplies}} including replies, and <a href="/twitter/top">the most liked</a>.
             {{else}}
-                <a href="/twitter">{{NumberWithDelimiter ',' .NumTweets}} tweets</a>, and {{NumberWithDelimiter ',' .NumTweetsWithReplies}} including replies.
+                {{NumberWithDelimiter ',' .NumTweets}} tweets, <a href="/twitter/with-replies">{{NumberWithDelimiter ',' .NumTweetsWithReplies}} including replies</a>, and <a href="/twitter/top">the most liked</a>.
             {{end}}
         </p>
     </div>
@@ -34,6 +36,7 @@
     narrow for one point per month to read. Hovering shows a period's count,
     and clicking jumps to it in the list below.
 */}}
+{{if not .Top}}
 <figure id="tweets-chart" class="px-4 md:px-10" data-counts="{{.TweetCountsByMonth}}">
     <figcaption class="font-sans mb-2 text-xs text-slate-500 dark:text-slate-400">
         Tweets per <span data-chart-unit>month</span>
@@ -45,6 +48,7 @@
         </div>
     </div>
 </figure>
+{{end}}
 
 <script>
 (() => {
@@ -342,6 +346,17 @@
 </script>
 
 <div class="container max-w-[750px] mx-auto mt-8 px-8">
+    {{- /*
+        On narrow screens, where the sidebar is hidden, years sit in a bar
+        that sticks to the top of the window, with the year being read in
+        bold.
+    */}}
+    <nav id="twitter-years-bar" aria-label="Years" class="sticky top-0 z-10 -mx-8 mb-2 overflow-x-auto whitespace-nowrap border-b border-slate-200 bg-[#f6f5e9]/90 px-8 py-2 font-mono text-sm tracking-tighter backdrop-blur [scrollbar-width:none] dark:border-slate-700 dark:bg-slate-800/90 md:hidden">
+        {{- range $year := .TweetsByYearAndMonth -}}
+            <a href="#year-{{$year.Year}}" data-year="{{$year.Year}}" class="mr-3 text-slate-500 aria-[current=true]:font-bold aria-[current=true]:text-proseLinks dark:text-slate-400 dark:aria-[current=true]:text-proseInvertLinks">{{$year.Year}}</a>
+        {{- end -}}
+    </nav>
+
     <div class="md:flex">
         <div> <!-- needed for sticky -->
             {{- /*
@@ -358,13 +373,15 @@
                             <li class="pb-1">
                                 <a href="#year-{{$year.Year}}" data-year="{{$year.Year}}" class="aria-[current=true]:font-bold">{{$year.Year}}</a>
 
-                                <ul data-year-months="{{$year.Year}}" class="hidden mb-3.5 mt-4 text-[0.7rem] leading-4">
-                                    {{range $month := .Months}}
-                                        <li>
-                                            <a href="#month-{{$year.Year}}-{{Downcase $month.Month.String}}" data-month="{{$year.Year}}-{{Downcase $month.Month.String}}" class="text-slate-500 hover:text-proseLinks aria-[current=true]:font-bold aria-[current=true]:text-proseLinks dark:text-slate-400 dark:hover:text-proseInvertLinks dark:aria-[current=true]:text-proseInvertLinks">{{MonthName $month.Month}}</a>
-                                        </li>
-                                    {{end}}
-                                </ul>
+                                {{if not $.Top}}
+                                    <ul data-year-months="{{$year.Year}}" class="hidden mb-3.5 mt-4 text-[0.7rem] leading-4">
+                                        {{range $month := .Months}}
+                                            <li>
+                                                <a href="#month-{{$year.Year}}-{{Downcase $month.Month.String}}" data-month="{{$year.Year}}-{{Downcase $month.Month.String}}" class="text-slate-500 hover:text-proseLinks aria-[current=true]:font-bold aria-[current=true]:text-proseLinks dark:text-slate-400 dark:hover:text-proseInvertLinks dark:aria-[current=true]:text-proseInvertLinks">{{MonthName $month.Month}}</a>
+                                            </li>
+                                        {{end}}
+                                    </ul>
+                                {{end}}
                             </li>
                         {{end}}
                     </ul>
@@ -373,43 +390,25 @@
         </div>
         <div class="pb-8 dark:border-slate-700 md:border-l-[1px] md:flex-grow md:min-w-0 md:pl-6">
             {{range $year := .TweetsByYearAndMonth}}
-                <a href="#year-{{$year.Year}}">
-                    <h2 id="year-{{$year.Year}}" class="font-bold text-sm text-proseLinks tracking-tighter dark:text-proseInvertLinks">{{$year.Year}}</h2>
+                <a href="#year-{{$year.Year}}" class="mt-6 block w-fit first:mt-0">
+                    <h2 id="year-{{$year.Year}}" class="scroll-mt-12 font-bold text-sm text-proseLinks tracking-tighter dark:text-proseInvertLinks md:scroll-mt-4">{{$year.Year}}</h2>
                 </a>
 
                 {{range $month := .Months}}
-                    <div id="month-{{$year.Year}}-{{Downcase $month.Month.String}}" data-month-section="{{$year.Year}}-{{Downcase $month.Month.String}}" data-year="{{$year.Year}}">
-                        <a href="#month-{{$year.Year}}-{{Downcase $month.Month.String}}">
-                            <h3 class="font-bold mb-0 mt-3 text-xs text-proseLinks tracking-tighter dark:text-proseInvertLinks">{{MonthName $month.Month}}</h3>
-                        </a>
+                    {{if $.Top}}
+                        <div data-month-section="{{$year.Year}}" data-year="{{$year.Year}}">
+                    {{else}}
+                        <div id="month-{{$year.Year}}-{{Downcase $month.Month.String}}" data-month-section="{{$year.Year}}-{{Downcase $month.Month.String}}" data-year="{{$year.Year}}" class="scroll-mt-12 md:scroll-mt-4">
+                            <a href="#month-{{$year.Year}}-{{Downcase $month.Month.String}}">
+                                <h3 class="font-bold mb-0 mt-3 text-xs text-proseLinks tracking-tighter dark:text-proseInvertLinks">{{MonthName $month.Month}}</h3>
+                            </a>
+                    {{end}}
 
-                        <ul class="font-serif
-                                   mb-8
-                                   text-[0.85rem] dark:text-proseInvertBody
-                                   [&_a]:border-b-[1px] [&_a]:border-b-slate-200 [&_a]:text-proseLinks dark:[&_a]:border-b-slate-700 dark:[&_a]:text-proseInvertLinks
-                                   hover:[&_a]:border-b-black dark:hover:[&_a]:border-b-proseInvertLinks
-                                   [&>li]:my-4
-                                   [&_p]:my-1
-                                   ">
+                        <ol class="mb-6 mt-2 space-y-3 font-serif text-[0.85rem] dark:text-proseInvertBody">
                             {{- range $month.Tweets -}}
-                            <li class="">
-                                <div class="">
-                                    {{.TextHTML}}
-                                    <p class="text-[0.7rem]">
-                                        <a href="https://twitter.com/brandur/statuses/{{.ID}}" class="hover:!border-transparent">
-                                            <span class="italic text-slate-500">{{FormatTime .CreatedAt "Jan 2, 2006"}}</span>
-                                        </a>
-                                        {{if ge .FavoriteCount 4}}
-                                            <span class="">( ♥ {{.FavoriteCount}} )</span>
-                                        {{end}}
-                                    </p>
-                                    {{range .Images}}
-                                        <img loading="lazy" src="{{.URL}}" srcset="{{.URLRetina}} 2x, {{.URL}} 1x" class="my-4 w-full">
-                                    {{end}}
-                                </div>
-                            </li>
+                                {{template "twitter_tweet" .}}
                             {{- end -}}
-                        </ul>
+                        </ol>
                     </div>
                 {{- end -}}
             {{- end -}}
@@ -426,7 +425,15 @@
     const sections = [...document.querySelectorAll("[data-month-section]")];
     if (!nav || sections.length === 0) return;
 
-    const yearLinks = new Map([...nav.querySelectorAll("a[data-year]")].map((a) => [a.dataset.year, a]));
+    const yearsBar = document.getElementById("twitter-years-bar");
+
+    // Years are linked from both the sidebar and the bar shown instead of it
+    // on narrow screens.
+    const yearLinks = new Map();
+    for (const a of document.querySelectorAll("#twitter-nav a[data-year], #twitter-years-bar a[data-year]")) {
+        if (!yearLinks.has(a.dataset.year)) yearLinks.set(a.dataset.year, []);
+        yearLinks.get(a.dataset.year).push(a);
+    }
     const monthLinks = new Map([...nav.querySelectorAll("a[data-month]")].map((a) => [a.dataset.month, a]));
     const monthLists = new Map([...nav.querySelectorAll("[data-year-months]")].map((ul) => [ul.dataset.yearMonths, ul]));
 
@@ -441,14 +448,25 @@
         if (previous) {
             monthLinks.get(previous.dataset.monthSection)?.removeAttribute("aria-current");
             if (!section || previous.dataset.year !== section.dataset.year) {
-                yearLinks.get(previous.dataset.year)?.removeAttribute("aria-current");
+                for (const a of yearLinks.get(previous.dataset.year) ?? []) a.removeAttribute("aria-current");
                 monthLists.get(previous.dataset.year)?.classList.add("hidden");
             }
         }
 
         if (!section) return;
 
-        yearLinks.get(section.dataset.year)?.setAttribute("aria-current", "true");
+        for (const a of yearLinks.get(section.dataset.year) ?? []) {
+            a.setAttribute("aria-current", "true");
+
+            // Keep the current year visible in the bar, which scrolls sideways.
+            if (yearsBar?.contains(a) && yearsBar.offsetParent) {
+                const barRect = yearsBar.getBoundingClientRect();
+                const linkRect = a.getBoundingClientRect();
+                if (linkRect.left < barRect.left + 24 || linkRect.right > barRect.right - 24) {
+                    yearsBar.scrollLeft += linkRect.left - barRect.left - barRect.width / 2 + linkRect.width / 2;
+                }
+            }
+        }
         monthLists.get(section.dataset.year)?.classList.remove("hidden");
 
         const monthLink = monthLinks.get(section.dataset.monthSection);
@@ -509,7 +527,7 @@
 
     function pin(hash) {
         const target = hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
-        if (!target || !/^(month|year)-/.test(target.id)) return;
+        if (!target || !/^(month|year|t)-/.test(target.id)) return;
         pinned = target;
         pinnedUntil = performance.now() + PIN_DURATION_MS;
     }
@@ -524,7 +542,9 @@
             unpin();
             return;
         }
-        const top = pinned.getBoundingClientRect().top;
+        // Headings leave room for the sticky years bar with scroll-margin-top.
+        const offset = parseFloat(getComputedStyle(pinned).scrollMarginTop) || 0;
+        const top = pinned.getBoundingClientRect().top - offset;
         if (Math.abs(top) > 1) window.scrollBy(0, top);
     }
 
@@ -549,4 +569,53 @@
 })();
 </script>
 
+{{- end -}}
+
+{{- /*
+    One tweet: its text, photos, a line with its date (a permalink on this
+    site), likes, and a link to it on X, and below it the rest of its thread,
+    if any. Linked from elsewhere, a tweet is highlighted.
+*/ -}}
+{{- define "twitter_tweet" -}}
+<li id="t-{{.ID}}" class="tweet">
+    <div class="tweet_text">{{.TextHTML}}</div>
+
+    {{- $images := .Images -}}
+    {{- if eq (len $images) 1 -}}
+        {{- with index $images 0 -}}
+            <a href="{{.URLRetina}}" class="mt-2 block w-fit">
+                <img loading="lazy" src="{{.URL}}" srcset="{{.URLRetina}} 2x, {{.URL}} 1x" alt=""
+                    {{if .DisplayWidth}}width="{{.DisplayWidth}}" height="{{.DisplayHeight}}"{{end}}
+                    class="h-auto max-w-full rounded">
+            </a>
+        {{- end -}}
+    {{- else if $images -}}
+        {{- /* Several photos go in a grid, cropped to fit. With three, the first spans the top row. */ -}}
+        <div class="mt-2 grid max-w-[550px] grid-cols-2 gap-1">
+            {{- range $i, $image := $images -}}
+                {{- $wide := and (eq $i 0) (eq (len $images) 3) -}}
+                <a href="{{$image.URLRetina}}" class="block {{if $wide}}col-span-2{{end}}">
+                    <img loading="lazy" src="{{$image.URL}}" srcset="{{$image.URLRetina}} 2x, {{$image.URL}} 1x" alt=""
+                        class="h-full w-full rounded object-cover {{if $wide}}aspect-[2/1]{{else}}aspect-[4/3]{{end}}">
+                </a>
+            {{- end -}}
+        </div>
+    {{- end -}}
+
+    <p class="tweet_meta">
+        <a href="{{.Permalink}}">{{FormatTime .CreatedAt "Jan 2, 2006"}}</a>
+        {{- if ge .FavoriteCount 4}}
+            <span class="tabular-nums" title="Likes">♥ {{NumberWithDelimiter ',' .FavoriteCount}}</span>
+        {{- end}}
+        <a href="{{.XURL}}">on X</a>
+    </p>
+
+    {{- if .Thread}}
+        <ol class="tweet_thread" aria-label="Rest of thread">
+            {{- range .Thread -}}
+                {{template "twitter_tweet" .}}
+            {{- end -}}
+        </ol>
+    {{- end}}
+</li>
 {{- end -}}

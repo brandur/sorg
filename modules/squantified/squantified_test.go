@@ -154,3 +154,66 @@ func TestGetTwitterByMonth(t *testing.T) {
 	}
 	assert.Equal(t, []string{"2024-01-01=2", "2024-02-01=1", "2024-03-01=0", "2024-04-01=1"}, got)
 }
+
+func TestTweetImageDisplaySize(t *testing.T) {
+	size := func(w, h int) []int {
+		dw, dh := TweetImage{Width: w, Height: h}.DisplaySize()
+		return []int{dw, dh}
+	}
+
+	assert.Equal(t, []int{550, 413}, size(2048, 1536)) // landscape: full width
+	assert.Equal(t, []int{360, 480}, size(1536, 2048)) // portrait: capped height
+	assert.Equal(t, []int{0, 0}, size(0, 0))           // unknown
+}
+
+func TestGroupThreads(t *testing.T) {
+	// Newest first, like the data file. 3 and 4 continue 1's thread (4 by
+	// replying to 3), 5 replies to someone else, and 2 stands alone.
+	tweets := []*Tweet{
+		{ID: 5, Reply: &TweetReply{StatusID: 99, User: "someone"}, ReplyOrMention: true},
+		{ID: 4, Reply: &TweetReply{StatusID: 3, User: "brandur"}, ReplyOrMention: true},
+		{ID: 3, Reply: &TweetReply{StatusID: 1, User: "Brandur"}, ReplyOrMention: true},
+		{ID: 2},
+		{ID: 1},
+	}
+	groupThreads(tweets)
+
+	ids := func(ts []*Tweet) []int64 {
+		out := make([]int64, 0, len(ts))
+		for _, t := range ts {
+			out = append(out, t.ID)
+		}
+		return out
+	}
+
+	assert.Equal(t, []int64{3, 4}, ids(tweets[4].Thread))
+	assert.Equal(t, tweets[4], tweets[1].ThreadRoot)
+	assert.Equal(t, []int64{2, 1}, ids(TimelineTweets(tweets, false)))
+	assert.Equal(t, []int64{5, 2, 1}, ids(TimelineTweets(tweets, true)))
+	assert.Equal(t, []int64{2, 1, 3, 4}, ids(WithThreads(TimelineTweets(tweets, false))))
+
+	assert.Equal(t, "/twitter#t-4", tweets[1].Permalink())
+	assert.Equal(t, "/twitter/with-replies#t-5", tweets[0].Permalink())
+}
+
+func TestTopTweetsByYear(t *testing.T) {
+	at := func(year int) time.Time { return time.Date(year, 6, 1, 0, 0, 0, 0, time.UTC) }
+	tweets := []*Tweet{
+		{ID: 6, CreatedAt: at(2024), FavoriteCount: 9, Retweet: &TweetRetweet{User: "someone"}},
+		{ID: 5, CreatedAt: at(2024), FavoriteCount: 3},
+		{ID: 4, CreatedAt: at(2024), FavoriteCount: 50},
+		{ID: 3, CreatedAt: at(2024), FavoriteCount: 7},
+		{ID: 2, CreatedAt: at(2024), FavoriteCount: 7},
+		{ID: 1, CreatedAt: at(2023), FavoriteCount: 1},
+	}
+
+	years := TopTweetsByYear(tweets, 2, 5)
+	assert.Len(t, years, 1)
+	assert.Equal(t, 2024, years[0].Year)
+
+	ids := make([]int64, 0, len(years[0].Months[0].Tweets))
+	for _, t := range years[0].Months[0].Tweets {
+		ids = append(ids, t.ID)
+	}
+	assert.Equal(t, []int64{4, 3}, ids)
+}
