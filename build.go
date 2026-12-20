@@ -25,6 +25,7 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	_ "github.com/lib/pq"
+	xhtml "golang.org/x/net/html"
 	"golang.org/x/xerrors"
 
 	"github.com/brandur/modulir"
@@ -2101,7 +2102,7 @@ func renderArticle(ctx context.Context, c *modulir.Context, source string,
 
 	card := &twitterCard{
 		Title:       article.Title,
-		Description: string(article.Hook),
+		Description: htmlToPlainText(string(article.Hook)),
 	}
 	format, ok = pathAsImage(
 		path.Join(c.SourceDir, "content", "images", article.Slug, "twitter@2x"),
@@ -2254,7 +2255,7 @@ func renderAtom(ctx context.Context, c *modulir.Context, atom *Atom, atomIndex i
 	}
 
 	card := &twitterCard{
-		Description: truncateString(simplifyMarkdownForSummary(atom.Description), 200),
+		Description: truncateString(htmlToPlainText(string(atom.DescriptionHTML)), 200),
 		ImageURL:    "", // empty defaults to site favicon
 		Title:       title,
 	}
@@ -2280,20 +2281,42 @@ func renderAtom(ctx context.Context, c *modulir.Context, atom *Atom, atomIndex i
 	return true, nil
 }
 
-var markdownLinkRE = regexp.MustCompile(`\[(.*?)\]\(.*?\)`)
+// htmlToPlainText turns a snippet of rendered HTML like a hook back into
+// plain text for places that can't show HTML, like the descriptions in a
+// page's social preview tags. Tags are dropped and entities are decoded, so
+// "Go&rsquo;s <code>cmp.Or</code>" becomes "Go’s cmp.Or".
+func htmlToPlainText(s string) string {
+	doc, err := xhtml.Parse(strings.NewReader(s))
+	if err != nil {
+		// Parsing HTML is lenient enough that this shouldn't happen, but
+		// fall back to the unchanged string rather than lose it.
+		return s
+	}
 
-func simplifyMarkdownForSummary(str string) string {
-	str = markdownLinkRE.ReplaceAllString(str, "$1")
-	str = strings.ReplaceAll(str, "\n\n", " ")
-	str = strings.ReplaceAll(str, "\n", " ")
-	return strings.TrimSpace(str)
+	var sb strings.Builder
+	var walk func(n *xhtml.Node)
+	walk = func(n *xhtml.Node) {
+		if n.Type == xhtml.TextNode {
+			sb.WriteString(n.Data)
+		}
+		for child := n.FirstChild; child != nil; child = child.NextSibling {
+			walk(child)
+		}
+	}
+	walk(doc)
+
+	return strings.Join(strings.Fields(sb.String()), " ")
 }
 
+// truncateString shortens a string to at most maxLength characters (not
+// bytes, so a multi-byte character is never cut in half), ending it with an
+// ellipsis if it was cut.
 func truncateString(str string, maxLength int) string {
-	if len(str) <= maxLength {
+	runes := []rune(str)
+	if len(runes) <= maxLength {
 		return str
 	}
-	return str[0:maxLength-2] + " …"
+	return strings.TrimRight(string(runes[0:maxLength-2]), " ") + " …"
 }
 
 // Renders an Atom feed for atoms. The entries slice is assumed to be
@@ -2448,7 +2471,7 @@ func renderFragment(ctx context.Context, c *modulir.Context, source string,
 
 	card := &twitterCard{
 		Title:       fragment.Title,
-		Description: string(fragment.Hook),
+		Description: htmlToPlainText(string(fragment.Hook)),
 	}
 	format, ok := pathAsImage(
 		path.Join(c.SourceDir, "content", "images", "fragments", fragment.Slug, "twitter@2x"),
@@ -2574,7 +2597,7 @@ func renderNanoglyph(ctx context.Context, c *modulir.Context, source string,
 	if issue.ImageURL != "" {
 		card = &twitterCard{
 			Title:       fmt.Sprintf("Nanoglyph %s — %s", issue.Number, issue.Title),
-			Description: string(issue.Hook),
+			Description: htmlToPlainText(string(issue.Hook)),
 			ImageURL:    issue.ImageURL,
 		}
 	}

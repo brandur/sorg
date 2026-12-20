@@ -25,6 +25,15 @@ func TestExtCanonical(t *testing.T) {
 	require.Equal(t, ".jpg", extCanonical("https://example.com/image.jpg?query"))
 }
 
+func TestHTMLToPlainText(t *testing.T) {
+	require.Equal(t, "A more elegant way to sort using Go 1.22’s cmp.Or helper.",
+		htmlToPlainText("A more elegant way to sort using Go 1.22&rsquo;s <code>cmp.Or</code> helper."))
+	require.Equal(t, "Fish & chips, <b> and all.",
+		htmlToPlainText("Fish &amp; chips, &lt;b&gt; and\n<em>all</em>."))
+	require.Equal(t, "Plain text.", htmlToPlainText("Plain text."))
+	require.Empty(t, htmlToPlainText(""))
+}
+
 func TestLexicographicBase32(t *testing.T) {
 	// Should only incorporate lower case characters.
 	require.Equal(t, lexicographicBase32, strings.ToLower(lexicographicBase32))
@@ -49,13 +58,6 @@ func TestPagePathKey(t *testing.T) {
 
 	require.Equal(t, "really/deep/about", pagePathKey("./pages/really/deep/about.ace"))
 	require.Equal(t, "really/deep/about", pagePathKey("./pages-drafts/really/deep/about.ace"))
-}
-
-func TestSimplifyMarkdownForSummary(t *testing.T) {
-	require.Equal(t, "check that links are removed", simplifyMarkdownForSummary("check that [links](/link) are removed"))
-	require.Equal(t, "double new lines are gone", simplifyMarkdownForSummary("double new\n\nlines are gone"))
-	require.Equal(t, "single new lines are gone", simplifyMarkdownForSummary("single new\nlines are gone"))
-	require.Equal(t, "space is trimmed", simplifyMarkdownForSummary(" space is trimmed "))
 }
 
 func TestBuildContributionGrid(t *testing.T) {
@@ -157,6 +159,12 @@ func TestTruncateString(t *testing.T) {
 		"This is a longer string that's going to need truncation and which will be truncated by ending it w …",
 		truncateString("This is a longer string that's going to need truncation and which will be truncated by ending it with a space and an ellipsis.", 100),
 	)
+
+	// Multi-byte characters count as one and aren't cut in half.
+	require.Equal(t, "Go’s cmp …", truncateString("Go’s cmp.Or helper", 10))
+
+	// No double space when the cut falls just after one.
+	require.Equal(t, "Go’s …", truncateString("Go’s cmp.Or helper", 7))
 }
 
 func TestWrapTables(t *testing.T) {
