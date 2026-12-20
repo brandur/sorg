@@ -11,6 +11,14 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-20T07:59:00-06:00
+  description = """\
+At least 20x times a week I put something into an LLM and think, "There is no way in hell it can know what I meant from this prompt. Much too vague," but then it does exactly the right thing and more.
+
+Any sufficiently comprehensive context is indistinguishable from telepathy.
+"""
+
+[[atoms]]
   published_at = 2026-12-19T12:08:40-06:00
   description = """\
 Next week, our monorepo at Turbopuffer should be fully compatible with [Mr Boxington](https://mr-boxington.jdx.dev).
