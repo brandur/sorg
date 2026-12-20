@@ -12,7 +12,7 @@ I'm an engineer at [Turbopuffer](https://turbopuffer.com/). It's a company that 
 
 I recently had the quickest acquisition turnaround of my life, joining Stainless to build SDKs in Dec 2025 and being out by May 2026. This was a perfect opportunity to go [work on a side project](/minimum-viable-unit) full-time while hitting a few spots I'd always wanted to go in Southeast Asia, so I took it.
 
-Prior to Stainless, I did four years working on a hosted Postgres product called Crunchy Bridge. This was the _calmest_ job I've ever had, a break I needed after Stripe. We had a small, stable team and worked on largely self-directed features. The product was never a runaway success (this is a very crowded space after all), but we were acquired in 2025 for $250M by Snowflake and Bridge's code was used as the basis for a Snowflake Postgres offering.
+Prior to Stainless, I did four years working on a hosted Postgres product called Crunchy Bridge. This was the _calmest_ job I've ever had, a break I needed after Stripe. We had a small, stable team and worked on largely self-directed features. Bridge was never a runaway success (this is a very crowded space after all), but we were acquired in 2025 for $250M by Snowflake and Bridge's code was used as the basis for a Snowflake Postgres offering.
 
 I spent five and a half years at Stripe, where I helped design, build, and run the API, and maintain our public-facing developer tooling. Stripe's API design ethos is notable for aiming to make complex flows _as easy as possible_, while still providing enough flexibility to facilitate even the most complex flows.
 
