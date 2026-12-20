@@ -10,15 +10,15 @@ I've been using Goatcounter for analytics, but the numbers it produces aren't re
 
 Here's the last week:
 
-| Day    | Requests | Visitors | Loaded CSS/images | Feed fetchers |
-|:-------|---------:|---------:|------------------:|--------------:|
-| Dec 13 |   56,643 |    5,701 |               545 |         3,573 |
-| Dec 14 |   55,672 |    4,748 |               530 |         3,683 |
-| Dec 15 |   59,021 |    6,233 |               692 |         3,592 |
-| Dec 16 |   86,052 |    8,471 |             2,367 |         3,653 |
-| Dec 17 |   64,230 |    6,153 |               812 |         3,652 |
-| Dec 18 |   62,642 |    5,805 |               554 |         3,564 |
-| Dec 19 |   71,211 |    4,635 |               488 |         3,547 |
+| Day    | Requests | Likely humans | Likely bots | Feed fetchers |
+|:-------|---------:|--------------:|------------:|--------------:|
+| Dec 13 |   56,643 |           545 |       7,118 |         3,573 |
+| Dec 14 |   55,672 |           530 |       6,531 |         3,683 |
+| Dec 15 |   59,021 |           692 |       7,850 |         3,592 |
+| Dec 16 |   86,052 |         2,367 |       8,912 |         3,653 |
+| Dec 17 |   64,230 |           812 |       7,947 |         3,652 |
+| Dec 18 |   62,642 |           554 |       7,597 |         3,564 |
+| Dec 19 |   71,211 |           488 |       7,023 |         3,547 |
 
 My bot:human readership ratio is ~10:1. The outlier on Dec 16 is traffic to [DB Rankings](/fragments/db-rankings) from a call out [in Postgres Weekly](https://postgresweekly.com/issues/678).
 
