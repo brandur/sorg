@@ -344,7 +344,7 @@ func build(c *modulir.Context) []error {
 					}
 				}
 
-				atom.DescriptionHTML = template.HTML(string(mmarkdown.Render(c, []byte(atom.Description))))
+				atom.DescriptionHTML = template.HTML(wrapTables(string(mmarkdown.Render(c, []byte(atom.Description)))))
 				atom.Slug = atomSlug(atom.PublishedAt)
 
 				atom.changed = true
@@ -638,7 +638,7 @@ func build(c *modulir.Context) []error {
 					}
 				}
 
-				entry.DescriptionHTML = template.HTML(string(mmarkdown.Render(c, []byte(entry.Description))))
+				entry.DescriptionHTML = template.HTML(wrapTables(string(mmarkdown.Render(c, []byte(entry.Description)))))
 
 				entry.changed = true
 			}
@@ -1636,6 +1636,16 @@ var lexicographicBase32 = "234567abcdefghijklmnopqrstuvwxyz"
 var lexicographicBase32Encoding = base32.NewEncoding(lexicographicBase32).
 	WithPadding(base32.NoPadding)
 
+// wrapTables wraps each table rendered from Markdown in a container that
+// scrolls horizontally, so tables wider than a phone screen can be scrolled
+// instead of being cut off. Tables written as HTML with their own class
+// attribute are left alone.
+func wrapTables(html string) string {
+	return markdownTableRE.ReplaceAllString(html, `<div class="table_wrap">$0</div>`)
+}
+
+var markdownTableRE = regexp.MustCompile(`(?s)<table>.*?</table>`)
+
 // Produces an atom slug from its timestamp, which is the timestamp's unix time
 // encoded via base32.
 func atomSlug(publishedAt time.Time) string {
@@ -2066,7 +2076,7 @@ func renderArticle(ctx context.Context, c *modulir.Context, source string,
 		footnotes = strings.TrimSuffix(footnotes, "</div>")
 	}
 
-	article.Content = template.HTML(content)
+	article.Content = template.HTML(wrapTables(content))
 	article.Footnotes = template.HTML(footnotes) // may be empty
 
 	toc, err := mtoc.RenderFromHTML(string(article.Content))
@@ -2427,7 +2437,7 @@ func renderFragment(ctx context.Context, c *modulir.Context, source string,
 		footnotes = strings.TrimSuffix(footnotes, "</div>")
 	}
 
-	fragment.Content = template.HTML(content)
+	fragment.Content = template.HTML(wrapTables(content))
 	fragment.Footnotes = template.HTML(footnotes) // may be empty
 
 	if fragment.Hook != "" {

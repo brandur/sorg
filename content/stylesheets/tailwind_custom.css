@@ -175,3 +175,148 @@ html.dark .shiki span {
     font-weight: var(--shiki-dark-font-weight) !important;
     text-decoration: var(--shiki-dark-text-decoration) !important;
 }
+
+/*
+ * Tables rendered from Markdown in atoms and fragments. Each is wrapped in a
+ * `.table_wrap` container (see `wrapTables` in build.go) that scrolls
+ * horizontally when a table is wider than the screen.
+ */
+.prose .table_wrap {
+    margin-bottom: 2em;
+    margin-top: 2em;
+    overflow-x: auto;
+}
+
+.prose .table_wrap > table {
+    margin-bottom: 0;
+    margin-top: 0;
+}
+
+/*
+ * "Booktabs" style: a rule above and below the header, a closing rule at the
+ * bottom, and only faint lines between rows.
+ */
+.prose table {
+    border-bottom: 1px solid #94a3b8;
+    border-top: 1px solid #94a3b8;
+    font-size: 0.875em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+}
+
+.prose thead {
+    border-bottom: 1px solid #cbd5e1;
+}
+
+.prose thead th {
+    color: #64748b;
+    font-size: 0.8em;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding-bottom: 0.7em;
+    padding-top: 0.8em;
+    text-transform: uppercase;
+    vertical-align: bottom;
+}
+
+.prose thead th,
+.prose tbody td {
+    padding-left: 0.9em;
+    padding-right: 0.9em;
+}
+
+.prose thead th:first-child,
+.prose tbody td:first-child {
+    padding-left: 0;
+}
+
+.prose thead th:last-child,
+.prose tbody td:last-child {
+    padding-right: 0;
+}
+
+.prose tbody tr {
+    border-bottom-color: #e8ecf1;
+}
+
+.prose tbody tr:last-child {
+    border-bottom-width: 0;
+}
+
+.prose tbody td {
+    padding-bottom: 0.55em;
+    padding-top: 0.55em;
+}
+
+html.dark .prose table {
+    border-bottom-color: #64748b;
+    border-top-color: #64748b;
+}
+
+html.dark .prose thead {
+    border-bottom-color: #475569;
+}
+
+html.dark .prose thead th {
+    color: #94a3b8;
+}
+
+html.dark .prose tbody tr {
+    border-bottom-color: #1e293b;
+}
+
+@media (max-width: 640px) {
+    .prose table {
+        font-size: 0.8125em;
+    }
+
+    .prose thead th {
+        font-size: 0.75em;
+        letter-spacing: 0.03em;
+    }
+
+    .prose thead th,
+    .prose tbody td {
+        padding-left: 0.45em;
+        padding-right: 0.45em;
+    }
+
+    .prose thead th:first-child,
+    .prose tbody td:first-child {
+        padding-left: 0;
+    }
+
+    .prose thead th:last-child,
+    .prose tbody td:last-child {
+        padding-right: 0;
+    }
+}
+
+/*
+ * Markdown tables set column alignment (e.g. `---:`) with an `align`
+ * attribute, but Tailwind Typography's `text-align: start` on cells overrides
+ * it, so put it back.
+ */
+.prose th[align="right"],
+.prose td[align="right"] {
+    text-align: right;
+}
+
+.prose th[align="center"],
+.prose td[align="center"] {
+    text-align: center;
+}
+
+/*
+ * Never hyphenate table cells. Cells in columns with an explicit alignment
+ * (`:---`, `---:`, or `:---:`), usually numbers or dates, stay on a single
+ * line so narrow screens wrap other columns instead.
+ */
+.prose th,
+.prose td {
+    hyphens: manual;
+}
+
+.prose td[align] {
+    white-space: nowrap;
+}

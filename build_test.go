@@ -163,3 +163,16 @@ func TestTruncateString(t *testing.T) {
 		truncateString("This is a longer string that's going to need truncation and which will be truncated by ending it with a space and an ellipsis.", 100),
 	)
 }
+
+func TestWrapTables(t *testing.T) {
+	require.Equal(t,
+		`<p>a</p><div class="table_wrap"><table><tr><td>1</td></tr></table></div>`,
+		wrapTables(`<p>a</p><table><tr><td>1</td></tr></table>`))
+
+	// Tables with attributes, written as HTML, are left alone.
+	require.Equal(t,
+		`<table class="overflowing"><tr><td>1</td></tr></table>`,
+		wrapTables(`<table class="overflowing"><tr><td>1</td></tr></table>`))
+
+	require.Equal(t, "<p>no tables</p>", wrapTables("<p>no tables</p>"))
+}
