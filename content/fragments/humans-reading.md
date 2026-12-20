@@ -28,7 +28,7 @@ I had Claude crunch the numbers for the entire year long retention window. A few
 
 * My average is 738 readers a day because it's raised by the occasional massive traffic spike when an article hits an aggregator. [The Minimum Viable Unit of Saleable Software](/minimum-viable-unit) hit 15k readers/day for a few days, [Does anyone run Postgres without PgBouncer?](/fragments/postgres-without-pgbouncer) hit 16k readers/day.
 
-* Bot traffic is indeed growing faster than human: over the last year, page loads from likely bots tripled from ~1.5k to ~5k/day.
+* Bot traffic is indeed growing faster than human: over the last year, likely bots went from ~3k to ~7.5k/day.
 
 * Browser-like bot traffic grew a lot just in the last quarter, and **last week was the highest of the year**.
 
