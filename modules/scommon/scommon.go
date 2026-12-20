@@ -110,6 +110,17 @@ func ExtractSlug(source string) string {
 	return strings.TrimSuffix(filepath.Base(source), filepath.Ext(source))
 }
 
+// ImageTargetExt returns the extension that a downloaded image with the given
+// lowercased extension is stored with once resized. HEICs, which aren't web
+// friendly, become WebPs. Everything else keeps its extension.
+func ImageTargetExt(canonicalExt string) string {
+	if canonicalExt == ".heic" {
+		return ".webp"
+	}
+
+	return canonicalExt
+}
+
 // IsDraft does really simplistic detection on whether the given source is a
 // draft by looking whether the name "drafts" is in its parent directory's
 // name.

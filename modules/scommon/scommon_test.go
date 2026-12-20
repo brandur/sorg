@@ -17,6 +17,12 @@ func TestExtractSlug(t *testing.T) {
 	assert.Equal(t, "hello", ExtractSlug("path/to/hello.md"))
 }
 
+func TestImageTargetExt(t *testing.T) {
+	assert.Equal(t, ".jpg", ImageTargetExt(".jpg"))
+	assert.Equal(t, ".png", ImageTargetExt(".png"))
+	assert.Equal(t, ".webp", ImageTargetExt(".heic"))
+}
+
 func TestIsDraft(t *testing.T) {
 	// Article, fragment, etc.
 	assert.False(t, IsDraft("content/hello.md"))

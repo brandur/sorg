@@ -401,6 +401,17 @@ title = "iA Writer."
 ##############################################################################
 
 #
+# New issues don't need entries here. Put a photo's Dropbox link right in the
+# issue and the build downloads and resizes it (see "Photos in newsletter
+# issues" in CLAUDE.md):
+#
+#   ![Sofia](https://www.dropbox.com/scl/fi/.../2W4A8936-crop.jpg?rlkey=...&dl=0)
+#   ![Gondola](https://www.dropbox.com/scl/fi/.../2W4A9097.JPG?rlkey=...&dl=0 "portrait")
+#
+# The header photo's `image_url` can also be a Dropbox link. Photos are named
+# after their captions (`image_alt` for the header photo), like
+# `nanoglyphs/053-example/sofia`, or their file names if they have none.
+#
 # size conventions:
 #
 #   * landscape: 1200 wide

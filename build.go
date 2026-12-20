@@ -927,6 +927,23 @@ func build(c *modulir.Context) []error {
 		}
 	}
 
+	// Photos that newsletter issues embed by the URL of their original.
+	{
+		for _, issue := range slices.Concat(nanoglyphs, passages) {
+			for _, p := range issue.Photos {
+				photo := &Photo{
+					CropWidth:        p.Width,
+					OriginalImageURL: p.OriginalImageURL,
+					Slug:             p.Slug,
+				}
+
+				c.AddJob("newsletter photo: "+photo.Slug, func() (bool, error) {
+					return fetchAndResizePhotoOther(c, c.SourceDir+"/content/photographs", photo)
+				})
+			}
+		}
+	}
+
 	// From `DownloadedImage` template tags.
 	{
 		for i := range downloadedImageContainer.Images {
@@ -1487,7 +1504,7 @@ func (p *Photo) TargetExt() string {
 		return p.OverrideExt
 	}
 
-	return extImageTarget(p.OriginalExt())
+	return scommon.ImageTargetExt(p.OriginalExt())
 }
 
 // PhotoWrapper is a data structure intended to represent the data structure at
@@ -1662,18 +1679,6 @@ func extCanonical(originalURL string) string {
 	return strings.ToLower(filepath.Ext(u.Path))
 }
 
-// Returns a target extension and format given an input one. Currently only used
-// to make HEICs (which aren't web friendly) into more widely supported WebPs,
-// but I should experiment with more broad use of WebPs. Other formats like JPGs
-// and PNGs get left with their input extension/format.
-func extImageTarget(canonicalExt string) string {
-	if canonicalExt == ".heic" {
-		return ".webp"
-	}
-
-	return canonicalExt
-}
-
 var cropDefault = &mimage.PhotoCropSettings{Portrait: "2:3", Landscape: "3:2"}
 
 var defaultPhotoSizes = []mimage.PhotoSize{
@@ -1785,15 +1790,7 @@ func fetchAndResizeDownloadedImage(c *modulir.Context,
 	base := filepath.Base(imageInfo.Slug)
 	dir := targetDir + filepath.Dir(imageInfo.Slug)
 
-	extImageTarget := func(canonicalExt string) string {
-		if canonicalExt == ".heic" {
-			return ".webp"
-		}
-
-		return canonicalExt
-	}
-
-	return fetchAndResizeImage(c, imageInfo.URL, dir, base, extImageTarget(imageInfo.OriginalExt()), mimage.PhotoGravityCenter,
+	return fetchAndResizeImage(c, imageInfo.URL, dir, base, scommon.ImageTargetExt(imageInfo.OriginalExt()), mimage.PhotoGravityCenter,
 		[]mimage.PhotoSize{
 			{Suffix: "", Width: imageInfo.Width, CropSettings: cropDefault},
 			{Suffix: "@2x", Width: imageInfo.Width * 2, CropSettings: cropDefault},
@@ -1833,7 +1830,7 @@ func fetchAndResizePhotoTwitter(c *modulir.Context, targetDir string,
 
 	slug := fmt.Sprintf("%v-%v", tweet.ID, media.ID)
 
-	return fetchAndResizeImage(c, u, targetDir, slug, extCanonical(extImageTarget(media.OriginalExt())),
+	return fetchAndResizeImage(c, u, targetDir, slug, scommon.ImageTargetExt(media.OriginalExt()),
 		mimage.PhotoGravityCenter, twitterPhotoSizes)
 }
 

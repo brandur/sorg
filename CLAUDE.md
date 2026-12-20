@@ -1,0 +1,28 @@
+# sorg
+
+Static site generator for brandur.org.
+
+## Photos in newsletter issues
+
+Nanoglyph and Passages issues (`content/nanoglyphs/`, `content/passages/`, and their `-drafts` directories) can embed photos by the URL of their original, with no entry in `content/photographs/_other_meta.toml`:
+
+```markdown
+![Zlatnite Mostove (Golden Bridges)](https://www.dropbox.com/scl/fi/.../2W4A9053.JPG?rlkey=...&dl=0)
+
+![Gondola](https://www.dropbox.com/scl/fi/.../2W4A9097.JPG?rlkey=...&dl=0 "portrait")
+```
+
+How it works (implemented in `modules/snewsletter/snewsletter.go`, with download jobs registered in `build.go`):
+
+* **What's converted:** any Markdown image with an `http://` or `https://` source **on a line of its own**, from **any host, not just Dropbox**. The build downloads it, resizes it, and replaces it with `<img src="/photographs/..." class="wide">` (or `wide_portrait`), the same HTML that older issues write by hand. A non-Dropbox image on its own line is therefore served from the site, not hotlinked.
+* **What's left alone:** images with local paths (like `/assets/images/...`), images inside a paragraph, and raw `<img>` tags. To hotlink a remote image, write it as a raw `<img>` tag.
+* **Sizes:** 1200 wide, or 900 wide with the `"portrait"` title (any case), plus `@2x` versions. These match the conventions in `_other_meta.toml`.
+* **Mistakes the build catches:** any other title (like a misspelled `"portrait"`), a Dropbox image that's left unconverted (not on a line of its own, indented, or two on one line, which would otherwise show as a broken image), two different photos with the same caption, a URL with no file extension, and a photo that fails to download. Plain Dropbox *links* in text are fine.
+* **Mistakes it doesn't catch:** marking a landscape photo `"portrait"` or forgetting it on a portrait one (just the wrong size), and a non-Dropbox remote image that isn't converted (it's simply hotlinked).
+* **Header photo:** an issue's `image_url` front matter can also be a remote URL. It's 900 wide when `image_orientation = "portrait"`.
+* **Naming:** photos are stored as `content/photographs/<newsletter>/<issue slug>/<name>`. The name comes from the caption (alt text, or `image_alt` for the header photo), slugified with accents dropped and cut to 60 characters at a word, falling back to the original's file name when there's no caption. Two different photos with the same caption in one issue fail the build.
+* **Replacing a photo:** a photo is only downloaded when its files don't already exist under its name. Swapping in a different photo with the same caption keeps the old one, so change the caption or delete the old files.
+* **Dropbox links:** `dl=0` share links are rewritten to `dl=1` so they download the image rather than a preview page.
+* **Email:** the HTML version gets absolute image URLs as before. The plain-text version is the raw Markdown, so it contains the original links.
+
+Older issues still use entries in `_other_meta.toml`, which keep working.
