@@ -1,7 +1,7 @@
 +++
 image_alt = "Courtyard in Berlin"
 image_orientation = "portrait"
-image_url = "/photographs/nanoglyphs/042a-crush/courtyard@2x.jpg"
+image_url = "https://www.dropbox.com/scl/fi/g8lxguwkrbp0dey555k4b/2W4A5490-courtyard.JPG?rlkey=c4qp2z1h1hlt9v0ldr2s1xnjs&st=7epx8s1j&dl=1"
 published_at = 2024-05-28T14:04:42+02:00
 title = "Berlin. N+1s. RBS. Crush!"
 hook = "Berlin, don't go to Manchester, a general pattern for eradicating N+1s, Tobi Lutke on performance, trialing RBS in Ruby, and the disappointing legacy of iPadOS."
@@ -25,7 +25,7 @@ Spending a month in one German city might seem like a weird way to spend time, b
 
 Last year, I went to Europe around this time, and also stayed for around a month, but it was a completely different trip. I'd established an aggressive itinerary for myself across France, the UK, and Germany, not staying in any one place for more than a few days at a time. Across the span of the month, I must have packed and unpacked my bag fifteen times, before and after lugging it to and from various airports and train stations.
 
-<img src="/photographs/nanoglyphs/042a-crush/manchester@2x.jpg" alt="Manchester" class="wide" loading="lazy">
+![Manchester](https://www.dropbox.com/scl/fi/ed4a3y43g1kbt69jsu5e3/2W4A3402.JPG?rlkey=78ah44w1r4bot1dt52mzjj8k2&st=ehfnoav4&dl=1)
 
 This culminated in the greatest travel fiasco I've ever experienced, where I went through security at Manchester only to find that my flight was cancelled. This is _theoretically_ not that big of a deal in Europe where strong regulatory frameworks exist to protect consumers, and which mandate that cancelled flights be replaced with equivalent ones, but airlines have found a not-so-surprising loophole: they can't rebook you on a new flight if there _are no other flights_. I searched high and low, and not only were there no flights to my destination with an available seat out of Manchester for a good week's time, but even were I to take the train back down to London, there was nothing out of Heathrow or Gatwick either.
 
@@ -51,7 +51,7 @@ This one's not that short, but it's not that meaty either. I've got a few techni
 
 ---
 
-<img src="/photographs/nanoglyphs/042a-crush/berlin-1@2x.jpg" alt="Berlin 1" class="wide" loading="lazy">
+![Berlin 1](https://www.dropbox.com/scl/fi/rd4thrfq6olqvz1thqzqc/2W4A5649-crop.jpg?rlkey=6me7yz1zw4qq7il45gkg3rryb&st=v24avq97&dl=1)
 
 ## N+1s and data loading
 
@@ -89,7 +89,7 @@ I published [an article fully explaining it](/two-phase-render) with diagrams an
 
 ---
 
-<img src="/photographs/nanoglyphs/042a-crush/berlin-2@2x.jpg" alt="Berlin 2" class="wide" loading="lazy">
+![Berlin 2](https://www.dropbox.com/scl/fi/2q3exp15xwfmra79cxydj/2W4A5481-crop.jpg?rlkey=lgcgp6k5rkjinjfkr5olff7v4&st=4vgqreh7&dl=1)
 
 ### Root of all evil (#root-of-all-evil)
 
@@ -113,7 +113,7 @@ See also [_Nanoglyph 037: Fast as a Service_](/nanoglyphs/037-fast).
 
 ---
 
-<img src="/photographs/nanoglyphs/042a-crush/berlin-3@2x.jpg" alt="Berlin 3" class="wide" loading="lazy">
+![Berlin 3](https://www.dropbox.com/scl/fi/tgrya4f47h4arbg7140es/2W4A5524-adjusted.jpg?rlkey=tje7vrdmzr4839v9gmh1n0tdf&st=lw16v1lt&dl=1)
 
 ## Test driving RBS (#rbs)
 
@@ -230,7 +230,7 @@ I wrote a longer piece with more details in [Ruby typing 2024](/fragments/ruby-t
 
 ---
 
-<img src="/photographs/nanoglyphs/042a-crush/crush1@2x.jpg" alt="Apple's Crush! ad" class="wide" loading="lazy">
+![Apple's Crush! ad 1](https://www.dropbox.com/scl/fi/jaa6cvmkfg8vvimgbqw2a/crush1.jpg?rlkey=4lr6nbis8d5x584acxus9wjnv&st=zwret04l&dl=1)
 
 ## Let's not destroy the creative tools quite yet maybe? (#creative-tools)
 
@@ -272,7 +272,7 @@ It may technically be possible to do so, but no one would. Not because the iPad 
 
 But don't take my word for it. Let's check in with some Apple fanatics so loyal to Apple that they'd take a bullet for Tim Cook, or even Jony Ives (despite the traiterous turncoat daring to part ways with the mothership!).
 
-<img src="/photographs/nanoglyphs/042a-crush/crush2@2x.jpg" alt="Apple's Crush! ad" class="wide" loading="lazy">
+![Apple's Crush! ad 2](https://www.dropbox.com/scl/fi/tmnyj6p6b492u1ou7gk7k/crush2.jpg?rlkey=lbfzplkvf0sj9fta5q9v380as&st=s0u23dp2&dl=1)
 
 ### BEYOND the tablet (#beyond-the-tablet)
 
@@ -289,7 +289,7 @@ The same person above who claimed their iPad is their main computer recently pub
 
 Every complaint within is correct, but it misses the forest for the trees. It's not that iPadOS has a few blemishes or is missing a couple of useful features, it's that the entire stack is built from the ground up to reign in general purpose computing. Programs don't work well because they're built on dull, high-level abstractions that don't work well.
 
-<img src="/photographs/nanoglyphs/042a-crush/crush3@2x.jpg" alt="Apple's Crush! ad" class="wide" loading="lazy">
+![Apple's Crush! ad 3](https://www.dropbox.com/scl/fi/pdpjbvk6exgxpco7puzfl/crush3.jpg?rlkey=85fqhltbg7rrk73crhdmgoxx1&st=f4p56kph&dl=1)
 
 ### Cracked open by millimeter (#millimeter)
 

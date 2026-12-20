@@ -1,7 +1,7 @@
 +++
 image_alt = "TODO"
 # image_orientation = "portrait"
-image_url = "/photographs/nanoglyphs/042-anomaly/downtown-reno@2x.jpg"
+image_url = "https://www.dropbox.com/scl/fi/0rf6469b8v33rmt5blmhl/L1000706-adjusted.jpg?rlkey=emek81hegffispk3f9ogo08ng&dl=1"
 published_at = 2025-03-26T10:40:47-07:00
 title = "Transaction Anomaly"
 hook = "TODO"
@@ -69,7 +69,7 @@ On a transaction-less Mongo stack like Stripe's, this would've been no surprise.
 
 But here, the entire API request was protected by a transaction, which means this isn't supposed to happen. It better not at any rate -- one of the beautiful things about code written on ACID is you get to make more assumptions safely. More safe assumptions leads to simpler code, and we've got a hell of a lot of this "simple" code. If I'd made a fundamental mistake somewhere, it could mean that this one bug is actually a hundred separate bugs repeated over and over again.
 
-<img src="/photographs/nanoglyphs/042-anomaly/bridge@2x.jpg" alt="Bridge near downtown Reno" class="wide" loading="lazy">
+![Bridge near downtown Reno](https://www.dropbox.com/scl/fi/j6z1mhm404cvcym8eakvs/L1000671-bridge.JPG?rlkey=eh1icp8o3h5eb4h8vo1tjswwt&dl=1)
 
 ---
 
@@ -126,7 +126,7 @@ But to be fair, a lot of bugs of this shape are prevented by accident:
 
 That said, thousands of these errors are surely happening daily across the planet, with most of them going unnoticed.
 
-<img src="/photographs/nanoglyphs/042-anomaly/quad@2x.jpg" alt="Quad at University of Nevada" class="wide" loading="lazy">
+![Quad at University of Nevada](https://www.dropbox.com/scl/fi/v531c307lqx3blh6eceke/L1000704-quad.JPG?rlkey=xdi10rgjioxjzqvyl6z93nufj&dl=1)
 
 ---
 
@@ -173,7 +173,7 @@ if err != nil && !errors.Is(err, db.ErrNoRows) {
 
 The `SELECT ... FOR UPDATE` approach strike me as the most obviously correct and sustainable approach, and one that we should be able to bake nicely into our data loading layer, so at some point soon I'll go back through and see if I can work it in. To be continued.
 
-<img src="/photographs/nanoglyphs/042-anomaly/truckee@2x.jpg" alt="Path along the Truckee" class="wide" loading="lazy">
+![Path along the Truckee](https://www.dropbox.com/scl/fi/l6w7cmjw6q6a2ex7oem1s/L1000683.JPG?rlkey=8djzf4euc0f7vdk5ms8shas6x&dl=1)
 
 ## Reno (#reno)
 
@@ -185,7 +185,7 @@ I picked up a VRBO for the week, and things started well when I got a call from 
 
 Among other things, I discovered that as it has in many other places, third wave coffee has spread from the Bay Area out to Reno, and although that part is great, no so amazing are the $15 for a coffee + pastry prices that didn't escape the contagion. The city isn't a major site for snow (for that, you go east into Tahoe), but I got lucky and had a few hours worth of a gorgeous white display that enveloped the town.
 
-<img src="/photographs/nanoglyphs/042-anomaly/snow@2x.jpg" alt="Snow over the Truckee" class="wide" loading="lazy">
+![Snow over the Truckee](https://www.dropbox.com/scl/fi/gro7qxn1ploxjaqkkwe52/L1000669-snow.JPG?rlkey=35bdza1j30u3nyc4n2gkev9cx&dl=1)
 
 Reno's a nice city, but navigating around it you can't help but see the bones of what could've been a truly _great_ city. It's split down the middle by the Truckee river, and like any good municipal planners would do, there's been an obvious effort to plumb a series of walking and bike paths up and down it. It's a good idea, but foiled by the seeming difficulty in acquiring land for the task. You'll be following a path through a nice park when suddenly it stops and is replaced by a road with no good way across. Or the park abruptly ends, expelling you out into a subdivision. Parkland generally only occupies one side of the river at any given time, and bridges across the Truckee are few and far between. The result is less of a green belt, and more of a series of discontinuous green spots.
 
@@ -203,8 +203,8 @@ Brandur
 
 [1] An "access group" in our parlance is a customizable security group offering a configurable set of permissions on a configurable set of clusters.
 
-<img src="/photographs/nanoglyphs/042-anomaly/nevada-n@2x.jpg" alt="The Nevada N" class="wide" loading="lazy">
+![The Nevada N](https://www.dropbox.com/scl/fi/amb0kz21nqsq57cyovusf/L1000691.JPG?rlkey=yrk1djaff94q72utphifj9czq&dl=1)
 
-<img src="/photographs/nanoglyphs/042-anomaly/into-downtown-reno@2x.jpg" alt="View into downtown Reno" class="wide" loading="lazy">
+![View into downtown Reno](https://www.dropbox.com/scl/fi/8tfo7db4fma82upi1fa7x/L1000694.JPG?rlkey=pccwgetac3p1w7cz8f0uqpvbw&dl=1)
 
-<img src="/photographs/nanoglyphs/042-anomaly/rancho-san-rafael@2x.jpg" alt="View from Rancho San Rafael" class="wide" loading="lazy">
+![View from Rancho San Rafael](https://www.dropbox.com/scl/fi/b2z42k0cgmly062nobj7l/L1000697.JPG?rlkey=jlmq2a9k05il4tfzc9wdksq38&dl=1)
