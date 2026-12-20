@@ -4,7 +4,18 @@ published_at = 2015-02-05T03:26:42Z
 title = "Infinite Jest"
 +++
 
-![Infinite Jest on a table](https://pbs.twimg.com/media/B25yqPsIEAECykQ.jpg:medium)
+{{/*
+  This photo is unusual. It was originally hotlinked from Twitter's CDN
+  (https://pbs.twimg.com/media/B25yqPsIEAECykQ.jpg:medium), from before this
+  site hosted its own photos. That broke on retina screens because the build
+  gives every image an `@2x` srcset by inserting `@2x` into its URL, and that
+  URL doesn't exist on Twitter. The original photo couldn't be found, so this
+  points to the copy kept by the site's Twitter archive instead: it's the
+  photo from the tweet "Q4 project. Overran Q3." (tweet 535491478236446720,
+  media 535491475795349505, in data/twitter.toml), which the build downloads
+  at 550 and 1100 wide.
+*/}}
+![Infinite Jest on a table](/photographs/twitter/535491478236446720-535491475795349505.jpg)
 
 I just finished David Foster Wallace's magnum opus _Infinite Jest_. Generally
 regarded as a work of literary genius, it's also infamous for being incredibly
