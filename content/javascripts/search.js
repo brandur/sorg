@@ -31,7 +31,7 @@
     };
     var TYPE_ORDER = ['article', 'fragment', 'atom', 'nanoglyph', 'passage', 'sequence', 'page'];
 
-    var EXAMPLES = ['postgres job queues', 'why do microservices hurt', 'idempotency', 'travels in iceland'];
+    var EXAMPLES = ['postgres job queues', 'parallel testing', 'idempotency', 'john muir'];
 
     var IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
