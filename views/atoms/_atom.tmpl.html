@@ -77,6 +77,7 @@
             {{- end -}}
 
             {{- if gt (len .Atom.Videos) 0 -}}
+            {{- template "views/atoms/_lazy_videos_js.tmpl.html" -}}
             <div class="flex flex-col mt-8
                         mr-[calc(-0.5rem)] md:ml-[calc(-90px-2rem)] md:w-[calc(100%+90px+2rem+0.5rem)]
                         lg:mr-[calc(-0.5rem-75px)] lg:ml-[calc(-90px-2rem-75px)] lg:w-[calc(100%+90px+2rem+0.5rem+2*75px)]
@@ -88,15 +89,24 @@
                 {{if eq (Mod $i 2) 0}} <div class="flex flex-col md:flex-row"> {{end}}
 
                     <div class="mb-2 mr-2">
-                        <video autoplay loop muted playsinline class="md:rounded-lg w-full">
+                        {{- /*
+                            Lazy loaded: only metadata is fetched up front (so
+                            the video takes its final size), and it plays once
+                            scrolled near. See _lazy_videos_js.tmpl.html.
+
+                            MP4s are HEVC (hvc1), and the codec in their type
+                            lets browsers that can't play HEVC skip straight to
+                            the WebM instead of downloading both.
+                        */ -}}
+                        <video data-lazy-video loop muted playsinline preload="metadata" class="md:rounded-lg w-full">
                             {{range $video.URL -}}
-                            <source src="/videos/atoms/{{$.Atom.Slug}}/{{URLBaseFile .}}" type="video/{{URLBaseExt .}}">
+                            <source src="/videos/atoms/{{$.Atom.Slug}}/{{URLBaseFile .}}" type='video/{{URLBaseExt .}}{{if eq (URLBaseExt .) "mp4"}}; codecs="hvc1"{{end}}'>
                             {{end}}
                         </video>
                     </div>
 
-                    <!-- close the row div if an odd numbered photo or the last photo -->
-                    {{if or (eq (Mod $i 2) 1) (eq $i (Sub (len $.Atom.Photos) 1))}}
+                    <!-- close the row div if an odd numbered video or the last video -->
+                    {{if or (eq (Mod $i 2) 1) (eq $i (Sub (len $.Atom.Videos) 1))}}
                 </div> {{end}}
 
                 {{- end -}}

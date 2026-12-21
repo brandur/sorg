@@ -1,0 +1,37 @@
+{{- /*
+    Plays atom videos (video[data-lazy-video]) only while they're on or near
+    the screen, so a page of atoms doesn't download every video up front.
+    Videos have no autoplay attribute and use preload="metadata", so nothing
+    beyond metadata is fetched until play() is called here.
+
+    Included once per atom with videos, so it guards against running twice.
+*/ -}}
+<script>
+    (function () {
+        if (window.lazyVideosInstalled) return;
+        window.lazyVideosInstalled = true;
+
+        function play(video) {
+            var promise = video.play();
+            if (promise) promise.catch(function () {});
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var videos = document.querySelectorAll('video[data-lazy-video]');
+
+            if (!('IntersectionObserver' in window)) {
+                videos.forEach(play);
+                return;
+            }
+
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) play(entry.target);
+                    else entry.target.pause();
+                });
+            }, { rootMargin: '300px 0px' });
+
+            videos.forEach(function (video) { observer.observe(video); });
+        });
+    })();
+</script>
