@@ -223,7 +223,7 @@
         (snippet.code_ranges || []).slice().sort(function (a, b) { return a[0] - b[0]; }).forEach(function (r) {
             if (r[0] < pos) return;
             if (r[0] > pos) nodes = nodes.concat(marked(pos, r[0]));
-            nodes.push(h('code', { class: 'font-mono text-[0.85em]' }, marked(r[0], r[1])));
+            nodes.push(h('code', { class: 'font-mono text-[0.8em] tracking-tight' }, marked(r[0], r[1])));
             pos = r[1];
         });
         if (pos < text.length) nodes = nodes.concat(marked(pos, text.length));
