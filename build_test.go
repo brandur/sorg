@@ -121,6 +121,25 @@ func TestBuildContributionGrid(t *testing.T) {
 		require.True(t, found, "expected cell for %s not found in grid", dateStr)
 	})
 
+	t.Run("DateInAtomsOwnTimeZone", func(t *testing.T) {
+		t.Parallel()
+		// 21:00 CST yesterday, which is already today in UTC. The atom counts
+		// on yesterday, the date it shows, whatever the build machine's zone.
+		cst := time.FixedZone("", -6*60*60)
+		yesterday := time.Now().In(cst).AddDate(0, 0, -1)
+		evening := time.Date(yesterday.Year(), yesterday.Month(), yesterday.Day(), 21, 0, 0, 0, cst)
+		grid := buildContributionGrid([]*Atom{{PublishedAt: evening}})
+
+		counts := make(map[string]int)
+		for _, week := range grid.Weeks {
+			for _, day := range week.Days {
+				counts[day.Date] += day.Count
+			}
+		}
+		require.Equal(t, 1, counts[evening.Format("2006-01-02")])
+		require.Equal(t, 0, counts[evening.UTC().Format("2006-01-02")])
+	})
+
 	t.Run("OldAtomsExcluded", func(t *testing.T) {
 		t.Parallel()
 		atoms := []*Atom{
