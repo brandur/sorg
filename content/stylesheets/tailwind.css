@@ -2521,6 +2521,10 @@ video {
   list-style-position: inside;
 }
 
+.list-disc {
+  list-style-type: disc;
+}
+
 .list-none {
   list-style-type: none;
 }
@@ -2529,11 +2533,6 @@ video {
   -webkit-appearance: none;
      -moz-appearance: none;
           appearance: none;
-}
-
-.break-inside-avoid {
-  -moz-column-break-inside: avoid;
-       break-inside: avoid;
 }
 
 .grid-cols-2 {
@@ -2647,6 +2646,12 @@ video {
   --tw-space-y-reverse: 0;
   margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.75rem * var(--tw-space-y-reverse));
+}
+
+.space-y-4 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(1rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(1rem * var(--tw-space-y-reverse));
 }
 
 .divide-y > :not([hidden]) ~ :not([hidden]) {
@@ -2836,6 +2841,11 @@ video {
 
 .border-slate-300\/80 {
   border-color: rgb(203 213 225 / 0.8);
+}
+
+.border-slate-400 {
+  --tw-border-opacity: 1;
+  border-color: rgb(148 163 184 / var(--tw-border-opacity, 1));
 }
 
 .border-slate-500 {
@@ -3814,6 +3824,14 @@ video {
   --tw-prose-td-borders: var(--tw-prose-invert-td-borders);
 }
 
+.marker\:text-slate-400 *::marker {
+  color: rgb(148 163 184 );
+}
+
+.marker\:text-slate-400::marker {
+  color: rgb(148 163 184 );
+}
+
 .placeholder\:text-slate-400::-moz-placeholder {
   --tw-text-opacity: 1;
   color: rgb(148 163 184 / var(--tw-text-opacity, 1));
@@ -3866,6 +3884,11 @@ video {
 .hover\:\!border-slate-600:hover {
   --tw-border-opacity: 1 !important;
   border-color: rgb(71 85 105 / var(--tw-border-opacity, 1)) !important;
+}
+
+.hover\:border-slate-200:hover {
+  --tw-border-opacity: 1;
+  border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
 }
 
 .hover\:border-slate-500:hover {
@@ -4374,11 +4397,6 @@ video {
     max-width: none;
   }
 
-  .sm\:columns-2 {
-    -moz-columns: 2;
-         columns: 2;
-  }
-
   .sm\:grid-cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -4387,20 +4405,10 @@ video {
     grid-template-columns: minmax(0,17rem) minmax(0,1fr) 4.5rem;
   }
 
-  .sm\:gap-8 {
-    gap: 2rem;
-  }
-
   .sm\:divide-x > :not([hidden]) ~ :not([hidden]) {
     --tw-divide-x-reverse: 0;
     border-right-width: calc(1px * var(--tw-divide-x-reverse));
     border-left-width: calc(1px * calc(1 - var(--tw-divide-x-reverse)));
-  }
-
-  .sm\:divide-y-0 > :not([hidden]) ~ :not([hidden]) {
-    --tw-divide-y-reverse: 0;
-    border-top-width: calc(0px * calc(1 - var(--tw-divide-y-reverse)));
-    border-bottom-width: calc(0px * var(--tw-divide-y-reverse));
   }
 
   .sm\:divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
@@ -4872,23 +4880,12 @@ video {
     max-width: none;
   }
 
-  .xl\:columns-1 {
-    -moz-columns: 1;
-         columns: 1;
-  }
-
   .xl\:grid-cols-\[minmax\(0\2c 1fr\)_18rem\] {
     grid-template-columns: minmax(0,1fr) 18rem;
   }
 
   .xl\:gap-14 {
     gap: 3.5rem;
-  }
-
-  .xl\:divide-y > :not([hidden]) ~ :not([hidden]) {
-    --tw-divide-y-reverse: 0;
-    border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
-    border-bottom-width: calc(1px * var(--tw-divide-y-reverse));
   }
 
   .xl\:self-start {
@@ -4951,6 +4948,11 @@ video {
 .dark\:border-slate-200:where(.dark, .dark *) {
   --tw-border-opacity: 1;
   border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
+}
+
+.dark\:border-slate-500:where(.dark, .dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(100 116 139 / var(--tw-border-opacity, 1));
 }
 
 .dark\:border-slate-600:where(.dark, .dark *) {
@@ -5205,6 +5207,14 @@ video {
   --tw-ring-color: rgb(51 65 85 / var(--tw-ring-opacity, 1));
 }
 
+.dark\:marker\:text-slate-500 *:where(.dark, .dark *)::marker {
+  color: rgb(100 116 139 );
+}
+
+.dark\:marker\:text-slate-500:where(.dark, .dark *)::marker {
+  color: rgb(100 116 139 );
+}
+
 .dark\:placeholder\:text-slate-500:where(.dark, .dark *)::-moz-placeholder {
   --tw-text-opacity: 1;
   color: rgb(100 116 139 / var(--tw-text-opacity, 1));
@@ -5233,6 +5243,11 @@ video {
 .dark\:hover\:border-slate-500:hover:where(.dark, .dark *) {
   --tw-border-opacity: 1;
   border-color: rgb(100 116 139 / var(--tw-border-opacity, 1));
+}
+
+.dark\:hover\:border-slate-700:hover:where(.dark, .dark *) {
+  --tw-border-opacity: 1;
+  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
 }
 
 .dark\:hover\:border-b-proseInvertLinks:hover:where(.dark, .dark *) {

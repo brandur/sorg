@@ -94,9 +94,9 @@
     //////////////////////////////////////////////////////////////////////////
 
     // TERMS are short definitions for jargon shown in search results and
-    // stats, shown in a tooltip when a term is hovered. They're condensed from
-    // the glossary on /search (pages/search.tmpl.html), which isn't available
-    // in the popup on other pages. Keep the two in sync.
+    // stats, and in the "What is this?" section on /search
+    // (pages/search.tmpl.html), shown in a tooltip when a term is hovered.
+    // Keep them in sync with that section.
     var TERMS = {
         hybrid: ['Hybrid search', 'A combination of keyword search, which matches the exact words you typed, and semantic search, which matches by meaning, plus typo-tolerant fuzzy matching on titles. All run at once, and their rankings are combined into one list with RRF.'],
         keyword: ['Keyword', 'Matches the words you typed. “#1” is this result’s rank in keyword search, and the number in parentheses is its BM25 score (higher is better).'],
@@ -117,7 +117,15 @@
         cache: ['Hot / warm / cold', 'How much data came from Turbopuffer’s SSD and memory cache versus object storage (slower). Warm is a mix.'],
         roundtrip: ['Round trip', 'Time measured by your browser, including the hop to our AWS Lambda function (a small Go program that sends your search to Turbopuffer and combines the results) and its own round trip to Turbopuffer. Repeat searches within 5 minutes are cached by your browser or CloudFront, and skip the Lambda function entirely. On the search page, pausing while typing starts the rerank in the background, so it’s often ready by the time you press ↵.'],
         nemotron: ['Nemotron 3.5 8B', 'NVIDIA’s embedding model, which turns text into vectors that capture its meaning. Turbopuffer runs it on each chunk when indexing and on each query. Large for its kind, at 8 billion parameters.'],
-        index: ['Index', 'Chunks in the Turbopuffer namespace: content split into sections of up to ~2,000 characters, each with a 1,024-dimension Nemotron embedding.']
+        index: ['Index', 'Chunks in the Turbopuffer namespace: content split into sections of up to ~2,000 characters, each with a 1,024-dimension Nemotron embedding.'],
+        embedding: ['Embedding', 'A list of numbers (a vector) that a model produces from a piece of text, placed so that text with similar meaning ends up pointing in a similar direction.'],
+        cosine: ['Cosine distance', 'How far apart two vectors point, ignoring their length: 1 − the cosine of the angle between them. 0 is the same direction, 1 is unrelated, and 2 is opposite.'],
+        lambda: ['Lambda function', 'A small program run on demand by AWS Lambda, with no server to manage. Ours is written in Go. It keeps the Turbopuffer API key out of your browser, sends your search to Turbopuffer, and combines the results.'],
+        cloudfront: ['CloudFront', 'Amazon’s CDN, which serves this site from locations near you. It also caches search responses, so a repeat search within 5 minutes doesn’t reach the Lambda function.'],
+        blobstore: ['Blob store', 'Object storage like Amazon S3, where Turbopuffer keeps all its data. Cheap and durable, but much slower to read from than SSD or memory.'],
+        parameters: ['Parameters', 'The numbers a model learns in training. More parameters generally make a model more capable, but slower and costlier to run.'],
+        openweight: ['Open weight', 'The model’s trained parameters are published, so anyone can download and run it themselves.'],
+        context: ['Context', 'How much text a model can read at once, measured in tokens (pieces of words, about 4 characters each in English). 32k tokens is roughly 120,000 characters.']
     };
 
     var TERM_CLASS = 'cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-slate-500/70';
