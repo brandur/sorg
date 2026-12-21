@@ -11,6 +11,48 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-20T19:57:04-06:00
+  length_exempted = true
+  description = """\
+I took a Cybercab for the first time today.
+
+It's been pretty wild seeing Tesla bulk up their fleet:
+
+* When I got to Austin early this year, there were ~30 Model Y Robotaxis on the road compared to ~100 Waymos.
+
+* By July, the first Cybercabs appeared (these are the two-seaters built for autonomous driving and only autonomous driving pictured below). By this time the Waymo fleet was up to ~300.
+
+* By the end of September, 67 Cybercabs. ~300 Waymos.
+
+* By October, 300+ Cybercabs. ~300 Waymos.
+
+* By November, ~700 Cybercabs. ~300 Waymos.
+
+* Today (late December), almost 900 Cybercabs. ~300 Waymos. In less than a year, the Cybercab's gone from prototype to 3x Waymo's fleet.
+
+A Cybercab is an easy decision. Unlike San Francisco, in Austin you order a Waymo through the Uber app thanks to a partnership the two companies signed back in 2024 (one that Waymo now appears to regret). You are never guaranteed a Waymo, but you may be offered one. Ordering through the Robotaxi app, you get a Cybercab every time.
+
+It's also subsidized (for now). I paid $4.12 for my 11-minute ride over to dinner. I haven't seen prices like that since Lyft and Uber were flooding the market back in the mid-2010s (there was a period there where I could get an Uber Pool to SFO for ~$5 -- glorious days indeed).
+
+My Cybercab reported it'd arrive in 3 minutes. It was there in 2. Its door slid open smoothly as I walked up. Its "butterfly" doors open upwards, so they won't open into a bike lane the way normal car doors do.
+
+If you've never been in one, it's impossible to exaggerate how much better at driving Cybercabs/Waymos are than humans. During our 11-minute ride, I saw a driver run a red, another run a stop sign, and another drive right into a crosswalk _with pedestrians already in it_. All in _just 11 minutes_. While drivers in the US are bad on the whole, drivers in Austin are a breed of their own. Abysmal hand/eye coordination usually reserved for 5- or 95-year-olds, their greatest aspiration is to hit stop lines by +/- 30 feet, if they manage to stop at all.
+
+Inside you've got one big screen and a "Hey Grok" voice interface. Other than that, the cab is completely devoid of controls. I realized only after that I'd gotten into the passenger seat through force of habit, but getting in on the driver's side would've been equally valid.
+
+Fast. Cheap. Safe. Delightful. I'd ride in another in a second. I don't expect the $4 rides to last, but while they do you can't afford _not_ to take them.
+"""
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/3685q4pkcuvhu9dyn4e6b/2W4A9878.jpg?rlkey=dtdcvucosga0spvl9vzbcsof0&dl=1"
+    slug = "cybercab-side"
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/uc91kr6vjbxsr1h6m2yo4/IMG_2612-crop.jpg?rlkey=ehiorrg8x8he9r9a8znbz45ul&dl=1"
+    slug = "cybercab-interior"
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/ie1xw4w74en6dicg5qags/2W4A9879-crop.jpg?rlkey=xacd4ehtkov08au72w6ptw4ez&dl=1"
+    slug = "cybercab-front"
+
+[[atoms]]
   published_at = 2026-12-20T11:19:53-06:00
   description = """\
 Published fragment [Do humans still read the web?](/fragments/humans-reading) on how, based on a year's worth of request logs, bots outnumber the humans reading this site by about 10-15 to 1, but human readership is staying level.
