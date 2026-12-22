@@ -11,6 +11,17 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-21T10:18:36-06:00
+  description = """\
+When this clip first came out in 1999 it was total nonsense (that's not how computers work, at all), but isn't it wild how close it is now to watching an LLM TUI iteratively work through a problem in 2026? Accidental prescience.
+"""
+  [[atoms.videos]]
+    url = ["https://www.dropbox.com/scl/fi/s6m7q4wu20s64clrg5kko/matrix-1200.mp4?rlkey=qp1z6i8nw912vhaghinbzoyth&dl=1", "https://www.dropbox.com/scl/fi/50xf891z0cit87w3jx4cp/matrix-1200.webm?rlkey=szl697e3oemm9fiwvl3bgm2p0&dl=1"]
+
+# ffmpeg -i Matrix_clip_6m40s-7m05s_stereo.mp4 -vf "scale=1200:-2" -c:v libx265 -crf 28 -tag:v hvc1 -an -movflags +faststart matrix-1200.mp4
+# ffmpeg -i Matrix_clip_6m40s-7m05s_stereo.mp4 -vf "scale=1200:-2" -c:v libvpx-vp9 -crf 36 -b:v 0 -row-mt 1 -an matrix-1200.webm
+
+[[atoms]]
   published_at = 2026-12-20T19:57:04-06:00
   length_exempted = true
   description = """\
