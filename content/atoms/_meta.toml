@@ -11,6 +11,30 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-21T23:14:59-06:00
+  description = """\
+From [Jeff Dickey](https://x.com/jdxcode/status/2135123830750294423) (creator of Mise):
+
+> mise 2026.12.15 is out with new `mise x --flake`
+>
+> it runs nix flakes without nix installed. built on jdix, a full clean-room MIT implementation of nix in rust, with auto-gc, no daemon, no sudo, and no /nix dir.
+
+Now this is interesting.
+
+Two jobs in a row now I've narrowly avoided Nix. In both cases Nix was being introduced to "simplify the build" and "avoid build problems". How? Well, by making the build dramatically more complex and introducing a whole plethora of new Nix-specific build problems of course.
+
+What I really hold against it though is that after starting the install process on macOS I discovered:
+
+* Nix installs itself to `/nix` and there is no choice in the matter. This is not configurable.
+* Nix runs a persistent, root-privileged system service and there is no choice in the matter. Nix needs the persistent, root-privileged system service because Nix installs itself to `/nix`, which macOS correctly doesn't like and makes difficult.
+* Nix requires superuser and there is no choice in the matter. Nix needs sudo because it installs to `/nix` and needs a persistent, root-privileged system service.
+
+To this day, I have never installed Nix, and god willing, never will.
+
+Nix is the ultimate solution in search of a problem, but drop the daemons, sudo, and mandatory root directories and at least those of us who would use it begrudgingly when necessary have an option that doesn't harm our systems. It's a bonus that I already have Mise installed for everything else.
+"""
+
+[[atoms]]
   published_at = 2026-12-21T22:08:14-06:00
   length_exempted = true
   description = """\
