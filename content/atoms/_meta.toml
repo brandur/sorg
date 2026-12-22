@@ -21,7 +21,7 @@ From [Jeff Dickey](https://x.com/jdxcode/status/2135123830750294423) (creator of
 
 Now this is interesting.
 
-Two jobs in a row now I've narrowly avoided Nix. In both cases Nix was being introduced to "simplify the build" and "avoid build problems". How? Well, by making the build dramatically more complex and introducing a whole plethora of new Nix-specific build problems of course.
+Two jobs in a row now I've narrowly avoided Nix. In both cases Nix was being introduced to "simplify the build" and "avoid build problems". How? Well, by making the build dramatically more complex and introducing a whole plethora of new Nix-specific build problems.
 
 What I really hold against it though is that after starting the install process on macOS I discovered:
 
