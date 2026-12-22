@@ -835,8 +835,8 @@ func build(c *modulir.Context) []error {
 
 	{
 		c.AddJob("home", func() (bool, error) {
-			return renderHome(ctx, c, articles, fragments, nanoglyphs, sequences,
-				articlesChanged, fragmentsChanged, nanoglyphsChanged, photosChanged, sequenceChanged)
+			return renderHome(ctx, c, articles, atoms, fragments, nanoglyphs, sequences,
+				articlesChanged, atomsChanged, fragmentsChanged, nanoglyphsChanged, photosChanged, sequenceChanged)
 		})
 	}
 
@@ -2839,13 +2839,16 @@ type RecentWriting struct {
 	URL         string
 }
 
+// Number of recent atoms shown on the home page.
+const homeNumAtoms = 3
+
 func renderHome(ctx context.Context, c *modulir.Context,
-	articles []*Article, fragments []*Fragment, nanoglyphs []*snewsletter.Issue, sequences []*SequenceEntry,
-	articlesChanged, fragmentsChanged, nanoglyphsChanged, photosChanged, sequencesChanged bool,
+	articles []*Article, atoms []*Atom, fragments []*Fragment, nanoglyphs []*snewsletter.Issue, sequences []*SequenceEntry,
+	articlesChanged, atomsChanged, fragmentsChanged, nanoglyphsChanged, photosChanged, sequencesChanged bool,
 ) (bool, error) {
 	sourceTmpl := scommon.ViewsDir + "/index.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
-	if !articlesChanged && !fragmentsChanged && !nanoglyphsChanged && !photosChanged && !sequencesChanged && !viewsChanged {
+	if !articlesChanged && !atomsChanged && !fragmentsChanged && !nanoglyphsChanged && !photosChanged && !sequencesChanged && !viewsChanged {
 		return false, nil
 	}
 
@@ -2902,7 +2905,14 @@ func renderHome(ctx context.Context, c *modulir.Context,
 		sequence = sequences[0]
 	}
 
+	// Atoms are stored newest first.
+	recentAtoms := atoms
+	if len(recentAtoms) > homeNumAtoms {
+		recentAtoms = recentAtoms[0:homeNumAtoms]
+	}
+
 	locals := getLocals(map[string]any{
+		"RecentAtoms":    recentAtoms,
 		"RecentWritings": writings,
 		"Sequence":       sequence,
 	})

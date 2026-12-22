@@ -25,29 +25,147 @@
     </div>
     {{- end -}}
 
-    <div class="py-12 md:py-20">
-        <div class="mx-auto max-w-[625px] px-4
-            prose prose-lg dark:prose-invert
-            prose-a:border-b prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
-            hover:prose-a:border-slate-200
-            ">
-            <h2 class="not-prose mb-8 text-center font-sans text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">Recent writing</h2>
+    <div class="py-12 md:py-20 lg:py-0">
+        <div class="mx-auto grid max-w-[625px] grid-cols-1 gap-16 px-4 lg:max-w-[1150px] lg:grid-cols-2 lg:gap-0">
+            <div class="min-w-0
+                prose prose-lg dark:prose-invert
+                prose-a:border-b prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
+                hover:prose-a:border-slate-200
+                lg:pr-14 lg:py-20
+                ">
+                <h2 class="not-prose mb-8 text-center leading-5 font-sans text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">Recent writing</h2>
 
-            <div class="flex flex-col gap-9">
-                {{- range .RecentWritings -}}
-                <div>
-                    <div class="not-prose mb-1 font-sans text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
-                        <a href="{{.KindURL}}" class="hover:text-slate-800 dark:hover:text-slate-200">{{.Kind}}</a>
-                        <span class="mx-1 text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
-                        <time datetime="{{.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocal .PublishedAt}}</time>
+                <div class="flex flex-col gap-9">
+                    {{- range .RecentWritings -}}
+                    <div>
+                        <div class="not-prose mb-1 font-sans text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
+                            <a href="{{.KindURL}}" class="hover:text-slate-800 dark:hover:text-slate-200">{{.Kind}}</a>
+                            <span class="mx-1 text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                            <time datetime="{{.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocal .PublishedAt}}</time>
+                        </div>
+                        <a href="{{.URL}}" class="font-bold text-[1.1rem] leading-snug !border-b !border-slate-300 hover:!border-slate-500 dark:!border-slate-600 dark:hover:!border-slate-400">{{.Title}}</a>
+                        <div class="font-serif mt-2 text-[0.95rem] leading-relaxed">{{.Hook}}</div>
                     </div>
-                    <a href="{{.URL}}" class="font-bold text-[1.1rem] leading-snug !border-b !border-slate-300 hover:!border-slate-500 dark:!border-slate-600 dark:hover:!border-slate-400">{{.Title}}</a>
-                    <div class="font-serif mt-2 text-[0.95rem] leading-relaxed">{{.Hook}}</div>
+                    {{- end -}}
                 </div>
-                {{- end -}}
+
+                <p class="not-prose mt-10 text-center font-sans text-xs font-bold">
+                    <a href="/articles" class="text-proseLinks dark:text-proseInvertLinks">Articles ⭢</a>
+                    <span class="mx-2 text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                    <a href="/fragments" class="text-proseLinks dark:text-proseInvertLinks">Fragments ⭢</a>
+                    <span class="mx-2 text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                    <a href="/nanoglyphs" class="text-proseLinks dark:text-proseInvertLinks">Nanoglyphs ⭢</a>
+                </p>
             </div>
 
-            <p class="!mt-12 text-center text-[0.85rem] leading-relaxed text-slate-500 dark:text-slate-400">These are a short selection of recently posted writing across all categories. See also <a href="/atoms" class="!border-slate-400 !text-slate-600 hover:!border-slate-600 dark:!border-slate-500 dark:!text-slate-300">atoms</a> for a more frequently updated feed.</p>
+            {{- if .RecentAtoms -}}
+            <div class="min-w-0 lg:border-l lg:pl-14 lg:py-20 dark:border-slate-700">
+                <h2 class="mb-8 text-center leading-5 font-sans text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">Recent atoms</h2>
+
+                <div class="flex flex-col gap-9">
+                    {{- range .RecentAtoms -}}
+                    <div data-home-atom>
+                        <div class="mb-1 font-sans text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
+                            <a href="/atoms/{{.Slug}}" class="hover:text-slate-800 dark:hover:text-slate-200"><time datetime="{{.PublishedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{FormatTimeLocal .PublishedAt}}</time></a>
+                            {{- if .Photos -}}
+                            <span class="mx-1 text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                            {{len .Photos}} {{if eq (len .Photos) 1}}photo{{else}}photos{{end}}
+                            {{- end -}}
+                            {{- if .Videos -}}
+                            <span class="mx-1 text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                            {{if eq (len .Videos) 1}}video{{else}}{{len .Videos}} videos{{end}}
+                            {{- end -}}
+                        </div>
+
+                        <div class="flex gap-5">
+                            <div class="min-w-0 flex-grow">
+                                {{- if .Title -}}
+                                <a href="/atoms/{{.Slug}}" class="mb-1 inline-block border-b border-slate-300 font-sans text-[1.1rem] font-bold leading-snug hover:border-slate-500 dark:border-slate-600 dark:hover:border-slate-400">{{.Title}}</a>
+                                {{- end -}}
+
+                                {{- /*
+                                    Atoms vary from one line to a short blog
+                                    post, with lists, tables and code, so they're
+                                    cut off by height rather than by characters,
+                                    and faded out at the bottom. The script below
+                                    drops the fade and the "continue" link from
+                                    any that fit.
+                                */ -}}
+                                <div data-home-atom-body class="home-atom-clamp max-h-[6.3rem] overflow-hidden
+                                    hyphens-auto max-w-none
+                                    prose dark:prose-invert
+                                    font-serif text-[0.95rem] leading-relaxed
+                                    prose-a:border-b prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
+                                    hover:prose-a:border-slate-200
+                                    prose-p:my-2
+                                    prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5
+                                    prose-pre:my-2 prose-pre:text-xs
+                                    prose-code:text-[0.8rem]
+                                    prose-table:my-2 prose-table:text-xs
+                                    prose-strong:font-sans
+                                    ">
+                                    {{.DescriptionHTML}}
+                                </div>
+
+                                <a href="/atoms/{{.Slug}}" data-home-atom-more class="mt-1 inline-block font-sans text-xs font-bold text-proseLinks dark:text-proseInvertLinks">Continue reading ⭢</a>
+                            </div>
+
+                            {{- if .Photos -}}
+                            {{- $photo := index .Photos 0 -}}
+                            <a href="/atoms/{{.Slug}}" class="mt-1 flex-shrink-0">
+                                <img class="aspect-[3/2] w-24 rounded object-cover md:w-28" loading="lazy" alt=""
+                                    src="/photographs/atoms/{{.Slug}}/{{$photo.Slug}}{{$photo.TargetExt}}"
+                                    srcset="/photographs/atoms/{{.Slug}}/{{$photo.Slug}}@2x{{$photo.TargetExt}} 2x,
+                                    /photographs/atoms/{{.Slug}}/{{$photo.Slug}}{{$photo.TargetExt}} 1x">
+                            </a>
+                            {{- end -}}
+                        </div>
+                    </div>
+                    {{- end -}}
+                </div>
+
+                <p class="mt-10 text-center font-sans text-xs font-bold">
+                    <a href="/atoms" class="text-proseLinks dark:text-proseInvertLinks">More atoms ⭢</a>
+                </p>
+            </div>
+
+            <style>
+                .home-atom-clamp.is-clipped {
+                    -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent);
+                    mask-image: linear-gradient(to bottom, black 55%, transparent);
+                }
+            </style>
+
+            <script>
+                (function() {
+                    // Fade out atoms that are cut off, and hide the "continue"
+                    // link on any that fit. An atom that would only lose a line
+                    // or so is shown in full instead, since a cut that small
+                    // looks like a mistake. Rechecked after fonts load and on
+                    // resize, since both change line wrapping.
+                    var SLACK_PX = 40;
+                    function check() {
+                        document.querySelectorAll('[data-home-atom]').forEach(function(atom) {
+                            var body = atom.querySelector('[data-home-atom-body]');
+                            var more = atom.querySelector('[data-home-atom-more]');
+                            body.style.maxHeight = '';
+                            var overflow = body.scrollHeight - body.clientHeight;
+                            if (overflow > 1 && overflow <= SLACK_PX) {
+                                body.style.maxHeight = 'none';
+                                overflow = 0;
+                            }
+                            var clipped = overflow > 1;
+                            body.classList.toggle('is-clipped', clipped);
+                            more.style.display = clipped ? '' : 'none';
+                        });
+                    }
+                    check();
+                    window.addEventListener('load', check);
+                    window.addEventListener('resize', check);
+                    if (document.fonts) document.fonts.ready.then(check);
+                })();
+            </script>
+            {{- end -}}
         </div>
     </div>
 </div>
