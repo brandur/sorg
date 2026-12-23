@@ -298,6 +298,8 @@ jobs:
           go-version-file: "go.mod"
 
       - name: "Check: golangci-lint"
-        uses: golangci/golangci-lint-action@v10
+        # Pinned to a full version because the action has no floating `v10`
+        # tag yet.
+        uses: golangci/golangci-lint-action@v10.0.0
         with:
           version: v2.16.0
