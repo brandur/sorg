@@ -321,6 +321,25 @@ html.dark .prose tbody tr {
     white-space: nowrap;
 }
 
+/* Keep section links aligned with the text, with a clickable # in the margin. */
+.fragment_content .link {
+    position: relative;
+}
+
+.fragment_content .link > a::before {
+    content: "#" / "";
+    position: absolute;
+    right: 100%;
+    padding-right: 0.5rem;
+    color: var(--tw-prose-body);
+    opacity: 0.45;
+}
+
+.fragment_content .link > a:is(:hover, :focus-visible)::before,
+.fragment_content .link:target > a::before {
+    opacity: 1;
+}
+
 /*
  * Inline code in fragments: no literal backticks (Tailwind Typography adds
  * them), normal weight, and a soft background instead. Code blocks are
