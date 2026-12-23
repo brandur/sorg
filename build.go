@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"html"
 	"html/template"
+	"io"
 	"maps"
 	"math/big"
 	"os"
@@ -49,6 +50,26 @@ const (
 	tagPostgres Tag = "postgres"
 )
 
+const (
+	// Number of recent atoms and pieces of writing shown on the home page.
+	homeNumAtoms    = 3
+	homeNumWritings = 3
+
+	// Maximum length of an atom's rendered description, as specified by
+	// Spring '83, even though they're also posted off Spring '83. Atoms with
+	// LengthExempted can be longer.
+	maxAtomBytes = 2217
+
+	// Number of atoms on the atom index page (the rest are on the archive page
+	// instead).
+	maxAtomsIndex = 15
+
+	// The top tweets page shows up to this many tweets a year, each with at
+	// least this many likes.
+	twitterTopPerYear  = 10
+	twitterTopMinLikes = 5
+)
+
 //////////////////////////////////////////////////////////////////////////////
 //
 //
@@ -77,28 +98,19 @@ var (
 	tweets       []*quantified.Tweet
 )
 
-// Time zone to show articles / fragments / etc. publishing times in.
-
 // List of common build dependencies, a change in any of which will trigger a
 // rebuild on everything: partial views, JavaScripts, and stylesheets. Even
-// though some of those changes will false positives, these sources are
+// though some of those changes will be false positives, these sources are
 // pervasive enough, and changes infrequent enough, that it's worth the
 // tradeoff. This variable is a global because so many render functions access
 // it.
 var universalSources []string
 
-//////////////////////////////////////////////////////////////////////////////
-//
-//
-//
-// Init
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////////
-
-func init() {
-}
+// The newsletters, which build the same way except for their names.
+var (
+	newsletterNanoglyphs = &newsletterKind{dir: "nanoglyphs", title: "Nanoglyph", twitterCard: true}
+	newsletterPassages   = &newsletterKind{dir: "passages", title: "Passages & Glass"}
+)
 
 //////////////////////////////////////////////////////////////////////////////
 //
@@ -112,87 +124,46 @@ func init() {
 
 //nolint:maintidx
 func build(c *builder.Context) []error {
-	//
-	// PHASE 0: Setup
-	//
-	// (No jobs should be enqueued here.)
-	//
-
 	c.Log.Debugf("Running build loop")
-
-	// This is where we stored "versioned" assets like compiled JS and CSS.
-	// These assets have a release number that we can increment and by
-	// extension quickly invalidate.
-	versionedAssetsDir := path.Join(c.TargetDir, "assets", Release)
-
-	// A set of source paths that rebuild everything when any one of them
-	// changes. These are dependencies that are included in more or less
-	// everything: common partial views, JavaScript sources, and stylesheet
-	// sources.
-	universalSources = nil
-
-	// Generate a set of JavaScript sources to add to universal sources.
-	{
-		javaScriptSources, err := fileutil.ReadDirCached(c.SourceDir+"/content/javascripts",
-			&fileutil.ReadDirOptions{ShowMeta: true})
-		if err != nil {
-			return []error{err}
-		}
-		universalSources = append(universalSources, javaScriptSources...)
-	}
-
-	// Generate a list of partial views to add to universal sources.
-	{
-		sources, err := fileutil.ReadDirCached(c.SourceDir+"/views",
-			&fileutil.ReadDirOptions{ShowMeta: true})
-		if err != nil {
-			return []error{err}
-		}
-
-		var partialViews []string
-		for _, source := range sources {
-			if strings.HasPrefix(filepath.Base(source), "_") {
-				partialViews = append(partialViews, source)
-			}
-		}
-
-		universalSources = append(universalSources, partialViews...)
-	}
-
-	// Generate a set of stylesheet sources to add to universal sources.
-	{
-		stylesheetSources, err := fileutil.ReadDirCached(c.SourceDir+"/content/stylesheets",
-			&fileutil.ReadDirOptions{ShowMeta: true})
-		if err != nil {
-			return []error{err}
-		}
-		universalSources = append(universalSources, stylesheetSources...)
-	}
-
-	//
-	// PHASE 1
-	//
-	// The build is broken into phases because some jobs depend on jobs that
-	// ran before them. For example, we need to parse all our article metadata
-	// before we can create an article index and render the home page (which
-	// contains a short list of articles).
-	//
-	// After each phase, we call `Wait` on our context which will wait for the
-	// worker pool to finish all its current work and restart it to accept new
-	// jobs after it has.
-	//
-	// The general rule is to make sure that work is done as early as it
-	// possibly can be. e.g. Jobs with no dependencies should always run in
-	// phase 1. Try to make sure that as few phases as necessary.
-	//
 
 	ctx := context.Background()
 
 	//
-	// Common directories
+	// PHASE 0: Setup
 	//
-	// Create these outside of the job system because jobs below may depend on
-	// their existence.
+	// Work that jobs depend on, so it happens before any are enqueued.
+	//
+
+	// This is where we store "versioned" assets like compiled JS and CSS.
+	// These assets have a release number that we can increment and by
+	// extension quickly invalidate.
+	versionedAssetsDir := path.Join(c.TargetDir, "assets", Release)
+
+	//
+	// Universal sources
+	//
+
+	{
+		universalSources = nil
+
+		for _, dir := range []string{"content/javascripts", "content/stylesheets", "views"} {
+			sources, err := fileutil.ReadDirCached(c.SourceDir+"/"+dir, &fileutil.ReadDirOptions{ShowMeta: true})
+			if err != nil {
+				return []error{err}
+			}
+
+			for _, source := range sources {
+				// Of views, only partials are included everywhere.
+				if dir == "views" && !strings.HasPrefix(filepath.Base(source), "_") {
+					continue
+				}
+				universalSources = append(universalSources, source)
+			}
+		}
+	}
+
+	//
+	// Common directories
 	//
 
 	{
@@ -248,6 +219,23 @@ func build(c *builder.Context) []error {
 	}
 
 	//
+	// PHASE 1: Sources
+	//
+	// The build is broken into phases because some jobs depend on jobs that
+	// ran before them. For example, we need to parse all our article metadata
+	// before we can create an article index and render the home page (which
+	// contains a short list of articles).
+	//
+	// After each phase, we call `Wait` on our context which will wait for the
+	// worker pool to finish all its current work and restart it to accept new
+	// jobs after it has.
+	//
+	// The general rule is to make sure that work is done as early as it
+	// possibly can be. e.g. Jobs with no dependencies should always run in
+	// phase 1. Try to use as few phases as necessary.
+	//
+
+	//
 	// Articles
 	//
 
@@ -255,26 +243,14 @@ func build(c *builder.Context) []error {
 	var articlesMu sync.Mutex
 
 	{
-		sources, err := fileutil.ReadDirCached(c.SourceDir+"/content/articles", nil)
+		sources, err := readSources(c, "content/articles", "content/drafts", nil)
 		if err != nil {
 			return []error{err}
 		}
 
-		if conf.Drafts {
-			drafts, err := fileutil.ReadDirCached(c.SourceDir+"/content/drafts", nil)
-			if err != nil {
-				return []error{err}
-			}
-			sources = append(sources, drafts...)
-		}
-
-		for _, s := range sources {
-			source := s
-
-			name := "article: " + filepath.Base(source)
-			c.AddJob(name, func() (bool, error) {
-				return renderArticle(ctx, c, source,
-					&articles, &articlesChanged, &articlesMu)
+		for _, source := range sources {
+			c.AddJob("article: "+filepath.Base(source), func() (bool, error) {
+				return renderArticle(ctx, c, source, &articles, &articlesChanged, &articlesMu)
 			})
 		}
 	}
@@ -285,68 +261,9 @@ func build(c *builder.Context) []error {
 
 	var atomsChanged bool
 
-	{
-		c.AddJob("atoms", func() (bool, error) {
-			// Constrain descriptions to 2217 bytes as specified by Spring '83
-			// even though they're also posted off Spring '83.
-			const maxBytesLength = 2217
-
-			source := c.SourceDir + "/content/atoms/_meta.toml"
-
-			if !c.Changed(source) {
-				return false, nil
-			}
-
-			atomsChanged = true
-
-			var atomsWrapper AtomWrapper
-			err := fileutil.ParseTOMLFile(source, &atomsWrapper)
-			if err != nil {
-				return true, err
-			}
-
-			if err := atomsWrapper.validate(); err != nil {
-				return true, err
-			}
-
-			var replaceEverything bool
-			if len(atoms) != len(atomsWrapper.Atoms) {
-				replaceEverything = true
-			}
-
-			slices.SortFunc(atomsWrapper.Atoms, func(a, b *Atom) int { return b.PublishedAt.Compare(a.PublishedAt) })
-
-			// Do a little post-processing on each atom, but try to skip any
-			// that haven't changed.
-			for i, atom := range atomsWrapper.Atoms {
-				if !replaceEverything {
-					lastAtom := atoms[i]
-					if lastAtom.Equal(atom) {
-						// Although the raw atoms are equal, we still use the
-						// current version because it'll have values for any
-						// rendered properties like DescriptionHTML.
-						lastAtom.changed = false
-						atomsWrapper.Atoms[i] = lastAtom
-						continue
-					}
-				}
-
-				atom.DescriptionHTML = template.HTML(wrapTables(markdown.RenderPlain(atom.Description)))
-				atom.Slug = atomSlug(atom.PublishedAt)
-
-				atom.changed = true
-
-				if len([]byte(atom.DescriptionHTML)) > maxBytesLength && !atom.LengthExempted {
-					return true, fmt.Errorf("atom's length is greater than %d bytes (was %d): %q",
-						maxBytesLength, len([]byte(atom.DescriptionHTML)), atom.Description[0:100])
-				}
-			}
-
-			atoms = atomsWrapper.Atoms
-
-			return true, nil
-		})
-	}
+	c.AddJob("atoms", func() (bool, error) {
+		return loadAtoms(c, &atomsChanged)
+	})
 
 	//
 	// Fragments
@@ -356,26 +273,14 @@ func build(c *builder.Context) []error {
 	var fragmentsMu sync.Mutex
 
 	{
-		sources, err := fileutil.ReadDirCached(c.SourceDir+"/content/fragments", nil)
+		sources, err := readSources(c, "content/fragments", "content/fragments-drafts", nil)
 		if err != nil {
 			return []error{err}
 		}
 
-		if conf.Drafts {
-			drafts, err := fileutil.ReadDirCached(c.SourceDir+"/content/fragments-drafts", nil)
-			if err != nil {
-				return []error{err}
-			}
-			sources = append(sources, drafts...)
-		}
-
-		for _, s := range sources {
-			source := s
-
-			name := "fragment: " + filepath.Base(source)
-			c.AddJob(name, func() (bool, error) {
-				return renderFragment(ctx, c, source,
-					&fragments, &fragmentsChanged, &fragmentsMu)
+		for _, source := range sources {
+			c.AddJob("fragment: "+filepath.Base(source), func() (bool, error) {
+				return renderFragment(ctx, c, source, &fragments, &fragmentsChanged, &fragmentsMu)
 			})
 		}
 	}
@@ -388,78 +293,55 @@ func build(c *builder.Context) []error {
 	var nanoglyphsMu sync.Mutex
 
 	{
-		sources, err := fileutil.ReadDirCached(c.SourceDir+"/content/nanoglyphs", nil)
+		sources, err := readSources(c, "content/nanoglyphs", "content/nanoglyphs-drafts", nil)
 		if err != nil {
 			return []error{err}
 		}
 
-		if conf.Drafts {
-			drafts, err := fileutil.ReadDirCached(c.SourceDir+"/content/nanoglyphs-drafts", nil)
-			if err != nil {
-				return []error{err}
-			}
-			sources = append(sources, drafts...)
-		}
-
-		for _, s := range sources {
-			source := s
-
-			name := "nanoglyph: " + filepath.Base(source)
-			c.AddJob(name, func() (bool, error) {
-				return renderNanoglyph(ctx, c, source,
+		for _, source := range sources {
+			c.AddJob("nanoglyph: "+filepath.Base(source), func() (bool, error) {
+				return renderNewsletterIssue(ctx, c, newsletterNanoglyphs, source,
 					&nanoglyphs, &nanoglyphsChanged, &nanoglyphsMu)
 			})
 		}
 	}
 
 	//
-	// Pages (render each view)
+	// Pages (render each view, and now entries, which render like pages and
+	// are indexed like them)
 	//
 
 	var pagesChanged bool
 	var pagesMu sync.RWMutex
 
 	{
-		sources, err := fileutil.ReadDirCached(c.SourceDir+"/pages", &fileutil.ReadDirOptions{RecurseDirs: true})
-		if err != nil {
-			return []error{err}
-		}
-
-		if conf.Drafts {
-			drafts, err := fileutil.ReadDirCached(c.SourceDir+"/pages-drafts", &fileutil.ReadDirOptions{RecurseDirs: true})
-			if err != nil {
-				return []error{err}
-			}
-			sources = append(sources, drafts...)
-		}
-
-		for _, s := range sources {
-			source := s
-
-			name := "page: " + filepath.Base(source)
-			c.AddJob(name, func() (bool, error) {
-				executed, err := renderPage(ctx, c, source, pages, &pagesMu)
+		// Wraps a page job to note when it rendered something.
+		pageJob := func(render func() (bool, error)) func() (bool, error) {
+			return func() (bool, error) {
+				executed, err := render()
 				if executed {
 					pagesMu.Lock()
 					pagesChanged = true
 					pagesMu.Unlock()
 				}
 				return executed, err
-			})
-		}
-	}
-
-	// Now page entries, which render like pages and are indexed like them
-	{
-		c.AddJob("now", func() (bool, error) {
-			executed, err := renderNow(ctx, c, pages, &pagesMu)
-			if executed {
-				pagesMu.Lock()
-				pagesChanged = true
-				pagesMu.Unlock()
 			}
-			return executed, err
-		})
+		}
+
+		sources, err := readSources(c, "pages", "pages-drafts", &fileutil.ReadDirOptions{RecurseDirs: true})
+		if err != nil {
+			return []error{err}
+		}
+
+		for _, source := range sources {
+			c.AddJob("page: "+filepath.Base(source), pageJob(func() (bool, error) {
+				return renderPage(ctx, c, source, pages, &pagesMu)
+			}))
+		}
+
+		c.AddJob("now", pageJob(func() (bool, error) {
+			return renderNow(ctx, c, pages, &pagesMu)
+		}))
 	}
 
 	//
@@ -470,171 +352,66 @@ func build(c *builder.Context) []error {
 	var passagesMu sync.Mutex
 
 	{
-		sources, err := fileutil.ReadDirCached(c.SourceDir+"/content/passages", nil)
+		sources, err := readSources(c, "content/passages", "content/passages-drafts", nil)
 		if err != nil {
 			return []error{err}
 		}
 
-		if conf.Drafts {
-			drafts, err := fileutil.ReadDirCached(c.SourceDir+"/content/passages-drafts", nil)
-			if err != nil {
-				return []error{err}
-			}
-			sources = append(sources, drafts...)
-		}
-
-		for _, s := range sources {
-			source := s
-
-			name := "passage: " + filepath.Base(source)
-			c.AddJob(name, func() (bool, error) {
-				return renderPassage(ctx, c, source,
+		for _, source := range sources {
+			c.AddJob("passage: "+filepath.Base(source), func() (bool, error) {
+				return renderNewsletterIssue(ctx, c, newsletterPassages, source,
 					&passages, &passagesChanged, &passagesMu)
 			})
 		}
 	}
 
 	//
-	// Photos (read `_meta.toml`)
+	// Photos (read `_meta.toml` and `_other_meta.toml`)
 	//
 
 	var photosChanged bool
 
-	{
-		c.AddJob("photos _meta.toml", func() (bool, error) {
-			source := c.SourceDir + "/content/photographs/_meta.toml"
+	c.AddJob("photos", func() (bool, error) {
+		return loadPhotos(c, &photosChanged)
+	})
 
-			if !c.Changed(source) {
-				return false, nil
-			}
-
-			var photosWrapper PhotoWrapper
-			err := fileutil.ParseTOMLFile(source, &photosWrapper)
-			if err != nil {
-				return true, err
-			}
-
-			photos = photosWrapper.Photos
-			photosChanged = true
-			return true, nil
-		})
-	}
-
-	//
-	// Photos (other) (read `_other_meta.toml`)
-	//
-
-	{
-		c.AddJob("photos (other) _meta.toml", func() (bool, error) {
-			source := c.SourceDir + "/content/photographs/_other_meta.toml"
-
-			if !c.Changed(source) {
-				return false, nil
-			}
-
-			var photosWrapper PhotoWrapper
-			err := fileutil.ParseTOMLFile(source, &photosWrapper)
-			if err != nil {
-				return true, err
-			}
-
-			if err := photosWrapper.validate(); err != nil {
-				return true, err
-			}
-
-			photosOther = photosWrapper.Photos
-			return true, nil
-		})
-	}
+	c.AddJob("photos (other)", func() (bool, error) {
+		return loadPhotosOther(c)
+	})
 
 	//
 	// Reading
 	//
 
-	{
-		c.AddJob("reading", func() (bool, error) {
-			return renderReading(ctx, c)
-		})
-	}
+	c.AddJob("reading", func() (bool, error) {
+		return renderReading(ctx, c)
+	})
 
 	//
 	// Robots.txt
 	//
 
-	{
-		c.AddJob("robots.txt", func() (bool, error) {
-			return renderRobotsTxt(c)
-		})
-	}
+	c.AddJob("robots.txt", func() (bool, error) {
+		return renderRobotsTxt(c)
+	})
 
 	//
 	// Runs
 	//
 
-	{
-		c.AddJob("runs", func() (bool, error) {
-			return renderRuns(ctx, c)
-		})
-	}
+	c.AddJob("runs", func() (bool, error) {
+		return renderRuns(ctx, c)
+	})
 
 	//
 	// Sequences (read `_meta.toml`)
 	//
 
-	var sequenceChanged bool
+	var sequencesChanged bool
 
-	{
-		c.AddJob("sequences", func() (bool, error) {
-			source := c.SourceDir + "/content/sequences/_meta.toml"
-
-			if !c.Changed(source) {
-				return false, nil
-			}
-
-			sequenceChanged = true
-
-			var sequenceWrapper SequenceWrapper
-			err := fileutil.ParseTOMLFile(source, &sequenceWrapper)
-			if err != nil {
-				return true, err
-			}
-
-			if err := sequenceWrapper.validate(); err != nil {
-				return true, err
-			}
-
-			var replaceEverything bool
-			if len(sequences) != len(sequenceWrapper.Entries) {
-				replaceEverything = true
-			}
-
-			slices.SortFunc(sequenceWrapper.Entries, func(a, b *SequenceEntry) int { return b.PublishedAt.Compare(a.PublishedAt) })
-
-			// Do a little post-processing on all the entries found in the
-			// sequence, but try to skip any that haven't changed.
-			for i, entry := range sequenceWrapper.Entries {
-				if !replaceEverything {
-					lastEntry := sequences[i]
-					if lastEntry.Equal(entry) {
-						// Although the raw atoms are equal, we still use the
-						// current version because it'll have values for any
-						// rendered properties like DescriptionHTML.
-						lastEntry.changed = false
-						sequenceWrapper.Entries[i] = lastEntry
-						continue
-					}
-				}
-
-				entry.DescriptionHTML = template.HTML(wrapTables(markdown.RenderPlain(entry.Description)))
-
-				entry.changed = true
-			}
-
-			sequences = sequenceWrapper.Entries
-
-			return true, nil
-		})
-	}
+	c.AddJob("sequences", func() (bool, error) {
+		return loadSequences(c, &sequencesChanged)
+	})
 
 	//
 	// Twitter (read `data/twitter.toml`)
@@ -642,31 +419,14 @@ func build(c *builder.Context) []error {
 
 	var tweetsChanged bool
 
-	{
-		c.AddJob("twitter data/twitter.toml", func() (bool, error) {
-			source := common.DataDir + "/twitter.toml"
-
-			if !c.Changed(source) {
-				return false, nil
-			}
-
-			var err error
-			tweets, err = quantified.ReadTwitterData(c, source)
-			if err != nil {
-				return true, err
-			}
-
-			tweetsChanged = true
-			return true, nil
-		})
-	}
+	c.AddJob("twitter", func() (bool, error) {
+		return loadTweets(c, &tweetsChanged)
+	})
 
 	//
+	// PHASE 2: Indexes, feeds, and assets
 	//
-	//
-	// PHASE 2
-	//
-	//
+	// Everything that depends on the sources read in phase 1.
 	//
 
 	if errors := c.Wait(); errors != nil {
@@ -674,265 +434,167 @@ func build(c *builder.Context) []error {
 		return errors
 	}
 
-	// Various sorts for anything that might need it.
-	//
-	// Some slices are sorted above when they're read in so that they can be
-	// compared against a current version.
-	{
-		slices.SortFunc(articles, func(a, b *Article) int { return b.PublishedAt.Compare(a.PublishedAt) })
-		slices.SortFunc(fragments, func(a, b *Fragment) int { return b.PublishedAt.Compare(a.PublishedAt) })
-		slices.SortFunc(nanoglyphs, func(a, b *newsletter.Issue) int { return b.PublishedAt.Compare(a.PublishedAt) })
-		slices.SortFunc(passages, func(a, b *newsletter.Issue) int { return b.PublishedAt.Compare(a.PublishedAt) })
-		slices.SortFunc(photos, func(a, b *Photo) int { return b.OccurredAt.Compare(a.OccurredAt) })
-	}
+	// Sort anything that's built up from individual sources, newest first.
+	// Atoms and sequences are sorted as they're read so that they can be
+	// compared against the last build's.
+	slices.SortFunc(articles, func(a, b *Article) int { return b.PublishedAt.Compare(a.PublishedAt) })
+	slices.SortFunc(fragments, func(a, b *Fragment) int { return b.PublishedAt.Compare(a.PublishedAt) })
+	slices.SortFunc(nanoglyphs, func(a, b *newsletter.Issue) int { return b.PublishedAt.Compare(a.PublishedAt) })
+	slices.SortFunc(passages, func(a, b *newsletter.Issue) int { return b.PublishedAt.Compare(a.PublishedAt) })
+	slices.SortFunc(photos, func(a, b *Photo) int { return b.OccurredAt.Compare(a.OccurredAt) })
 
 	//
 	// Articles
 	//
 
-	// Index
-	{
-		c.AddJob("articles index", func() (bool, error) {
-			return renderArticlesIndex(ctx, c, articles,
-				articlesChanged)
-		})
-	}
+	c.AddJob("articles index", func() (bool, error) {
+		return renderArticlesIndex(ctx, c, articles, articlesChanged)
+	})
 
-	// Feed (all)
-	{
-		c.AddJob("articles feed", func() (bool, error) {
-			return renderArticlesFeed(c, articles, nil,
-				articlesChanged)
-		})
-	}
+	c.AddJob("articles feed", func() (bool, error) {
+		return renderArticlesFeed(c, articles, nil, articlesChanged)
+	})
 
-	// Feed (Postgres)
-	{
-		c.AddJob("articles feed (postgres)", func() (bool, error) {
-			return renderArticlesFeed(c, articles, new(tagPostgres),
-				articlesChanged)
-		})
-	}
+	c.AddJob("articles feed (postgres)", func() (bool, error) {
+		return renderArticlesFeed(c, articles, new(tagPostgres), articlesChanged)
+	})
 
 	//
-	// Atoms (index / fetch + resize)
+	// Atoms (index, feed, and each atom with its photos and videos)
 	//
 
-	// Atoms archive
-	{
-		c.AddJob("atoms: archive", func() (bool, error) {
-			return renderAtomArchive(ctx, c, atoms, atomsChanged)
+	c.AddJob("atoms archive", func() (bool, error) {
+		return renderAtomArchive(ctx, c, atoms, atomsChanged)
+	})
+
+	c.AddJob("atoms index", func() (bool, error) {
+		return renderAtomIndex(ctx, c, atoms, atomsChanged)
+	})
+
+	c.AddJob("atoms feed", func() (bool, error) {
+		return renderAtomFeed(ctx, c, atoms, atomsChanged)
+	})
+
+	for i, atom := range atoms {
+		if !atom.changed {
+			continue
+		}
+
+		c.AddJob("atom: "+atom.Slug, func() (bool, error) {
+			return renderAtom(ctx, c, atom, i, atomsChanged)
 		})
-	}
 
-	// Atoms index
-	{
-		c.AddJob("atoms: index", func() (bool, error) {
-			return renderAtomIndex(ctx, c, atoms, atomsChanged)
-		})
-	}
-
-	// Atoms feed
-	{
-		c.AddJob("atoms: feed", func() (bool, error) {
-			return renderAtomFeed(ctx, c, atoms, atomsChanged)
-		})
-	}
-
-	// Each atom
-	{
-		for i, a := range atoms {
-			atom := a
-
-			if !atom.changed {
-				continue
-			}
-
-			// Atom page
-			name := "atom: " + atom.Slug
-			c.AddJob(name, func() (bool, error) {
-				return renderAtom(ctx, c, atom, i, atomsChanged)
+		for _, photo := range atom.Photos {
+			c.AddJob(fmt.Sprintf("atom %q photo: %s", atom.Slug, photo.Slug), func() (bool, error) {
+				return fetchAndResizePhoto(c, c.SourceDir+"/content/photographs/atoms/"+atom.Slug, photo)
 			})
+		}
 
-			// Photo fetch + resize
-			for i := range atom.Photos {
-				photo := atom.Photos[i]
-
-				name = fmt.Sprintf("atom %q photo: %s", atom.Slug, photo.Slug)
-				c.AddJob(name, func() (bool, error) {
-					return fetchAndResizePhoto(c,
-						c.SourceDir+"/content/photographs/atoms/"+atom.Slug, photo)
+		for _, video := range atom.Videos {
+			for _, videoURL := range video.URL {
+				c.AddJob(fmt.Sprintf("atom %q video: %s", atom.Slug, filepath.Base(videoURL)), func() (bool, error) {
+					return fetchVideo(ctx, c, c.SourceDir+"/content/videos/atoms/"+atom.Slug, videoURL)
 				})
-			}
-
-			// Video fetch
-			for _, video := range atom.Videos {
-				for _, u := range video.URL {
-					videoURL := u
-					name = fmt.Sprintf("atom %q video: %s", atom.Slug, filepath.Base(videoURL))
-					c.AddJob(name, func() (bool, error) {
-						return fetchVideo(ctx, c,
-							c.SourceDir+"/content/videos/atoms/"+atom.Slug, videoURL)
-					})
-				}
 			}
 		}
 	}
 
 	//
-	// Fragments
+	// Fragments (index, feed, and each one's photo)
 	//
 
-	// Index
-	{
-		c.AddJob("fragments index", func() (bool, error) {
-			return renderFragmentsIndex(ctx, c, fragments,
-				fragmentsChanged)
-		})
-	}
+	c.AddJob("fragments index", func() (bool, error) {
+		return renderFragmentsIndex(ctx, c, fragments, fragmentsChanged)
+	})
 
-	// Feed
-	{
-		c.AddJob("fragments feed", func() (bool, error) {
-			return renderFragmentsFeed(c, fragments,
-				fragmentsChanged)
-		})
-	}
+	c.AddJob("fragments feed", func() (bool, error) {
+		return renderFragmentsFeed(c, fragments, fragmentsChanged)
+	})
 
-	// Possible photo in each fragment
-	{
-		for _, fragment := range fragments {
-			if fragment.ImageURL != "" {
-				name := fmt.Sprintf("fragment %q vista", fragment.Slug)
-				c.AddJob(name, func() (bool, error) {
-					return fetchAndResizePhotoOther(c,
-						c.SourceDir+"/content/photographs/fragments/"+fragment.Slug+"/vista", &Photo{
-							CropWidth:        1024,
-							OriginalImageURL: fragment.ImageURL,
-						})
-				})
-			}
+	for _, fragment := range fragments {
+		if fragment.ImageURL == "" {
+			continue
 		}
+
+		c.AddJob(fmt.Sprintf("fragment %q vista", fragment.Slug), func() (bool, error) {
+			return fetchAndResizePhotoOther(c,
+				c.SourceDir+"/content/photographs/fragments/"+fragment.Slug+"/vista", &Photo{
+					CropWidth:        1024,
+					OriginalImageURL: fragment.ImageURL,
+				})
+		})
 	}
 
 	//
 	// Home
 	//
 
-	{
-		c.AddJob("home", func() (bool, error) {
-			return renderHome(ctx, c, articles, atoms, fragments, nanoglyphs, sequences,
-				articlesChanged, atomsChanged, fragmentsChanged, nanoglyphsChanged, photosChanged, sequenceChanged)
-		})
-	}
-
-	//
-	// Search documents
-	//
-
-	{
-		c.AddJob("search documents", func() (bool, error) {
-			return renderSearchDocuments(c,
-				articlesChanged || atomsChanged || fragmentsChanged || nanoglyphsChanged ||
-					pagesChanged || passagesChanged || sequenceChanged)
-		})
-	}
+	c.AddJob("home", func() (bool, error) {
+		return renderHome(ctx, c, articles, atoms, fragments, nanoglyphs, sequences,
+			articlesChanged, atomsChanged, fragmentsChanged, nanoglyphsChanged, photosChanged, sequencesChanged)
+	})
 
 	//
 	// Nanoglyphs
 	//
 
-	// Index
-	{
-		c.AddJob("nanoglyphs index", func() (bool, error) {
-			return renderNanoglyphsIndex(ctx, c, nanoglyphs,
-				nanoglyphsChanged)
-		})
-	}
+	c.AddJob("nanoglyphs index", func() (bool, error) {
+		return renderNewsletterIndex(ctx, c, newsletterNanoglyphs, nanoglyphs, nanoglyphsChanged)
+	})
 
-	// Feed
-	{
-		c.AddJob("nanoglyphs feed", func() (bool, error) {
-			return renderNanoglyphsFeed(c, nanoglyphs,
-				nanoglyphsChanged)
-		})
-	}
+	c.AddJob("nanoglyphs feed", func() (bool, error) {
+		return renderNewsletterFeed(c, newsletterNanoglyphs, nanoglyphs, nanoglyphsChanged)
+	})
 
 	//
 	// Passages
 	//
 
-	// Index
-	{
-		c.AddJob("passages index", func() (bool, error) {
-			return renderPassagesIndex(ctx, c, passages,
-				passagesChanged)
-		})
-	}
+	c.AddJob("passages index", func() (bool, error) {
+		return renderNewsletterIndex(ctx, c, newsletterPassages, passages, passagesChanged)
+	})
 
-	// Feed
-	{
-		c.AddJob("passages feed", func() (bool, error) {
-			return renderPassagesFeed(c, passages,
-				passagesChanged)
-		})
-	}
+	c.AddJob("passages feed", func() (bool, error) {
+		return renderNewsletterFeed(c, newsletterPassages, passages, passagesChanged)
+	})
 
 	//
-	// Photos (index / fetch + resize)
+	// Photos (index, and every photo that content uses)
 	//
 
-	// Photo index
-	{
-		c.AddJob("photos index", func() (bool, error) {
-			return renderPhotoIndex(ctx, c, photos,
-				photosChanged)
+	c.AddJob("photos index", func() (bool, error) {
+		return renderPhotoIndex(ctx, c, photos, photosChanged)
+	})
+
+	for _, photo := range photos {
+		c.AddJob("photo: "+photo.Slug, func() (bool, error) {
+			return fetchAndResizePhoto(c, c.SourceDir+"/content/photographs", photo)
 		})
 	}
 
-	// Photo fetch + resize
-	{
-		for _, p := range photos {
-			photo := p
-
-			name := "photo: " + photo.Slug
-			c.AddJob(name, func() (bool, error) {
-				return fetchAndResizePhoto(c, c.SourceDir+"/content/photographs", photo)
-			})
-		}
+	for _, photo := range photosOther {
+		c.AddJob("photo (other): "+photo.Slug, func() (bool, error) {
+			return fetchAndResizePhotoOther(c, c.SourceDir+"/content/photographs", photo)
+		})
 	}
 
-	// Photo fetch + resize (other)
-	{
-		for _, p := range photosOther {
-			photo := p
+	// Photos that newsletter issues embed by the URL of their original.
+	for _, issue := range slices.Concat(nanoglyphs, passages) {
+		for _, p := range issue.Photos {
+			photo := &Photo{
+				CropWidth:        p.Width,
+				OriginalImageURL: p.OriginalImageURL,
+				Slug:             p.Slug,
+			}
 
-			name := "photo fetch: " + photo.Slug
-			c.AddJob(name, func() (bool, error) {
+			c.AddJob("newsletter photo: "+photo.Slug, func() (bool, error) {
 				return fetchAndResizePhotoOther(c, c.SourceDir+"/content/photographs", photo)
 			})
 		}
 	}
 
-	// Photos that newsletter issues embed by the URL of their original.
-	{
-		for _, issue := range slices.Concat(nanoglyphs, passages) {
-			for _, p := range issue.Photos {
-				photo := &Photo{
-					CropWidth:        p.Width,
-					OriginalImageURL: p.OriginalImageURL,
-					Slug:             p.Slug,
-				}
-
-				c.AddJob("newsletter photo: "+photo.Slug, func() (bool, error) {
-					return fetchAndResizePhotoOther(c, c.SourceDir+"/content/photographs", photo)
-				})
-			}
-		}
-	}
-
-	// From `DownloadedImage` template tags, which are recorded with what
-	// asked for them.
+	// From `DownloadedImage` template tags, which are recorded with what asked
+	// for them.
 	{
 		var images []*downloadedImage
 		for _, article := range articles {
@@ -962,91 +624,66 @@ func build(c *builder.Context) []error {
 	}
 
 	//
-	// Sequences (index / fetch + resize)
+	// Search documents
 	//
 
-	// Sequences index
-	{
-		c.AddJob("sequences: index", func() (bool, error) {
-			return renderSequencesIndex(ctx, c, sequences, sequenceChanged)
+	c.AddJob("search documents", func() (bool, error) {
+		return renderSearchDocuments(c,
+			articlesChanged || atomsChanged || fragmentsChanged || nanoglyphsChanged ||
+				pagesChanged || passagesChanged || sequencesChanged)
+	})
+
+	//
+	// Sequences (index, feed, and each entry with its photos)
+	//
+
+	c.AddJob("sequences index", func() (bool, error) {
+		return renderSequencesIndex(ctx, c, sequences, sequencesChanged)
+	})
+
+	c.AddJob("sequences feed", func() (bool, error) {
+		return renderSequencesFeed(ctx, c, sequences, sequencesChanged)
+	})
+
+	for _, entry := range sequences {
+		if !entry.changed {
+			continue
+		}
+
+		c.AddJob("sequence: "+entry.Slug, func() (bool, error) {
+			return renderSequenceEntry(ctx, c, entry, sequencesChanged)
 		})
-	}
 
-	// Sequences feed
-	{
-		c.AddJob("sequences: feed", func() (bool, error) {
-			return renderSequenceFeed(ctx, c, sequences, sequenceChanged)
-		})
-	}
-
-	// Each sequences entry
-	{
-		for _, e := range sequences {
-			entry := e
-
-			if !entry.changed {
-				continue
-			}
-
-			// Sequence page
-			name := "sequences: " + entry.Slug
-			c.AddJob(name, func() (bool, error) {
-				return renderSequenceEntry(ctx, c, entry, sequenceChanged)
+		for _, photo := range entry.Photos {
+			c.AddJob(fmt.Sprintf("sequence %s photo: %s", entry.Slug, photo.Slug), func() (bool, error) {
+				return fetchAndResizePhoto(c, c.SourceDir+"/content/photographs/sequences", photo)
 			})
-
-			// Sequence fetch + resize
-			for _, p := range entry.Photos {
-				photo := p
-
-				name = fmt.Sprintf("sequence entry %s photo: %s", entry.Slug, photo.Slug)
-				c.AddJob(name, func() (bool, error) {
-					return fetchAndResizePhoto(c,
-						c.SourceDir+"/content/photographs/sequences", photo)
-				})
-			}
 		}
 	}
 
 	//
-	// Twitter indexes
+	// Twitter (indexes and photos)
 	//
 
-	{
-		c.AddJob("twitter (no replies)", func() (bool, error) {
-			return renderTwitter(ctx, c, tweets, tweetsChanged, twitterPageTimeline)
-		})
-
-		c.AddJob("twitter (with replies)", func() (bool, error) {
-			return renderTwitter(ctx, c, tweets, tweetsChanged, twitterPageWithReplies)
-		})
-
-		c.AddJob("twitter (top)", func() (bool, error) {
-			return renderTwitter(ctx, c, tweets, tweetsChanged, twitterPageTop)
+	for _, page := range []twitterPage{twitterPageTimeline, twitterPageWithReplies, twitterPageTop} {
+		c.AddJob("twitter: "+string(page), func() (bool, error) {
+			return renderTwitter(ctx, c, tweets, tweetsChanged, page)
 		})
 	}
 
-	// Twitter photo fetch + resize
-	{
-		for _, t := range tweets {
-			tweet := t
+	for _, tweet := range tweets {
+		if tweet.Entities == nil {
+			continue
+		}
 
-			if tweet.Entities == nil {
+		for _, media := range tweet.Entities.Medias {
+			if media.Type != "photo" {
 				continue
 			}
 
-			for _, m := range tweet.Entities.Medias {
-				media := m
-
-				if media.Type != "photo" {
-					continue
-				}
-
-				name := fmt.Sprintf("twitter photo: %v", media.ID)
-				c.AddJob(name, func() (bool, error) {
-					return fetchAndResizePhotoTwitter(c, c.SourceDir+"/content/photographs/twitter",
-						tweet, media)
-				})
-			}
+			c.AddJob(fmt.Sprintf("twitter photo: %v", media.ID), func() (bool, error) {
+				return fetchAndResizePhotoTwitter(c, c.SourceDir+"/content/photographs/twitter", tweet, media)
+			})
 		}
 	}
 
@@ -1122,13 +759,11 @@ type Article struct {
 // publishingInfo produces a brief spiel about publication which is intended to
 // go into the left sidebar when an article is shown.
 func (a *Article) publishingInfo() map[string]string {
-	info := make(map[string]string)
-
-	info["Article"] = a.Title
-	info["Published"] = a.PublishedAt.In(templatefuncs.LocalLocation).Format("January 2, 2006")
-	info["Location"] = a.Location
-
-	return info
+	return map[string]string{
+		"Article":   a.Title,
+		"Location":  a.Location,
+		"Published": a.PublishedAt.In(templatefuncs.LocalLocation).Format("January 2, 2006"),
+	}
 }
 
 // taggedWith returns true if the given tag is in this article's set of tags
@@ -1144,17 +779,6 @@ func (a *Article) validate(source string) error {
 	return nil
 }
 
-type AtomWrapper struct {
-	Atoms []*Atom `toml:"atoms" validate:"required,dive"`
-}
-
-func (w *AtomWrapper) validate() error {
-	if err := validateStruct(w); err != nil {
-		return fmt.Errorf("error validating sequences: %w", err)
-	}
-	return nil
-}
-
 // Atom is a single atom entry.
 type Atom struct {
 	// Description is the description of the entry.
@@ -1164,7 +788,7 @@ type Atom struct {
 	DescriptionHTML template.HTML `toml:"-" validate:"-"`
 
 	// LengthExempted indicates that the atom is allowed to be longer than the
-	// standard 2217 rendered character limits.
+	// standard limit of maxAtomBytes.
 	LengthExempted bool `toml:"length_exempted" validate:"-"`
 
 	// Photos are any photos associated with the atom.
@@ -1187,169 +811,48 @@ type Atom struct {
 
 	// Tracks whether the atom has changed since the last build run so that
 	// atoms can be rendered incrementally.
-	changed bool `toml:"changed" validate:"-"`
-}
-
-// ContributionDay is a single day in the contribution grid.
-type ContributionDay struct {
-	Date  string
-	Count int
-	Level int // 0-4, for CSS intensity classes
-}
-
-// ContributionWeek is a column in the contribution grid.
-type ContributionWeek struct {
-	Days [7]ContributionDay
-}
-
-// ContributionGrid holds a year of contribution data for the atom grid.
-type ContributionGrid struct {
-	Weeks       []ContributionWeek
-	MonthLabels []struct {
-		Name      string
-		Offset    int // week index where the month starts
-		OffsetPct float64
-		WidthPct  float64 // width to next month (for border segments)
-	}
-}
-
-// buildContributionGrid builds a GitHub-style contribution grid from atoms
-// covering the last 52 weeks.
-//
-// Each atom counts on the date in its own published_at offset, which is the
-// date shown on the atom itself. So an atom published at 19:57 CST on Dec 20
-// is on Dec 20, even though it's already Dec 21 in UTC. This doesn't depend on
-// the time zone of the machine running the build (UTC in CI).
-func buildContributionGrid(atoms []*Atom) *ContributionGrid {
-	// The grid ends on today's date in the time zone of the latest atom, which
-	// is a good guess as to where I am right now.
-	var latest *Atom
-	for _, a := range atoms {
-		if latest == nil || a.PublishedAt.After(latest.PublishedAt) {
-			latest = a
-		}
-	}
-	now := time.Now().UTC()
-	if latest != nil {
-		now = now.In(latest.PublishedAt.Location())
-	}
-	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
-
-	// Start from the Sunday 52 weeks ago.
-	start := today.AddDate(0, 0, -int(today.Weekday())-52*7)
-
-	// Count atoms per day.
-	counts := make(map[string]int)
-	for _, a := range atoms {
-		day := a.PublishedAt.Format("2006-01-02")
-		counts[day]++
-	}
-
-	// Find max count for scaling levels.
-	maxCount := 0
-	for _, c := range counts {
-		if c > maxCount {
-			maxCount = c
-		}
-	}
-
-	// Build weeks.
-	numDays := int(today.Sub(start).Hours()/24) + 1
-	numWeeks := (numDays + 6) / 7
-	weeks := make([]ContributionWeek, numWeeks)
-
-	for i := range numDays {
-		d := start.AddDate(0, 0, i)
-		week := i / 7
-		dow := i % 7
-		dateStr := d.Format("2006-01-02")
-		count := counts[dateStr]
-
-		level := 0
-		if count > 0 && maxCount > 0 {
-			// Scale to 1-4.
-			level = min((count*3)/maxCount+1, 4)
-		}
-
-		weeks[week].Days[dow] = ContributionDay{
-			Date:  dateStr,
-			Count: count,
-			Level: level,
-		}
-	}
-
-	// Build month labels.
-	type monthLabel struct {
-		Name   string
-		Offset int
-	}
-	var months []monthLabel
-	lastMonth := time.Month(-1)
-	for i := range numDays {
-		d := start.AddDate(0, 0, i)
-		if d.Month() != lastMonth && d.Day() <= 7 {
-			months = append(months, monthLabel{
-				Name:   d.Format("Jan"),
-				Offset: i / 7,
-			})
-			lastMonth = d.Month()
-		}
-	}
-
-	grid := &ContributionGrid{
-		Weeks: weeks,
-	}
-	for i, m := range months {
-		offsetPct := float64(m.Offset) / float64(numWeeks) * 100
-
-		var nextPct float64
-		if i+1 < len(months) {
-			nextPct = float64(months[i+1].Offset) / float64(numWeeks) * 100
-		} else {
-			nextPct = 100
-		}
-
-		// Leave a small gap (0.5%) before the next segment.
-		widthPct := nextPct - offsetPct - 0.5
-		if widthPct < 0 {
-			widthPct = 0
-		}
-
-		grid.MonthLabels = append(grid.MonthLabels, struct {
-			Name      string
-			Offset    int
-			OffsetPct float64
-			WidthPct  float64
-		}{m.Name, m.Offset, offsetPct, widthPct})
-	}
-
-	return grid
+	changed bool
 }
 
 func (a *Atom) Equal(other *Atom) bool {
 	return a.Description == other.Description &&
-		slices.EqualFunc(a.Photos, other.Photos, func(a, b *Photo) bool { return a.Equal(b) }) &&
+		slices.EqualFunc(a.Photos, other.Photos, (*Photo).Equal) &&
 		a.PublishedAt.Equal(other.PublishedAt) &&
 		a.Title == other.Title &&
-		slices.EqualFunc(a.Videos, other.Videos, func(a, b *AtomVideo) bool { return a.Equal(b) })
+		slices.EqualFunc(a.Videos, other.Videos, (*AtomVideo).Equal)
 }
 
+// title is the atom's title, or one made from its slug if it doesn't have one
+// (most don't). A made up title avoids characters like "<" or ">" because
+// Twitter doesn't play nicely showing them.
+func (a *Atom) title() string {
+	if a.Title != nil {
+		return *a.Title
+	}
+	return "Atom #" + a.Slug
+}
+
+// AtomVideo is a video associated with an atom.
 type AtomVideo struct {
+	// URL is the video in each of its formats.
 	URL []string `toml:"url" validate:"required"`
 }
 
 func (v *AtomVideo) Equal(other *AtomVideo) bool {
-	if len(v.URL) != len(other.URL) {
-		return false
-	}
+	return slices.Equal(v.URL, other.URL)
+}
 
-	for i := range v.URL {
-		if v.URL[i] != other.URL[i] {
-			return false
-		}
-	}
+// AtomWrapper is the top level of the atoms data file
+// `content/atoms/_meta.toml`.
+type AtomWrapper struct {
+	Atoms []*Atom `toml:"atoms" validate:"required,dive"`
+}
 
-	return true
+func (w *AtomWrapper) validate() error {
+	if err := validateStruct(w); err != nil {
+		return fmt.Errorf("error validating atoms: %w", err)
+	}
+	return nil
 }
 
 // Fragment represents a fragment (that is, a short "stream of consciousness"
@@ -1360,7 +863,7 @@ type Fragment struct {
 	Attributions template.HTML `toml:"attributions,omitempty"`
 
 	// Content is the HTML content of the fragment. It isn't included as TOML
-	// frontmatter, and is rather split out of an fragment's Markdown file,
+	// frontmatter, and is rather split out of a fragment's Markdown file,
 	// rendered, and then added separately.
 	Content template.HTML `toml:"-"`
 
@@ -1401,13 +904,13 @@ type Fragment struct {
 	downloadedImages []*downloadedImage
 }
 
-// PublishingInfo produces a brief spiel about publication which is intended to
+// publishingInfo produces a brief spiel about publication which is intended to
 // go into the left sidebar when a fragment is shown.
 func (f *Fragment) publishingInfo() map[string]string {
-	info := make(map[string]string)
-
-	info["Fragment"] = html.EscapeString(f.Title)
-	info["Published"] = f.PublishedAt.In(templatefuncs.LocalLocation).Format("January 2, 2006")
+	info := map[string]string{
+		"Fragment":  html.EscapeString(f.Title),
+		"Published": f.PublishedAt.In(templatefuncs.LocalLocation).Format("January 2, 2006"),
+	}
 
 	if f.Location != "" {
 		info["Location"] = f.Location
@@ -1423,7 +926,7 @@ func (f *Fragment) validate(source string) error {
 	return nil
 }
 
-// Page is the metadata for a static HTML page generated from an ACE file.
+// Page is the metadata for a static HTML page generated from a Go template.
 type Page struct {
 	// Draft is true if the page came from the drafts directory.
 	Draft bool
@@ -1448,8 +951,8 @@ type Page struct {
 type Photo struct {
 	// CropGravity is the gravity to use with ImageMagick when doing a square
 	// crop. Should be one of: northwest, north, northeast, west, center, east,
-	// southwest, south, southeast.
-	CropGravity string `default:"center" toml:"crop_gravity"`
+	// southwest, south, southeast. Defaults to center.
+	CropGravity string `toml:"crop_gravity"`
 
 	// CropWidth is the width to crop the photo to.
 	//
@@ -1470,20 +973,20 @@ type Photo struct {
 	// old ones.
 	KeepInHomeRotation bool `toml:"keep_in_home_rotation"`
 
-	// LinkURL is a URL to have the image link to. This is only respect for some
-	// uses of photographs like in atoms.
+	// LinkURL is a URL to have the image link to. This is only respected for
+	// some uses of photographs like in atoms.
 	LinkURL string `toml:"link_url" validate:"-"`
 
 	// NoCrop disables cropping on this photo (normally photos are cropped to
 	// 3:2 or 2:3).
 	NoCrop bool `toml:"no_crop"`
 
+	// OccurredAt is UTC time when the photo was published.
+	OccurredAt time.Time `toml:"occurred_at"`
+
 	// OriginalImageURL is the location where the original-sized version of the
 	// photo can be downloaded from.
 	OriginalImageURL string `toml:"original_image_url" validate:"required"`
-
-	// OccurredAt is UTC time when the photo was published.
-	OccurredAt time.Time `toml:"occurred_at"`
 
 	// OverrideExt is an extension like `.webp` that should be used for the
 	// resized versions of the photo. Mostly useful for when a screenshot or
@@ -1513,8 +1016,8 @@ func (p *Photo) Equal(other *Photo) bool {
 		p.KeepInHomeRotation == other.KeepInHomeRotation &&
 		p.LinkURL == other.LinkURL &&
 		p.NoCrop == other.NoCrop &&
-		p.OriginalImageURL == other.OriginalImageURL &&
 		p.OccurredAt.Equal(other.OccurredAt) &&
+		p.OriginalImageURL == other.OriginalImageURL &&
 		p.OverrideExt == other.OverrideExt &&
 		p.Portrait == other.Portrait &&
 		p.Slug == other.Slug &&
@@ -1526,12 +1029,11 @@ func (p *Photo) TargetExt() string {
 	if p.OverrideExt != "" {
 		return p.OverrideExt
 	}
-
 	return imageresize.TargetExt(p.OriginalImageURL)
 }
 
-// PhotoWrapper is a data structure intended to represent the data structure at
-// the top level of photograph data file `content/photographs/_meta.toml`.
+// PhotoWrapper is the top level of the photograph data files like
+// `content/photographs/_meta.toml`.
 type PhotoWrapper struct {
 	// Photos is a collection of photos within the top-level wrapper.
 	Photos []*Photo `toml:"photographs" validate:"required,dive"`
@@ -1544,6 +1046,43 @@ func (w *PhotoWrapper) validate() error {
 	return nil
 }
 
+// SequenceEntry is a single entry in a sequence.
+type SequenceEntry struct {
+	// Description is the description of the entry.
+	Description string `toml:"description" validate:"required"`
+
+	// DescriptionHTML is the description rendered to HTML.
+	DescriptionHTML template.HTML `toml:"-" validate:"-"`
+
+	// Photos is a collection of photos within this particular entry. Many
+	// sequence entries will only have a single photo, but there are alternate
+	// layouts for when one contains a number of different ones.
+	Photos []*Photo `toml:"photographs" validate:"required,dive"`
+
+	// PublishedAt is UTC time when the entry was published.
+	PublishedAt time.Time `toml:"published_at" validate:"required"`
+
+	// Slug is a unique identifier for the entry.
+	Slug string `toml:"slug" validate:"required"`
+
+	// Title is the title of the entry.
+	Title string `toml:"title" validate:"required"`
+
+	// Tracks whether the entry has changed since the last build run so that
+	// entries can be rendered incrementally.
+	changed bool
+}
+
+func (e *SequenceEntry) Equal(other *SequenceEntry) bool {
+	return e.Description == other.Description &&
+		slices.EqualFunc(e.Photos, other.Photos, (*Photo).Equal) &&
+		e.PublishedAt.Equal(other.PublishedAt) &&
+		e.Slug == other.Slug &&
+		e.Title == other.Title
+}
+
+// SequenceWrapper is the top level of the sequences data file
+// `content/sequences/_meta.toml`.
 type SequenceWrapper struct {
 	Entries []*SequenceEntry `toml:"entries" validate:"required,dive"`
 }
@@ -1582,64 +1121,35 @@ func (w *SequenceWrapper) validate() error {
 	return nil
 }
 
-// SequenceEntry is a single entry in a sequence.
-type SequenceEntry struct {
-	// Description is the description of the entry.
-	Description string `toml:"description" validate:"required"`
-
-	// DescriptionHTML is the description rendered to HTML.
-	DescriptionHTML template.HTML `toml:"-" validate:"-"`
-
-	// Photos is a collection of photos within this particular entry. Many
-	// sequence entries will only have a single photo, but there are alternate
-	// layouts for when one contains a number of different ones.
-	Photos []*Photo `toml:"photographs" validate:"required,dive"`
-
-	// PublishedAt is UTC time when the entry was published.
-	PublishedAt time.Time `toml:"published_at" validate:"required"`
-
-	// Slug is a unique identifier for the entry.
-	Slug string `toml:"slug" validate:"required"`
-
-	// Title is the title of the entry.
-	Title string `toml:"title" validate:"required"`
-
-	// Tracks whether the entry has changed since the last build run so that
-	// entries can be rendered incrementally.
-	changed bool `toml:"changed" validate:"-"`
-}
-
-func (e *SequenceEntry) Equal(other *SequenceEntry) bool {
-	return e.Description == other.Description &&
-		slices.EqualFunc(e.Photos, other.Photos, func(a, b *Photo) bool { return a.Equal(b) }) &&
-		e.PublishedAt.Equal(other.PublishedAt) &&
-		e.Slug == other.Slug &&
-		e.Title == other.Title
-}
-
 // Tag is a symbol assigned to an article to categorize it.
 //
-// This feature is not meanted to be overused. It's really just for tagging
-// a few particular things so that we can generate content-specific feeds for
+// This feature is not meant to be overused. It's really just for tagging a
+// few particular things so that we can generate content-specific feeds for
 // certain aggregates (so far just Planet Postgres).
 type Tag string
 
-// articleYear holds a collection of articles grouped by year.
-type articleYear struct {
-	Year     int
-	Articles []*Article
+// newsletterKind is one of the newsletters, which build the same way.
+type newsletterKind struct {
+	// dir is the newsletter's name in paths, like `nanoglyphs` in
+	// `content/nanoglyphs`, `views/nanoglyphs`, and `/nanoglyphs`.
+	dir string
+
+	// title is the newsletter's name, like "Nanoglyph".
+	title string
+
+	// twitterCard is whether issues get a Twitter card for their header image.
+	twitterCard bool
 }
 
-// fragmentYear holds a collection of fragments grouped by year.
-type fragmentYear struct {
-	Year      int
-	Fragments []*Fragment
-}
-
-// readingYear holds a collection of readings grouped by year.
-type readingYear struct {
-	Year     int
-	Readings []*quantified.Reading
+// recentWriting is an entry in the home page's list of recent writing, which
+// can be an article, fragment, or Nanoglyph issue.
+type recentWriting struct {
+	Hook        template.HTML
+	Kind        string // "article", "fragment", or "nanoglyph"
+	KindURL     string // index page for the kind, e.g. "/articles"
+	PublishedAt time.Time
+	Title       string
+	URL         string
 }
 
 // twitterCard represents a Twitter "card" (i.e. one of those rich media boxes
@@ -1649,7 +1159,7 @@ type twitterCard struct {
 	Description string
 
 	// ImageURL is the URL to the image to show in the card. An absolute URL
-	// will be preprended, so this should be a relative URL. A blank value will
+	// will be prepended, so this should be a relative URL. A blank value will
 	// use the site's favicon.
 	ImageURL string
 
@@ -1657,182 +1167,192 @@ type twitterCard struct {
 	Title string
 }
 
+// twitterPage is one of the pages listing tweets, named for its path under
+// `/twitter`.
+type twitterPage string
+
+const (
+	twitterPageTimeline    twitterPage = "index.html"
+	twitterPageTop         twitterPage = "top"
+	twitterPageWithReplies twitterPage = "with-replies"
+)
+
+// yearGroup is a year's worth of something, like articles, for an index page
+// that's broken up by year.
+type yearGroup[T any] struct {
+	Year  int
+	Items []T
+}
+
 //////////////////////////////////////////////////////////////////////////////
 //
 //
 //
-// Private
+// Loaders
 //
 //
 //
 //////////////////////////////////////////////////////////////////////////////
 
-// Very similar to RFC 4648 base32 except that numbers come first instead of
-// last so that sortable values encoded to base32 will sort in the same
-// lexicographic (alphabetical) order as the original values. Also, use lower
-// case characters instead of upper.
-var lexicographicBase32 = "234567abcdefghijklmnopqrstuvwxyz"
-
-var lexicographicBase32Encoding = base32.NewEncoding(lexicographicBase32).
-	WithPadding(base32.NoPadding)
-
-// wrapTables wraps each table rendered from Markdown in a container that
-// scrolls horizontally, so tables wider than a phone screen can be scrolled
-// instead of being cut off. Tables written as HTML with their own class
-// attribute are left alone.
-func wrapTables(html string) string {
-	return markdownTableRE.ReplaceAllString(html, `<div class="table_wrap">$0</div>`)
-}
-
-var markdownTableRE = regexp.MustCompile(`(?s)<table>.*?</table>`)
-
-// Produces an atom slug from its timestamp, which is the timestamp's unix time
-// encoded via base32.
-func atomSlug(publishedAt time.Time) string {
-	i := big.NewInt(publishedAt.Unix())
-	return lexicographicBase32Encoding.EncodeToString(i.Bytes())
-}
-
-// Gets a map of local values for use while rendering a template and includes
-// a few "special" values that are globally relevant to all templates.
-func getLocals(locals map[string]any) map[string]any {
-	defaults := map[string]any{
-		"AbsoluteURL":       conf.AbsoluteURL,
-		"EnableGoatCounter": conf.EnableGoatCounter,
-		"LocalFonts":        conf.LocalFonts,
-		"Release":           Release,
-		"SearchAPIURL":      conf.SearchAPIURL,
-		"LocalDev":          conf.LocalDev,
-		"TitleSuffix":       common.TitleSuffix,
-		"TwitterCard":       nil,
-		"TwitterInfo":       common.TwitterInfo,
+// loadAtoms reads atoms from their `_meta.toml`, rendering any that changed
+// since the last build.
+func loadAtoms(c *builder.Context, atomsChanged *bool) (bool, error) {
+	source := c.SourceDir + "/content/atoms/_meta.toml"
+	if !c.Changed(source) {
+		return false, nil
 	}
 
-	maps.Copy(defaults, locals)
+	*atomsChanged = true
 
-	return defaults
-}
-
-func groupArticlesByYear(articles []*Article) []*articleYear {
-	var year *articleYear
-	var years []*articleYear
-
-	for _, article := range articles {
-		if year == nil || year.Year != article.PublishedAt.Year() {
-			year = &articleYear{article.PublishedAt.Year(), nil}
-			years = append(years, year)
-		}
-
-		year.Articles = append(year.Articles, article)
+	var wrapper AtomWrapper
+	if err := fileutil.ParseTOMLFile(source, &wrapper); err != nil {
+		return true, err
 	}
 
-	return years
-}
-
-func groupFragmentsByYear(fragments []*Fragment) []*fragmentYear {
-	var year *fragmentYear
-	var years []*fragmentYear
-
-	for _, fragment := range fragments {
-		if year == nil || year.Year != fragment.PublishedAt.Year() {
-			year = &fragmentYear{fragment.PublishedAt.Year(), nil}
-			years = append(years, year)
-		}
-
-		year.Fragments = append(year.Fragments, fragment)
+	if err := wrapper.validate(); err != nil {
+		return true, err
 	}
 
-	return years
-}
+	slices.SortFunc(wrapper.Atoms, func(a, b *Atom) int { return b.PublishedAt.Compare(a.PublishedAt) })
 
-func groupReadingsByYear(readings []*quantified.Reading) []*readingYear {
-	var year *readingYear
-	var years []*readingYear
+	// Atoms that haven't changed are reused because they already have
+	// rendered properties like DescriptionHTML. Last build's atoms only line
+	// up with this one's if there are the same number of them.
+	reuse := len(atoms) == len(wrapper.Atoms)
 
-	for _, reading := range readings {
-		if year == nil || year.Year != reading.ReadAt.Year() {
-			year = &readingYear{reading.ReadAt.Year(), nil}
-			years = append(years, year)
-		}
-
-		year.Readings = append(year.Readings, reading)
-	}
-
-	return years
-}
-
-func insertOrReplaceArticle(articles *[]*Article, article *Article) {
-	for i, a := range *articles {
-		if article.Slug == a.Slug {
-			(*articles)[i] = article
-			return
-		}
-	}
-
-	*articles = append(*articles, article)
-}
-
-func insertOrReplaceFragment(fragments *[]*Fragment, fragment *Fragment) {
-	for i, f := range *fragments {
-		if fragment.Slug == f.Slug {
-			(*fragments)[i] = fragment
-			return
-		}
-	}
-
-	*fragments = append(*fragments, fragment)
-}
-
-func insertOrReplaceNewsletter(issues *[]*newsletter.Issue, issue *newsletter.Issue) {
-	for i, s := range *issues {
-		if issue.Slug == s.Slug {
-			(*issues)[i] = issue
-			return
-		}
-	}
-
-	*issues = append(*issues, issue)
-}
-
-// Remove the "./pages" directory and extension, but keep the rest of the
-// path.
-//
-// Looks something like "about", or "nested/about".
-func pagePathKey(source string) string {
-	pagePath := fileutil.MustAbs(source)
-	pagePath = strings.TrimPrefix(pagePath, fileutil.MustAbs("./pages-drafts")+"/")
-	pagePath = strings.TrimPrefix(pagePath, fileutil.MustAbs("./pages")+"/")
-	pagePath = strings.TrimSuffix(pagePath, path.Ext(pagePath))
-	pagePath = strings.TrimSuffix(pagePath, path.Ext(pagePath)) // again, for `.tmpl.html`
-	return pagePath
-}
-
-// Checks if the path exists as a common image format (.jpg or .png only). If
-// so, returns the discovered extension (e.g. "jpg") and boolean true.
-// Otherwise returns an empty string and boolean false.
-func pathAsImage(extensionlessPath string) (string, bool) {
-	// extensions must be lowercased
-	formats := []string{"jpg", "png"}
-
-	for _, format := range formats {
-		_, err := os.Stat(extensionlessPath + "." + format)
-		if err != nil {
+	for i, atom := range wrapper.Atoms {
+		if reuse && atoms[i].Equal(atom) {
+			atoms[i].changed = false
+			wrapper.Atoms[i] = atoms[i]
 			continue
 		}
 
-		return format, true
+		atom.DescriptionHTML = template.HTML(wrapTables(markdown.RenderPlain(atom.Description)))
+		atom.Slug = atomSlug(atom.PublishedAt)
+		atom.changed = true
+
+		if len(atom.DescriptionHTML) > maxAtomBytes && !atom.LengthExempted {
+			return true, fmt.Errorf("atom's length is greater than %d bytes (was %d): %q",
+				maxAtomBytes, len(atom.DescriptionHTML), truncateString(atom.Description, 100))
+		}
 	}
 
-	return "", false
+	atoms = wrapper.Atoms
+	return true, nil
 }
+
+// loadPhotos reads photos from `content/photographs/_meta.toml`.
+func loadPhotos(c *builder.Context, photosChanged *bool) (bool, error) {
+	source := c.SourceDir + "/content/photographs/_meta.toml"
+	if !c.Changed(source) {
+		return false, nil
+	}
+
+	var wrapper PhotoWrapper
+	if err := fileutil.ParseTOMLFile(source, &wrapper); err != nil {
+		return true, err
+	}
+
+	photos = wrapper.Photos
+	*photosChanged = true
+	return true, nil
+}
+
+// loadPhotosOther reads photos from `content/photographs/_other_meta.toml`,
+// which aren't shown on the photos page, but are used elsewhere.
+func loadPhotosOther(c *builder.Context) (bool, error) {
+	source := c.SourceDir + "/content/photographs/_other_meta.toml"
+	if !c.Changed(source) {
+		return false, nil
+	}
+
+	var wrapper PhotoWrapper
+	if err := fileutil.ParseTOMLFile(source, &wrapper); err != nil {
+		return true, err
+	}
+
+	if err := wrapper.validate(); err != nil {
+		return true, err
+	}
+
+	photosOther = wrapper.Photos
+	return true, nil
+}
+
+// loadSequences reads sequence entries from their `_meta.toml`, rendering any
+// that changed since the last build.
+func loadSequences(c *builder.Context, sequencesChanged *bool) (bool, error) {
+	source := c.SourceDir + "/content/sequences/_meta.toml"
+	if !c.Changed(source) {
+		return false, nil
+	}
+
+	*sequencesChanged = true
+
+	var wrapper SequenceWrapper
+	if err := fileutil.ParseTOMLFile(source, &wrapper); err != nil {
+		return true, err
+	}
+
+	if err := wrapper.validate(); err != nil {
+		return true, err
+	}
+
+	slices.SortFunc(wrapper.Entries, func(a, b *SequenceEntry) int { return b.PublishedAt.Compare(a.PublishedAt) })
+
+	// Like with atoms, entries that haven't changed are reused because they
+	// already have rendered properties like DescriptionHTML.
+	reuse := len(sequences) == len(wrapper.Entries)
+
+	for i, entry := range wrapper.Entries {
+		if reuse && sequences[i].Equal(entry) {
+			sequences[i].changed = false
+			wrapper.Entries[i] = sequences[i]
+			continue
+		}
+
+		entry.DescriptionHTML = template.HTML(wrapTables(markdown.RenderPlain(entry.Description)))
+		entry.changed = true
+	}
+
+	sequences = wrapper.Entries
+	return true, nil
+}
+
+// loadTweets reads tweets from `data/twitter.toml`.
+func loadTweets(c *builder.Context, tweetsChanged *bool) (bool, error) {
+	source := common.DataDir + "/twitter.toml"
+	if !c.Changed(source) {
+		return false, nil
+	}
+
+	var err error
+	tweets, err = quantified.ReadTwitterData(c, source)
+	if err != nil {
+		return true, err
+	}
+
+	*tweetsChanged = true
+	return true, nil
+}
+
+//////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+// Renderers
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////////
 
 func renderArticle(ctx context.Context, c *builder.Context, source string,
 	articles *[]*Article, articlesChanged *bool, mu *sync.Mutex,
 ) (bool, error) {
-	sourceChanged := c.Changed(source)
-
 	sourceTmpl := common.ViewsDir + "/articles/show.tmpl.html"
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
+
+	sourceChanged := c.Changed(source)
+	viewsChanged := viewChanged(c, sourceTmpl)
 	if !sourceChanged && !viewsChanged {
 		return false, nil
 	}
@@ -1843,61 +1363,35 @@ func renderArticle(ctx context.Context, c *builder.Context, source string,
 		return true, err
 	}
 
-	err = article.validate(source)
-	if err != nil {
+	if err := article.validate(source); err != nil {
 		return true, err
 	}
 
 	article.Draft = common.IsDraft(source)
 	article.Slug = common.ExtractSlug(source)
 
-	var rec renderRecorder
-	content, err := rec.renderMarkdown(string(data))
+	article.Content, article.Footnotes, article.downloadedImages, err = renderContent(data)
 	if err != nil {
 		return true, err
 	}
-	article.downloadedImages = rec.images
-
-	content, footnotes, ok := strings.Cut(content, `<div class="footnotes">`)
-	if ok {
-		footnotes = strings.TrimSuffix(footnotes, "</div>")
-	}
-
-	article.Content = template.HTML(wrapTables(content))
-	article.Footnotes = template.HTML(footnotes) // may be empty
 
 	tocHTML, err := toc.RenderFromHTML(string(article.Content))
 	if err != nil {
 		return true, err
 	}
-
 	article.TOC = template.HTML(tocHTML)
 
-	if article.Hook != "" {
-		hook, err := markdown.Render(string(article.Hook), nil)
-		if err != nil {
-			return true, err
-		}
-
-		article.Hook = template.HTML(templatefuncs.CollapseParagraphs(hook))
+	article.Hook, err = renderHook(article.Hook)
+	if err != nil {
+		return true, err
 	}
 
-	format, ok := pathAsImage(
-		path.Join(c.SourceDir, "content", "images", article.Slug, "hook"),
-	)
-	if ok {
-		article.HookImageURL = "/assets/images/" + article.Slug + "/hook." + format
-	}
+	article.HookImageURL = findImage(c.SourceDir, article.Slug, "hook")
 
 	card := &twitterCard{
 		Title:       article.Title,
 		Description: htmlToPlainText(string(article.Hook)),
-	}
-	format, ok = pathAsImage(
-		path.Join(c.SourceDir, "content", "images", article.Slug, "twitter@2x"),
-	)
-	if ok {
-		card.ImageURL = "/assets/images/" + article.Slug + "/twitter@2x." + format
+		ImageURL:    findImage(c.SourceDir, article.Slug, "twitter@2x"),
 	}
 
 	locals := getLocals(map[string]any{
@@ -1912,141 +1406,85 @@ func renderArticle(ctx context.Context, c *builder.Context, source string,
 	}
 
 	mu.Lock()
-	insertOrReplaceArticle(articles, &article)
+	insertOrReplace(articles, &article, func(a *Article) string { return a.Slug })
 	*articlesChanged = true
 	mu.Unlock()
 
 	return true, nil
 }
 
-func renderArticlesIndex(ctx context.Context, c *builder.Context, articles []*Article, articlesChanged bool) (bool, error) {
-	sourceTmpl := common.ViewsDir + "/articles/index.tmpl.html"
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
-	if !articlesChanged && !viewsChanged {
-		return false, nil
-	}
-
-	articlesByYear := groupArticlesByYear(articles)
-
-	locals := getLocals(map[string]any{
-		"ArticlesByYear": articlesByYear,
-	})
-
-	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
-		path.Join(c.TargetDir, "articles/index.html"), locals)
-}
-
-func renderArticlesFeed(_ *builder.Context, articles []*Article, tag *Tag, articlesChanged bool) (bool, error) {
+func renderArticlesFeed(c *builder.Context, articles []*Article, tag *Tag, articlesChanged bool) (bool, error) {
 	if !articlesChanged {
 		return false, nil
 	}
 
 	name := "articles"
-	if tag != nil {
-		name = fmt.Sprintf("articles-%s", *tag)
-	}
-	atomPath := name + ".atom"
-
 	title := "Articles" + common.TitleSuffix
 	if tag != nil {
-		title = fmt.Sprintf("Articles%s (%s)", common.TitleSuffix, *tag)
+		name += "-" + string(*tag)
+		title += " (" + string(*tag) + ")"
 	}
 
-	feed := &atomfeed.Feed{
-		Title: title,
-		ID:    "tag:" + common.AtomTag + ",2013:/" + name,
+	feed := newFeed(title, "2013:/"+name, name+".atom")
 
-		Links: []*atomfeed.Link{
-			{Rel: "self", Type: "application/atom+xml", Href: "https://brandur.org/" + atomPath},
-			{Rel: "alternate", Type: "text/html", Href: "https://brandur.org"},
-		},
-	}
-
-	if len(articles) > 0 {
-		feed.Updated = articles[0].PublishedAt
-	}
-
-	for i, article := range articles {
+	for _, article := range articles {
 		if tag != nil && !article.taggedWith(*tag) {
 			continue
 		}
 
-		if i >= conf.NumAtomEntries {
+		if len(feed.Entries) >= conf.NumAtomEntries {
 			break
 		}
 
-		entry := &atomfeed.Entry{
+		feed.Entries = append(feed.Entries, &atomfeed.Entry{
 			Title:     article.Title,
 			Summary:   string(article.Hook),
 			Content:   &atomfeed.EntryContent{Content: string(article.Content), Type: "html"},
 			Published: article.PublishedAt,
 			Updated:   article.PublishedAt,
 			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/" + article.Slug},
-			ID:        "tag:" + common.AtomTag + "," + article.PublishedAt.Format("2006-01-02") + ":" + article.Slug,
+			ID:        feedEntryID(article.PublishedAt, article.Slug),
 
 			AuthorName: common.AtomAuthorName,
 			AuthorURI:  conf.AbsoluteURL,
-		}
-		feed.Entries = append(feed.Entries, entry)
+		})
 	}
 
-	filename := path.Join(conf.TargetDir, atomPath)
-	f, err := os.Create(filename)
-	if err != nil {
-		return true, fmt.Errorf("error creating file '%s': %w", filename, err)
-	}
-	defer f.Close()
-
-	return true, feed.Encode(f, "  ")
+	return true, writeFeed(c, feed, name+".atom")
 }
 
-// Number of atoms on the atom index page (the rest are on the archive page
-// instead).
-const maxAtomsIndex = 15
-
-func renderAtomArchive(ctx context.Context, c *builder.Context, atoms []*Atom, atomsChanged bool,
+func renderArticlesIndex(ctx context.Context, c *builder.Context, articles []*Article,
+	articlesChanged bool,
 ) (bool, error) {
-	source := common.ViewsDir + "/atoms/index.tmpl.html"
+	sourceTmpl := common.ViewsDir + "/articles/index.tmpl.html"
 
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
-	if !atomsChanged && !viewsChanged {
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !articlesChanged && !viewsChanged {
 		return false, nil
 	}
 
 	locals := getLocals(map[string]any{
-		"Atoms":            atoms,
-		"ContributionGrid": buildContributionGrid(atoms),
+		"ArticlesByYear": groupByYear(articles, func(a *Article) int { return a.PublishedAt.Year() }),
 	})
 
-	err := dependencies.renderGoTemplate(ctx, c, source, path.Join(c.TargetDir, "atoms/archive"), locals)
-	if err != nil {
-		return true, err
-	}
-
-	return true, nil
+	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
+		path.Join(c.TargetDir, "articles/index.html"), locals)
 }
 
-func renderAtom(ctx context.Context, c *builder.Context, atom *Atom, atomIndex int, atomsChanged bool,
+func renderAtom(ctx context.Context, c *builder.Context, atom *Atom, atomIndex int,
+	atomsChanged bool,
 ) (bool, error) {
-	source := common.ViewsDir + "/atoms/show.tmpl.html"
+	sourceTmpl := common.ViewsDir + "/atoms/show.tmpl.html"
 
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
+	viewsChanged := viewChanged(c, sourceTmpl)
 	if !atomsChanged && !viewsChanged {
 		return false, nil
-	}
-
-	var title string
-	if atom.Title == nil {
-		// Twitter doesn't play nicely showing "<" or ">", so don't put those in
-		title = "Atom #" + atom.Slug
-	} else {
-		title = *atom.Title
 	}
 
 	card := &twitterCard{
 		Description: truncateString(htmlToPlainText(string(atom.DescriptionHTML)), 200),
 		ImageURL:    "", // empty defaults to site favicon
-		Title:       title,
+		Title:       atom.title(),
 	}
 	if len(atom.Photos) > 0 {
 		photo := atom.Photos[0]
@@ -2058,16 +1496,747 @@ func renderAtom(ctx context.Context, c *builder.Context, atom *Atom, atomIndex i
 		"Atom":        atom,
 		"AtomIndex":   atomIndex,
 		"IndexMax":    maxAtomsIndex,
-		"Title":       title,
+		"Title":       atom.title(),
 		"TwitterCard": card,
 	})
 
-	err := dependencies.renderGoTemplate(ctx, c, source, path.Join(c.TargetDir, "atoms", atom.Slug), locals)
+	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
+		path.Join(c.TargetDir, "atoms", atom.Slug), locals)
+}
+
+func renderAtomArchive(ctx context.Context, c *builder.Context, atoms []*Atom,
+	atomsChanged bool,
+) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/atoms/index.tmpl.html"
+
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !atomsChanged && !viewsChanged {
+		return false, nil
+	}
+
+	locals := getLocals(map[string]any{
+		"Atoms":            atoms,
+		"ContributionGrid": buildContributionGrid(atoms),
+	})
+
+	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
+		path.Join(c.TargetDir, "atoms/archive"), locals)
+}
+
+// renderAtomFeed renders an Atom feed for atoms. The atoms slice is assumed
+// to be pre-sorted.
+func renderAtomFeed(ctx context.Context, c *builder.Context, atoms []*Atom,
+	atomsChanged bool,
+) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/atoms/_atom_atom.tmpl.html"
+
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !atomsChanged && !viewsChanged {
+		return false, nil
+	}
+
+	feed := newFeed("Atoms"+common.TitleSuffix, "2019:atoms", "atoms.atom")
+
+	for _, atom := range atoms {
+		if len(feed.Entries) >= conf.NumAtomEntries {
+			break
+		}
+
+		var content bytes.Buffer
+		err := dependencies.renderGoTemplateWriter(ctx, c, sourceTmpl, &content,
+			getLocals(map[string]any{"Atom": atom}))
+		if err != nil {
+			return true, err
+		}
+
+		feed.Entries = append(feed.Entries, &atomfeed.Entry{
+			Title:     atom.title(),
+			Content:   &atomfeed.EntryContent{Content: content.String(), Type: "html"},
+			Published: atom.PublishedAt,
+			Updated:   atom.PublishedAt,
+			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/atoms/" + atom.Slug},
+			ID:        feedEntryID(atom.PublishedAt, "atoms:"+atom.Slug),
+
+			AuthorName: common.AtomAuthorName,
+			AuthorURI:  conf.AbsoluteURL,
+		})
+	}
+
+	return true, writeFeed(c, feed, "atoms.atom")
+}
+
+func renderAtomIndex(ctx context.Context, c *builder.Context, atoms []*Atom,
+	atomsChanged bool,
+) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/atoms/index.tmpl.html"
+
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !atomsChanged && !viewsChanged {
+		return false, nil
+	}
+
+	locals := getLocals(map[string]any{
+		"Atoms":            atoms[:min(len(atoms), maxAtomsIndex)],
+		"ContributionGrid": buildContributionGrid(atoms),
+		"IndexMax":         maxAtomsIndex,
+	})
+
+	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
+		path.Join(c.TargetDir, "atoms/index.html"), locals)
+}
+
+func renderFragment(ctx context.Context, c *builder.Context, source string,
+	fragments *[]*Fragment, fragmentsChanged *bool, mu *sync.Mutex,
+) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/fragments/show.tmpl.html"
+
+	sourceChanged := c.Changed(source)
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !sourceChanged && !viewsChanged {
+		return false, nil
+	}
+
+	var fragment Fragment
+	data, err := fileutil.ParseTOMLFrontmatter(source, &fragment)
 	if err != nil {
 		return true, err
 	}
 
+	if err := fragment.validate(source); err != nil {
+		return true, err
+	}
+
+	fragment.Draft = common.IsDraft(source)
+	fragment.Slug = common.ExtractSlug(source)
+
+	fragment.Content, fragment.Footnotes, fragment.downloadedImages, err = renderContent(data)
+	if err != nil {
+		return true, err
+	}
+
+	fragment.Hook, err = renderHook(fragment.Hook)
+	if err != nil {
+		return true, err
+	}
+
+	card := &twitterCard{
+		Title:       fragment.Title,
+		Description: htmlToPlainText(string(fragment.Hook)),
+		ImageURL:    findImage(c.SourceDir, "fragments/"+fragment.Slug, "twitter@2x"),
+	}
+
+	locals := getLocals(map[string]any{
+		"Fragment":       fragment,
+		"PublishingInfo": fragment.publishingInfo(),
+		"TwitterCard":    card,
+	})
+
+	err = dependencies.renderGoTemplate(ctx, c, sourceTmpl, path.Join(c.TargetDir, "fragments", fragment.Slug), locals)
+	if err != nil {
+		return true, err
+	}
+
+	mu.Lock()
+	insertOrReplace(fragments, &fragment, func(f *Fragment) string { return f.Slug })
+	*fragmentsChanged = true
+	mu.Unlock()
+
 	return true, nil
+}
+
+func renderFragmentsFeed(c *builder.Context, fragments []*Fragment, fragmentsChanged bool) (bool, error) {
+	if !fragmentsChanged {
+		return false, nil
+	}
+
+	feed := newFeed("Fragments"+common.TitleSuffix, "2013:/fragments", "fragments.atom")
+
+	for _, fragment := range fragments {
+		if len(feed.Entries) >= conf.NumAtomEntries {
+			break
+		}
+
+		feed.Entries = append(feed.Entries, &atomfeed.Entry{
+			Title:     fragment.Title,
+			Summary:   string(fragment.Hook),
+			Content:   &atomfeed.EntryContent{Content: string(fragment.Content), Type: "html"},
+			Published: fragment.PublishedAt,
+			Updated:   fragment.PublishedAt,
+			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/fragments/" + fragment.Slug},
+			ID:        feedEntryID(fragment.PublishedAt, "fragments/"+fragment.Slug),
+
+			AuthorName: common.AtomAuthorName,
+			AuthorURI:  conf.AbsoluteURL,
+		})
+	}
+
+	return true, writeFeed(c, feed, "fragments.atom")
+}
+
+func renderFragmentsIndex(ctx context.Context, c *builder.Context, fragments []*Fragment,
+	fragmentsChanged bool,
+) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/fragments/index.tmpl.html"
+
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !fragmentsChanged && !viewsChanged {
+		return false, nil
+	}
+
+	locals := getLocals(map[string]any{
+		"FragmentsByYear": groupByYear(fragments, func(f *Fragment) int { return f.PublishedAt.Year() }),
+	})
+
+	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
+		path.Join(c.TargetDir, "fragments/index.html"), locals)
+}
+
+func renderHome(ctx context.Context, c *builder.Context,
+	articles []*Article, atoms []*Atom, fragments []*Fragment, nanoglyphs []*newsletter.Issue, sequences []*SequenceEntry,
+	articlesChanged, atomsChanged, fragmentsChanged, nanoglyphsChanged, photosChanged, sequencesChanged bool,
+) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/index.tmpl.html"
+
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !articlesChanged && !atomsChanged && !fragmentsChanged && !nanoglyphsChanged && !photosChanged &&
+		!sequencesChanged && !viewsChanged {
+		return false, nil
+	}
+
+	// A merged list of recent writing across all content types.
+	var writings []recentWriting
+	for _, a := range articles {
+		if a.Draft {
+			continue
+		}
+		writings = append(writings, recentWriting{
+			Hook:        a.Hook,
+			Kind:        "article",
+			KindURL:     "/articles",
+			PublishedAt: a.PublishedAt,
+			Title:       a.Title,
+			URL:         "/" + a.Slug,
+		})
+	}
+	for _, f := range fragments {
+		if f.Draft {
+			continue
+		}
+		writings = append(writings, recentWriting{
+			Hook:        f.Hook,
+			Kind:        "fragment",
+			KindURL:     "/fragments",
+			PublishedAt: f.PublishedAt,
+			Title:       f.Title,
+			URL:         "/fragments/" + f.Slug,
+		})
+	}
+	for _, n := range nanoglyphs {
+		if n.Draft {
+			continue
+		}
+		writings = append(writings, recentWriting{
+			Hook:        n.Hook,
+			Kind:        "nanoglyph",
+			KindURL:     "/nanoglyphs",
+			PublishedAt: n.PublishedAt,
+			Title:       "ⓝ " + n.Number + " — " + n.Title,
+			URL:         "/nanoglyphs/" + n.Slug,
+		})
+	}
+	slices.SortFunc(writings, func(a, b recentWriting) int {
+		return b.PublishedAt.Compare(a.PublishedAt)
+	})
+
+	var sequence *SequenceEntry
+	if len(sequences) > 0 {
+		sequence = sequences[0]
+	}
+
+	locals := getLocals(map[string]any{
+		"RecentAtoms":    atoms[:min(len(atoms), homeNumAtoms)], // stored newest first
+		"RecentWritings": writings[:min(len(writings), homeNumWritings)],
+		"Sequence":       sequence,
+	})
+
+	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
+		path.Join(c.TargetDir, "index.html"), locals)
+}
+
+// renderNewsletterFeed renders an Atom feed for a newsletter's issues. The
+// issues slice is assumed to be pre-sorted.
+func renderNewsletterFeed(c *builder.Context, kind *newsletterKind, issues []*newsletter.Issue,
+	issuesChanged bool,
+) (bool, error) {
+	if !issuesChanged {
+		return false, nil
+	}
+
+	feed := newFeed(kind.title+common.TitleSuffix, "2013:/"+kind.dir, kind.dir+".atom")
+
+	for _, issue := range issues {
+		if len(feed.Entries) >= conf.NumAtomEntries {
+			break
+		}
+
+		content := issue.Content
+		if issue.ImageURL != "" {
+			content = template.HTML(fmt.Sprintf(`<p><img src="%s" alt="%s" /></p>`, issue.ImageURL, issue.ImageAlt)) +
+				content
+		}
+
+		feed.Entries = append(feed.Entries, &atomfeed.Entry{
+			Title:     fmt.Sprintf("%s %s — %s", kind.title, issue.Number, issue.Title),
+			Content:   &atomfeed.EntryContent{Content: string(content), Type: "html"},
+			Published: issue.PublishedAt,
+			Updated:   issue.PublishedAt,
+			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/" + kind.dir + "/" + issue.Slug},
+			ID:        feedEntryID(issue.PublishedAt, issue.Slug),
+
+			AuthorName: common.AtomAuthorName,
+			AuthorURI:  conf.AbsoluteURL,
+		})
+	}
+
+	return true, writeFeed(c, feed, kind.dir+".atom")
+}
+
+func renderNewsletterIndex(ctx context.Context, c *builder.Context, kind *newsletterKind,
+	issues []*newsletter.Issue, issuesChanged bool,
+) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/" + kind.dir + "/index.tmpl.html"
+
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !issuesChanged && !viewsChanged {
+		return false, nil
+	}
+
+	locals := getLocals(map[string]any{
+		"Issues":    issues,
+		"URLPrefix": "", // Relative prefix for the web version
+	})
+
+	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
+		path.Join(c.TargetDir, kind.dir, "index.html"), locals)
+}
+
+func renderNewsletterIssue(ctx context.Context, c *builder.Context, kind *newsletterKind, source string,
+	issues *[]*newsletter.Issue, issuesChanged *bool, mu *sync.Mutex,
+) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/" + kind.dir + "/show.tmpl.html"
+
+	sourceChanged := c.Changed(source)
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !sourceChanged && !viewsChanged {
+		return false, nil
+	}
+
+	issue, err := newsletter.Render(filepath.Dir(source), filepath.Base(source), "", false)
+	if err != nil {
+		return true, err
+	}
+
+	issue.HookImageURL = findImage(c.SourceDir, kind.dir+"/"+issue.Slug, "hook")
+
+	var card *twitterCard
+	if kind.twitterCard && issue.ImageURL != "" {
+		card = &twitterCard{
+			Title:       fmt.Sprintf("%s %s — %s", kind.title, issue.Number, issue.Title),
+			Description: htmlToPlainText(string(issue.Hook)),
+			ImageURL:    issue.ImageURL,
+		}
+	}
+
+	locals := getLocals(map[string]any{
+		"InEmail":     false,
+		"Issue":       issue,
+		"TwitterCard": card,
+		"URLPrefix":   "", // Relative prefix for the web version
+	})
+
+	err = dependencies.renderGoTemplate(ctx, c, sourceTmpl, path.Join(c.TargetDir, kind.dir, issue.Slug), locals)
+	if err != nil {
+		return true, err
+	}
+
+	mu.Lock()
+	insertOrReplace(issues, issue, func(i *newsletter.Issue) string { return i.Slug })
+	*issuesChanged = true
+	mu.Unlock()
+
+	return true, nil
+}
+
+func renderPage(ctx context.Context, c *builder.Context,
+	source string, meta map[string]*Page, mu *sync.RWMutex,
+) (bool, error) {
+	pagePath := pagePathKey(source)
+
+	// Other dependencies a page might have if it say, included an external
+	// Markdown file. These are added the first time a page is rendered (and
+	// watched), and updated on every subsequent run.
+	var pageDependencies []string
+
+	mu.RLock()
+	pageMeta, ok := meta[pagePath]
+	if ok {
+		pageDependencies = pageMeta.dependencies
+	}
+	mu.RUnlock()
+
+	viewsChanged := c.ChangedAny(slices.Concat([]string{source}, universalSources, pageDependencies)...)
+	if !viewsChanged {
+		return false, nil
+	}
+
+	// Looks something like "./public/about".
+	target := path.Join(c.TargetDir, pagePath)
+
+	// Put a ".html" on if this page is an index. This will allow our local
+	// server to serve it at a directory path, and our upload script is smart
+	// enough to do the right thing with it as well.
+	if path.Base(pagePath) == "index" {
+		target += ".html"
+	}
+
+	// Reuse existing metadata for this page, or create metadata if this is the
+	// first time we're rendering it.
+	if pageMeta == nil {
+		pageMeta = &Page{}
+
+		mu.Lock()
+		meta[pagePath] = pageMeta
+		mu.Unlock()
+	}
+
+	if err := os.MkdirAll(path.Dir(target), 0o755); err != nil {
+		return true, fmt.Errorf("error creating directory: %w", err)
+	}
+
+	pageMeta.dependencies = nil
+	pageMeta.Draft = strings.Contains(source, "/pages-drafts/")
+	pageMeta.Target = target
+
+	var rec renderRecorder
+	err := dependencies.renderGoTemplateRecording(ctx, c, source, target, getLocals(nil), &rec)
+	if err != nil {
+		return true, err
+	}
+
+	pageMeta.dependencies = dependencies.getDependencies(source)
+	pageMeta.downloadedImages = rec.images
+
+	return true, nil
+}
+
+func renderPhotoIndex(ctx context.Context, c *builder.Context, photos []*Photo,
+	photosChanged bool,
+) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/photos/index.tmpl.html"
+
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !photosChanged && !viewsChanged {
+		return false, nil
+	}
+
+	locals := getLocals(map[string]any{
+		"Photos": photos,
+	})
+
+	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
+		path.Join(c.TargetDir, "photos", "index.html"), locals)
+}
+
+func renderReading(ctx context.Context, c *builder.Context) (bool, error) {
+	source := c.SourceDir + "/content/reading/_meta.toml"
+	sourceTmpl := common.ViewsDir + "/reading/index.tmpl.html"
+
+	viewsChanged := c.ChangedAny(append([]string{source}, dependencies.getDependencies(sourceTmpl)...)...)
+	if !c.FirstRun && !viewsChanged {
+		return false, nil
+	}
+
+	readings, err := quantified.GetReadingsData(c, source)
+	if err != nil {
+		return true, err
+	}
+
+	locals := getLocals(map[string]any{
+		"ReadingsByYear": groupByYear(readings, func(r *quantified.Reading) int { return r.ReadAt.Year() }),
+	})
+
+	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
+		path.Join(c.TargetDir, "reading/index.html"), locals)
+}
+
+func renderRobotsTxt(c *builder.Context) (bool, error) {
+	if !c.FirstRun && !c.Forced {
+		return false, nil
+	}
+
+	var content string
+	if conf.Drafts {
+		// Allow Twitterbot so that we can preview card images on dev.
+		//
+		// Disallow everything else.
+		content = `User-agent: Twitterbot
+Disallow:
+
+User-agent: *
+Disallow: /
+`
+	} else {
+		// Disallow access to photos because the content isn't very
+		// interesting for robots and they're bandwidth heavy.
+		content = `User-agent: Twitterbot
+Disallow:
+
+User-agent: *
+Disallow: /photographs/
+Disallow: /photos
+`
+	}
+
+	return true, writeFile(c.TargetDir+"/robots.txt", func(w io.Writer) error {
+		if _, err := io.WriteString(w, content); err != nil {
+			return fmt.Errorf("error writing robots.txt: %w", err)
+		}
+		return nil
+	})
+}
+
+func renderRuns(ctx context.Context, c *builder.Context) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/runs/index.tmpl.html"
+
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !c.FirstRun && !viewsChanged {
+		return false, nil
+	}
+
+	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
+		path.Join(c.TargetDir, "runs", "index.html"), getLocals(nil))
+}
+
+func renderSequenceEntry(ctx context.Context, c *builder.Context, entry *SequenceEntry,
+	sequencesChanged bool,
+) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/sequences/show.tmpl.html"
+
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !sequencesChanged && !viewsChanged {
+		return false, nil
+	}
+
+	title := entry.Title + " — " + entry.Slug
+
+	var card *twitterCard
+	if len(entry.Photos) > 0 {
+		photo := entry.Photos[0]
+		card = &twitterCard{
+			ImageURL: fmt.Sprintf("/photographs/sequences/%s_large@2x%s", photo.Slug, photo.TargetExt()),
+			Title:    title,
+		}
+	}
+
+	locals := getLocals(map[string]any{
+		"Entry":       entry,
+		"Title":       title,
+		"TwitterCard": card,
+	})
+
+	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
+		path.Join(c.TargetDir, "sequences", entry.Slug), locals)
+}
+
+// renderSequencesFeed renders an Atom feed for sequences. The entries slice
+// is assumed to be pre-sorted.
+func renderSequencesFeed(ctx context.Context, c *builder.Context, entries []*SequenceEntry,
+	sequencesChanged bool,
+) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/sequences/_entry_atom.tmpl.html"
+
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !sequencesChanged && !viewsChanged {
+		return false, nil
+	}
+
+	feed := newFeed("Sequences"+common.TitleSuffix, "2019:sequences", "sequences.atom")
+
+	for _, entry := range entries {
+		if len(feed.Entries) >= conf.NumAtomEntries {
+			break
+		}
+
+		var content bytes.Buffer
+		err := dependencies.renderGoTemplateWriter(ctx, c, sourceTmpl, &content,
+			getLocals(map[string]any{"Entry": entry}))
+		if err != nil {
+			return true, err
+		}
+
+		feed.Entries = append(feed.Entries, &atomfeed.Entry{
+			Title:     entry.Slug + " — " + entry.Title,
+			Content:   &atomfeed.EntryContent{Content: content.String(), Type: "html"},
+			Published: entry.PublishedAt,
+			Updated:   entry.PublishedAt,
+			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/sequences/" + entry.Slug},
+			ID:        feedEntryID(entry.PublishedAt, "sequences:"+entry.Slug),
+
+			AuthorName: common.AtomAuthorName,
+			AuthorURI:  conf.AbsoluteURL,
+		})
+	}
+
+	return true, writeFeed(c, feed, "sequences.atom")
+}
+
+func renderSequencesIndex(ctx context.Context, c *builder.Context, entries []*SequenceEntry,
+	sequencesChanged bool,
+) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/sequences/index.tmpl.html"
+
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !sequencesChanged && !viewsChanged {
+		return false, nil
+	}
+
+	locals := getLocals(map[string]any{
+		"Entries": entries,
+	})
+
+	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
+		path.Join(c.TargetDir, "sequences/index.html"), locals)
+}
+
+func renderTwitter(ctx context.Context, c *builder.Context, tweets []*quantified.Tweet,
+	tweetsChanged bool, page twitterPage,
+) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/twitter/index.tmpl.html"
+
+	viewsChanged := viewChanged(c, sourceTmpl)
+	if !tweetsChanged && !viewsChanged {
+		return false, nil
+	}
+
+	// Threads are shown together under their first tweet, so the timelines
+	// list only first tweets, and counts include the rest of their threads.
+	timeline := quantified.TimelineTweets(tweets, false)
+
+	shown := timeline
+	if page == twitterPageWithReplies {
+		shown = quantified.TimelineTweets(tweets, true)
+	}
+
+	var tweetsByYearAndMonth []*quantified.TweetYear
+	if page == twitterPageTop {
+		tweetsByYearAndMonth = quantified.TopTweetsByYear(timeline, twitterTopPerYear, twitterTopMinLikes)
+	} else {
+		tweetsByYearAndMonth = quantified.GroupTwitterByYearAndMonth(shown)
+	}
+
+	tweetCountsByMonth, err := json.Marshal(quantified.GetTwitterByMonth(quantified.WithThreads(shown)))
+	if err != nil {
+		return true, fmt.Errorf("error marshaling tweet counts: %w", err)
+	}
+
+	locals := getLocals(map[string]any{
+		"NumTweets":            len(quantified.WithThreads(timeline)),
+		"NumTweetsWithReplies": len(tweets),
+		"Top":                  page == twitterPageTop,
+		"TopMinLikes":          twitterTopMinLikes,
+		"TopPerYear":           twitterTopPerYear,
+		"TweetCountsByMonth":   template.HTML(tweetCountsByMonth), // chart: tweets by month
+		"TweetsByYearAndMonth": tweetsByYearAndMonth,
+		"WithReplies":          page == twitterPageWithReplies,
+	})
+
+	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
+		path.Join(c.TargetDir, "twitter", string(page)), locals)
+}
+
+//////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+// Helpers
+//
+//
+//
+//////////////////////////////////////////////////////////////////////////////
+
+// Very similar to RFC 4648 base32 except that numbers come first instead of
+// last so that sortable values encoded to base32 will sort in the same
+// lexicographic (alphabetical) order as the original values. Also, use lower
+// case characters instead of upper.
+var lexicographicBase32 = "234567abcdefghijklmnopqrstuvwxyz"
+
+var lexicographicBase32Encoding = base32.NewEncoding(lexicographicBase32).
+	WithPadding(base32.NoPadding)
+
+var markdownTableRE = regexp.MustCompile(`(?s)<table>.*?</table>`)
+
+// atomSlug produces an atom slug from its timestamp, which is the timestamp's
+// unix time encoded via base32.
+func atomSlug(publishedAt time.Time) string {
+	i := big.NewInt(publishedAt.Unix())
+	return lexicographicBase32Encoding.EncodeToString(i.Bytes())
+}
+
+// feedEntryID is an Atom feed entry's ID, made from when it was published and
+// an ID that's unique within its feed, like `atoms:<slug>`.
+func feedEntryID(publishedAt time.Time, id string) string {
+	return "tag:" + common.AtomTag + "," + publishedAt.Format("2006-01-02") + ":" + id
+}
+
+// findImage looks for an image in `content/images/<dir>` called name (like
+// `hook`) with an extension of either `.jpg` or `.png`. It returns the
+// image's URL, or an empty string if there isn't one.
+func findImage(sourceDir, dir, name string) string {
+	for _, ext := range []string{".jpg", ".png"} {
+		file := path.Join(dir, name+ext)
+		if _, err := os.Stat(path.Join(sourceDir, "content", "images", file)); err == nil {
+			return "/assets/images/" + file
+		}
+	}
+	return ""
+}
+
+// getLocals gets a map of local values for use while rendering a template and
+// includes a few "special" values that are globally relevant to all templates.
+func getLocals(locals map[string]any) map[string]any {
+	defaults := map[string]any{
+		"AbsoluteURL":       conf.AbsoluteURL,
+		"EnableGoatCounter": conf.EnableGoatCounter,
+		"LocalDev":          conf.LocalDev,
+		"LocalFonts":        conf.LocalFonts,
+		"Release":           Release,
+		"SearchAPIURL":      conf.SearchAPIURL,
+		"TitleSuffix":       common.TitleSuffix,
+		"TwitterCard":       nil,
+		"TwitterInfo":       common.TwitterInfo,
+	}
+
+	maps.Copy(defaults, locals)
+
+	return defaults
+}
+
+// groupByYear groups items, which are sorted by date, by the year that
+// yearOf gives for each.
+func groupByYear[T any](items []T, yearOf func(T) int) []*yearGroup[T] {
+	var groups []*yearGroup[T]
+
+	for _, item := range items {
+		year := yearOf(item)
+		if len(groups) == 0 || groups[len(groups)-1].Year != year {
+			groups = append(groups, &yearGroup[T]{Year: year})
+		}
+
+		group := groups[len(groups)-1]
+		group.Items = append(group.Items, item)
+	}
+
+	return groups
 }
 
 // htmlToPlainText turns a snippet of rendered HTML like a hook back into
@@ -2097,6 +2266,96 @@ func htmlToPlainText(s string) string {
 	return strings.Join(strings.Fields(sb.String()), " ")
 }
 
+// insertOrReplace replaces the item in items with the same slug as item, or
+// appends item if there isn't one.
+func insertOrReplace[T any](items *[]T, item T, slug func(T) string) {
+	i := slices.IndexFunc(*items, func(other T) bool { return slug(other) == slug(item) })
+	if i == -1 {
+		*items = append(*items, item)
+		return
+	}
+	(*items)[i] = item
+}
+
+// newFeed makes an Atom feed that's served at feedPath (like `articles.atom`)
+// and identified by id (like `2013:/articles`). writeFeed fills in when it
+// was updated.
+func newFeed(title, id, feedPath string) *atomfeed.Feed {
+	return &atomfeed.Feed{
+		Title: title,
+		ID:    "tag:" + common.AtomTag + "," + id,
+
+		Links: []*atomfeed.Link{
+			{Rel: "self", Type: "application/atom+xml", Href: "https://brandur.org/" + feedPath},
+			{Rel: "alternate", Type: "text/html", Href: "https://brandur.org"},
+		},
+	}
+}
+
+// pagePathKey removes the "./pages" directory and extension from a page's
+// source, but keeps the rest of the path. Looks something like "about", or
+// "nested/about".
+func pagePathKey(source string) string {
+	pagePath := fileutil.MustAbs(source)
+	pagePath = strings.TrimPrefix(pagePath, fileutil.MustAbs("./pages-drafts")+"/")
+	pagePath = strings.TrimPrefix(pagePath, fileutil.MustAbs("./pages")+"/")
+	pagePath = strings.TrimSuffix(pagePath, path.Ext(pagePath))
+	pagePath = strings.TrimSuffix(pagePath, path.Ext(pagePath)) // again, for `.tmpl.html`
+	return pagePath
+}
+
+// readSources lists the sources in a content directory like
+// `content/articles`, along with those in its drafts directory when drafts
+// are being built.
+func readSources(c *builder.Context, dir, draftsDir string, opts *fileutil.ReadDirOptions) ([]string, error) {
+	sources, err := fileutil.ReadDirCached(c.SourceDir+"/"+dir, opts)
+	if err != nil {
+		return nil, err
+	}
+
+	if conf.Drafts {
+		drafts, err := fileutil.ReadDirCached(c.SourceDir+"/"+draftsDir, opts)
+		if err != nil {
+			return nil, err
+		}
+		sources = append(sources, drafts...)
+	}
+
+	return sources, nil
+}
+
+// renderContent renders the Markdown body of an article or fragment,
+// splitting off its footnotes (which may be empty) to be shown separately.
+func renderContent(data []byte) (template.HTML, template.HTML, []*downloadedImage, error) {
+	var rec renderRecorder
+	content, err := rec.renderMarkdown(string(data))
+	if err != nil {
+		return "", "", nil, err
+	}
+
+	content, footnotes, ok := strings.Cut(content, `<div class="footnotes">`)
+	if ok {
+		footnotes = strings.TrimSuffix(footnotes, "</div>")
+	}
+
+	return template.HTML(wrapTables(content)), template.HTML(footnotes), rec.images, nil
+}
+
+// renderHook renders a hook, which is written in Markdown, to HTML without
+// paragraph tags so that it can be shown inline.
+func renderHook(hook template.HTML) (template.HTML, error) {
+	if hook == "" {
+		return "", nil
+	}
+
+	rendered, err := markdown.Render(string(hook), nil)
+	if err != nil {
+		return "", err
+	}
+
+	return template.HTML(templatefuncs.CollapseParagraphs(rendered)), nil
+}
+
 // truncateString shortens a string to at most maxLength characters (not
 // bytes, so a multi-byte character is never cut in half), ending it with an
 // ellipsis if it was cut.
@@ -2108,954 +2367,47 @@ func truncateString(str string, maxLength int) string {
 	return strings.TrimRight(string(runes[0:maxLength-2]), " ") + " …"
 }
 
-// Renders an Atom feed for atoms. The entries slice is assumed to be
-// pre-sorted.
-func renderAtomFeed(ctx context.Context, c *builder.Context, atoms []*Atom, atomsChanged bool,
-) (bool, error) {
-	source := common.ViewsDir + "/atoms/_atom_atom.tmpl.html"
-
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
-	if !atomsChanged && !viewsChanged {
-		return false, nil
-	}
-
-	feed := &atomfeed.Feed{
-		Title: "Atoms " + common.TitleSuffix,
-		ID:    "tag:" + common.AtomTag + ",2019:atoms",
-
-		Links: []*atomfeed.Link{
-			{Rel: "self", Type: "application/atom+xml", Href: "https://brandur.org/atoms.atom"},
-			{Rel: "alternate", Type: "text/html", Href: "https://brandur.org"},
-		},
-	}
-
-	if len(atoms) > 0 {
-		feed.Updated = atoms[0].PublishedAt
-	}
-
-	for i, atom := range atoms {
-		if i >= conf.NumAtomEntries {
-			break
-		}
-
-		locals := getLocals(map[string]any{
-			"Atom": atom,
-		})
-
-		var contentBuf bytes.Buffer
-		err := dependencies.renderGoTemplateWriter(ctx, c, source, &contentBuf, locals)
-		if err != nil {
-			return true, err
-		}
-
-		title := "Atom #" + atom.Slug
-		if atom.Title != nil {
-			title = *atom.Title
-		}
-
-		entry := &atomfeed.Entry{
-			Title:     title,
-			Content:   &atomfeed.EntryContent{Content: contentBuf.String(), Type: "html"},
-			Published: atom.PublishedAt,
-			Updated:   atom.PublishedAt,
-			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/atoms/" + atom.Slug},
-			ID: "tag:" + common.AtomTag + "," + atom.PublishedAt.Format("2006-01-02") +
-				":atoms:" + atom.Slug,
-
-			AuthorName: common.AtomAuthorName,
-			AuthorURI:  conf.AbsoluteURL,
-		}
-		feed.Entries = append(feed.Entries, entry)
-	}
-
-	filePath := path.Join(conf.TargetDir, "atoms.atom")
-	f, err := os.Create(filePath)
-	if err != nil {
-		return true, fmt.Errorf("error creating file '%s': %w", filePath, err)
-	}
-	defer f.Close()
-
-	return true, feed.Encode(f, "  ")
+// viewChanged reports whether a view or any of its dependencies changed since
+// the last build. It also starts watching them, so it must be called on every
+// build (and not skipped by short circuiting).
+func viewChanged(c *builder.Context, view string) bool {
+	return c.ChangedAny(dependencies.getDependencies(view)...)
 }
 
-func renderAtomIndex(ctx context.Context, c *builder.Context, atoms []*Atom, atomsChanged bool,
-) (bool, error) {
-	source := common.ViewsDir + "/atoms/index.tmpl.html"
+// wrapTables wraps each table rendered from Markdown in a container that
+// scrolls horizontally, so tables wider than a phone screen can be scrolled
+// instead of being cut off. Tables written as HTML with their own class
+// attribute are left alone.
+func wrapTables(html string) string {
+	return markdownTableRE.ReplaceAllString(html, `<div class="table_wrap">$0</div>`)
+}
 
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
-	if !atomsChanged && !viewsChanged {
-		return false, nil
+// writeFeed writes an Atom feed to feedPath in the target directory, marking
+// it updated when its newest entry was.
+func writeFeed(c *builder.Context, feed *atomfeed.Feed, feedPath string) error {
+	if len(feed.Entries) > 0 {
+		feed.Updated = feed.Entries[0].Published
 	}
 
-	grid := buildContributionGrid(atoms)
-
-	if len(atoms) > maxAtomsIndex {
-		atoms = atoms[0:maxAtomsIndex]
-	}
-
-	locals := getLocals(map[string]any{
-		"Atoms":            atoms,
-		"ContributionGrid": grid,
-		"IndexMax":         maxAtomsIndex,
+	return writeFile(path.Join(c.TargetDir, feedPath), func(w io.Writer) error {
+		return feed.Encode(w, "  ")
 	})
-
-	err := dependencies.renderGoTemplate(ctx, c, source, path.Join(c.TargetDir, "atoms/index.html"), locals)
-	if err != nil {
-		return true, err
-	}
-
-	return true, nil
 }
 
-func renderFragment(ctx context.Context, c *builder.Context, source string,
-	fragments *[]*Fragment, fragmentsChanged *bool, mu *sync.Mutex,
-) (bool, error) {
-	sourceChanged := c.Changed(source)
-
-	sourceTmpl := common.ViewsDir + "/fragments/show.tmpl.html"
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
-	if !sourceChanged && !viewsChanged {
-		return false, nil
-	}
-
-	var fragment Fragment
-	data, err := fileutil.ParseTOMLFrontmatter(source, &fragment)
+// writeFile creates a file and writes its contents with write.
+func writeFile(name string, write func(w io.Writer) error) error {
+	f, err := os.Create(name)
 	if err != nil {
-		return true, err
+		return fmt.Errorf("error creating file '%s': %w", name, err)
 	}
 
-	err = fragment.validate(source)
-	if err != nil {
-		return true, err
+	if err := write(f); err != nil {
+		f.Close()
+		return fmt.Errorf("error writing file '%s': %w", name, err)
 	}
 
-	fragment.Draft = common.IsDraft(source)
-	fragment.Slug = common.ExtractSlug(source)
-
-	var rec renderRecorder
-	content, err := rec.renderMarkdown(string(data))
-	if err != nil {
-		return true, err
-	}
-	fragment.downloadedImages = rec.images
-
-	content, footnotes, ok := strings.Cut(content, `<div class="footnotes">`)
-	if ok {
-		footnotes = strings.TrimSuffix(footnotes, "</div>")
-	}
-
-	fragment.Content = template.HTML(wrapTables(content))
-	fragment.Footnotes = template.HTML(footnotes) // may be empty
-
-	if fragment.Hook != "" {
-		hook, err := markdown.Render(string(fragment.Hook), nil)
-		if err != nil {
-			return true, err
-		}
-
-		fragment.Hook = template.HTML(templatefuncs.CollapseParagraphs(hook))
-	}
-
-	card := &twitterCard{
-		Title:       fragment.Title,
-		Description: htmlToPlainText(string(fragment.Hook)),
-	}
-	format, ok := pathAsImage(
-		path.Join(c.SourceDir, "content", "images", "fragments", fragment.Slug, "twitter@2x"),
-	)
-	if ok {
-		card.ImageURL = "/assets/images/fragments/" + fragment.Slug + "/twitter@2x." + format
-	}
-
-	locals := getLocals(map[string]any{
-		"Fragment":       fragment,
-		"PublishingInfo": fragment.publishingInfo(),
-		"TwitterCard":    card,
-	})
-
-	err = dependencies.renderGoTemplate(ctx, c, sourceTmpl, path.Join(c.TargetDir, "fragments", fragment.Slug), locals)
-	if err != nil {
-		return true, err
-	}
-
-	mu.Lock()
-	insertOrReplaceFragment(fragments, &fragment)
-	*fragmentsChanged = true
-	mu.Unlock()
-
-	return true, nil
-}
-
-func renderFragmentsFeed(_ *builder.Context, fragments []*Fragment,
-	fragmentsChanged bool,
-) (bool, error) {
-	if !fragmentsChanged {
-		return false, nil
-	}
-
-	feed := &atomfeed.Feed{
-		Title: "Fragments" + common.TitleSuffix,
-		ID:    "tag:" + common.AtomTag + ",2013:/fragments",
-
-		Links: []*atomfeed.Link{
-			{Rel: "self", Type: "application/atom+xml", Href: "https://brandur.org/fragments.atom"},
-			{Rel: "alternate", Type: "text/html", Href: "https://brandur.org"},
-		},
-	}
-
-	if len(fragments) > 0 {
-		feed.Updated = fragments[0].PublishedAt
-	}
-
-	for i, fragment := range fragments {
-		if i >= conf.NumAtomEntries {
-			break
-		}
-
-		entry := &atomfeed.Entry{
-			Title:     fragment.Title,
-			Summary:   string(fragment.Hook),
-			Content:   &atomfeed.EntryContent{Content: string(fragment.Content), Type: "html"},
-			Published: fragment.PublishedAt,
-			Updated:   fragment.PublishedAt,
-			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/fragments/" + fragment.Slug},
-			ID: "tag:" + common.AtomTag + "," + fragment.PublishedAt.Format("2006-01-02") +
-				":fragments/" + fragment.Slug,
-
-			AuthorName: common.AtomAuthorName,
-			AuthorURI:  conf.AbsoluteURL,
-		}
-		feed.Entries = append(feed.Entries, entry)
-	}
-
-	filename := conf.TargetDir + "/fragments.atom"
-	f, err := os.Create(filename)
-	if err != nil {
-		return true, fmt.Errorf("error creating file '%s': %w", filename, err)
-	}
-	defer f.Close()
-
-	return true, feed.Encode(f, "  ")
-}
-
-func renderFragmentsIndex(ctx context.Context, c *builder.Context, fragments []*Fragment,
-	fragmentsChanged bool,
-) (bool, error) {
-	sourceTmpl := common.ViewsDir + "/fragments/index.tmpl.html"
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
-	if !fragmentsChanged && !viewsChanged {
-		return false, nil
-	}
-
-	fragmentsByYear := groupFragmentsByYear(fragments)
-
-	locals := getLocals(map[string]any{
-		"FragmentsByYear": fragmentsByYear,
-	})
-
-	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
-		path.Join(c.TargetDir, "fragments/index.html"), locals)
-}
-
-func renderNanoglyph(ctx context.Context, c *builder.Context, source string,
-	issues *[]*newsletter.Issue, nanoglyphsChanged *bool, mu *sync.Mutex,
-) (bool, error) {
-	sourceChanged := c.Changed(source)
-	sourceTmpl := common.ViewsDir + "/nanoglyphs/show.tmpl.html"
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
-	if !sourceChanged && !viewsChanged {
-		return false, nil
-	}
-
-	issue, err := newsletter.Render(filepath.Dir(source), filepath.Base(source),
-		"", false)
-	if err != nil {
-		return true, err
-	}
-
-	format, ok := pathAsImage(
-		path.Join(c.SourceDir, "content", "images", "nanoglyphs", issue.Slug, "hook"),
-	)
-	if ok {
-		issue.HookImageURL = "/assets/images/nanoglyphs/" + issue.Slug + "/hook." + format
-	}
-
-	var card *twitterCard
-	if issue.ImageURL != "" {
-		card = &twitterCard{
-			Title:       fmt.Sprintf("Nanoglyph %s — %s", issue.Number, issue.Title),
-			Description: htmlToPlainText(string(issue.Hook)),
-			ImageURL:    issue.ImageURL,
-		}
-	}
-
-	locals := getLocals(map[string]any{
-		"InEmail":     false,
-		"Issue":       issue,
-		"TwitterCard": card,
-		"URLPrefix":   "", // Relative prefix for the web version
-	})
-
-	err = dependencies.renderGoTemplate(ctx, c, sourceTmpl, path.Join(c.TargetDir, "nanoglyphs", issue.Slug), locals)
-	if err != nil {
-		return true, err
-	}
-
-	mu.Lock()
-	insertOrReplaceNewsletter(issues, issue)
-	*nanoglyphsChanged = true
-	mu.Unlock()
-
-	return true, nil
-}
-
-func renderNanoglyphsFeed(_ *builder.Context, issues []*newsletter.Issue, nanoglyphsChanged bool) (bool, error) {
-	if !nanoglyphsChanged {
-		return false, nil
-	}
-
-	name := "nanoglyphs"
-	filename := name + ".atom"
-
-	feed := &atomfeed.Feed{
-		Title: "Nanoglyph" + common.TitleSuffix,
-		ID:    "tag:" + common.AtomTag + ",2013:/" + name,
-
-		Links: []*atomfeed.Link{
-			{Rel: "self", Type: "application/atom+xml", Href: "https://brandur.org/" + filename},
-			{Rel: "alternate", Type: "text/html", Href: "https://brandur.org"},
-		},
-	}
-
-	if len(articles) > 0 {
-		feed.Updated = issues[0].PublishedAt
-	}
-
-	for i, issue := range issues {
-		if i >= conf.NumAtomEntries {
-			break
-		}
-
-		content := issue.Content
-		if issue.ImageURL != "" {
-			content = template.HTML(fmt.Sprintf(`<p><img src="%s" alt="%s" /></p>`, issue.ImageURL, issue.ImageAlt)) + content
-		}
-
-		entry := &atomfeed.Entry{
-			Title:     fmt.Sprintf("Nanoglyph %s — %s", issue.Number, issue.Title),
-			Content:   &atomfeed.EntryContent{Content: string(content), Type: "html"},
-			Published: issue.PublishedAt,
-			Updated:   issue.PublishedAt,
-			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/nanoglyphs/" + issue.Slug},
-			ID:        "tag:" + common.AtomTag + "," + issue.PublishedAt.Format("2006-01-02") + ":" + issue.Slug,
-
-			AuthorName: common.AtomAuthorName,
-			AuthorURI:  conf.AbsoluteURL,
-		}
-		feed.Entries = append(feed.Entries, entry)
-	}
-
-	filePath := path.Join(conf.TargetDir, filename)
-	f, err := os.Create(filePath)
-	if err != nil {
-		return true, fmt.Errorf("error creating file '%s': %w", filePath, err)
-	}
-	defer f.Close()
-
-	return true, feed.Encode(f, "  ")
-}
-
-func renderNanoglyphsIndex(ctx context.Context, c *builder.Context, issues []*newsletter.Issue,
-	nanoglyphsChanged bool,
-) (bool, error) {
-	sourceTmpl := common.ViewsDir + "/nanoglyphs/index.tmpl.html"
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
-	if !nanoglyphsChanged && !viewsChanged {
-		return false, nil
-	}
-
-	locals := getLocals(map[string]any{
-		"Issues":    issues,
-		"URLPrefix": "", // Relative prefix for the web version
-	})
-
-	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
-		path.Join(c.TargetDir, "nanoglyphs/index.html"), locals)
-}
-
-func renderPassage(ctx context.Context, c *builder.Context, source string,
-	issues *[]*newsletter.Issue, passagesChanged *bool, mu *sync.Mutex,
-) (bool, error) {
-	sourceChanged := c.Changed(source)
-	sourceTmpl := common.ViewsDir + "/passages/show.tmpl.html"
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
-	if !sourceChanged && !viewsChanged {
-		return false, nil
-	}
-
-	issue, err := newsletter.Render(filepath.Dir(source), filepath.Base(source),
-		"", false)
-	if err != nil {
-		return true, err
-	}
-
-	format, ok := pathAsImage(
-		path.Join(c.SourceDir, "content", "images", "passages", issue.Slug, "hook"),
-	)
-	if ok {
-		issue.HookImageURL = "/assets/images/passages/" + issue.Slug + "/hook." + format
-	}
-
-	locals := getLocals(map[string]any{
-		"InEmail":   false,
-		"Issue":     issue,
-		"URLPrefix": "", // Relative prefix for the web version
-	})
-
-	err = dependencies.renderGoTemplate(ctx, c, sourceTmpl, path.Join(c.TargetDir, "passages", issue.Slug), locals)
-	if err != nil {
-		return true, err
-	}
-
-	mu.Lock()
-	insertOrReplaceNewsletter(issues, issue)
-	*passagesChanged = true
-	mu.Unlock()
-
-	return true, nil
-}
-
-func renderPassagesFeed(_ *builder.Context, issues []*newsletter.Issue, passagesChanged bool) (bool, error) {
-	if !passagesChanged {
-		return false, nil
-	}
-
-	name := "passages"
-	filename := name + ".atom"
-
-	feed := &atomfeed.Feed{
-		Title: "Passages & Glass" + common.TitleSuffix,
-		ID:    "tag:" + common.AtomTag + ",2013:/" + name,
-
-		Links: []*atomfeed.Link{
-			{Rel: "self", Type: "application/atom+xml", Href: "https://brandur.org/" + filename},
-			{Rel: "alternate", Type: "text/html", Href: "https://brandur.org"},
-		},
-	}
-
-	if len(articles) > 0 {
-		feed.Updated = issues[0].PublishedAt
-	}
-
-	for i, issue := range issues {
-		if i >= conf.NumAtomEntries {
-			break
-		}
-
-		content := issue.Content
-		if issue.ImageURL != "" {
-			content = template.HTML(fmt.Sprintf(`<p><img src="%s" alt="%s" /></p>`, issue.ImageURL, issue.ImageAlt)) + content
-		}
-
-		entry := &atomfeed.Entry{
-			Title:     fmt.Sprintf("Passages & Glass %s — %s", issue.Number, issue.Title),
-			Content:   &atomfeed.EntryContent{Content: string(content), Type: "html"},
-			Published: issue.PublishedAt,
-			Updated:   issue.PublishedAt,
-			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/passages/" + issue.Slug},
-			ID:        "tag:" + common.AtomTag + "," + issue.PublishedAt.Format("2006-01-02") + ":" + issue.Slug,
-
-			AuthorName: common.AtomAuthorName,
-			AuthorURI:  conf.AbsoluteURL,
-		}
-		feed.Entries = append(feed.Entries, entry)
-	}
-
-	filePath := path.Join(conf.TargetDir, filename)
-	f, err := os.Create(filePath)
-	if err != nil {
-		return true, fmt.Errorf("error creating file '%s': %w", filePath, err)
-	}
-	defer f.Close()
-
-	return true, feed.Encode(f, "  ")
-}
-
-func renderPassagesIndex(ctx context.Context, c *builder.Context, issues []*newsletter.Issue,
-	passagesChanged bool,
-) (bool, error) {
-	sourceTmpl := common.ViewsDir + "/passages/index.tmpl.html"
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
-	if !passagesChanged && !viewsChanged {
-		return false, nil
-	}
-
-	locals := getLocals(map[string]any{
-		"Issues":    issues,
-		"URLPrefix": "", // Relative prefix for the web version
-	})
-
-	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
-		path.Join(c.TargetDir, "passages/index.html"), locals)
-}
-
-// RecentWriting is a unified entry for the home page that can represent an
-// article, fragment, or nanoglyph issue.
-type RecentWriting struct {
-	Hook        template.HTML
-	Kind        string // "article", "fragment", or "nanoglyph"
-	KindURL     string // index page for the kind, e.g. "/articles"
-	PublishedAt time.Time
-	Title       string
-	URL         string
-}
-
-// Number of recent atoms shown on the home page.
-const homeNumAtoms = 3
-
-func renderHome(ctx context.Context, c *builder.Context,
-	articles []*Article, atoms []*Atom, fragments []*Fragment, nanoglyphs []*newsletter.Issue, sequences []*SequenceEntry,
-	articlesChanged, atomsChanged, fragmentsChanged, nanoglyphsChanged, photosChanged, sequencesChanged bool,
-) (bool, error) {
-	sourceTmpl := common.ViewsDir + "/index.tmpl.html"
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
-	if !articlesChanged && !atomsChanged && !fragmentsChanged && !nanoglyphsChanged && !photosChanged && !sequencesChanged && !viewsChanged {
-		return false, nil
-	}
-
-	// Build a merged list of recent writings across all content types.
-	var writings []RecentWriting
-	for _, a := range articles {
-		if a.Draft {
-			continue
-		}
-		writings = append(writings, RecentWriting{
-			Hook:        a.Hook,
-			Kind:        "article",
-			KindURL:     "/articles",
-			PublishedAt: a.PublishedAt,
-			Title:       a.Title,
-			URL:         "/" + a.Slug,
-		})
-	}
-	for _, f := range fragments {
-		if f.Draft {
-			continue
-		}
-		writings = append(writings, RecentWriting{
-			Hook:        f.Hook,
-			Kind:        "fragment",
-			KindURL:     "/fragments",
-			PublishedAt: f.PublishedAt,
-			Title:       f.Title,
-			URL:         "/fragments/" + f.Slug,
-		})
-	}
-	for _, n := range nanoglyphs {
-		if n.Draft {
-			continue
-		}
-		writings = append(writings, RecentWriting{
-			Hook:        n.Hook,
-			Kind:        "nanoglyph",
-			KindURL:     "/nanoglyphs",
-			PublishedAt: n.PublishedAt,
-			Title:       "ⓝ " + n.Number + " — " + n.Title,
-			URL:         "/nanoglyphs/" + n.Slug,
-		})
+	if err := f.Close(); err != nil {
+		return fmt.Errorf("error closing file '%s': %w", name, err)
 	}
-	slices.SortFunc(writings, func(a, b RecentWriting) int {
-		return b.PublishedAt.Compare(a.PublishedAt)
-	})
-	if len(writings) > 3 {
-		writings = writings[0:3]
-	}
-
-	var sequence *SequenceEntry
-	if len(sequences) > 0 {
-		sequence = sequences[0]
-	}
-
-	// Atoms are stored newest first.
-	recentAtoms := atoms
-	if len(recentAtoms) > homeNumAtoms {
-		recentAtoms = recentAtoms[0:homeNumAtoms]
-	}
-
-	locals := getLocals(map[string]any{
-		"RecentAtoms":    recentAtoms,
-		"RecentWritings": writings,
-		"Sequence":       sequence,
-	})
-
-	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
-		path.Join(c.TargetDir, "index.html"), locals)
-}
-
-func renderPage(ctx context.Context, c *builder.Context,
-	source string, meta map[string]*Page, mu *sync.RWMutex,
-) (bool, error) {
-	pagePath := pagePathKey(source)
-
-	// Other dependencies a page might have if it say, included an external
-	// Markdown file. These are added the first time a page is rendered (and
-	// watched), and updated on every subsequent run.
-	var pageDependencies []string
-
-	mu.RLock()
-	pageMeta, ok := meta[pagePath]
-	if ok {
-		pageDependencies = pageMeta.dependencies
-	}
-	mu.RUnlock()
-
-	viewsChanged := c.ChangedAny(append(
-		append([]string{source}, universalSources...),
-		pageDependencies...,
-	)...)
-	if !viewsChanged {
-		return false, nil
-	}
-
-	// Looks something like "./public/about".
-	target := path.Join(c.TargetDir, pagePath)
-
-	// Put a ".html" on if this page is an index. This will allow our local
-	// server to serve it at a directory path, and our upload script is smart
-	// enough to do the right thing with it as well.
-	if path.Base(pagePath) == "index" {
-		target += ".html"
-	}
-
-	// Reuse existing metadata for this page, or create metadata if this is the
-	// first time we're rendering it.
-	if pageMeta == nil {
-		pageMeta = &Page{}
-
-		mu.Lock()
-		meta[pagePath] = pageMeta
-		mu.Unlock()
-	}
-
-	// Pages get their titles by using inner templates. That must be triggered
-	// by sending an empty string as `Title`.
-	if err := os.MkdirAll(path.Dir(target), 0o755); err != nil {
-		return true, fmt.Errorf("error creating directory: %w", err)
-	}
-
-	pageMeta.dependencies = nil
-	pageMeta.Draft = strings.Contains(source, "/pages-drafts/")
-	pageMeta.Target = target
-
-	locals := getLocals(nil)
-
-	var rec renderRecorder
-	err := dependencies.renderGoTemplateRecording(ctx, c, source, target, locals, &rec)
-	if err != nil {
-		return true, err
-	}
-
-	pageMeta.dependencies = dependencies.getDependencies(source)
-	pageMeta.downloadedImages = rec.images
-
-	return true, nil
-}
-
-func renderReading(ctx context.Context, c *builder.Context) (bool, error) {
-	source := common.ViewsDir + "/reading/index.tmpl.html"
-	viewsChanged := c.ChangedAny(
-		append([]string{
-			c.SourceDir + "/content/reading/_meta.toml",
-		},
-			dependencies.getDependencies(source)...,
-		)...)
-	if !c.FirstRun && !viewsChanged {
-		return false, nil
-	}
-
-	readings, err := quantified.GetReadingsData(c, c.SourceDir+"/content/reading/_meta.toml")
-	if err != nil {
-		return false, err
-	}
-
-	readingsByYear := groupReadingsByYear(readings)
-
-	locals := getLocals(map[string]any{
-		"ReadingsByYear": readingsByYear,
-	})
-
-	err = dependencies.renderGoTemplate(ctx, c, source, path.Join(c.TargetDir, "reading/index.html"), locals)
-	if err != nil {
-		return true, err
-	}
-
-	return true, nil
-}
-
-func renderPhotoIndex(ctx context.Context, c *builder.Context, photos []*Photo,
-	photosChanged bool,
-) (bool, error) {
-	source := common.ViewsDir + "/photos/index.tmpl.html"
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
-	if !photosChanged && !viewsChanged {
-		return false, nil
-	}
-
-	locals := getLocals(map[string]any{
-		"Photos": photos,
-	})
-
-	err := dependencies.renderGoTemplate(ctx, c, source, path.Join(c.TargetDir, "photos", "index.html"), locals)
-	if err != nil {
-		return true, err
-	}
-
-	return true, nil
-}
-
-func renderRobotsTxt(c *builder.Context) (bool, error) {
-	if !c.FirstRun && !c.Forced {
-		return false, nil
-	}
-
-	var content string
-	if conf.Drafts {
-		// Allow Twitterbot so that we can preview card images on dev.
-		//
-		// Disallow everything else.
-		content = `User-agent: Twitterbot
-Disallow:
-
-User-agent: *
-Disallow: /
-`
-	} else {
-		// Disallow acccess to photos because the content isn't very
-		// interesting for robots and they're bandwidth heavy.
-		content = `User-agent: Twitterbot
-Disallow:
-		
-User-agent: *
-Disallow: /photographs/
-Disallow: /photos
-`
-	}
-
-	filePath := c.TargetDir + "/robots.txt"
-	outFile, err := os.Create(filePath)
-	if err != nil {
-		return true, fmt.Errorf("error creating file '%s': %w", filePath, err)
-	}
-	if _, err := outFile.WriteString(content); err != nil {
-		return true, fmt.Errorf("error writing file '%s': %w", filePath, err)
-	}
-	outFile.Close()
-
-	return true, nil
-}
-
-func renderRuns(ctx context.Context, c *builder.Context) (bool, error) {
-	source := common.ViewsDir + "/runs/index.tmpl.html"
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
-	if !c.FirstRun && !viewsChanged {
-		return false, nil
-	}
-
-	locals := getLocals(map[string]any{})
-
-	err := dependencies.renderGoTemplate(ctx, c, source, path.Join(c.TargetDir, "runs", "index.html"), locals)
-	if err != nil {
-		return true, err
-	}
-
-	return true, nil
-}
-
-// Renders an Atom feed for sequences. The entries slice is assumed to be
-// pre-sorted.
-func renderSequenceFeed(ctx context.Context, c *builder.Context,
-	entries []*SequenceEntry, sequencesChanged bool,
-) (bool, error) {
-	source := common.ViewsDir + "/sequences/_entry_atom.tmpl.html"
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
-	if !sequencesChanged && !viewsChanged {
-		return false, nil
-	}
-
-	feed := &atomfeed.Feed{
-		Title: "Sequences" + common.TitleSuffix,
-		ID:    "tag:" + common.AtomTag + ",2019:sequences",
-
-		Links: []*atomfeed.Link{
-			{Rel: "self", Type: "application/atom+xml", Href: "https://brandur.org/sequences.atom"},
-			{Rel: "alternate", Type: "text/html", Href: "https://brandur.org"},
-		},
-	}
-
-	if len(entries) > 0 {
-		feed.Updated = entries[0].PublishedAt
-	}
-
-	for i, entry := range entries {
-		if i >= conf.NumAtomEntries {
-			break
-		}
-
-		locals := getLocals(map[string]any{
-			"Entry": entry,
-		})
-
-		var contentBuf bytes.Buffer
-		err := dependencies.renderGoTemplateWriter(ctx, c, source, &contentBuf, locals)
-		if err != nil {
-			return true, err
-		}
-
-		entry := &atomfeed.Entry{
-			Title:     entry.Slug + " — " + entry.Title,
-			Content:   &atomfeed.EntryContent{Content: contentBuf.String(), Type: "html"},
-			Published: entry.PublishedAt,
-			Updated:   entry.PublishedAt,
-			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/sequences/" + entry.Slug},
-			ID: "tag:" + common.AtomTag + "," + entry.PublishedAt.Format("2006-01-02") +
-				":sequences:" + entry.Slug,
-
-			AuthorName: common.AtomAuthorName,
-			AuthorURI:  conf.AbsoluteURL,
-		}
-		feed.Entries = append(feed.Entries, entry)
-	}
-
-	filePath := path.Join(conf.TargetDir, "sequences.atom")
-	f, err := os.Create(filePath)
-	if err != nil {
-		return true, fmt.Errorf("error creating file '%s': %w", filePath, err)
-	}
-	defer f.Close()
-
-	return true, feed.Encode(f, "  ")
-}
-
-func renderSequenceEntry(ctx context.Context, c *builder.Context, entry *SequenceEntry, sequencesChanged bool,
-) (bool, error) {
-	source := common.ViewsDir + "/sequences/show.tmpl.html"
-
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
-	if !sequencesChanged && !viewsChanged {
-		return false, nil
-	}
-
-	title := fmt.Sprintf("%s — %s", entry.Title, entry.Slug)
-
-	var card *twitterCard
-	if len(entry.Photos) > 0 {
-		photo := entry.Photos[0]
-		card = &twitterCard{
-			Description: "",
-			ImageURL: fmt.Sprintf("/photographs/sequences/%s_large@2x%s",
-				photo.Slug, photo.TargetExt()),
-			Title: title,
-		}
-	}
-
-	locals := getLocals(map[string]any{
-		"Entry":       entry,
-		"Title":       title,
-		"TwitterCard": card,
-	})
-
-	err := dependencies.renderGoTemplate(ctx, c, source, path.Join(c.TargetDir, "sequences", entry.Slug), locals)
-	if err != nil {
-		return true, err
-	}
-
-	return true, nil
-}
-
-func renderSequencesIndex(ctx context.Context, c *builder.Context, entries []*SequenceEntry,
-	sequenceChanged bool,
-) (bool, error) {
-	source := common.ViewsDir + "/sequences/index.tmpl.html"
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
-	if !sequenceChanged && !viewsChanged {
-		return false, nil
-	}
-
-	locals := getLocals(map[string]any{
-		"Entries": entries,
-	})
-
-	err := dependencies.renderGoTemplate(ctx, c, source, path.Join(c.TargetDir, "sequences/index.html"), locals)
-	if err != nil {
-		return true, err
-	}
-
-	return true, nil
-}
-
-// twitterPage is one of the pages listing tweets.
-type twitterPage string
-
-const (
-	twitterPageTimeline    twitterPage = "index.html"
-	twitterPageTop         twitterPage = "top"
-	twitterPageWithReplies twitterPage = "with-replies"
-)
-
-const (
-	// The top tweets page shows up to this many tweets a year, each with at
-	// least this many likes.
-	twitterTopPerYear  = 10
-	twitterTopMinLikes = 5
-)
-
-func renderTwitter(ctx context.Context, c *builder.Context, tweets []*quantified.Tweet, tweetsChanged bool, page twitterPage) (bool, error) {
-	source := common.ViewsDir + "/twitter/index.tmpl.html"
-	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
-	if !tweetsChanged && !viewsChanged {
-		return false, nil
-	}
-
-	// Threads are shown together under their first tweet, so the timelines
-	// list only first tweets, and counts include the rest of their threads.
-	timeline := quantified.TimelineTweets(tweets, false)
-	timelineWithReplies := quantified.TimelineTweets(tweets, true)
-
-	ts := timeline
-	if page == twitterPageWithReplies {
-		ts = timelineWithReplies
-	}
-
-	var tweetsByYearAndMonth []*quantified.TweetYear
-	if page == twitterPageTop {
-		tweetsByYearAndMonth = quantified.TopTweetsByYear(timeline, twitterTopPerYear, twitterTopMinLikes)
-	} else {
-		tweetsByYearAndMonth = quantified.GroupTwitterByYearAndMonth(ts)
-	}
-
-	tweetCountsByMonth := quantified.GetTwitterByMonth(quantified.WithThreads(ts))
-
-	tweetCountsByMonthData, err := json.Marshal(tweetCountsByMonth)
-	if err != nil {
-		return false, fmt.Errorf("error marshaling tweet counts: %w", err)
-	}
-
-	locals := getLocals(map[string]any{
-		"NumTweets":            len(quantified.WithThreads(timeline)),
-		"NumTweetsWithReplies": len(tweets),
-		"Top":                  page == twitterPageTop,
-		"TopMinLikes":          twitterTopMinLikes,
-		"TopPerYear":           twitterTopPerYear,
-		"TweetCountsByMonth":   template.HTML(tweetCountsByMonthData), // chart: tweets by month
-		"TweetsByYearAndMonth": tweetsByYearAndMonth,
-		"WithReplies":          page == twitterPageWithReplies,
-	})
-
-	target := string(page)
-	err = dependencies.renderGoTemplate(ctx, c, source, path.Join(c.TargetDir, "twitter", target), locals)
-	if err != nil {
-		return true, err
-	}
-
-	return true, nil
+	return nil
 }

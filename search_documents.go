@@ -164,8 +164,8 @@ func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 // larger Twitter card image is preferred, then the @2x hook, then hookURL.
 func searchImageURL(sourceDir, imageDir, hookURL string) string {
 	for _, name := range []string{"twitter@2x", "hook@2x"} {
-		if format, ok := pathAsImage(path.Join(sourceDir, "content", "images", imageDir, name)); ok {
-			return "/assets/images/" + imageDir + "/" + name + "." + format
+		if url := findImage(sourceDir, imageDir, name); url != "" {
+			return url
 		}
 	}
 	return hookURL

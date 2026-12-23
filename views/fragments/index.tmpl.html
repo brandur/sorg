@@ -42,7 +42,7 @@
                 <h2 id="year_{{.Year}}" class="font-bold text-sm text-proseLinks tracking-tighter dark:text-proseInvertLinks">{{.Year}}</h2>
 
                 <ul class="mb-8">
-                    {{- range .Fragments -}}
+                    {{- range .Items -}}
                     <li class="my-1.5 text-md">
                         <a href="/fragments/{{.Slug}}" class="border-b-[1px] border-b-slate-200 text-proseLinks dark:border-b-slate-700 dark:text-proseInvertLinks hover:border-b-black dark:hover:border-b-proseInvertLinks">{{.Title}}</a>
                         <span class="italic text-slate-500 text-[0.65rem]">{{FormatTime .PublishedAt "Jan 2, 2006"}}</span>

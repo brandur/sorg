@@ -42,7 +42,7 @@
             <h2 id="year_{{.Year}}" class="font-bold text-md text-proseLinks tracking-tighter dark:text-proseInvertLinks">{{.Year}}</h2>
 
             <ul class="clear-both mb-9">
-                {{- range .Articles -}}
+                {{- range .Items -}}
                 <li class="clear-both mb-9 mt-1.5 text-md text-proseBody dark:text-proseInvertBody">
                     {{if .HookImageURL}}
                     <a href="/{{.Slug}}">
