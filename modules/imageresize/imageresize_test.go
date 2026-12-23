@@ -8,20 +8,44 @@ import (
 )
 
 func init() {
-	MagickBin = os.Getenv("MAGICK_BIN")
-	if MagickBin == "" {
-		panic("set MAGICK_BIN env to the location of ImageMagick")
-	}
+	FindTools(os.Getenv("MAGICK_BIN"), os.Getenv("MOZJPEG_BIN"), os.Getenv("PNGQUANT_BIN"))
+}
 
-	MozJPEGBin = os.Getenv("MOZJPEG_BIN")
-	PNGQuantBin = os.Getenv("PNGQUANT_BIN")
+// requireTool skips a test that needs a tool that isn't installed, except in
+// CI, which is expected to have every tool, so fails instead.
+func requireTool(t *testing.T, bin, name string) {
+	t.Helper()
+	if bin != "" {
+		return
+	}
+	if os.Getenv("CI") != "" {
+		t.Fatalf("%s not found, but CI should have it", name)
+	}
+	t.Skipf("%s not found; skipping", name)
+}
+
+func TestFindTools(t *testing.T) {
+	oldMagick, oldMozJPEG, oldPNGQuant := MagickBin, MozJPEGBin, PNGQuantBin
+	t.Cleanup(func() { MagickBin, MozJPEGBin, PNGQuantBin = oldMagick, oldMozJPEG, oldPNGQuant })
+
+	FindTools("/x/magick", "/x/cjpeg", "/x/pngquant")
+	assert.Equal(t, "/x/magick", MagickBin)
+	assert.Equal(t, "/x/cjpeg", MozJPEGBin)
+	assert.Equal(t, "/x/pngquant", PNGQuantBin)
+	assert.Empty(t, MissingTools())
+	assert.NoError(t, CheckResize())
+
+	MagickBin, MozJPEGBin, PNGQuantBin = "", "", ""
+	assert.Equal(t, []string{"ImageMagick (MAGICK_BIN)", "MozJPEG (MOZJPEG_BIN)", "pngquant (PNGQUANT_BIN)"},
+		MissingTools())
+	assert.ErrorIs(t, CheckResize(), errMagickMissing)
+	assert.ErrorIs(t, resizeImage(t.Context(), "./testdata/square.jpg", t.TempDir()+"/out.jpg",
+		100, nil, GravityCenter), errMagickMissing)
 }
 
 func TestResizeImageJPEG(t *testing.T) {
-	if MozJPEGBin == "" {
-		t.Logf("MOZ_JPEG_BIN not set; skipping full JPEG resize test")
-		return
-	}
+	requireTool(t, MagickBin, "ImageMagick")
+	requireTool(t, MozJPEGBin, "MozJPEG")
 
 	d, _ := os.Getwd()
 	t.Logf("pwd = %v\n", d)
@@ -36,6 +60,8 @@ func TestResizeImageJPEG(t *testing.T) {
 }
 
 func TestResizeImageJPEG_NoMozJPEG(t *testing.T) {
+	requireTool(t, MagickBin, "ImageMagick")
+
 	oldBin := MozJPEGBin
 	MozJPEGBin = ""
 	defer func() {
@@ -55,10 +81,8 @@ func TestResizeImageJPEG_NoMozJPEG(t *testing.T) {
 }
 
 func TestResizeImagePNG(t *testing.T) {
-	if MozJPEGBin == "" {
-		t.Logf("PNGQUANT_BIN not set; skipping full PNG resize test")
-		return
-	}
+	requireTool(t, MagickBin, "ImageMagick")
+	requireTool(t, PNGQuantBin, "pngquant")
 
 	d, _ := os.Getwd()
 	t.Logf("pwd = %v\n", d)
@@ -73,6 +97,8 @@ func TestResizeImagePNG(t *testing.T) {
 }
 
 func TestResizeImagePNG_NoPNGQuant(t *testing.T) {
+	requireTool(t, MagickBin, "ImageMagick")
+
 	oldBin := PNGQuantBin
 	PNGQuantBin = ""
 	defer func() {

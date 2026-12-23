@@ -39,6 +39,7 @@ Starts the build loop that watches for local changes and runs
 when they're detected. A webserver is started on PORT (default
 5002).`),
 		Run: func(_ *cobra.Command, _ []string) {
+			requireImageToolsInCI()
 			initAssetsPublished()
 			builder.Build(builderConfig(), build)
 		},
@@ -141,9 +142,7 @@ TURBOPUFFER_READ_API_KEY, or falls back to TURBOPUFFER_API_KEY.`),
 		os.Exit(1)
 	}
 
-	imageresize.MagickBin = conf.MagickBin
-	imageresize.MozJPEGBin = conf.MozJPEGBin
-	imageresize.PNGQuantBin = conf.PNGQuantBin
+	imageresize.FindTools(conf.MagickBin, conf.MozJPEGBin, conf.PNGQuantBin)
 
 	if err := rootCmd.Execute(); err != nil {
 		fmt.Fprintf(os.Stderr, "Error executing command: %v", err)
@@ -212,12 +211,14 @@ type Conf struct {
 	MailgunAPIKey string `env:"MAILGUN_API_KEY"`
 
 	// MagickBin is the location of the `magick` binary that ships with the
-	// ImageMagick project (an image manipulation utility).
+	// ImageMagick project (an image manipulation utility). It's only needed
+	// to set if `magick` isn't on PATH.
 	MagickBin string `env:"MAGICK_BIN"`
 
 	// MozJPEGBin is the location of the `cjpeg` binary that ships with the
-	// mozjpeg project (a JPG optimizer). If configured, Sorg will put photos
-	// through an optimization pass after resizing them.
+	// mozjpeg project (a JPG optimizer). If found, Sorg puts photos through an
+	// optimization pass after resizing them. It's only needed to set if
+	// MozJPEG isn't installed where Homebrew or its own packages put it.
 	MozJPEGBin string `env:"MOZJPEG_BIN"`
 
 	// NumAtomEntries is the number of entries to put in Atom feeds.
@@ -235,9 +236,9 @@ type Conf struct {
 	// to production is fetched instead. See docs/photographs.md.
 	PhotosPublishedFile string `env:"PHOTOS_PUBLISHED_FILE"`
 
-	// PNGQuantBin is the location of the `pnqquant` binary (a PNG optimizer). If
-	// configured, PNGs are passed through an optimization pass after resizing
-	// them.
+	// PNGQuantBin is the location of the `pngquant` binary (a PNG optimizer).
+	// If found, PNGs are passed through an optimization pass after resizing
+	// them. It's only needed to set if `pngquant` isn't on PATH.
 	PNGQuantBin string `env:"PNGQUANT_BIN"`
 
 	// Port is the port on which to serve HTTP when looping in development.
@@ -315,6 +316,22 @@ func getLog() *builder.Logger {
 func isTerminal(f *os.File) bool {
 	info, err := f.Stat()
 	return err == nil && info.Mode()&os.ModeCharDevice != 0
+}
+
+// requireImageToolsInCI exits if any image tool is missing in CI. Each photo
+// is only resized once, by CI, so a missing optimizer would otherwise mean
+// publishing photos that are permanently bigger than they need to be.
+// Elsewhere the tools are optional until a photo needs resizing, because a
+// development machine downloads published photos from production instead.
+func requireImageToolsInCI() {
+	if os.Getenv("CI") == "" {
+		return
+	}
+	if missing := imageresize.MissingTools(); len(missing) > 0 {
+		fmt.Fprintf(os.Stderr, "error: CI builds need every image tool, but these weren't found: %s\n",
+			strings.Join(missing, ", "))
+		os.Exit(1)
+	}
 }
 
 // builderConfig interprets Conf to produce a configuration for a build or

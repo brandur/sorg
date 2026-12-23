@@ -102,6 +102,10 @@ func fetchAndResizeImage(c *builder.Context,
 	case assetStatusUnpublished:
 	}
 
+	if err := imageresize.CheckResize(); err != nil {
+		return true, fmt.Errorf("can't make photo '%s': %w", slug, err)
+	}
+
 	original, err := downloadTemp(context.Background(), u)
 	if err != nil {
 		return true, fmt.Errorf("error fetching photo '%s': %w", slug, err)

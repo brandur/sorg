@@ -3,14 +3,12 @@ export AWS_SECRET_ACCESS_KEY=
 export CLOUDFRONT_ID=E2D97SPIHRBCUA
 export LOCAL_FONTS=true
 
-export MAGICK_BIN=/usr/local/opt/imagemagick/bin/magick
-# export MAGICK_BIN=/opt/homebrew/opt/imagemagick/bin/magick
-
-export MOZJPEG_BIN=/usr/local/opt/mozjpeg/bin/cjpeg
-# export MOZJPEG_BIN=/opt/homebrew/opt/mozjpeg/bin/cjpeg
-
-# export PNGQUANT_BIN=/usr/local/opt/pngquant/bin/pngquant
-# export PNGQUANT_BIN=/opt/homebrew/bin/pngquant
+# Resizing new photos needs ImageMagick, and optionally MozJPEG and pngquant
+# to optimize them (`brew install imagemagick mozjpeg pngquant`). They're found
+# automatically, so these are only needed for an unusual install location.
+# export MAGICK_BIN=
+# export MOZJPEG_BIN=
+# export PNGQUANT_BIN=
 
 # `sorg loop` downloads photos that are missing locally from production in the
 # background. Uncomment to disable.

@@ -4,6 +4,7 @@ package imageresize
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -17,7 +18,7 @@ import (
 )
 
 // MagickBin is the location of the `magick` binary that ships with ImageMagick.
-// Must be set to resize images.
+// Must be set to resize images. See FindTools.
 var MagickBin string
 
 // MozJPEGBin is the location of the `cjpeg` binary that ships with MozJPEG (a
@@ -27,6 +28,73 @@ var MozJPEGBin string
 // PNGQuantBin is the location of the `pngquant` binary (a PNG optimizer). If
 // set, PNGs are optimized after they're resized.
 var PNGQuantBin string
+
+// mozJPEGPaths are where MozJPEG's `cjpeg` is normally installed. It isn't
+// looked for on PATH, because a `cjpeg` there is usually libjpeg-turbo's
+// (Homebrew installs it for ImageMagick), which compresses less. Homebrew
+// doesn't link MozJPEG's into its `bin` so that the two don't conflict.
+var mozJPEGPaths = []string{
+	"/opt/homebrew/opt/mozjpeg/bin/cjpeg",              // Homebrew on Apple silicon
+	"/usr/local/opt/mozjpeg/bin/cjpeg",                 // Homebrew on Intel
+	"/home/linuxbrew/.linuxbrew/opt/mozjpeg/bin/cjpeg", // Homebrew on Linux
+	"/opt/mozjpeg/bin/cjpeg",                           // MozJPEG's own packages
+}
+
+// FindTools sets MagickBin, MozJPEGBin, and PNGQuantBin. Each is the given
+// path if it's set, or otherwise wherever the tool is found: `magick` and
+// `pngquant` on PATH, and MozJPEG where it's normally installed. A tool that
+// isn't found is left unset.
+func FindTools(magick, mozJPEG, pngQuant string) {
+	MagickBin = cmp.Or(magick, lookPath("magick"))
+	MozJPEGBin = mozJPEG
+	if MozJPEGBin == "" {
+		for _, path := range mozJPEGPaths {
+			if _, err := os.Stat(path); err == nil {
+				MozJPEGBin = path
+				break
+			}
+		}
+	}
+	PNGQuantBin = cmp.Or(pngQuant, lookPath("pngquant"))
+}
+
+// MissingTools returns the tools that FindTools didn't find, like
+// `MozJPEG (MOZJPEG_BIN)`, or nil if they were all found.
+func MissingTools() []string {
+	var missing []string
+	if MagickBin == "" {
+		missing = append(missing, "ImageMagick (MAGICK_BIN)")
+	}
+	if MozJPEGBin == "" {
+		missing = append(missing, "MozJPEG (MOZJPEG_BIN)")
+	}
+	if PNGQuantBin == "" {
+		missing = append(missing, "pngquant (PNGQUANT_BIN)")
+	}
+	return missing
+}
+
+// errMagickMissing is returned on trying to resize without ImageMagick.
+var errMagickMissing = errors.New("resizing images needs ImageMagick: " +
+	"install it with `brew install imagemagick`, or set MAGICK_BIN to its `magick` binary")
+
+// CheckResize returns an error if images can't be resized because ImageMagick
+// is missing, so that a caller can fail before doing work like downloading
+// an image to resize.
+func CheckResize() error {
+	if MagickBin == "" {
+		return errMagickMissing
+	}
+	return nil
+}
+
+func lookPath(name string) string {
+	path, err := exec.LookPath(name)
+	if err != nil {
+		return ""
+	}
+	return path
+}
 
 // CropSettings are how to crop an image depending on its proportions. Each is
 // a ratio like "3:2", or empty for no crop.
@@ -100,8 +168,8 @@ func TargetExt(original string) string {
 }
 
 func resizeImage(ctx context.Context, source, target string, width int, crop *CropSettings, gravity Gravity) error {
-	if MagickBin == "" {
-		return errors.New("imageresize.MagickBin must be configured for image resizing")
+	if err := CheckResize(); err != nil {
+		return err
 	}
 
 	commandArgs := []string{
@@ -150,7 +218,6 @@ func resizeImage(ctx context.Context, source, target string, width int, crop *Cr
 	// ImageMagick, so this is necessary.
 	resizeArgs := []string{
 		MagickBin,
-		"convert",
 		source,
 		"-auto-orient",
 		"-gravity",
