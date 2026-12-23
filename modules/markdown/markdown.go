@@ -255,9 +255,11 @@ func transformHeaders(source string, options *RenderOptions) (string, error) {
 	source = headerRE.ReplaceAllStringFunc(source, func(header string) string {
 		matches := headerRE.FindStringSubmatch(header)
 
-		level := len(matches[1])
-		title := matches[2]
-		id := matches[4]
+		var (
+			level = len(matches[1])
+			title = matches[2]
+			id    = matches[4]
+		)
 
 		var newID string
 

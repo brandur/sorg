@@ -69,9 +69,11 @@ func buildContributionGrid(atoms []*Atom) *ContributionGrid {
 	}
 
 	// Build weeks.
-	numDays := int(today.Sub(start).Hours()/24) + 1
-	numWeeks := (numDays + 6) / 7
-	weeks := make([]ContributionWeek, numWeeks)
+	var (
+		numDays  = int(today.Sub(start).Hours()/24) + 1
+		numWeeks = (numDays + 6) / 7
+		weeks    = make([]ContributionWeek, numWeeks)
+	)
 
 	for i := range numDays {
 		date := start.AddDate(0, 0, i).Format("2006-01-02")

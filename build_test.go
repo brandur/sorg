@@ -118,10 +118,12 @@ func TestBuildContributionGrid(t *testing.T) {
 		t.Parallel()
 		// 21:00 CST yesterday, which is already today in UTC. The atom counts
 		// on yesterday, the date it shows, whatever the build machine's zone.
-		cst := time.FixedZone("", -6*60*60)
-		yesterday := time.Now().In(cst).AddDate(0, 0, -1)
-		evening := time.Date(yesterday.Year(), yesterday.Month(), yesterday.Day(), 21, 0, 0, 0, cst)
-		grid := buildContributionGrid([]*Atom{{PublishedAt: evening}})
+		var (
+			cst       = time.FixedZone("", -6*60*60)
+			yesterday = time.Now().In(cst).AddDate(0, 0, -1)
+			evening   = time.Date(yesterday.Year(), yesterday.Month(), yesterday.Day(), 21, 0, 0, 0, cst)
+			grid      = buildContributionGrid([]*Atom{{PublishedAt: evening}})
+		)
 
 		counts := make(map[string]int)
 		for _, week := range grid.Weeks {

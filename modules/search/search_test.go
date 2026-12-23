@@ -43,10 +43,13 @@ func toJSONValue(t *testing.T, v any) any {
 }
 
 func TestRerankCandidateTokens(t *testing.T) {
-	key := []byte("key")
-	params := &Params{Query: "postgres", Types: []string{"fragment", "article"}}
-	ids := []string{"article:a:0", "fragment:b:2"}
-	token := signCandidates(key, params, ids)
+	var (
+		key    = []byte("key")
+		params = &Params{Query: "postgres", Types: []string{"fragment", "article"}}
+		ids    = []string{"article:a:0", "fragment:b:2"}
+		token  = signCandidates(key, params, ids)
+	)
+
 	require.True(t, strings.HasPrefix(token, "article:a:0,fragment:b:2."))
 
 	require.Equal(t, ids, verifyCandidates(key, params, token))

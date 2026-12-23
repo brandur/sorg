@@ -11,9 +11,11 @@ import (
 func TestBuildWithinSameFileQuiesce(t *testing.T) {
 	baseTime := time.Now()
 
-	lastChanges := map[string]struct{}{"a/path": {}}
-	sameLastChanges := map[string]struct{}{"a/path": {}}
-	diffLastChanges := map[string]struct{}{"b/path": {}}
+	var (
+		lastChanges     = map[string]struct{}{"a/path": {}}
+		sameLastChanges = map[string]struct{}{"a/path": {}}
+		diffLastChanges = map[string]struct{}{"b/path": {}}
+	)
 
 	// No last changes
 	assert.False(t, buildWithinSameFileQuiesce(
@@ -83,10 +85,12 @@ func TestShouldRebuild(t *testing.T) {
 }
 
 func TestWatchChanges(t *testing.T) {
-	watchEvents := make(chan fsnotify.Event, 1)
-	watchErrors := make(chan error, 1)
-	rebuild := make(chan map[string]struct{}, 1)
-	rebuildDone := make(chan struct{}, 1)
+	var (
+		watchEvents = make(chan fsnotify.Event, 1)
+		watchErrors = make(chan error, 1)
+		rebuild     = make(chan map[string]struct{}, 1)
+		rebuildDone = make(chan struct{}, 1)
+	)
 
 	go watchChanges(newContext(), watchEvents, watchErrors,
 		rebuild, rebuildDone)

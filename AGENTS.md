@@ -2,6 +2,18 @@
 
 Static site generator for brandur.org.
 
+## Go style
+
+When declaring 3 or more variables on consecutive lines, prefer a `var` block over a run of `:=` declarations:
+
+```go
+var (
+	numDays  = int(today.Sub(start).Hours()/24) + 1
+	numWeeks = (numDays + 6) / 7
+	weeks    = make([]ContributionWeek, numWeeks)
+)
+```
+
 ## Photos in newsletter issues
 
 Nanoglyph and Passages issues (`content/nanoglyphs/`, `content/passages/`, and their `-drafts` directories) can embed photos by the URL of their original, with no entry in `content/photographs/_other_meta.toml`:

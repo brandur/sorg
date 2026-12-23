@@ -9,10 +9,13 @@ import (
 )
 
 func TestEnsureSymlink(t *testing.T) {
-	dir := t.TempDir()
-	source := filepath.Join(dir, "source")
-	other := filepath.Join(dir, "other")
-	target := filepath.Join(dir, "target")
+	var (
+		dir    = t.TempDir()
+		source = filepath.Join(dir, "source")
+		other  = filepath.Join(dir, "other")
+		target = filepath.Join(dir, "target")
+	)
+
 	require.NoError(t, os.Mkdir(source, 0o755))
 	require.NoError(t, os.Mkdir(other, 0o755))
 

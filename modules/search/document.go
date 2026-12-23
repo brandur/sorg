@@ -177,9 +177,12 @@ func chunkID(docID string, chunk int) string {
 	}
 
 	// Too long, so keep a readable prefix and make it unique with a hash.
-	sum := sha256.Sum256([]byte(id))
-	suffix := ":" + hex.EncodeToString(sum[:])[:16]
-	prefix := id[:maxIDBytes-len(suffix)]
+	var (
+		sum    = sha256.Sum256([]byte(id))
+		suffix = ":" + hex.EncodeToString(sum[:])[:16]
+		prefix = id[:maxIDBytes-len(suffix)]
+	)
+
 	for !utf8.ValidString(prefix) {
 		prefix = prefix[:len(prefix)-1]
 	}

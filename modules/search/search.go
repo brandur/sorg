@@ -383,6 +383,7 @@ func (s *Searcher) Search(ctx context.Context, params *Params) (*Response, error
 		firstErrOnce sync.Once
 		wg           sync.WaitGroup
 	)
+
 	for _, req := range requests {
 		wg.Go(func() {
 			reqStart := time.Now()
@@ -538,9 +539,11 @@ func recencyExpr(now time.Time) []any {
 // used in separate single-word clauses because it changes how a whole BM25
 // clause is scored.
 func keywordRankBy(params *Params) []any {
-	terms := contentTokens(params.Query)
-	words := strings.Fields(terms)
-	last := words[len(words)-1]
+	var (
+		terms = contentTokens(params.Query)
+		words = strings.Fields(terms)
+		last  = words[len(words)-1]
+	)
 
 	return []any{"Sum", []any{
 		[]any{"Product", titleWeight, bm25("title", terms)},
@@ -712,9 +715,12 @@ func BuildSignalsQuery(params *Params, withResults bool) map[string]any {
 		kind = subqueryResults
 	}
 
-	sigs := signals(params)
-	facets := FacetQueries(params)
-	queries := make([]any, 0, len(sigs)+len(facets))
+	var (
+		sigs    = signals(params)
+		facets  = FacetQueries(params)
+		queries = make([]any, 0, len(sigs)+len(facets))
+	)
+
 	for _, sig := range sigs {
 		queries = append(queries, subquery(params, sig, kind))
 	}
@@ -1120,9 +1126,11 @@ func windowSnippet(body string, f *highlightFragment, maxChars int, codeRanges [
 		suffix = "…"
 	}
 
-	startUnit := byteToUTF16(units, startByte)
-	endUnit := byteToUTF16(units, endByte)
-	shift := utf16Len(prefix)
+	var (
+		startUnit = byteToUTF16(units, startByte)
+		endUnit   = byteToUTF16(units, endByte)
+		shift     = utf16Len(prefix)
+	)
 
 	snippet := &Snippet{Text: prefix + text + suffix}
 	for _, r := range f.MatchRanges {
@@ -1190,6 +1198,7 @@ func wholeBodySnippet(body string, fragments []highlightFragment, maxChars int) 
 			cut       = len(body)
 			lastSpace = -1
 		)
+
 		for i, r := range body {
 			if r == ' ' || r == '\n' {
 				lastSpace = i
@@ -1271,9 +1280,11 @@ func utf16Len(s string) int {
 // aggregations. In rerank mode, rerankResp has the reranked results.
 // Otherwise, results are fused from signalsResp.
 func assembleResponse(params *Params, rerankResp, signalsResp *QueryResponse) *Response {
-	sigs := signals(params)
-	signalResults := signalsResp.Results[:min(len(sigs), len(signalsResp.Results))]
-	facetResults := signalsResp.Results[len(signalResults):]
+	var (
+		sigs          = signals(params)
+		signalResults = signalsResp.Results[:min(len(sigs), len(signalsResp.Results))]
+		facetResults  = signalsResp.Results[len(signalResults):]
+	)
 
 	resp := &Response{
 		Query:   params.Query,
