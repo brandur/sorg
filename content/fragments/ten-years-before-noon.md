@@ -1,7 +1,7 @@
 +++
 hook = "For the last two decades, I thought of tech debt as more or less intractable. With LLMs, that's no longer true."
 published_at = 2026-12-23T16:38:31-06:00
-title = "Ten years of tech debt gone before noon"
+title = "Ten years of tech debt before noon"
 +++
 
 For the last two decades, I thought of the problem of tech debt in software as more or less intractable. We could talk about it or take the occasional stab at burning some down, but the rate of accumulation would always win out.

@@ -35,7 +35,7 @@ Terminals are going to inherit the future, as was foretold.
 [[atoms]]
   published_at = 2026-12-23T16:38:31-06:00
   description = """\
-Published fragment [Ten years of tech debt gone before noon](/fragments/ten-years-before-noon).
+Published fragment [Ten years of tech debt before noon](/fragments/ten-years-before-noon).
 
 Total dep reduction in this site's generator: 41 → 16.
 """
