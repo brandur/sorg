@@ -218,12 +218,12 @@ func (p *Pool) logErrors(errs []error) {
 		// wrong.
 		if job, ok := errors.AsType[*Job](err); ok {
 			p.log.Errorf(
-				p.colorizer.Bold(p.colorizer.Red("Job error:")).String()+
+				p.colorizer.Bold(p.colorizer.Red("Job error:"))+
 					" %v (job: '%s', time: %v)",
 				job.Err, job.Name, job.Duration.Truncate(100*time.Microsecond))
 		} else {
 			p.log.Errorf(
-				p.colorizer.Bold(p.colorizer.Red("Build error:")).String()+
+				p.colorizer.Bold(p.colorizer.Red("Build error:"))+
 					" %v",
 				err)
 		}
@@ -247,7 +247,7 @@ func (p *Pool) logSlowest(jobs []*Job) {
 		}
 
 		p.log.Infof(
-			p.colorizer.Bold(p.colorizer.Cyan("    %s")).String()+
+			p.colorizer.Bold(p.colorizer.Cyan("    %s"))+
 				" (time: %v)",
 			job.Name, job.Duration.Truncate(100*time.Microsecond))
 

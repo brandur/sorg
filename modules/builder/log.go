@@ -4,8 +4,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-
-	"github.com/logrusorgru/aurora"
 )
 
 //////////////////////////////////////////////////////////////////////////////
@@ -126,34 +124,20 @@ type LoggerInterface interface {
 //
 //////////////////////////////////////////////////////////////////////////////
 
+// colorizer wraps text in ANSI escape codes for terminal colors, or if
+// LogColor is false, leaves it as it is.
 type colorizer struct {
 	LogColor bool
 }
 
-func (c *colorizer) Bold(arg any) aurora.Value { //nolint:ireturn
-	if !c.LogColor {
-		return aurora.Reset(arg)
-	}
-	return aurora.Bold(arg)
-}
+func (c *colorizer) Bold(s string) string  { return c.wrap("1", s) }
+func (c *colorizer) Cyan(s string) string  { return c.wrap("36", s) }
+func (c *colorizer) Green(s string) string { return c.wrap("32", s) }
+func (c *colorizer) Red(s string) string   { return c.wrap("31", s) }
 
-func (c *colorizer) Cyan(arg any) aurora.Value { //nolint:ireturn
+func (c *colorizer) wrap(code, s string) string {
 	if !c.LogColor {
-		return aurora.Reset(arg)
+		return s
 	}
-	return aurora.Cyan(arg)
-}
-
-func (c *colorizer) Green(arg any) aurora.Value { //nolint:ireturn
-	if !c.LogColor {
-		return aurora.Reset(arg)
-	}
-	return aurora.Green(arg)
-}
-
-func (c *colorizer) Red(arg any) aurora.Value { //nolint:ireturn
-	if !c.LogColor {
-		return aurora.Reset(arg)
-	}
-	return aurora.Red(arg)
+	return "\x1b[" + code + "m" + s + "\x1b[0m"
 }

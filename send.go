@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/aymerick/douceur/inliner"
-	"github.com/mailgun/mailgun-go/v4"
+	"github.com/mailgun/mailgun-go/v5"
 	"golang.org/x/xerrors"
 
 	"github.com/brandur/sorg/modules/builder"
@@ -177,25 +177,26 @@ func renderAndSend(ctx context.Context, c *builder.Context, source string, live,
 		recipient = testAddress
 	}
 
-	mg := mailgun.NewMailgun(mailDomain, conf.MailgunAPIKey)
+	mg := mailgun.NewMailgun(conf.MailgunAPIKey)
 
 	fromAddress := "Brandur <" + newsletterInfo.MailAddress + ">"
 	subject := fmt.Sprintf(newsletterInfo.TitleFormat,
 		issue.Number, issue.Title)
 
-	message := mg.NewMessage(
+	message := mailgun.NewMessage(
+		mailDomain,
 		fromAddress,
 		subject,
 		issue.ContentRaw,
 		recipient)
 	message.SetReplyTo(replyToAddress)
-	message.SetHtml(html)
+	message.SetHTML(html)
 
-	resp, _, err := mg.Send(ctx, message)
+	resp, err := mg.Send(ctx, message)
 	if err != nil {
 		return xerrors.Errorf("error sending email: %w", err)
 	}
 
-	c.Log.Infof(`Sent to: %s (response: "%s")`, recipient, resp)
+	c.Log.Infof(`Sent to: %s (response: "%s")`, recipient, resp.Message)
 	return nil
 }

@@ -191,7 +191,7 @@ func build(c *Context, f func(*Context) []error,
 		success := len(c.Stats.JobsErrored) == 0
 
 		c.Log.Infof(
-			c.colorizer.Bold(colorByStatus(c, "Built site in %s", success)).String()+
+			c.colorizer.Bold(colorByStatus(c, "Built site in %s", success))+
 				" (loop took %v; total non-parallel time %v)",
 			buildDuration.Truncate(100*time.Microsecond),
 			c.Stats.LoopDuration.Truncate(100*time.Microsecond),
@@ -199,7 +199,7 @@ func build(c *Context, f func(*Context) []error,
 		)
 		c.Log.Infof(
 			"%v of %v job(s) did work in %v round(s); "+
-				c.colorizer.Bold(colorByStatus(c, "%v errored", success)).String(),
+				c.colorizer.Bold(colorByStatus(c, "%v errored", success)),
 			len(c.Stats.JobsExecuted), c.Stats.NumJobs, c.Stats.NumRounds, len(c.Stats.JobsErrored),
 		)
 
@@ -227,10 +227,10 @@ func build(c *Context, f func(*Context) []error,
 
 func colorByStatus(c *Context, s string, success bool) string {
 	if success {
-		return c.colorizer.Green(s).String()
+		return c.colorizer.Green(s)
 	}
 
-	return c.colorizer.Red(s).String()
+	return c.colorizer.Red(s)
 }
 
 // Calculates the total duration given a set of jobs.

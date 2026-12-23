@@ -141,7 +141,7 @@ func getWebsocketJSHandler(c *Context) func(w http.ResponseWriter, r *http.Reque
 // Produces a log prefix like `<WebSocket [::1]:53555>` which is colored if
 // appropriate.
 func logPrefix(c *Context, conn *websocket.Conn) string {
-	return fmt.Sprintf(c.colorizer.Bold("<WebSocket %v> ").String(),
+	return fmt.Sprintf(c.colorizer.Bold("<WebSocket %v> "),
 		conn.RemoteAddr())
 }
 
