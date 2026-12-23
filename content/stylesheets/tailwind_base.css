@@ -29,6 +29,12 @@
         @apply my-0.5;
     }
 
+    /* Space out paragraphs (blank lines in the original tweet) so long
+       tweets aren't one dense block. */
+    .tweet_text p + p {
+        @apply mt-2.5;
+    }
+
     .tweet_text a {
         @apply border-b border-b-slate-300 text-proseLinks hover:border-b-black dark:border-b-slate-600 dark:text-proseInvertLinks dark:hover:border-b-proseInvertLinks;
     }

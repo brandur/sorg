@@ -66,6 +66,12 @@ https://example.com
 end`})),
 	)
 
+	// a single newline is a line break, and several blank lines are one
+	// paragraph break
+	assert.Equal(t, `<p>one<br>two</p><p>three</p>`,
+		string(tweetTextToHTML(&Tweet{Text: "one\ntwo\n\n\n\nthree"})),
+	)
+
 	// long link
 	assert.Equal(t,
 		`<p><a href="https://example.com/path/to/more/great/stuff/and/this/is/even/longer/now" `+

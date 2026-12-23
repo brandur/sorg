@@ -576,6 +576,10 @@ var linkRE = regexp.MustCompile(`(^|[\n ])([\w]+?:\/\/[\w]+[^ "\n\r\t< ]*[^ "\n\
 // Matches tags in a tweet (like #mix11).
 var tagRE = regexp.MustCompile(`([\s\(]|^)#(\w+)([\s\)]|$)`)
 
+// Matches a blank line (two or more newlines, possibly with whitespace
+// between them), which separates paragraphs in a tweet.
+var paragraphBreakRE = regexp.MustCompile(`\n[ \t]*\n\s*`)
+
 // Matches users in a tweet (like #brandur).
 var userRE = regexp.MustCompile(`@(\w+)`)
 
@@ -647,9 +651,9 @@ func tweetTextToHTML(tweet *Tweet) template.HTML {
 		content = strings.ReplaceAll(content, tag, link)
 	}
 
-	// show newlines as line breaks
-	content = strings.ReplaceAll(content, "\n\n", `</p><p>`)
-	content = strings.ReplaceAll(content, "\n", `</p><p>`)
+	// a blank line separates paragraphs, and a single newline is a line break
+	content = paragraphBreakRE.ReplaceAllString(content, `</p><p>`)
+	content = strings.ReplaceAll(content, "\n", `<br>`)
 	content = `<p>` + content + `</p>`
 
 	return template.HTML(content)

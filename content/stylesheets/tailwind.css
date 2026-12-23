@@ -1629,6 +1629,13 @@ video {
   margin-bottom: 0.125rem;
 }
 
+/* Space out paragraphs (blank lines in the original tweet) so long
+       tweets aren't one dense block. */
+
+.tweet_text p + p {
+  margin-top: 0.625rem;
+}
+
 .tweet_text a {
   border-bottom-width: 1px;
   --tw-border-opacity: 1;
