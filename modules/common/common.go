@@ -3,9 +3,7 @@
 package common
 
 import (
-	"fmt"
 	"html/template"
-	"os"
 	"path/filepath"
 	"strings"
 )
@@ -52,27 +50,11 @@ const TwitterInfo = template.HTML(`<p>Find me on Twitter at ` +
 //
 //
 //
-// Variables
-//
-//
-//
-//////////////////////////////////////////////////////////////////////////////
-
-//////////////////////////////////////////////////////////////////////////////
-//
-//
-//
 // Functions
 //
 //
 //
 //////////////////////////////////////////////////////////////////////////////
-
-// ExitWithError prints the given error to stderr and exits with a status of 1.
-func ExitWithError(err error) {
-	fmt.Fprintf(os.Stderr, "error: %v\n", err)
-	os.Exit(1)
-}
 
 // ExtractSlug gets a slug for the given filename by using its basename
 // stripped of file extension.

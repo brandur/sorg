@@ -9,12 +9,11 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
-
-	"github.com/brandur/sorg/modules/fileutil"
 )
 
 // MagickBin is the location of the `magick` binary that ships with ImageMagick.
@@ -66,8 +65,8 @@ type Size struct {
 // `@2x` + `.jpg`. An empty targetExt is the original's, and an empty gravity
 // is GravityCenter.
 func Resize(ctx context.Context, original, targetNoExt, targetExt string, gravity Gravity, sizes []Size) error {
-	if err := fileutil.EnsureDir(filepath.Dir(targetNoExt)); err != nil {
-		return err
+	if err := os.MkdirAll(filepath.Dir(targetNoExt), 0o755); err != nil {
+		return fmt.Errorf("error creating directory: %w", err)
 	}
 
 	if targetExt == "" {

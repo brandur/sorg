@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -29,7 +30,8 @@ func sendNewsletter(c *builder.Context, source string, live, staging bool) {
 	ctx := context.Background()
 
 	if err := renderAndSend(ctx, c, source, live, staging); err != nil {
-		common.ExitWithError(err)
+		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		os.Exit(1)
 	}
 }
 

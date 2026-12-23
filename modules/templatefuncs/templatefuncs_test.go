@@ -211,10 +211,6 @@ func TestNumberWithDelimiter(t *testing.T) {
 	assert.Equal(t, "1,234,567", numberWithDelimiter(',', 1234567))
 }
 
-func TestQueryEscape(t *testing.T) {
-	assert.Equal(t, "a%2Bb", QueryEscape("a+b"))
-}
-
 func TestRomanNumeral(t *testing.T) {
 	assert.Equal(t, "I", RomanNumeral(1))
 	assert.Equal(t, "II", RomanNumeral(2))

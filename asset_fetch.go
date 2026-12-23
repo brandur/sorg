@@ -228,8 +228,8 @@ func fetchVideo(ctx context.Context, c *builder.Context, targetDir string, video
 	}
 	defer os.Remove(download) // no-op after a successful rename
 
-	if err := fileutil.EnsureDir(filepath.Dir(target)); err != nil {
-		return false, err
+	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+		return false, fmt.Errorf("error creating directory: %w", err)
 	}
 	if err := os.Rename(download, target); err != nil {
 		return false, fmt.Errorf("error moving download into place at '%s': %w", target, err)
@@ -248,8 +248,8 @@ func fetchVideo(ctx context.Context, c *builder.Context, targetDir string, video
 // The temporary directory is on the same filesystem as the project, so a
 // finished download can be renamed into place.
 func downloadTemp(ctx context.Context, u *url.URL) (string, error) {
-	if err := fileutil.EnsureDir(common.TempDir); err != nil {
-		return "", err
+	if err := os.MkdirAll(common.TempDir, 0o755); err != nil {
+		return "", fmt.Errorf("error creating directory: %w", err)
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)

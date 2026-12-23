@@ -12,15 +12,6 @@ import (
 	"time"
 )
 
-// EnsureDir makes sure that a directory exists, creating it and any parents if
-// necessary.
-func EnsureDir(dir string) error {
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return fmt.Errorf("error creating directory: %w", err)
-	}
-	return nil
-}
-
 // EnsureSymlink makes sure that target is a symbolic link to source,
 // replacing whatever's at target if it isn't.
 func EnsureSymlink(source, target string) error {

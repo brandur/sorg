@@ -8,8 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-
-	"github.com/brandur/sorg/modules/builder"
 )
 
 func init() {
@@ -22,9 +20,4 @@ func init() {
 	if err := os.Chdir(filepath.Join(filepath.Dir(filename), "..", "..")); err != nil {
 		panic(err)
 	}
-}
-
-// NewContext returns a builder.Context suitable for tests.
-func NewContext() *builder.Context {
-	return builder.NewContext(&builder.Args{Log: &builder.Logger{Level: builder.LevelInfo}})
 }

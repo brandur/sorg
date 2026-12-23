@@ -216,9 +216,8 @@ func build(c *builder.Context) []error {
 			c.SourceDir + "/content/videos",
 		}
 		for _, dir := range commonDirs {
-			err := fileutil.EnsureDir(dir)
-			if err != nil {
-				return []error{nil}
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				return []error{fmt.Errorf("error creating directory: %w", err)}
 			}
 		}
 	}
@@ -242,9 +241,8 @@ func build(c *builder.Context) []error {
 			{c.SourceDir + "/content/videos", c.TargetDir + "/videos"},
 		}
 		for _, link := range commonSymlinks {
-			err := fileutil.EnsureSymlink(link[0], link[1])
-			if err != nil {
-				return []error{nil}
+			if err := fileutil.EnsureSymlink(link[0], link[1]); err != nil {
+				return []error{err}
 			}
 		}
 	}
@@ -2741,9 +2739,8 @@ func renderPage(ctx context.Context, c *builder.Context,
 
 	// Pages get their titles by using inner templates. That must be triggered
 	// by sending an empty string as `Title`.
-	err := fileutil.EnsureDir(path.Dir(target))
-	if err != nil {
-		return true, err
+	if err := os.MkdirAll(path.Dir(target), 0o755); err != nil {
+		return true, fmt.Errorf("error creating directory: %w", err)
 	}
 
 	pageMeta.dependencies = nil
@@ -2753,7 +2750,7 @@ func renderPage(ctx context.Context, c *builder.Context,
 	locals := getLocals(nil)
 
 	var rec renderRecorder
-	err = dependencies.renderGoTemplateRecording(ctx, c, source, target, locals, &rec)
+	err := dependencies.renderGoTemplateRecording(ctx, c, source, target, locals, &rec)
 	if err != nil {
 		return true, err
 	}

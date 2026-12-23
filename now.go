@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"html/template"
+	"os"
 	"path"
 	"path/filepath"
 	"slices"
@@ -142,8 +143,8 @@ func renderNow(ctx context.Context, c *builder.Context, pageMeta map[string]*Pag
 	slices.SortFunc(entries, func(a, b *NowEntry) int { return b.Date.Compare(a.Date) })
 	years := groupNowEntriesByYear(entries)
 
-	if err := fileutil.EnsureDir(path.Join(c.TargetDir, "now")); err != nil {
-		return true, err
+	if err := os.MkdirAll(path.Join(c.TargetDir, "now"), 0o755); err != nil {
+		return true, fmt.Errorf("error creating directory: %w", err)
 	}
 
 	render := func(pagePath string, entry *NowEntry, isIndex bool) error {

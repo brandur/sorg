@@ -28,7 +28,6 @@ import (
 // FuncMap is the helper functions available in templates. html/template's
 // FuncMap is an alias of text/template's, so it works for either.
 var FuncMap = template.FuncMap{
-	"CollapseParagraphs":      CollapseParagraphs,
 	"Downcase":                downcase,
 	"Favicon":                 favicon,
 	"Figure":                  Figure,
@@ -47,7 +46,6 @@ var FuncMap = template.FuncMap{
 	"MonthName":               monthName,
 	"NanoglyphSignup":         nanoglyphSignup,
 	"NumberWithDelimiter":     numberWithDelimiter,
-	"QueryEscape":             QueryEscape,
 	"RomanNumeral":            RomanNumeral,
 	"Sub":                     sub,
 	"TimeZoneAbbr":            timeZoneAbbr,
@@ -218,11 +216,6 @@ func MapValAdd(m map[string]any, vals ...*mapVal) map[string]any {
 	return mCopy
 }
 
-// QueryEscape escapes a URL.
-func QueryEscape(s string) string {
-	return url.QueryEscape(s)
-}
-
 func RomanNumeral(num int) string {
 	const maxRomanNumber int = 3999
 
@@ -327,7 +320,7 @@ func lazyRetinaImageLightbox(path, slug, ext string, linkOverride string) templa
 func lazyRetinaImageLightboxMaybe(path, slug, ext string, linkOverride string,
 	lightbox bool,
 ) template.HTML {
-	slug = QueryEscape(slug)
+	slug = url.QueryEscape(slug)
 	fullPath := path + slug + ext
 	fullPathRetina := path + slug + "@2x" + ext
 
