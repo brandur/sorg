@@ -5,10 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/joeshaw/envdecode"
-	"github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
-	"golang.org/x/term"
 
 	"github.com/brandur/sorg/modules/builder"
 	"github.com/brandur/sorg/modules/imageresize"
@@ -131,7 +128,7 @@ TURBOPUFFER_READ_API_KEY, or falls back to TURBOPUFFER_API_KEY.`),
 	searchServeCommand.Flags().IntVar(&searchPort, "port", 5003, "Port to listen on")
 	rootCmd.AddCommand(searchServeCommand)
 
-	if err := envdecode.Decode(&conf); err != nil {
+	if err := decodeEnv(&conf); err != nil {
 		fmt.Fprintf(os.Stderr, "Error decoding conf from env: %v", err)
 		os.Exit(1)
 	}
@@ -176,10 +173,6 @@ type Conf struct {
 	// AbsoluteURL is the absolute URL where the compiled site will be hosted.
 	// It's used for things like Atom feeds and sending email.
 	AbsoluteURL string `env:"ABSOLUTE_URL,default=https://brandur.org"`
-
-	// BlackSwanDatabaseURL is a connection string for a database to connect to
-	// in order to extract books, tweets, runs, etc.
-	BlackSwanDatabaseURL string `env:"BLACK_SWAN_DATABASE_URL"`
 
 	// Concurrency is the number of build Goroutines that will be used to
 	// perform build work items.
@@ -305,16 +298,18 @@ const (
 	sorgEnvDevelopment = "development"
 )
 
-func getLog() *logrus.Logger {
-	log := logrus.New()
-
+func getLog() *builder.Logger {
 	if conf.Verbose {
-		log.SetLevel(logrus.DebugLevel)
-	} else {
-		log.SetLevel(logrus.InfoLevel)
+		return &builder.Logger{Level: builder.LevelDebug}
 	}
+	return &builder.Logger{Level: builder.LevelInfo}
+}
 
-	return log
+// isTerminal reports whether f is a terminal (or another character device),
+// which is when log output gets color.
+func isTerminal(f *os.File) bool {
+	info, err := f.Stat()
+	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }
 
 // builderConfig interprets Conf to produce a configuration for a build or
@@ -323,10 +318,10 @@ func builderConfig() *builder.Config {
 	return &builder.Config{
 		Concurrency: conf.Concurrency,
 		Log:         getLog(),
-		LogColor:    term.IsTerminal(int(os.Stdout.Fd())),
+		LogColor:    isTerminal(os.Stdout),
 		Port:        conf.Port,
 		SourceDir:   ".",
 		TargetDir:   conf.TargetDir,
-		Websocket:   conf.SorgEnv == sorgEnvDevelopment,
+		LiveReload:  conf.SorgEnv == sorgEnvDevelopment,
 	}
 }

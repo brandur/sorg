@@ -19,10 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/go-playground/validator/v10"
-	_ "github.com/lib/pq"
 	xhtml "golang.org/x/net/html"
-	"golang.org/x/xerrors"
 
 	"github.com/brandur/sorg/modules/atomfeed"
 	"github.com/brandur/sorg/modules/builder"
@@ -89,8 +86,6 @@ var (
 // tradeoff. This variable is a global because so many render functions access
 // it.
 var universalSources []string
-
-var validate = validator.New()
 
 //////////////////////////////////////////////////////////////////////////////
 //
@@ -344,7 +339,7 @@ func build(c *builder.Context) []error {
 				atom.changed = true
 
 				if len([]byte(atom.DescriptionHTML)) > maxBytesLength && !atom.LengthExempted {
-					return true, xerrors.Errorf("atom's length is greater than %d bytes (was %d): %q",
+					return true, fmt.Errorf("atom's length is greater than %d bytes (was %d): %q",
 						maxBytesLength, len([]byte(atom.DescriptionHTML)), atom.Description[0:100])
 				}
 			}
@@ -1145,8 +1140,8 @@ func (a *Article) taggedWith(tag Tag) bool {
 }
 
 func (a *Article) validate(source string) error {
-	if err := validate.Struct(a); err != nil {
-		return xerrors.Errorf("error validating article %q: %+v", source, err)
+	if err := validateStruct(a); err != nil {
+		return fmt.Errorf("error validating article %q: %w", source, err)
 	}
 	return nil
 }
@@ -1156,8 +1151,8 @@ type AtomWrapper struct {
 }
 
 func (w *AtomWrapper) validate() error {
-	if err := validate.Struct(w); err != nil {
-		return xerrors.Errorf("error validating sequences: %+v", err)
+	if err := validateStruct(w); err != nil {
+		return fmt.Errorf("error validating sequences: %w", err)
 	}
 	return nil
 }
@@ -1424,8 +1419,8 @@ func (f *Fragment) publishingInfo() map[string]string {
 }
 
 func (f *Fragment) validate(source string) error {
-	if err := validate.Struct(f); err != nil {
-		return xerrors.Errorf("error validating fragment %q: %+v", source, err)
+	if err := validateStruct(f); err != nil {
+		return fmt.Errorf("error validating fragment %q: %w", source, err)
 	}
 	return nil
 }
@@ -1545,8 +1540,8 @@ type PhotoWrapper struct {
 }
 
 func (w *PhotoWrapper) validate() error {
-	if err := validate.Struct(w); err != nil {
-		return xerrors.Errorf("error validating photos: %+v", err)
+	if err := validateStruct(w); err != nil {
+		return fmt.Errorf("error validating photos: %w", err)
 	}
 	return nil
 }
@@ -1556,31 +1551,31 @@ type SequenceWrapper struct {
 }
 
 func (w *SequenceWrapper) validate() error {
-	if err := validate.Struct(w); err != nil {
-		return xerrors.Errorf("error validating sequences: %+v", err)
+	if err := validateStruct(w); err != nil {
+		return fmt.Errorf("error validating sequences: %w", err)
 	}
 
 	entrySlugs := make(map[string]struct{})
 
 	for i, entry := range w.Entries {
 		if entry.Slug == "" {
-			return xerrors.Errorf("no slug set for sequence entry: index %v", i)
+			return fmt.Errorf("no slug set for sequence entry: index %v", i)
 		}
 
 		if _, ok := entrySlugs[entry.Slug]; ok {
-			return xerrors.Errorf("duplicate sequence entry slug: %v", entry.Slug)
+			return fmt.Errorf("duplicate sequence entry slug: %v", entry.Slug)
 		}
 		entrySlugs[entry.Slug] = struct{}{}
 
 		photoSlugs := make(map[string]struct{})
 		for _, photo := range entry.Photos {
 			if !strings.HasPrefix(photo.Slug, entry.Slug) {
-				return xerrors.Errorf("photo slug '%v' should share prefix with entry slug '%v'",
+				return fmt.Errorf("photo slug '%v' should share prefix with entry slug '%v'",
 					photo.Slug, entry.Slug)
 			}
 
 			if _, ok := photoSlugs[photo.Slug]; ok {
-				return xerrors.Errorf("duplicate photo slug: %v", photo.Slug)
+				return fmt.Errorf("duplicate photo slug: %v", photo.Slug)
 			}
 			photoSlugs[photo.Slug] = struct{}{}
 		}
@@ -2000,7 +1995,7 @@ func renderArticlesFeed(_ *builder.Context, articles []*Article, tag *Tag, artic
 	filename := path.Join(conf.TargetDir, atomPath)
 	f, err := os.Create(filename)
 	if err != nil {
-		return true, xerrors.Errorf("error creating file '%s': %w", filename, err)
+		return true, fmt.Errorf("error creating file '%s': %w", filename, err)
 	}
 	defer f.Close()
 
@@ -2178,7 +2173,7 @@ func renderAtomFeed(ctx context.Context, c *builder.Context, atoms []*Atom, atom
 	filePath := path.Join(conf.TargetDir, "atoms.atom")
 	f, err := os.Create(filePath)
 	if err != nil {
-		return true, xerrors.Errorf("error creating file '%s': %w", filePath, err)
+		return true, fmt.Errorf("error creating file '%s': %w", filePath, err)
 	}
 	defer f.Close()
 
@@ -2338,7 +2333,7 @@ func renderFragmentsFeed(_ *builder.Context, fragments []*Fragment,
 	filename := conf.TargetDir + "/fragments.atom"
 	f, err := os.Create(filename)
 	if err != nil {
-		return true, xerrors.Errorf("error creating file '%s': %w", filename, err)
+		return true, fmt.Errorf("error creating file '%s': %w", filename, err)
 	}
 	defer f.Close()
 
@@ -2465,7 +2460,7 @@ func renderNanoglyphsFeed(_ *builder.Context, issues []*newsletter.Issue, nanogl
 	filePath := path.Join(conf.TargetDir, filename)
 	f, err := os.Create(filePath)
 	if err != nil {
-		return true, xerrors.Errorf("error creating file '%s': %w", filePath, err)
+		return true, fmt.Errorf("error creating file '%s': %w", filePath, err)
 	}
 	defer f.Close()
 
@@ -2581,7 +2576,7 @@ func renderPassagesFeed(_ *builder.Context, issues []*newsletter.Issue, passages
 	filePath := path.Join(conf.TargetDir, filename)
 	f, err := os.Create(filePath)
 	if err != nil {
-		return true, xerrors.Errorf("error creating file '%s': %w", filePath, err)
+		return true, fmt.Errorf("error creating file '%s': %w", filePath, err)
 	}
 	defer f.Close()
 
@@ -2852,10 +2847,10 @@ Disallow: /photos
 	filePath := c.TargetDir + "/robots.txt"
 	outFile, err := os.Create(filePath)
 	if err != nil {
-		return true, xerrors.Errorf("error creating file '%s': %w", filePath, err)
+		return true, fmt.Errorf("error creating file '%s': %w", filePath, err)
 	}
 	if _, err := outFile.WriteString(content); err != nil {
-		return true, xerrors.Errorf("error writing file '%s': %w", filePath, err)
+		return true, fmt.Errorf("error writing file '%s': %w", filePath, err)
 	}
 	outFile.Close()
 
@@ -2937,7 +2932,7 @@ func renderSequenceFeed(ctx context.Context, c *builder.Context,
 	filePath := path.Join(conf.TargetDir, "sequences.atom")
 	f, err := os.Create(filePath)
 	if err != nil {
-		return true, xerrors.Errorf("error creating file '%s': %w", filePath, err)
+		return true, fmt.Errorf("error creating file '%s': %w", filePath, err)
 	}
 	defer f.Close()
 
@@ -3045,7 +3040,7 @@ func renderTwitter(ctx context.Context, c *builder.Context, tweets []*quantified
 
 	tweetCountsByMonthData, err := json.Marshal(tweetCountsByMonth)
 	if err != nil {
-		return false, xerrors.Errorf("error marshaling tweet counts: %w", err)
+		return false, fmt.Errorf("error marshaling tweet counts: %w", err)
 	}
 
 	locals := getLocals(map[string]any{

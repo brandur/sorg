@@ -3,21 +3,21 @@ package fileutil
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"os"
 
 	"github.com/pelletier/go-toml/v2"
-	"golang.org/x/xerrors"
 )
 
 // ParseTOMLFile parses a TOML file into v.
 func ParseTOMLFile(source string, v any) error {
 	data, err := os.ReadFile(source)
 	if err != nil {
-		return xerrors.Errorf("error reading file: %w", err)
+		return fmt.Errorf("error reading file: %w", err)
 	}
 
 	if err := toml.Unmarshal(data, v); err != nil {
-		return xerrors.Errorf("error unmarshaling TOML: %w", err)
+		return fmt.Errorf("error unmarshaling TOML: %w", err)
 	}
 	return nil
 }
@@ -27,7 +27,7 @@ func ParseTOMLFile(source string, v any) error {
 func ParseTOMLFrontmatter(source string, v any) ([]byte, error) {
 	data, err := os.ReadFile(source)
 	if err != nil {
-		return nil, xerrors.Errorf("error reading file: %w", err)
+		return nil, fmt.Errorf("error reading file: %w", err)
 	}
 
 	frontmatter, content, err := splitFrontmatter(data)
@@ -36,7 +36,7 @@ func ParseTOMLFrontmatter(source string, v any) ([]byte, error) {
 	}
 
 	if err := toml.Unmarshal(frontmatter, v); err != nil {
-		return nil, xerrors.Errorf("error unmarshaling TOML frontmatter: %w", err)
+		return nil, fmt.Errorf("error unmarshaling TOML frontmatter: %w", err)
 	}
 	return content, nil
 }

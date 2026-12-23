@@ -5,17 +5,16 @@ package search
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
-
-	"golang.org/x/sync/errgroup"
-	"golang.org/x/xerrors"
 )
 
 // Tunables for ranking. These are deliberately all in one place since they're
@@ -141,15 +140,15 @@ type Params struct {
 func (p *Params) Validate() error {
 	p.Query = normalizeSpace(p.Query)
 	if p.Query == "" {
-		return xerrors.New("query is required")
+		return errors.New("query is required")
 	}
 	if utf8.RuneCountInString(p.Query) > MaxQueryChars {
-		return xerrors.Errorf("query must be at most %d characters", MaxQueryChars)
+		return fmt.Errorf("query must be at most %d characters", MaxQueryChars)
 	}
 
 	for _, t := range p.Types {
 		if !slices.Contains(AllTypes, t) {
-			return xerrors.Errorf("unknown type: %q", t)
+			return fmt.Errorf("unknown type: %q", t)
 		}
 	}
 
@@ -158,7 +157,7 @@ func (p *Params) Validate() error {
 		p.Mode = ModeFast
 	case ModeFast, ModeRerank:
 	default:
-		return xerrors.Errorf("unknown mode: %q", p.Mode)
+		return fmt.Errorf("unknown mode: %q", p.Mode)
 	}
 
 	if p.Limit <= 0 || p.Limit > 50 {
@@ -376,24 +375,35 @@ func (s *Searcher) Search(ctx context.Context, params *Params) (*Response, error
 		resultsReqs = []*tpufRequest{signalsReq}
 	}
 
-	group, groupCtx := errgroup.WithContext(ctx)
+	// Queries run in parallel, and the first to fail cancels the rest.
+	queryCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	var (
+		firstErr     error
+		firstErrOnce sync.Once
+		wg           sync.WaitGroup
+	)
 	for _, req := range requests {
-		group.Go(func() error {
+		wg.Go(func() {
 			reqStart := time.Now()
-			resp, err := s.Client.Query(groupCtx, s.Namespace, req.body)
+			resp, err := s.Client.Query(queryCtx, s.Namespace, req.body)
 			if err != nil {
-				return err
+				firstErrOnce.Do(func() {
+					firstErr = err
+					cancel()
+				})
+				return
 			}
 			req.resp = resp
 			req.timing.Performance = resp.Performance
 			req.timing.RoundTripMS = msSince(reqStart)
 			req.timing.StartMS = durationMS(reqStart.Sub(start))
 			req.timing.Client = resp.Client
-			return nil
 		})
 	}
-	if err := group.Wait(); err != nil {
-		return nil, xerrors.Errorf("error querying turbopuffer: %w", err)
+	wg.Wait()
+	if firstErr != nil {
+		return nil, fmt.Errorf("error querying turbopuffer: %w", firstErr)
 	}
 
 	var rerankResp *QueryResponse

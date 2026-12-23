@@ -598,6 +598,22 @@ func TestSearchAndHandler(t *testing.T) {
 		require.Contains(t, resp.Request, "rerank_by")
 	})
 
+	t.Run("SearchError", func(t *testing.T) {
+		failing := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			http.Error(w, "unavailable", http.StatusServiceUnavailable)
+		}))
+		defer failing.Close()
+
+		failingSearcher := &Searcher{
+			Client:    &Client{APIKey: "key", BaseURL: failing.URL, HTTPClient: failing.Client()},
+			Namespace: "ns",
+		}
+
+		// Rerank mode sends two queries in parallel.
+		_, err := failingSearcher.Search(context.Background(), &Params{Query: "postgres", Mode: ModeRerank, Now: testNow})
+		require.ErrorContains(t, err, "error querying turbopuffer")
+	})
+
 	fast, err := searcher.Search(context.Background(), &Params{Query: "postgres", Now: testNow})
 	require.NoError(t, err)
 	candidates := fast.RerankCandidates

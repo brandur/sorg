@@ -8,7 +8,6 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/require"
 
 	"github.com/brandur/sorg/modules/builder"
@@ -46,7 +45,7 @@ func TestFetchVideo(t *testing.T) {
 		videoPublished = published
 		t.Cleanup(func() { videoPublished = prevPublished })
 
-		c := builder.NewContext(&builder.Args{Log: logrus.New(), SourceDir: t.TempDir()})
+		c := builder.NewContext(&builder.Args{Log: &builder.Logger{Level: builder.LevelInfo}, SourceDir: t.TempDir()})
 		return c, s
 	}
 

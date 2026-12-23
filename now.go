@@ -11,8 +11,6 @@ import (
 	"sync"
 	"time"
 
-	"golang.org/x/xerrors"
-
 	"github.com/brandur/sorg/modules/builder"
 	"github.com/brandur/sorg/modules/common"
 	"github.com/brandur/sorg/modules/fileutil"
@@ -68,13 +66,13 @@ func (e *NowEntry) URL() string { return "/now/" + e.Slug() }
 
 func (e *NowEntry) validate(source string) error {
 	if e.Title == "" {
-		return xerrors.Errorf("no title for now entry: %v", source)
+		return fmt.Errorf("no title for now entry: %v", source)
 	}
 	if e.ImageSrc != "" && e.ImageURL != "" {
-		return xerrors.Errorf("now entry should have only one of image_src and image_url: %v", source)
+		return fmt.Errorf("now entry should have only one of image_src and image_url: %v", source)
 	}
 	if (e.ImageSrc != "" || e.ImageURL != "") && e.ImageAlt == "" {
-		return xerrors.Errorf("no image_alt for now entry's image: %v", source)
+		return fmt.Errorf("no image_alt for now entry's image: %v", source)
 	}
 	return nil
 }
@@ -209,7 +207,7 @@ func parseNowEntry(source string) (*NowEntry, error) {
 
 	entry.Date, err = time.Parse("2006-01-02", strings.TrimSuffix(filepath.Base(source), ".md"))
 	if err != nil {
-		return nil, xerrors.Errorf("now entry should be named for its date, like 2026-12-19.md: %v", source)
+		return nil, fmt.Errorf("now entry should be named for its date, like 2026-12-19.md: %v", source)
 	}
 
 	if err := entry.validate(source); err != nil {

@@ -11,6 +11,8 @@ linters:
     - cyclop
     - depguard
     - dupl
+    # wants a sentinel error for every error, even one-off messages
+    - err113
     - exhaustruct
     - exhaustruct_v5
     - forcetypeassert
@@ -36,7 +38,6 @@ linters:
       forbid:
         - pattern: ^errors\.Wrap$
         - pattern: ^errors\.Wrapf$
-        - pattern: ^fmt\.Errorf$
 
     gocritic:
       disabled-checks:

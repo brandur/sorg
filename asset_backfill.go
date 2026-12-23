@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -14,8 +15,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"golang.org/x/xerrors"
 
 	"github.com/brandur/sorg/modules/builder"
 	"github.com/brandur/sorg/modules/common"
@@ -268,16 +267,16 @@ func (b *assetBackfiller) fetchBatch(ctx context.Context, assets []*backfillAsse
 	for _, file := range staged {
 		target := filepath.Join(b.dir, file)
 		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-			return xerrors.Errorf("error creating asset directory: %w", err)
+			return fmt.Errorf("error creating asset directory: %w", err)
 		}
 		if err := os.Rename(filepath.Join(b.stagingDir, file), target); err != nil {
-			return xerrors.Errorf("error moving asset into place: %w", err)
+			return fmt.Errorf("error moving asset into place: %w", err)
 		}
 	}
 
 	if len(errs) > 0 {
 		// They're likely all the same problem, so one is enough.
-		return xerrors.Errorf("%d file(s) failed, including: %w", len(errs), errs[0])
+		return fmt.Errorf("%d file(s) failed, including: %w", len(errs), errs[0])
 	}
 	return nil
 }
@@ -286,17 +285,17 @@ func (b *assetBackfiller) fetchBatch(ctx context.Context, assets []*backfillAsse
 func (b *assetBackfiller) fetchFile(ctx context.Context, file string) error {
 	fileURL, err := url.JoinPath(b.baseURL, filepath.ToSlash(file)) //nolint:gosec // file is the site's own asset path
 	if err != nil {
-		return xerrors.Errorf("error building asset URL: %w", err)
+		return fmt.Errorf("error building asset URL: %w", err)
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, fileURL, nil)
 	if err != nil {
-		return xerrors.Errorf("error creating request: %w", err)
+		return fmt.Errorf("error creating request: %w", err)
 	}
 
 	resp, err := b.client.Do(req)
 	if err != nil {
-		return xerrors.Errorf("error fetching asset: %w", err)
+		return fmt.Errorf("error fetching asset: %w", err)
 	}
 	defer resp.Body.Close()
 
@@ -305,22 +304,22 @@ func (b *assetBackfiller) fetchFile(ctx context.Context, file string) error {
 	case http.StatusNotFound:
 		return errAssetNotPublished
 	default:
-		return xerrors.Errorf("unexpected status code fetching '%s': %d", fileURL, resp.StatusCode)
+		return fmt.Errorf("unexpected status code fetching '%s': %d", fileURL, resp.StatusCode)
 	}
 
 	target := filepath.Join(b.stagingDir, file)
 	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-		return xerrors.Errorf("error creating staging directory: %w", err)
+		return fmt.Errorf("error creating staging directory: %w", err)
 	}
 
 	f, err := os.Create(target)
 	if err != nil {
-		return xerrors.Errorf("error creating '%s': %w", target, err)
+		return fmt.Errorf("error creating '%s': %w", target, err)
 	}
 
 	_, err = io.Copy(f, resp.Body)
 	if err := errors.Join(err, f.Close()); err != nil {
-		return xerrors.Errorf("error writing '%s': %w", target, err)
+		return fmt.Errorf("error writing '%s': %w", target, err)
 	}
 	return nil
 }

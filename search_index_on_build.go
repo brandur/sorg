@@ -1,9 +1,9 @@
 package main
 
 import (
+	"errors"
+	"fmt"
 	"time"
-
-	"golang.org/x/xerrors"
 
 	"github.com/brandur/sorg/modules/search"
 )
@@ -34,10 +34,10 @@ var searchIndexTrigger chan struct{}
 // the given configuration.
 func checkSearchIndexOnBuild(namespace, apiKey string) error {
 	if namespace == search.DefaultNamespace {
-		return xerrors.Errorf("refusing to index production namespace %q on build; set TURBOPUFFER_NAMESPACE to a development namespace (`make dev` does this)", namespace)
+		return fmt.Errorf("refusing to index production namespace %q on build; set TURBOPUFFER_NAMESPACE to a development namespace (`make dev` does this)", namespace)
 	}
 	if apiKey == "" {
-		return xerrors.New("TURBOPUFFER_API_KEY (with write access) must be set")
+		return errors.New("TURBOPUFFER_API_KEY (with write access) must be set")
 	}
 	return nil
 }

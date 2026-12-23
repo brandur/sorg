@@ -1,10 +1,10 @@
 package builder
 
 import (
+	"errors"
 	"testing"
 
 	assert "github.com/stretchr/testify/require"
-	"golang.org/x/xerrors"
 )
 
 func TestEmptyPool(t *testing.T) {
@@ -77,7 +77,7 @@ func TestWithError(t *testing.T) {
 	p.Jobs <- j0
 	j1 := NewJob("job 1", func() (bool, error) { return true, nil })
 	p.Jobs <- j1
-	j2 := NewJob("job 2", func() (bool, error) { return true, xerrors.Errorf("error") })
+	j2 := NewJob("job 2", func() (bool, error) { return true, errors.New("error") })
 	p.Jobs <- j2
 	p.Wait()
 
@@ -127,7 +127,7 @@ func TestWorkJob_Error(t *testing.T) {
 	j := &Job{
 		F: func() (bool, error) {
 			executed = true
-			return true, xerrors.Errorf("error")
+			return true, errors.New("error")
 		},
 		Name: "TestJob",
 	}
@@ -152,7 +152,7 @@ func TestWorkJob_Panic(t *testing.T) {
 	j := &Job{
 		F: func() (bool, error) {
 			executed = true
-			panic(xerrors.Errorf("error"))
+			panic(errors.New("error"))
 		},
 		Name: "TestJob",
 	}

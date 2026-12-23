@@ -12,8 +12,6 @@ import (
 	"strings"
 	"sync"
 
-	"golang.org/x/xerrors"
-
 	"github.com/brandur/sorg/modules/builder"
 	"github.com/brandur/sorg/modules/common"
 	"github.com/brandur/sorg/modules/fileutil"
@@ -74,7 +72,7 @@ func fetchAndResizeImage(c *builder.Context,
 	photosDir := filepath.Join(c.SourceDir, "content", assetKindPhotos.dir)
 	slug, err := filepath.Rel(photosDir, targetNoExt)
 	if err != nil || strings.HasPrefix(slug, "..") {
-		return false, xerrors.Errorf("photo '%s' isn't in the photographs directory", targetNoExt)
+		return false, fmt.Errorf("photo '%s' isn't in the photographs directory", targetNoExt)
 	}
 
 	files := make([]string, len(sizes))
@@ -106,7 +104,7 @@ func fetchAndResizeImage(c *builder.Context,
 
 	original, err := downloadTemp(context.Background(), u)
 	if err != nil {
-		return true, xerrors.Errorf("error fetching photo '%s': %w", slug, err)
+		return true, fmt.Errorf("error fetching photo '%s': %w", slug, err)
 	}
 	defer os.Remove(original)
 
@@ -121,7 +119,7 @@ func fetchAndResizeImage(c *builder.Context,
 func fetchAndResizePhoto(c *builder.Context, targetDir string, photo *Photo) (bool, error) {
 	u, err := url.Parse(photo.OriginalImageURL)
 	if err != nil {
-		return false, xerrors.Errorf("bad URL for photo '%s': %w", photo.Slug, err)
+		return false, fmt.Errorf("bad URL for photo '%s': %w", photo.Slug, err)
 	}
 
 	sizes := defaultPhotoSizes
@@ -148,12 +146,12 @@ func fetchAndResizeDownloadedImage(c *builder.Context,
 
 func fetchAndResizePhotoOther(c *builder.Context, targetDir string, photo *Photo) (bool, error) {
 	if photo.CropWidth == 0 {
-		return false, xerrors.Errorf("need `crop_width` specified for photo '%s'", photo.Slug)
+		return false, fmt.Errorf("need `crop_width` specified for photo '%s'", photo.Slug)
 	}
 
 	u, err := url.Parse(photo.OriginalImageURL)
 	if err != nil {
-		return false, xerrors.Errorf("bad URL for photo '%s'", photo.Slug)
+		return false, fmt.Errorf("bad URL for photo '%s'", photo.Slug)
 	}
 
 	return fetchAndResizeImage(c, u, targetDir, photo.Slug, photo.TargetExt(),
@@ -169,7 +167,7 @@ func fetchAndResizePhotoTwitter(c *builder.Context, targetDir string,
 ) (bool, error) {
 	u, err := url.Parse(media.URL)
 	if err != nil {
-		return false, xerrors.Errorf("bad URL for Twitter photo '%v': %w", media.ID, err)
+		return false, fmt.Errorf("bad URL for Twitter photo '%v': %w", media.ID, err)
 	}
 
 	slug := fmt.Sprintf("%v-%v", tweet.ID, media.ID)
@@ -191,7 +189,7 @@ func fetchAndResizePhotoTwitter(c *builder.Context, targetDir string,
 func fetchVideo(ctx context.Context, c *builder.Context, targetDir string, videoURL string) (bool, error) {
 	u, err := url.Parse(videoURL)
 	if err != nil {
-		return false, xerrors.Errorf("bad URL for video '%s': %w", videoURL, err)
+		return false, fmt.Errorf("bad URL for video '%s': %w", videoURL, err)
 	}
 
 	target := filepath.Join(targetDir, filepath.Base(u.Path))
@@ -206,7 +204,7 @@ func fetchVideo(ctx context.Context, c *builder.Context, targetDir string, video
 	videosDir := filepath.Join(c.SourceDir, "content", assetKindVideos.dir)
 	file, err := filepath.Rel(videosDir, target)
 	if err != nil || strings.HasPrefix(file, "..") {
-		return false, xerrors.Errorf("video '%s' isn't in the videos directory", target)
+		return false, fmt.Errorf("video '%s' isn't in the videos directory", target)
 	}
 	file = filepath.ToSlash(file)
 
@@ -234,7 +232,7 @@ func fetchVideo(ctx context.Context, c *builder.Context, targetDir string, video
 		return false, err
 	}
 	if err := os.Rename(download, target); err != nil {
-		return false, xerrors.Errorf("error moving download into place at '%s': %w", target, err)
+		return false, fmt.Errorf("error moving download into place at '%s': %w", target, err)
 	}
 
 	videosComplete.Store(target, struct{}{})
@@ -256,29 +254,29 @@ func downloadTemp(ctx context.Context, u *url.URL) (string, error) {
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
 	if err != nil {
-		return "", xerrors.Errorf("error creating request: %w", err)
+		return "", fmt.Errorf("error creating request: %w", err)
 	}
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return "", xerrors.Errorf("error fetching '%s': %w", u.String(), err)
+		return "", fmt.Errorf("error fetching '%s': %w", u.String(), err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return "", xerrors.Errorf("unexpected status code fetching '%s': %d",
+		return "", fmt.Errorf("unexpected status code fetching '%s': %d",
 			u.String(), resp.StatusCode)
 	}
 
 	f, err := os.CreateTemp(common.TempDir, "download-*"+strings.ToLower(filepath.Ext(u.Path)))
 	if err != nil {
-		return "", xerrors.Errorf("error creating temporary file: %w", err)
+		return "", fmt.Errorf("error creating temporary file: %w", err)
 	}
 
 	_, err = io.Copy(f, resp.Body)
 	if err := errors.Join(err, f.Close()); err != nil {
 		os.Remove(f.Name()) //nolint:gosec // a file just made by os.CreateTemp
-		return "", xerrors.Errorf("error downloading '%s': %w", u.String(), err)
+		return "", fmt.Errorf("error downloading '%s': %w", u.String(), err)
 	}
 
 	return f.Name(), nil

@@ -11,8 +11,6 @@ import (
 	"net/http/httptrace"
 	"strings"
 	"time"
-
-	"golang.org/x/xerrors"
 )
 
 // Client is a minimal Turbopuffer HTTP client. It deliberately speaks raw JSON
@@ -292,7 +290,7 @@ func (c *Client) do(ctx context.Context, method, path string, body, out any, tra
 	if body != nil {
 		data, err := json.Marshal(body)
 		if err != nil {
-			return xerrors.Errorf("error marshaling request: %w", err)
+			return fmt.Errorf("error marshaling request: %w", err)
 		}
 		reqBody = bytes.NewReader(data)
 	}
@@ -302,7 +300,7 @@ func (c *Client) do(ctx context.Context, method, path string, body, out any, tra
 
 	req, err := http.NewRequestWithContext(ctx, method, strings.TrimSuffix(c.BaseURL, "/")+path, reqBody)
 	if err != nil {
-		return xerrors.Errorf("error building request: %w", err)
+		return fmt.Errorf("error building request: %w", err)
 	}
 	req.Header.Set("Authorization", "Bearer "+c.APIKey)
 	if body != nil {
@@ -316,13 +314,13 @@ func (c *Client) do(ctx context.Context, method, path string, body, out any, tra
 
 	resp, err := httpClient.Do(req)
 	if err != nil {
-		return xerrors.Errorf("turbopuffer: %w", err)
+		return fmt.Errorf("turbopuffer: %w", err)
 	}
 	defer resp.Body.Close()
 
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return xerrors.Errorf("turbopuffer: error reading response: %w", err)
+		return fmt.Errorf("turbopuffer: error reading response: %w", err)
 	}
 	if trace != nil {
 		trace.read = time.Now()
@@ -345,7 +343,7 @@ func (c *Client) do(ctx context.Context, method, path string, body, out any, tra
 		return nil
 	}
 	if err := json.Unmarshal(data, out); err != nil {
-		return xerrors.Errorf("turbopuffer: error decoding response: %w", err)
+		return fmt.Errorf("turbopuffer: error decoding response: %w", err)
 	}
 	if trace != nil {
 		trace.decoded = time.Now()

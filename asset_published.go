@@ -13,8 +13,6 @@ import (
 	"sync"
 	"time"
 
-	"golang.org/x/xerrors"
-
 	"github.com/brandur/sorg/modules/builder"
 )
 
@@ -135,7 +133,7 @@ func newPublishedAssets(log builder.LoggerInterface, name, baseURL, listPath str
 	if listPath != "" {
 		f, err := os.Open(listPath)
 		if err != nil {
-			return nil, xerrors.Errorf("error opening published %s list: %w", name, err)
+			return nil, fmt.Errorf("error opening published %s list: %w", name, err)
 		}
 		defer f.Close()
 
@@ -211,22 +209,22 @@ func (p *publishedAssets) has(ctx context.Context, files []string) bool {
 func (p *publishedAssets) fetch(ctx context.Context) error {
 	listURL, err := url.JoinPath(p.baseURL, assetPublishedListName)
 	if err != nil {
-		return xerrors.Errorf("error building URL: %w", err)
+		return fmt.Errorf("error building URL: %w", err)
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, listURL, nil)
 	if err != nil {
-		return xerrors.Errorf("error creating request: %w", err)
+		return fmt.Errorf("error creating request: %w", err)
 	}
 
 	resp, err := p.client.Do(req)
 	if err != nil {
-		return xerrors.Errorf("error fetching '%s': %w", listURL, err)
+		return fmt.Errorf("error fetching '%s': %w", listURL, err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return xerrors.Errorf("unexpected status code fetching '%s': %d", listURL, resp.StatusCode)
+		return fmt.Errorf("unexpected status code fetching '%s': %d", listURL, resp.StatusCode)
 	}
 
 	return p.read(resp.Body)
@@ -242,7 +240,7 @@ func (p *publishedAssets) read(r io.Reader) error {
 		}
 	}
 	if err := scanner.Err(); err != nil {
-		return xerrors.Errorf("error reading published %s list: %w", p.name, err)
+		return fmt.Errorf("error reading published %s list: %w", p.name, err)
 	}
 	return nil
 }

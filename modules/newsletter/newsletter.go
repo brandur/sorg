@@ -15,7 +15,6 @@ import (
 	"unicode"
 
 	"golang.org/x/text/unicode/norm"
-	"golang.org/x/xerrors"
 
 	"github.com/brandur/sorg/modules/common"
 	"github.com/brandur/sorg/modules/fileutil"
@@ -94,18 +93,18 @@ func (p *Issue) validate(source string) error {
 		p.ImageOrientation = ImageOrientationLandscape
 	}
 	if p.ImageOrientation != ImageOrientationLandscape && p.ImageOrientation != ImageOrientationPortrait {
-		return xerrors.Errorf("unsupported image orientation for issue: %v (must be '%v' or '%v')",
+		return fmt.Errorf("unsupported image orientation for issue: %v (must be '%v' or '%v')",
 			source,
 			ImageOrientationLandscape,
 			ImageOrientationPortrait)
 	}
 
 	if p.Title == "" {
-		return xerrors.Errorf("no title for issue: %v", source)
+		return fmt.Errorf("no title for issue: %v", source)
 	}
 
 	if p.PublishedAt.IsZero() {
-		return xerrors.Errorf("no publish date for issue: %v", source)
+		return fmt.Errorf("no publish date for issue: %v", source)
 	}
 
 	return nil
@@ -140,7 +139,7 @@ func Render(dir, name, absoluteURL string, email bool) (*Issue, error) {
 
 	slugParts := strings.Split(issue.Slug, "-")
 	if len(slugParts) < 2 {
-		return nil, xerrors.Errorf("expected slug to contain issue number: %v",
+		return nil, fmt.Errorf("expected slug to contain issue number: %v",
 			issue.Slug)
 	}
 	issue.Number = slugParts[0]
@@ -155,14 +154,14 @@ func Render(dir, name, absoluteURL string, email bool) (*Issue, error) {
 	if isRemoteURL(issue.ImageURL) {
 		photo, err := photos.add(issue.ImageURL, issue.ImageAlt, issue.ImageOrientation == ImageOrientationPortrait)
 		if err != nil {
-			return nil, xerrors.Errorf("error with image_url of %v: %w", source, err)
+			return nil, fmt.Errorf("error with image_url of %v: %w", source, err)
 		}
 		issue.ImageURL = photo.Src()
 	}
 
 	contentRaw, err := photos.transformMarkdown(issue.ContentRaw)
 	if err != nil {
-		return nil, xerrors.Errorf("error with photo in %v: %w", source, err)
+		return nil, fmt.Errorf("error with photo in %v: %w", source, err)
 	}
 	issue.Photos = photos.photos
 
@@ -238,12 +237,12 @@ type issuePhotos struct {
 func (p *issuePhotos) add(originalURL, caption string, portrait bool) (*Photo, error) {
 	u, err := url.Parse(originalURL)
 	if err != nil {
-		return nil, xerrors.Errorf("error parsing photo URL %q: %w", originalURL, err)
+		return nil, fmt.Errorf("error parsing photo URL %q: %w", originalURL, err)
 	}
 
 	ext := strings.ToLower(filepath.Ext(u.Path))
 	if ext == "" {
-		return nil, xerrors.Errorf("photo URL %q needs to end in a file name with an extension", originalURL)
+		return nil, fmt.Errorf("photo URL %q needs to end in a file name with an extension", originalURL)
 	}
 
 	name := slugify(caption)
@@ -251,7 +250,7 @@ func (p *issuePhotos) add(originalURL, caption string, portrait bool) (*Photo, e
 		name = slugify(strings.TrimSuffix(path.Base(u.Path), filepath.Ext(u.Path)))
 	}
 	if name == "" {
-		return nil, xerrors.Errorf("photo URL %q needs a caption or a file name to be named after", originalURL)
+		return nil, fmt.Errorf("photo URL %q needs a caption or a file name to be named after", originalURL)
 	}
 
 	// A Dropbox share link shows a preview page unless asked for a download,
@@ -280,7 +279,7 @@ func (p *issuePhotos) add(originalURL, caption string, portrait bool) (*Photo, e
 		}
 
 		if *existing != *photo {
-			return nil, xerrors.Errorf("two different photos would be stored as %q; give them different captions",
+			return nil, fmt.Errorf("two different photos would be stored as %q; give them different captions",
 				photo.Slug)
 		}
 
@@ -315,7 +314,7 @@ func (p *issuePhotos) transformMarkdown(content string) (string, error) {
 
 		portrait := strings.EqualFold(title, "portrait")
 		if title != "" && !portrait {
-			err = xerrors.Errorf(`photo %q has title %q, but the only supported title is "portrait"`,
+			err = fmt.Errorf(`photo %q has title %q, but the only supported title is "portrait"`,
 				originalURL, title)
 			return match
 		}
@@ -344,8 +343,8 @@ func (p *issuePhotos) transformMarkdown(content string) (string, error) {
 	// fail loudly instead.
 	if loc := leftoverDropboxImageRE.FindStringIndex(content); loc != nil {
 		line := strings.Count(content[:loc[0]], "\n") + 1
-		return "", xerrors.Errorf(
-			"Dropbox image on line %d of the content isn't on a line of its own in the form "+
+		return "", fmt.Errorf(
+			"a Dropbox image on line %d of the content isn't on a line of its own in the form "+
 				`![Caption](https://...) or ![Caption](https://... "portrait"): %s`,
 			line, content[loc[0]:loc[1]])
 	}

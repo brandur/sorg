@@ -13,7 +13,6 @@ import (
 	"github.com/yuin/goldmark/v2/extension"
 	"github.com/yuin/goldmark/v2/parser"
 	"github.com/yuin/goldmark/v2/renderer/html"
-	"golang.org/x/xerrors"
 
 	"github.com/brandur/sorg/modules/templatefuncs"
 )
@@ -159,7 +158,7 @@ func renderGoldmark(source string) (string, error) {
 	var b bytes.Buffer
 	doc := goldmarkParser.ParseStringSource(source)
 	if err := goldmarkRenderer.RenderStringSource(&b, source, doc); err != nil {
-		return "", xerrors.Errorf("error rendering Markdown: %w", err)
+		return "", fmt.Errorf("error rendering Markdown: %w", err)
 	}
 	return b.String(), nil
 }
@@ -209,7 +208,7 @@ func transformGoTemplate(source string, options *RenderOptions) (string, error) 
 
 	tmpl, err := tmpl.Parse(source)
 	if err != nil {
-		return "", xerrors.Errorf("error parsing template: %w", err)
+		return "", fmt.Errorf("error parsing template: %w", err)
 	}
 
 	var templateData any
@@ -221,7 +220,7 @@ func transformGoTemplate(source string, options *RenderOptions) (string, error) 
 	var b bytes.Buffer
 	err = tmpl.Execute(&b, templateData)
 	if err != nil {
-		return "", xerrors.Errorf("error executing template: %w", err)
+		return "", fmt.Errorf("error executing template: %w", err)
 	}
 
 	// fmt.Printf("output in = %v ...\n", b.String())

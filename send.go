@@ -3,13 +3,12 @@ package main
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"path/filepath"
 	"strings"
 
 	"github.com/aymerick/douceur/inliner"
-	"github.com/mailgun/mailgun-go/v5"
-	"golang.org/x/xerrors"
 
 	"github.com/brandur/sorg/modules/builder"
 	"github.com/brandur/sorg/modules/common"
@@ -123,18 +122,18 @@ func matchNewsletter(source string) (*newsletterInfo, bool) {
 
 func renderAndSend(ctx context.Context, c *builder.Context, source string, live, staging bool) error {
 	if conf.MailgunAPIKey == "" {
-		return xerrors.Errorf(
+		return errors.New(
 			"MAILGUN_API_KEY must be configured in the environment")
 	}
 
 	newsletterInfo, draft := matchNewsletter(source)
 	if newsletterInfo == nil {
-		return xerrors.Errorf("'%s' does not appear to be a known newsletter (check its path)",
+		return fmt.Errorf("'%s' does not appear to be a known newsletter (check its path)",
 			source)
 	}
 
 	if live && draft {
-		return xerrors.Errorf("refusing to send a draft newsletter to a live list")
+		return errors.New("refusing to send a draft newsletter to a live list")
 	}
 
 	dir := filepath.Dir(source)
@@ -164,7 +163,7 @@ func renderAndSend(ctx context.Context, c *builder.Context, source string, live,
 
 	html, err := inliner.Inline(b.String())
 	if err != nil {
-		return xerrors.Errorf("error inlining CSS: %w", err)
+		return fmt.Errorf("error inlining CSS: %w", err)
 	}
 
 	var recipient string
@@ -177,26 +176,18 @@ func renderAndSend(ctx context.Context, c *builder.Context, source string, live,
 		recipient = testAddress
 	}
 
-	mg := mailgun.NewMailgun(conf.MailgunAPIKey)
-
-	fromAddress := "Brandur <" + newsletterInfo.MailAddress + ">"
-	subject := fmt.Sprintf(newsletterInfo.TitleFormat,
-		issue.Number, issue.Title)
-
-	message := mailgun.NewMessage(
-		mailDomain,
-		fromAddress,
-		subject,
-		issue.ContentRaw,
-		recipient)
-	message.SetReplyTo(replyToAddress)
-	message.SetHTML(html)
-
-	resp, err := mg.Send(ctx, message)
+	resp, err := sendMailgun(ctx, mailgunAPIBase, conf.MailgunAPIKey, mailDomain, &mailgunMessage{
+		From:    "Brandur <" + newsletterInfo.MailAddress + ">",
+		HTML:    html,
+		ReplyTo: replyToAddress,
+		Subject: fmt.Sprintf(newsletterInfo.TitleFormat, issue.Number, issue.Title),
+		Text:    issue.ContentRaw,
+		To:      recipient,
+	})
 	if err != nil {
-		return xerrors.Errorf("error sending email: %w", err)
+		return fmt.Errorf("error sending email: %w", err)
 	}
 
-	c.Log.Infof(`Sent to: %s (response: "%s")`, recipient, resp.Message)
+	c.Log.Infof(`Sent to: %s (response: "%s")`, recipient, resp)
 	return nil
 }

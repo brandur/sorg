@@ -1,13 +1,12 @@
 package main
 
 import (
+	"fmt"
 	htmltemplate "html/template"
 	"net/url"
 	"os"
 	"slices"
 	texttemplate "text/template"
-
-	"golang.org/x/xerrors"
 
 	"github.com/brandur/sorg/modules/imageresize"
 	"github.com/brandur/sorg/modules/markdown"
@@ -78,7 +77,7 @@ func (r *renderRecorder) renderMarkdown(source string) (string, error) {
 func (r *renderRecorder) downloadedImage(slug, imageURL string, width int) (string, error) {
 	u, err := url.Parse(imageURL)
 	if err != nil {
-		return "", xerrors.Errorf("error parsing image URL %q: %w", imageURL, err)
+		return "", fmt.Errorf("error parsing image URL %q: %w", imageURL, err)
 	}
 
 	image := &downloadedImage{Slug: slug, URL: u, Width: width}
@@ -98,7 +97,7 @@ func (r *renderRecorder) addImage(image *downloadedImage) error {
 			continue
 		}
 		if *existing.URL != *image.URL || existing.Width != image.Width {
-			return xerrors.Errorf("downloaded image %q is used for two different images or widths", image.Slug)
+			return fmt.Errorf("downloaded image %q is used for two different images or widths", image.Slug)
 		}
 		return nil
 	}
@@ -113,7 +112,7 @@ func (r *renderRecorder) addImage(image *downloadedImage) error {
 func (r *renderRecorder) includeMarkdown(filename string) (htmltemplate.HTML, error) {
 	data, err := os.ReadFile(filename)
 	if err != nil {
-		return "", xerrors.Errorf("error including Markdown: %w", err)
+		return "", fmt.Errorf("error including Markdown: %w", err)
 	}
 
 	if !slices.Contains(r.includes, filename) {
@@ -122,7 +121,7 @@ func (r *renderRecorder) includeMarkdown(filename string) (htmltemplate.HTML, er
 
 	s, err := r.renderMarkdown(string(data))
 	if err != nil {
-		return "", xerrors.Errorf("error rendering included Markdown %q: %w", filename, err)
+		return "", fmt.Errorf("error rendering included Markdown %q: %w", filename, err)
 	}
 
 	return htmltemplate.HTML(s), nil

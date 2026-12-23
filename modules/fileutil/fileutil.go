@@ -3,21 +3,20 @@
 package fileutil
 
 import (
+	"fmt"
 	"os"
 	"path"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
-
-	gocache "github.com/patrickmn/go-cache"
-	"golang.org/x/xerrors"
 )
 
 // EnsureDir makes sure that a directory exists, creating it and any parents if
 // necessary.
 func EnsureDir(dir string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return xerrors.Errorf("error creating directory: %w", err)
+		return fmt.Errorf("error creating directory: %w", err)
 	}
 	return nil
 }
@@ -31,11 +30,11 @@ func EnsureSymlink(source, target string) error {
 	switch {
 	case os.IsNotExist(err):
 	case err != nil:
-		return xerrors.Errorf("error checking symlink: %w", err)
+		return fmt.Errorf("error checking symlink: %w", err)
 	default:
 		actual, err := os.Readlink(target)
 		if err != nil {
-			return xerrors.Errorf("error reading symlink: %w", err)
+			return fmt.Errorf("error reading symlink: %w", err)
 		}
 		if actual == source {
 			return nil
@@ -43,20 +42,20 @@ func EnsureSymlink(source, target string) error {
 	}
 
 	if err := os.RemoveAll(target); err != nil {
-		return xerrors.Errorf("error removing symlink: %w", err)
+		return fmt.Errorf("error removing symlink: %w", err)
 	}
 
 	source, err = filepath.Abs(source)
 	if err != nil {
-		return xerrors.Errorf("error getting absolute path for '%s': %w", source, err)
+		return fmt.Errorf("error getting absolute path for '%s': %w", source, err)
 	}
 	target, err = filepath.Abs(target)
 	if err != nil {
-		return xerrors.Errorf("error getting absolute path for '%s': %w", target, err)
+		return fmt.Errorf("error getting absolute path for '%s': %w", target, err)
 	}
 
 	if err := os.Symlink(source, target); err != nil {
-		return xerrors.Errorf("error creating symlink: %w", err)
+		return fmt.Errorf("error creating symlink: %w", err)
 	}
 	return nil
 }
@@ -104,7 +103,7 @@ func ReadDir(source string, opts *ReadDirOptions) ([]string, error) {
 
 	entries, err := os.ReadDir(source)
 	if err != nil {
-		return nil, xerrors.Errorf("error reading directory: %w", err)
+		return nil, fmt.Errorf("error reading directory: %w", err)
 	}
 
 	files := make([]string, 0, len(entries))
@@ -141,8 +140,11 @@ func ReadDir(source string, opts *ReadDirOptions) ([]string, error) {
 // Results are cached by directory only, so each directory must always be read
 // with the same options.
 func ReadDirCached(source string, opts *ReadDirOptions) ([]string, error) {
-	if files, ok := readDirCache.Get(source); ok {
-		return files.([]string), nil
+	readDirCacheMu.Lock()
+	entry, ok := readDirCache[source]
+	readDirCacheMu.Unlock()
+	if ok && time.Now().Before(entry.expires) {
+		return entry.files, nil
 	}
 
 	files, err := ReadDir(source, opts)
@@ -150,9 +152,24 @@ func ReadDirCached(source string, opts *ReadDirOptions) ([]string, error) {
 		return nil, err
 	}
 
-	readDirCache.Set(source, files, gocache.DefaultExpiration)
+	readDirCacheMu.Lock()
+	readDirCache[source] = readDirCacheEntry{files: files, expires: time.Now().Add(readDirCacheTTL)}
+	readDirCacheMu.Unlock()
 	return files, nil
 }
 
-// Arguments are (defaultExpiration, cleanupInterval).
-var readDirCache = gocache.New(5*time.Minute, 10*time.Minute)
+// readDirCacheTTL is how long ReadDirCached keeps a result.
+const readDirCacheTTL = 5 * time.Minute
+
+type readDirCacheEntry struct {
+	expires time.Time
+	files   []string
+}
+
+// readDirCache holds ReadDirCached results by directory. A build only reads
+// a fixed set of directories, so expired entries are replaced on their next
+// read rather than cleaned up.
+var (
+	readDirCache   = make(map[string]readDirCacheEntry)
+	readDirCacheMu sync.Mutex
+)

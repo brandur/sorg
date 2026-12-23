@@ -8,12 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/joeshaw/envdecode"
 	"github.com/stretchr/testify/require"
 )
 
 func init() {
-	if err := envdecode.Decode(&conf); err != nil {
+	if err := decodeEnv(&conf); err != nil {
 		fmt.Fprintf(os.Stderr, "Error decoding conf from env: %v", err)
 		os.Exit(1)
 	}

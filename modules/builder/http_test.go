@@ -1,1 +1,123 @@
 package builder
+
+import (
+	"bufio"
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/require"
+)
+
+func TestBuildNotifier(t *testing.T) {
+	t.Parallel()
+
+	n := newBuildNotifier()
+	first := n.Wait()
+
+	select {
+	case <-first:
+		require.FailNow(t, "notified before a build completed")
+	default:
+	}
+
+	n.Broadcast()
+	<-first
+
+	// A new wait is for the next build.
+	select {
+	case <-n.Wait():
+		require.FailNow(t, "notified of a build that already completed")
+	default:
+	}
+}
+
+func TestLiveReloadHandler(t *testing.T) {
+	t.Parallel()
+
+	newContext := func() *Context {
+		return NewContext(&Args{Log: &Logger{Level: LevelInfo}})
+	}
+
+	// Opens the event stream and returns a reader positioned after its opening
+	// comment, so that the handler is waiting on a build.
+	open := func(t *testing.T, ctx context.Context, url string) *bufio.Reader {
+		t.Helper()
+
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+		require.NoError(t, err)
+		resp, err := http.DefaultClient.Do(req)
+		require.NoError(t, err)
+		t.Cleanup(func() { resp.Body.Close() })
+
+		require.Equal(t, "text/event-stream", resp.Header.Get("Content-Type"))
+
+		reader := bufio.NewReader(resp.Body)
+		line, err := reader.ReadString('\n')
+		require.NoError(t, err)
+		require.Equal(t, ": connected\n", line)
+		return reader
+	}
+
+	t.Run("SendsBuildComplete", func(t *testing.T) {
+		t.Parallel()
+
+		builds := newBuildNotifier()
+		server := httptest.NewServer(getLiveReloadHandler(newContext(), builds, nil))
+		defer server.Close()
+
+		reader := open(t, context.Background(), server.URL)
+		builds.Broadcast()
+
+		var event strings.Builder
+		for {
+			line, err := reader.ReadString('\n')
+			if err != nil {
+				break
+			}
+			event.WriteString(line)
+		}
+		require.Equal(t, "\nevent: build_complete\ndata: {}\n\n", event.String())
+	})
+
+	t.Run("EndsOnShutdown", func(t *testing.T) {
+		t.Parallel()
+
+		shutdown := make(chan struct{})
+		server := httptest.NewServer(getLiveReloadHandler(newContext(), newBuildNotifier(), shutdown))
+		defer server.Close()
+
+		reader := open(t, context.Background(), server.URL)
+		close(shutdown)
+
+		// The stream ends without an event.
+		rest, err := reader.ReadString(0)
+		require.Error(t, err)
+		require.Equal(t, "\n", rest)
+	})
+
+	t.Run("EndsOnDisconnect", func(t *testing.T) {
+		t.Parallel()
+
+		done := make(chan struct{})
+		handler := getLiveReloadHandler(newContext(), newBuildNotifier(), nil)
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			defer close(done)
+			handler(w, r)
+		}))
+		defer server.Close()
+
+		ctx, cancel := context.WithCancel(context.Background())
+		open(t, ctx, server.URL)
+		cancel()
+
+		select {
+		case <-done:
+		case <-time.After(5 * time.Second):
+			require.FailNow(t, "handler didn't end after the client disconnected")
+		}
+	})
+}

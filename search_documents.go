@@ -9,8 +9,6 @@ import (
 	"slices"
 	"strings"
 
-	"golang.org/x/xerrors"
-
 	"github.com/brandur/sorg/modules/builder"
 	"github.com/brandur/sorg/modules/common"
 	"github.com/brandur/sorg/modules/newsletter"
@@ -211,7 +209,7 @@ func searchPageSources(pages map[string]*Page) ([]*search.Source, error) {
 
 		data, err := os.ReadFile(page.Target)
 		if err != nil {
-			return nil, xerrors.Errorf("error reading rendered page %q: %w", page.Target, err)
+			return nil, fmt.Errorf("error reading rendered page %q: %w", page.Target, err)
 		}
 		content := string(data)
 

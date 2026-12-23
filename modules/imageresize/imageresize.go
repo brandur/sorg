@@ -5,6 +5,7 @@ package imageresize
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/url"
@@ -12,8 +13,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-
-	"golang.org/x/xerrors"
 
 	"github.com/brandur/sorg/modules/fileutil"
 )
@@ -80,7 +79,7 @@ func Resize(ctx context.Context, original, targetNoExt, targetExt string, gravit
 
 	for _, size := range sizes {
 		if err := resizeImage(ctx, original, targetNoExt+size.Suffix+targetExt, size.Width, size.Crop, gravity); err != nil {
-			return xerrors.Errorf("error resizing image '%s': %w", targetNoExt, err)
+			return fmt.Errorf("error resizing image '%s': %w", targetNoExt, err)
 		}
 	}
 	return nil
@@ -103,7 +102,7 @@ func TargetExt(original string) string {
 
 func resizeImage(ctx context.Context, source, target string, width int, crop *CropSettings, gravity Gravity) error {
 	if MagickBin == "" {
-		return xerrors.Errorf("imageresize.MagickBin must be configured for image resizing")
+		return errors.New("imageresize.MagickBin must be configured for image resizing")
 	}
 
 	commandArgs := []string{
@@ -116,7 +115,7 @@ func resizeImage(ctx context.Context, source, target string, width int, crop *Cr
 
 	out, err := exec.CommandContext(ctx, MagickBin, commandArgs...).CombinedOutput()
 	if err != nil {
-		return xerrors.Errorf("error running convert info command (out: '%s'): %w",
+		return fmt.Errorf("error running convert info command (out: '%s'): %w",
 			string(out), err)
 	}
 
@@ -124,12 +123,12 @@ func resizeImage(ctx context.Context, source, target string, width int, crop *Cr
 
 	imageWidth, err := strconv.Atoi(dimensions[0])
 	if err != nil {
-		return xerrors.Errorf("error converting width '%s' to integer: %w", dimensions[0], err)
+		return fmt.Errorf("error converting width '%s' to integer: %w", dimensions[0], err)
 	}
 
 	imageHeight, err := strconv.Atoi(dimensions[1])
 	if err != nil {
-		return xerrors.Errorf("error converting height '%s' to integer: %w", dimensions[1], err)
+		return fmt.Errorf("error converting height '%s' to integer: %w", dimensions[1], err)
 	}
 
 	// Consider square if ratio of width to height within 10%
@@ -238,24 +237,24 @@ func resizeImage(ctx context.Context, source, target string, width int, crop *Cr
 	}
 
 	if err := resizeCmd.Start(); err != nil {
-		return xerrors.Errorf("error starting resize command: %w", err)
+		return fmt.Errorf("error starting resize command: %w", err)
 	}
 
 	if optimizeCmd != nil {
 		if err := optimizeCmd.Start(); err != nil {
-			return xerrors.Errorf("error starting optimize command: %w", err)
+			return fmt.Errorf("error starting optimize command: %w", err)
 		}
 	}
 
 	if err := resizeCmd.Wait(); err != nil {
-		return xerrors.Errorf("error resizing (stderr: %v): %w", resizeErrOut.String(), err)
+		return fmt.Errorf("error resizing (stderr: %v): %w", resizeErrOut.String(), err)
 	}
 
 	w.Close()
 
 	if optimizeCmd != nil {
 		if err := optimizeCmd.Wait(); err != nil {
-			return xerrors.Errorf("error resizing: (stderr: %v): %w", optimizeErrOut.String(), err)
+			return fmt.Errorf("error resizing: (stderr: %v): %w", optimizeErrOut.String(), err)
 		}
 	}
 

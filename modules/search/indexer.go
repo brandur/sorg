@@ -3,10 +3,9 @@ package search
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"sort"
-
-	"golang.org/x/xerrors"
 )
 
 // EmbeddingModel is the model Turbopuffer uses to embed documents (at write
@@ -131,7 +130,7 @@ func Index(ctx context.Context, client *Client, namespace string, docs []*Docume
 	var upserts []map[string]any
 	for _, doc := range docs {
 		if seen[doc.ID] {
-			return nil, xerrors.Errorf("duplicate document ID: %q", doc.ID)
+			return nil, fmt.Errorf("duplicate document ID: %q", doc.ID)
 		}
 		seen[doc.ID] = true
 
@@ -166,7 +165,7 @@ func Index(ctx context.Context, client *Client, namespace string, docs []*Docume
 			"upsert_rows":     batch,
 		})
 		if err != nil {
-			return stats, xerrors.Errorf("error upserting batch at offset %d: %w", i, err)
+			return stats, fmt.Errorf("error upserting batch at offset %d: %w", i, err)
 		}
 		stats.Upserted += len(batch)
 		stats.EmbeddingTokens += resp.Performance.EmbeddingTokens
@@ -176,7 +175,7 @@ func Index(ctx context.Context, client *Client, namespace string, docs []*Docume
 	for i := 0; i < len(deletes); i += upsertBatchSize {
 		batch := deletes[i:min(i+upsertBatchSize, len(deletes))]
 		if _, err := client.Write(ctx, namespace, map[string]any{"deletes": batch}); err != nil {
-			return stats, xerrors.Errorf("error deleting batch at offset %d: %w", i, err)
+			return stats, fmt.Errorf("error deleting batch at offset %d: %w", i, err)
 		}
 		stats.Deleted += len(batch)
 	}
@@ -251,7 +250,7 @@ func existingHashes(ctx context.Context, client *Client, namespace string) (map[
 			if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound {
 				return hashes, nil // namespace doesn't exist yet
 			}
-			return nil, xerrors.Errorf("error listing existing documents: %w", err)
+			return nil, fmt.Errorf("error listing existing documents: %w", err)
 		}
 
 		for _, row := range resp.Rows {

@@ -1,6 +1,7 @@
 package builder
 
 import (
+	"fmt"
 	"maps"
 	"os"
 	"path/filepath"
@@ -8,7 +9,6 @@ import (
 	"time"
 
 	"github.com/fsnotify/fsnotify"
-	"golang.org/x/xerrors"
 )
 
 //////////////////////////////////////////////////////////////////////////////
@@ -31,7 +31,7 @@ type Args struct {
 	SourceDir   string
 	TargetDir   string
 	Watcher     *fsnotify.Watcher
-	Websocket   bool
+	LiveReload  bool
 }
 
 // Context contains useful state that can be used by a user-provided build
@@ -94,11 +94,11 @@ type Context struct {
 	// and restarts the build loop.
 	Watcher *fsnotify.Watcher
 
-	// Websocket indicates that the build loop should be started in development
-	// mode with a websocket that provides features like live reload.
+	// LiveReload indicates that the development server should reload pages
+	// after a rebuild.
 	//
 	// Defaults to false.
-	Websocket bool
+	LiveReload bool
 
 	// Helper for producing rich colors and styles to the log.
 	colorizer *colorizer
@@ -129,7 +129,7 @@ func NewContext(args *Args) *Context {
 		Stats:       &Stats{},
 		TargetDir:   args.TargetDir,
 		Watcher:     args.Watcher,
-		Websocket:   args.Websocket,
+		LiveReload:  args.LiveReload,
 
 		colorizer:        &colorizer{LogColor: args.LogColor},
 		fileModTimeCache: newFileModTimeCache(args.Log),
@@ -311,7 +311,7 @@ func (c *Context) addWatched(fileInfo os.FileInfo, absolutePath string) error {
 
 	err := c.Watcher.Add(absolutePath)
 	if err != nil {
-		return xerrors.Errorf("error watching path '%s': %w", absolutePath, err)
+		return fmt.Errorf("error watching path '%s': %w", absolutePath, err)
 	}
 
 	c.watchedPathsMu.Lock()

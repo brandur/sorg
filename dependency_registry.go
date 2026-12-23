@@ -3,13 +3,12 @@ package main
 import (
 	"bufio"
 	"context"
+	"fmt"
 	"html/template"
 	"io"
 	"os"
 	"regexp"
 	"sync"
-
-	"golang.org/x/xerrors"
 
 	"github.com/brandur/sorg/modules/builder"
 	"github.com/brandur/sorg/modules/templatefuncs"
@@ -42,7 +41,7 @@ func (r *DependencyRegistry) parseGoTemplate(baseTmpl *template.Template,
 ) (*template.Template, []string, error) {
 	templateData, err := os.ReadFile(path)
 	if err != nil {
-		return nil, nil, xerrors.Errorf("error reading template file %q: %w", path, err)
+		return nil, nil, fmt.Errorf("error reading template file %q: %w", path, err)
 	}
 
 	dependencies := []string{path}
@@ -59,7 +58,7 @@ func (r *DependencyRegistry) parseGoTemplate(baseTmpl *template.Template,
 
 	newBaseTmpl, err := baseTmpl.New(path).Funcs(templatefuncs.FuncMap).Parse(string(templateData))
 	if err != nil {
-		return nil, nil, xerrors.Errorf("error reading parsing template %q: %w", path, err)
+		return nil, nil, fmt.Errorf("error reading parsing template %q: %w", path, err)
 	}
 
 	return newBaseTmpl, dependencies, nil
@@ -80,7 +79,7 @@ func (r *DependencyRegistry) renderGoTemplateRecording(ctx context.Context, c *b
 ) error {
 	file, err := os.Create(target)
 	if err != nil {
-		return xerrors.Errorf("error creating target file: %w", err)
+		return fmt.Errorf("error creating target file: %w", err)
 	}
 	defer file.Close()
 
@@ -116,11 +115,11 @@ func (r *DependencyRegistry) renderGoTemplateWriterRecording(ctx context.Context
 	}
 
 	if err := tmpl.Execute(writer, locals); err != nil {
-		return xerrors.Errorf("error executing template: %w", err)
+		return fmt.Errorf("error executing template: %w", err)
 	}
 
 	if !recording && len(rec.images) > 0 {
-		return xerrors.Errorf("template %q uses `DownloadedImage`, which is only supported in pages", source)
+		return fmt.Errorf("template %q uses `DownloadedImage`, which is only supported in pages", source)
 	}
 
 	r.setDependencies(ctx, c, source, append(dependencies, rec.includes...))

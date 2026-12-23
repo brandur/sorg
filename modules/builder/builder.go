@@ -1,6 +1,6 @@
 // Package builder runs the site's build: jobs in a pool, in phases, with
 // change detection, and for `sorg loop`, a file watcher, a development server,
-// and a websocket that reloads pages after a rebuild.
+// and live reloading of pages after a rebuild.
 package builder
 
 import (
@@ -9,12 +9,10 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"sync"
+	"syscall"
 	"time"
 
 	"github.com/fsnotify/fsnotify"
-	"golang.org/x/sys/unix"
-	"golang.org/x/xerrors"
 )
 
 //////////////////////////////////////////////////////////////////////////////
@@ -62,18 +60,17 @@ type Config struct {
 	// Defaults to "./public".
 	TargetDir string
 
-	// Websocket indicates that the build loop should be started in development
-	// mode with a websocket that provides features like live reload.
+	// LiveReload indicates that the development server should reload pages
+	// after a rebuild.
 	//
 	// Defaults to false.
-	Websocket bool
+	LiveReload bool
 }
 
 // Build is one of the main entry points to the program. Call this to build
 // only one time.
 func Build(config *Config, f func(*Context) []error) {
-	var buildCompleteMu sync.Mutex
-	buildComplete := sync.NewCond(&buildCompleteMu)
+	buildComplete := newBuildNotifier()
 	finish := make(chan struct{}, 1)
 
 	// Signal the build loop to finish immediately
@@ -91,13 +88,12 @@ func Build(config *Config, f func(*Context) []error) {
 // BuildLoop is one of the main entry points to the program. Call this to build
 // in a perpetual loop.
 func BuildLoop(config *Config, f func(*Context) []error) {
-	var buildCompleteMu sync.Mutex
-	buildComplete := sync.NewCond(&buildCompleteMu)
+	buildComplete := newBuildNotifier()
 	finish := make(chan struct{}, 1)
 
 	watcher, err := fsnotify.NewWatcher()
 	if err != nil {
-		exitWithError(xerrors.Errorf("error starting watcher: %w", err))
+		exitWithError(fmt.Errorf("error starting watcher: %w", err))
 	}
 	defer watcher.Close()
 
@@ -116,10 +112,10 @@ func BuildLoop(config *Config, f func(*Context) []error) {
 	// Listen for signals. The build loop will gracefully exit and re-exec itself upon
 	// receipt of USR2.
 	signals := make(chan os.Signal, 1024)
-	signal.Notify(signals, unix.SIGUSR2)
+	signal.Notify(signals, syscall.SIGUSR2)
 	for {
 		s := <-signals
-		if s == unix.SIGUSR2 {
+		if s == syscall.SIGUSR2 {
 			shutdownAndExec(c, finish, watcher, server)
 		}
 	}
@@ -140,7 +136,7 @@ func BuildLoop(config *Config, f func(*Context) []error) {
 //
 // Returns true of the last build was successful and false otherwise.
 func build(c *Context, f func(*Context) []error,
-	finish chan struct{}, buildComplete *sync.Cond,
+	finish chan struct{}, buildComplete *buildNotifier,
 ) bool {
 	rebuild := make(chan map[string]struct{})
 	rebuildDone := make(chan struct{})
@@ -247,7 +243,7 @@ func calculateTotalDuration(jobs []*Job) time.Duration {
 // instead of waiting for a build.
 func ensureTargetDir(c *Context) {
 	if err := os.MkdirAll(c.TargetDir, 0o755); err != nil {
-		exitWithError(xerrors.Errorf("error creating target directory: %w", err))
+		exitWithError(fmt.Errorf("error creating target directory: %w", err))
 	}
 }
 
@@ -288,14 +284,14 @@ func initContext(config *Config, watcher *fsnotify.Watcher) *Context {
 	config = initConfigDefaults(config)
 
 	return NewContext(&Args{
-		Log:       config.Log,
-		LogColor:  config.LogColor,
-		Port:      config.Port,
-		Pool:      NewPool(config.Log, config.Concurrency),
-		SourceDir: config.SourceDir,
-		TargetDir: config.TargetDir,
-		Watcher:   watcher,
-		Websocket: config.Websocket,
+		Log:        config.Log,
+		LogColor:   config.LogColor,
+		Port:       config.Port,
+		Pool:       NewPool(config.Log, config.Concurrency),
+		SourceDir:  config.SourceDir,
+		TargetDir:  config.TargetDir,
+		Watcher:    watcher,
+		LiveReload: config.LiveReload,
 	})
 }
 
@@ -348,7 +344,7 @@ func shutdownAndExec(c *Context, finish chan struct{},
 	}
 
 	c.Log.Infof("Execing process '%s' with args %+v\n", execPath, os.Args)
-	if err := unix.Exec(execPath, os.Args, os.Environ()); err != nil {
+	if err := syscall.Exec(execPath, os.Args, os.Environ()); err != nil { //nolint:gosec // re-execs this same binary with its own arguments
 		exitWithError(err)
 	}
 }

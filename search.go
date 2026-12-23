@@ -2,13 +2,12 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
 	"time"
-
-	"golang.org/x/xerrors"
 
 	"github.com/brandur/sorg/modules/search"
 )
@@ -16,7 +15,7 @@ import (
 // turbopufferClient returns a client using the write key, for indexing.
 func turbopufferClient() (*search.Client, error) {
 	if conf.TurbopufferAPIKey == "" {
-		return nil, xerrors.New("TURBOPUFFER_API_KEY must be set")
+		return nil, errors.New("TURBOPUFFER_API_KEY must be set")
 	}
 	return search.NewClient(conf.TurbopufferAPIKey, conf.TurbopufferRegion), nil
 }
@@ -30,7 +29,7 @@ func turbopufferReadClient() (*search.Client, error) {
 		apiKey = conf.TurbopufferAPIKey
 	}
 	if apiKey == "" {
-		return nil, xerrors.New("TURBOPUFFER_READ_API_KEY (or TURBOPUFFER_API_KEY) must be set")
+		return nil, errors.New("TURBOPUFFER_READ_API_KEY (or TURBOPUFFER_API_KEY) must be set")
 	}
 	return search.NewClient(apiKey, conf.TurbopufferRegion), nil
 }
@@ -44,11 +43,11 @@ func searchIndex(dryRun bool) error {
 	path := searchDocumentsPath()
 	docs, err := search.ReadDocumentsFile(path)
 	if err != nil {
-		return xerrors.Errorf("error reading search documents (run a build first?): %w", err)
+		return fmt.Errorf("error reading search documents (run a build first?): %w", err)
 	}
 	if len(docs) == 0 {
 		// Guard against a broken build wiping out the whole index.
-		return xerrors.Errorf("no documents found in %s; refusing to index", path)
+		return fmt.Errorf("no documents found in %s; refusing to index", path)
 	}
 
 	log := getLog()
@@ -90,7 +89,7 @@ func searchServe(port int) error {
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	if err := server.ListenAndServe(); err != nil {
-		return xerrors.Errorf("error serving: %w", err)
+		return fmt.Errorf("error serving: %w", err)
 	}
 	return nil
 }

@@ -14,7 +14,6 @@ import (
 
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
-	"golang.org/x/xerrors"
 )
 
 // Content types that are indexed.
@@ -558,21 +557,21 @@ func splitLong(p string, maxChars int) []string {
 // site build and later consumed by the indexer.
 func WriteDocumentsFile(path string, docs []*Document) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return xerrors.Errorf("error creating directory: %w", err)
+		return fmt.Errorf("error creating directory: %w", err)
 	}
 
 	data, err := json.Marshal(docs)
 	if err != nil {
-		return xerrors.Errorf("error marshaling documents: %w", err)
+		return fmt.Errorf("error marshaling documents: %w", err)
 	}
 
 	// Write atomically so that the indexer never reads a partial file.
 	tmp := path + ".tmp"
 	if err := os.WriteFile(tmp, data, 0o600); err != nil {
-		return xerrors.Errorf("error writing documents: %w", err)
+		return fmt.Errorf("error writing documents: %w", err)
 	}
 	if err := os.Rename(tmp, path); err != nil {
-		return xerrors.Errorf("error renaming documents file: %w", err)
+		return fmt.Errorf("error renaming documents file: %w", err)
 	}
 	return nil
 }
@@ -581,12 +580,12 @@ func WriteDocumentsFile(path string, docs []*Document) error {
 func ReadDocumentsFile(path string) ([]*Document, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return nil, xerrors.Errorf("error reading documents: %w", err)
+		return nil, fmt.Errorf("error reading documents: %w", err)
 	}
 
 	var docs []*Document
 	if err := json.Unmarshal(data, &docs); err != nil {
-		return nil, xerrors.Errorf("error decoding %s: %w", path, err)
+		return nil, fmt.Errorf("error decoding %s: %w", path, err)
 	}
 	return docs, nil
 }

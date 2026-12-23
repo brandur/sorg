@@ -45,8 +45,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"golang.org/x/xerrors"
 )
 
 const (
@@ -143,7 +141,7 @@ func batchImages(allImages []string) [][]string {
 func getAllImages(ctx context.Context) ([]string, error) {
 	out, err := runCommand(ctx, "git", "ls-tree", "-r", "--name-only", "HEAD", imagePath)
 	if err != nil {
-		return nil, xerrors.Errorf("error getting images with `git ls-tree`: %w", err)
+		return nil, fmt.Errorf("error getting images with `git ls-tree`: %w", err)
 	}
 
 	return strings.Split(out, "\n"), nil
@@ -154,12 +152,12 @@ func getAllImages(ctx context.Context) ([]string, error) {
 func getLastCommitTime(ctx context.Context, path string) (*time.Time, error) {
 	out, err := runCommand(ctx, "git", "log", "--max-count=1", `--pretty=format:%aI`, path)
 	if err != nil {
-		return nil, xerrors.Errorf("error getting commit time for '%s': %w", path, err)
+		return nil, fmt.Errorf("error getting commit time for '%s': %w", path, err)
 	}
 
 	lastCommitTime, err := time.Parse("2006-01-02T15:04:05-07:00", out)
 	if err != nil {
-		return nil, xerrors.Errorf("error parsing time '%s': %w", out, err)
+		return nil, fmt.Errorf("error parsing time '%s': %w", out, err)
 	}
 
 	return &lastCommitTime, nil
@@ -175,7 +173,7 @@ func runCommand(ctx context.Context, name string, arg ...string) (string, error)
 
 	out, err := cmd.Output()
 	if err != nil {
-		return "", xerrors.Errorf("error executing command '%s': %w", name, err)
+		return "", fmt.Errorf("error executing command '%s': %w", name, err)
 	}
 
 	return strings.TrimSpace(string(out)), nil

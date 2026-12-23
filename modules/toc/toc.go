@@ -3,11 +3,11 @@ package toc
 
 import (
 	"bytes"
+	"fmt"
 	"regexp"
 	"strconv"
 
 	"golang.org/x/net/html"
-	"golang.org/x/xerrors"
 )
 
 type header struct {
@@ -32,7 +32,7 @@ func RenderFromHTMLWithMaxLevel(content string, maxLevel int) (string, error) {
 	for _, match := range matches {
 		level, err := strconv.Atoi(match[1])
 		if err != nil {
-			return "", xerrors.Errorf("error extracting header level: %w", err)
+			return "", fmt.Errorf("error extracting header level: %w", err)
 		}
 
 		if maxLevel != -1 && level > maxLevel {
@@ -134,7 +134,7 @@ func renderTree(node *html.Node) (string, error) {
 	var b bytes.Buffer
 
 	if err := html.Render(&b, node); err != nil {
-		return "", xerrors.Errorf("error rendering HTML: %w", err)
+		return "", fmt.Errorf("error rendering HTML: %w", err)
 	}
 
 	return b.String(), nil

@@ -2,11 +2,10 @@ package builder
 
 import (
 	"errors"
+	"fmt"
 	"sort"
 	"sync"
 	"time"
-
-	"golang.org/x/xerrors"
 )
 
 //////////////////////////////////////////////////////////////////////////////
@@ -435,11 +434,11 @@ func (p *Pool) workJob(workerNum int, job *Job) {
 		var panicked bool
 		if r := recover(); r != nil {
 			if err, ok := r.(error); ok {
-				jobErr = xerrors.Errorf("job panicked: %w", err)
+				jobErr = fmt.Errorf("job panicked: %w", err)
 			} else {
 				// Panics are often just given a string to panic with, so make
 				// sure to handle that as well
-				jobErr = xerrors.Errorf("job panicked: %v", r)
+				jobErr = fmt.Errorf("job panicked: %v", r)
 			}
 			panicked = true
 		}
