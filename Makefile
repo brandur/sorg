@@ -72,8 +72,8 @@ ifdef AWS_ACCESS_KEY_ID
 
 	@echo "\n=== Syncing videos\n"
 
-	# Same as photographs. Videos used to be synced with HTML above, which gave
-	# them an HTML content type. See `make videos-fix-content-types`.
+	# Same as photographs. Videos must be excluded from the HTML sync above, or
+	# they'd get an HTML content type.
 	aws s3 sync $(TARGET_DIR)/videos/ s3://$(S3_BUCKET)/videos/ --acl public-read --cache-control max-age=$(LONG_TTL) --follow-symlinks --size-only $(AWS_CLI_FLAGS)
 
 	@echo "\n=== Syncing Atom feeds\n"
@@ -312,14 +312,6 @@ ifdef AWS_ACCESS_KEY_ID
 else
 	# No AWS access key. Skipping videos-publish-list.
 endif
-
-# Videos used to be uploaded along with HTML, which gave them a `text/html`
-# content type and a short cache TTL. New ones are uploaded correctly, but ones
-# already in production need this run once to fix them in place.
-.PHONY: videos-fix-content-types
-videos-fix-content-types: check-aws-keys
-	aws s3 cp s3://$(ASSETS_PUBLISHED_BUCKET)/videos/ s3://$(ASSETS_PUBLISHED_BUCKET)/videos/ --recursive --exclude '*' --include '*.mp4' --metadata-directive REPLACE --acl public-read --cache-control max-age=$(LONG_TTL) --content-type video/mp4
-	aws s3 cp s3://$(ASSETS_PUBLISHED_BUCKET)/videos/ s3://$(ASSETS_PUBLISHED_BUCKET)/videos/ --recursive --exclude '*' --include '*.webm' --metadata-directive REPLACE --acl public-read --cache-control max-age=$(LONG_TTL) --content-type video/webm
 
 # Copies resized photographs from the cache bucket into production, which is
 # how to recover if production's bucket is lost. CI uploads every photo it
