@@ -87,7 +87,15 @@ type Pool struct {
 	roundNum       int
 	roundStarted   bool
 	wg             sync.WaitGroup
-	workerInfos    []workerInfo
+
+	// workerInfos are written by workers as they run and read when logging a
+	// stalled round, so they're protected by workerInfosMu.
+	workerInfos   []workerInfo
+	workerInfosMu sync.Mutex
+
+	// workersWG tracks worker Goroutines so that Wait can return only once
+	// they've all exited and a new round can't overlap with the last one.
+	workersWG sync.WaitGroup
 }
 
 // NewPool initializes a new pool with the given jobs and at the given
@@ -123,9 +131,11 @@ func (p *Pool) StartRound(roundNum int) {
 	p.jobsInternal = make(chan *Job, 500)
 	p.roundStarted = true
 
+	p.workerInfosMu.Lock()
 	for i := range p.workerInfos {
 		p.workerInfos[i].reset()
 	}
+	p.workerInfosMu.Unlock()
 
 	// Job feeder
 	go func() {
@@ -144,11 +154,10 @@ func (p *Pool) StartRound(roundNum int) {
 	}()
 
 	// Worker Goroutines
-	for i := range p.concurrency {
-		workerNum := i
-		go func() {
+	for workerNum := range p.concurrency {
+		p.workersWG.Go(func() {
 			p.workForRound(workerNum)
-		}()
+		})
 	}
 }
 
@@ -195,9 +204,10 @@ func (p *Pool) Wait() bool {
 	// Kill the timeout Goroutine.
 	done <- struct{}{}
 
-	// Drops workers out of their run loop. Their Goroutines return.
-	// wait on the run gate.
+	// Drops workers out of their run loop, and waits for their Goroutines to
+	// return so that nothing is still running when the next round starts.
 	close(p.jobsInternal)
+	p.workersWG.Wait()
 
 	// Occasionally useful for debugging.
 	// p.logWaitTimeoutInfo()
@@ -319,6 +329,9 @@ const (
 )
 
 func (p *Pool) logWaitTimeoutInfo() {
+	p.workerInfosMu.Lock()
+	defer p.workerInfosMu.Unlock()
+
 	// We don't have an easy channel to count on for this number, so sum the
 	// numbers across all workers.
 	numJobsFinished := 0
@@ -348,17 +361,13 @@ func (p *Pool) logWaitTimeoutInfo() {
 
 // Puts a finished job in the right channel and adds run statistics to the
 // worker's info.
-func (p *Pool) setWorkerJobFinished(workerNum int, job *Job, executed bool, err error) {
-	p.workerInfos[workerNum].numJobsFinished++
-
+func (p *Pool) setWorkerJobFinished(workerNum int, job *Job, executed bool, err error, panicked bool) {
 	if err != nil {
 		job.Err = err
 
 		p.jobsErroredMu.Lock()
 		p.JobsErrored = append(p.JobsErrored, job)
 		p.jobsErroredMu.Unlock()
-
-		p.workerInfos[workerNum].numJobsErrored++
 	}
 
 	if executed {
@@ -367,17 +376,38 @@ func (p *Pool) setWorkerJobFinished(workerNum int, job *Job, executed bool, err 
 		p.jobsExecutedMu.Lock()
 		p.JobsExecuted = append(p.JobsExecuted, job)
 		p.jobsExecutedMu.Unlock()
-
-		p.workerInfos[workerNum].numJobsExecuted++
 	}
 
-	p.wg.Done()
+	p.workerInfosMu.Lock()
+	info := &p.workerInfos[workerNum]
+	info.numJobsFinished++
+	if err != nil {
+		info.numJobsErrored++
+	}
+	if executed {
+		info.numJobsExecuted++
+	}
+	info.activeJob = nil
+	info.state = workerStateJobFinished
 
-	p.workerInfos[workerNum].activeJob = nil
-	p.workerInfos[workerNum].state = workerStateJobFinished
+	// The special panicked state means that this worker is down and no
+	// longer available.
+	//
+	// TODO: It is possible to hit a deadlock if all workers have panicked and
+	// there's still work left to do. The framework should detect this
+	// condition and exit.
+	if panicked {
+		info.state = workerStatePanicked
+	}
+	p.workerInfosMu.Unlock()
+
+	p.wg.Done()
 }
 
 func (p *Pool) setWorkerJobExecuting(workerNum int, job *Job) {
+	p.workerInfosMu.Lock()
+	defer p.workerInfosMu.Unlock()
+
 	p.workerInfos[workerNum].activeJob = job
 	p.workerInfos[workerNum].state = workerStateJobExecuting
 }
@@ -399,7 +429,9 @@ func (p *Pool) workForRound(workerNum int) {
 		p.workJob(workerNum, job)
 	}
 
+	p.workerInfosMu.Lock()
 	p.workerInfos[workerNum].state = workerStateStopped
+	p.workerInfosMu.Unlock()
 }
 
 // A worker working a single job. Extracted this way so that we can add a defer
@@ -443,18 +475,7 @@ func (p *Pool) workJob(workerNum int, job *Job) {
 			panicked = true
 		}
 
-		p.setWorkerJobFinished(workerNum, job, executed, jobErr)
-
-		// And set the special panicked worker status if we panicked
-		// because it means that this worker is down and no longer
-		// available.
-		//
-		// TODO: It is possible to hit a deadlock if all workers have
-		// panicked and there's still work left to do. The framework should
-		// detect this condition and exit.
-		if panicked {
-			p.workerInfos[workerNum].state = workerStatePanicked
-		}
+		p.setWorkerJobFinished(workerNum, job, executed, jobErr, panicked)
 	}()
 
 	executed, jobErr = job.F()
