@@ -11,6 +11,28 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-23T17:13:14-06:00
+  description = """\
+See [iDRex](https://github.com/WhatMayBe/iDRex), Doom running in [Rex](https://www.superlogical.com/rex).
+
+Some notable features:
+
+* Never links against Rex. It reads and writes escape sequences, just like any other terminal program.
+
+* Each 320x200 frame is compressed, base64-encoded and sent via Kitty graphics protocol. libghostty scales it up on the GPU.
+
+* The Kitty keyboard protocol is used to detect real keyboard press and release events. Traditional terminals can't tell when you release a key.
+
+* No tearing: Each frame is wrapped in synchronized output markers (`ESC[?2026h` / `ESC[?2026l`) that tell Rex to stop drawing then swap everything at once.
+
+* Benchmarked at ~2,100 FPS on my M5 MBP (running on battery).
+
+* Thanks to Rex's remote sessions, plays just as well on my computer back home in Austin as it does locally.
+
+Terminals are going to inherit the future, as was foretold.
+"""
+
+[[atoms]]
   published_at = 2026-12-23T16:38:31-06:00
   description = """\
 Published fragment [Ten years of tech debt gone before noon](/fragments/ten-years-before-noon).
