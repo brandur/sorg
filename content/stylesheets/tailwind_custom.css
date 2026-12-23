@@ -360,3 +360,36 @@ html.dark .prose tbody tr {
 html.dark .fragment_content :not(pre) > code {
     background-color: rgba(255, 255, 255, 0.08);
 }
+
+/*
+ * Figure captions in fragments: small serif italics centered under the image.
+ * The last image's bottom margin is dropped so that the caption sits close to
+ * it instead of floating halfway to the next paragraph.
+ */
+.fragment_content figure > img:has(+ figcaption),
+.fragment_content figure > a:has(+ figcaption) img {
+    margin-bottom: 0;
+}
+
+/* No link underline peeking out from below a linked image. */
+.fragment_content figure > a:has(> img) {
+    border-bottom-width: 0;
+}
+
+.fragment_content figcaption {
+    color: #64748b;
+    font-family: var(--font-serif);
+    font-size: 0.875rem;
+    font-style: italic;
+    hyphens: manual;
+    line-height: 1.5;
+    margin-top: 0.75rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    text-align: center;
+    text-wrap: balance;
+}
+
+html.dark .fragment_content figcaption {
+    color: #94a3b8;
+}
