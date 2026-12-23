@@ -11,6 +11,14 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-22T17:11:25-07:00
+  description = """\
+Published fragment [The prompt parent paradox](/fragments/prompt-parent-paradox).
+
+> **The prompt parent paradox:** The tendency to feel considerable pride in one's own AI creations while being indifferent to those of others. It's intuitive that AI did the overwhelming majority of the work in the latter case, but less so the former.
+"""
+
+[[atoms]]
   published_at = 2026-12-21T23:14:59-06:00
   description = """\
 From [Jeff Dickey](https://x.com/jdxcode/status/2135123830750294423) (creator of Mise):
