@@ -1,0 +1,83 @@
+package main
+
+import (
+	"html/template"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/require"
+
+	"github.com/brandur/sorg/modules/builder"
+	"github.com/brandur/sorg/modules/search"
+)
+
+// Not parallel because it uses the build's globals, like `articles`.
+func TestRenderSearchDocumentsCache(t *testing.T) {
+	var (
+		origArticles      = articles
+		origPages         = pages
+		origSearchChunks  = searchChunks
+		origSearchDocsDir = conf.SearchDocumentsDir
+	)
+	t.Cleanup(func() {
+		articles = origArticles
+		pages = origPages
+		searchChunks = origSearchChunks
+		conf.SearchDocumentsDir = origSearchDocsDir
+	})
+
+	var (
+		c = &builder.Context{Log: getLog(), SourceDir: t.TempDir()}
+
+		article = func(slug, content string) *Article {
+			return &Article{
+				Content:     template.HTML(content),
+				PublishedAt: time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC),
+				Slug:        slug,
+				Title:       "Title of " + slug,
+			}
+		}
+
+		render = func() []*search.Document {
+			t.Helper()
+
+			_, err := renderSearchDocuments(c, true)
+			require.NoError(t, err)
+
+			docs, err := search.ReadDocumentsFile(filepath.Join(conf.SearchDocumentsDir, "search-documents.json"))
+			require.NoError(t, err)
+			return docs
+		}
+
+		bodies = func(docs []*search.Document) []string {
+			bodies := make([]string, 0, len(docs))
+			for _, doc := range docs {
+				bodies = append(bodies, doc.Body)
+			}
+			return bodies
+		}
+	)
+
+	articles = []*Article{article("first", "<p>First article.</p>"), article("second", "<p>Second article.</p>")}
+	pages = map[string]*Page{}
+	searchChunks = nil
+	conf.SearchDocumentsDir = t.TempDir()
+
+	require.Equal(t, []string{"First article.", "Second article."}, bodies(render()))
+	require.Len(t, searchChunks, 2)
+
+	// An edited article is chunked again, like it would be by a fresh build.
+	// The build replaces an edited article rather than changing it.
+	articles[1] = article("second", "<p>Second article, edited.</p>")
+	cached := render()
+	require.Equal(t, []string{"First article.", "Second article, edited."}, bodies(cached))
+
+	searchChunks = nil
+	require.Equal(t, cached, render())
+
+	// Only the last build's sources are kept, so the cache doesn't grow.
+	articles = articles[:1]
+	require.Equal(t, []string{"First article."}, bodies(render()))
+	require.Len(t, searchChunks, 1)
+}

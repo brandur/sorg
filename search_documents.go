@@ -22,6 +22,12 @@ func searchDocumentsPath() string {
 	return path.Join(conf.SearchDocumentsDir, "search-documents.json")
 }
 
+// searchChunks are the documents chunked from each source by the last build,
+// so that a rebuild only chunks sources that changed. Chunking parses each
+// source's HTML, which made it nearly all of the time of a rebuild after
+// editing one article.
+var searchChunks map[search.Source][]*search.Document
+
 // searchSources gathers all indexable content from the build's in-memory
 // state. Drafts are excluded, as are photos, whose short captions carry too
 // little context and tend to crowd out better results.
@@ -133,12 +139,23 @@ func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 		return true, err
 	}
 
+	// Only the sources of this build are kept, so that the cache doesn't grow.
+	chunks := make(map[search.Source][]*search.Document, len(searchChunks))
+	chunk := func(src *search.Source) []*search.Document {
+		srcDocs, ok := searchChunks[*src]
+		if !ok {
+			srcDocs = search.ChunkSource(src)
+		}
+		chunks[*src] = srcDocs
+		return srcDocs
+	}
+
 	var docs []*search.Document
 	for _, src := range searchSources(c.SourceDir, articles, atoms, fragments, nanoglyphs, passages, sequences) {
-		docs = append(docs, search.ChunkSource(src)...)
+		docs = append(docs, chunk(src)...)
 	}
 	for _, src := range pageSources {
-		pageDocs := search.ChunkSource(src)
+		pageDocs := chunk(src)
 
 		// Some pages are purely visual (e.g. /glass), leaving only their
 		// title, which makes for a useless result.
@@ -152,6 +169,7 @@ func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 	if err := search.WriteDocumentsFile(target, docs); err != nil {
 		return true, err
 	}
+	searchChunks = chunks
 
 	c.Log.Debugf("Wrote %d search document(s) to %s", len(docs), target)
 	triggerSearchIndex()
