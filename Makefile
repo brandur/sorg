@@ -230,8 +230,9 @@ lint:
 # Runs the site build loop (rebuilding on changes) along with the local search
 # API so that search works on /search and in the Cmd+K modal.
 #
-# The loop runs with SORG_ENV=development, which reloads open pages in the
-# browser after each rebuild (over a WebSocket) and serves unminified CSS.
+# The loop is for local development: it includes drafts (unless DRAFTS=false),
+# reloads open pages in the browser after each rebuild, and serves unminified
+# CSS.
 #
 # Search uses its own development namespace (SEARCH_DEV_NAMESPACE), never
 # production's. The loop indexes into it after each build that changes search
@@ -246,7 +247,7 @@ dev:
 	export TURBOPUFFER_NAMESPACE=$(SEARCH_DEV_NAMESPACE); \
 	go run . search-serve & SEARCH_PID=$$!; \
 	trap 'pkill -P $$SEARCH_PID; kill $$SEARCH_PID 2>/dev/null' EXIT; \
-	SEARCH_API_URL=http://localhost:5003/api SEARCH_INDEX_ON_BUILD=true SORG_ENV=development go run . loop
+	SEARCH_API_URL=http://localhost:5003/api SEARCH_INDEX_ON_BUILD=true go run . loop
 
 # A specialized S3 bucket used only for caching resized photographs.
 PHOTOGRAPHS_S3_BUCKET := "brandur.org-photographs"

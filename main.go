@@ -52,6 +52,14 @@ when they're detected. A webserver is started on PORT (default
 Runs the build loop one time and places the result in TARGET_DIR
 (default ./public/).`),
 		Run: func(_ *cobra.Command, _ []string) {
+			// The loop is for local development, so it shows drafts unless
+			// told otherwise, reloads open pages after each rebuild, and
+			// serves unminified CSS.
+			if os.Getenv("DRAFTS") == "" {
+				conf.Drafts = true
+			}
+			conf.LocalDev = true
+
 			initAssetsPublished()
 			if conf.PhotoBackfill {
 				startAssetBackfill()
@@ -179,7 +187,8 @@ type Conf struct {
 	Concurrency int `env:"CONCURRENCY,default=30"`
 
 	// Drafts is whether drafts of articles and fragments should be compiled
-	// along with their published versions.
+	// along with their published versions. It defaults to on for `sorg loop`
+	// and off for `sorg build`.
 	//
 	// Activating drafts also prompts the creation of a robots.txt to make sure
 	// that drafts aren't inadvertently accessed by web crawlers.
@@ -251,10 +260,6 @@ type Conf struct {
 	// docs/search.md.
 	SearchIndexOnBuild bool `env:"SEARCH_INDEX_ON_BUILD,default=false"`
 
-	// SorgEnv is the environment to run the app with. Use "development" to
-	// activate development features.
-	SorgEnv string `env:"SORG_ENV,default=production"`
-
 	// TurbopufferAPIKey is an API key for Turbopuffer, which powers search.
 	// It needs write access, and is required by the `search-index` command.
 	TurbopufferAPIKey string `env:"TURBOPUFFER_API_KEY"`
@@ -282,6 +287,10 @@ type Conf struct {
 	// VideosPublishedFile is like PhotosPublishedFile, but for videos, relative
 	// to the videos directory (see `make videos-list-published`).
 	VideosPublishedFile string `env:"VIDEOS_PUBLISHED_FILE"`
+
+	// LocalDev is set by `sorg loop` (not the environment) for local
+	// development. Pages reload after each rebuild and use unminified CSS.
+	LocalDev bool
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -293,10 +302,6 @@ type Conf struct {
 //
 //
 //////////////////////////////////////////////////////////////////////////////
-
-const (
-	sorgEnvDevelopment = "development"
-)
 
 func getLog() *builder.Logger {
 	if conf.Verbose {
@@ -322,6 +327,6 @@ func builderConfig() *builder.Config {
 		Port:        conf.Port,
 		SourceDir:   ".",
 		TargetDir:   conf.TargetDir,
-		LiveReload:  conf.SorgEnv == sorgEnvDevelopment,
+		LiveReload:  conf.LocalDev,
 	}
 }

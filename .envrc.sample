@@ -1,6 +1,5 @@
 export AWS_ACCESS_KEY_ID=
 export AWS_SECRET_ACCESS_KEY=
-export DRAFTS=true
 export CLOUDFRONT_ID=E2D97SPIHRBCUA
 export LOCAL_FONTS=true
 
@@ -18,7 +17,6 @@ export MOZJPEG_BIN=/usr/local/opt/mozjpeg/bin/cjpeg
 # export PHOTO_BACKFILL=false
 
 export PORT=5002
-export SORG_ENV=development
 
 # Search (see docs/search.md). TURBOPUFFER_API_KEY needs write access, for
 # indexing. `sorg search-serve` uses the read-only TURBOPUFFER_READ_API_KEY,

@@ -1704,7 +1704,7 @@ func getLocals(locals map[string]any) map[string]any {
 		"LocalFonts":        conf.LocalFonts,
 		"Release":           Release,
 		"SearchAPIURL":      conf.SearchAPIURL,
-		"SorgEnv":           conf.SorgEnv,
+		"LocalDev":          conf.LocalDev,
 		"TitleSuffix":       common.TitleSuffix,
 		"TwitterCard":       nil,
 		"TwitterInfo":       common.TwitterInfo,

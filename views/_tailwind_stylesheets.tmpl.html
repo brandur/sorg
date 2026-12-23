@@ -1,4 +1,4 @@
-{{if eq .SorgEnv "development" -}}
+{{if .LocalDev -}}
 <link href="/assets/{{.Release}}/stylesheets/tailwind.css" media="screen" rel="stylesheet" type="text/css">
 {{else -}}
 <link href="/assets/{{.Release}}/stylesheets/tailwind.min.css" media="screen" rel="stylesheet" type="text/css">

@@ -19,8 +19,8 @@
 
     {{block "stylesheets" .}}{{end}}
 
-    {{if eq .SorgEnv "development" -}}
-    {{- /* Served by the build loop itself (but only if live reload is enabled). */ -}}
+    {{if .LocalDev -}}
+    {{- /* Served by the build loop itself. */ -}}
     <script src="/live_reload.js" type="text/javascript"></script>
     {{end -}}
 
