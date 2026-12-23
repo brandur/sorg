@@ -9,7 +9,7 @@ import (
 
 func TestDependencyRegistryParseGoTemplate(t *testing.T) {
 	dependencies := NewDependencyRegistry()
-	emptyTmpl := template.New("base_empty")
+	emptyTmpl := template.New("base_empty").Funcs((&renderRecorder{}).htmlFuncs())
 
 	// Use some preexistting template for simplicity.
 	{

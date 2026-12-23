@@ -11,9 +11,9 @@ What a great event. Both this year and last the organizers went out of their way
 
 This year's was held at Evergeen Brick Works, an old factory that lapsed into a state of disrepair for many years, and later converted to event venue. Its renovators decided to keep some aspects of the previous abandoned wreck. Its roof that'd fallen in wasn't replaced, leaving the evergreens that'd grown in the interim stretching through up into the sky (unclear what would've happened if it'd rained). Derelict machinery and the more tasteful graffiti had been left in place to add to the character. Meanwhile, ultra-modern acoustics and AV equipment made for excellent talks, and clashed nicely with the exposed brick.
 
-<img src="/photographs{{DownloadedImage $.Ctx "/fragments/rails-world-2024/evergreen" "https://www.dropbox.com/scl/fi/d1de5k9n0mun8oq1tdujp/L1000128.JPG?rlkey=m2dz02vqevm4ekt04iykfyvnm&dl=1" 600}}" loading="lazy" class="rounded-md">
+<img src="/photographs{{DownloadedImage "/fragments/rails-world-2024/evergreen" "https://www.dropbox.com/scl/fi/d1de5k9n0mun8oq1tdujp/L1000128.JPG?rlkey=m2dz02vqevm4ekt04iykfyvnm&dl=1" 600}}" loading="lazy" class="rounded-md">
 
-<img src="/photographs{{DownloadedImage $.Ctx "/fragments/rails-world-2024/graffiti" "https://www.dropbox.com/scl/fi/4vz36r3ign3r7e4m6g2hp/L1000131-cropped.jpg?rlkey=l8uxbn6lsq5555cy4524oeqet&dl=1" 600}}" loading="lazy" class="rounded-md">
+<img src="/photographs{{DownloadedImage "/fragments/rails-world-2024/graffiti" "https://www.dropbox.com/scl/fi/4vz36r3ign3r7e4m6g2hp/L1000131-cropped.jpg?rlkey=l8uxbn6lsq5555cy4524oeqet&dl=1" 600}}" loading="lazy" class="rounded-md">
 
 Attention was paid to every detail. Quality drinks and delicious snacks were always on offer between sessions, and three food trucks operated all day outside (and good choices too: pizza served out of a decommissioned fire truck, beaver tails, and poutine, only Canada's best! [1]). One of my favorite details that was a holdover from the conference's first year is that all breakfast and lunch food is edible standing up, and served out of the same area that made up the convention floor. With few tables available, people mingle organically while eating, preventing a common conference lunch problem of groups self-siloing at tables where they stay immobile for 30+ minutes and meet few new people, if any. Organizers responded dynamically to fix problems as they arose. For example, lunch lines were too long on the first day, so by day two there were double the number of food stations. Pair programming sessions were available all day through Test Double.
 
@@ -25,7 +25,7 @@ DHH is [pretty transparent on numbers](https://world.hey.com/dhh/wonderful-rails
 
 I love it. This is one of the best ways for companies getting good leverage out of Ruby/Rails to give back to the community. We're not contributing anywhere near what a colossus like Shopify is, but it felt great to have Crunchy sponsoring the event.
 
-<img src="/photographs{{DownloadedImage $.Ctx "/fragments/rails-world-2024/rails-8" "https://www.dropbox.com/scl/fi/r259fjtqcyfyzmizluilc/L1000098.JPG?rlkey=8mmqlghs9xll0r6txs078bawy&dl=1" 600}}" loading="lazy" class="rounded-md">
+<img src="/photographs{{DownloadedImage "/fragments/rails-world-2024/rails-8" "https://www.dropbox.com/scl/fi/r259fjtqcyfyzmizluilc/L1000098.JPG?rlkey=8mmqlghs9xll0r6txs078bawy&dl=1" 600}}" loading="lazy" class="rounded-md">
 
 ## Tech highlights (#tech-highlights)
 
@@ -43,9 +43,9 @@ Solid Cache also dovetails well with the [single dependency stack](/fragments/si
 
 For the last few months David's been on an anti-cloud mission. One of keynote slides highlights the size, capacity and cost of a Performance M dyno (1 core/2 threads w/ 2.5GB for $250/mo.), with the next showing a rough equivalent on Hetzner (48 cores/96 threads w/ 256GB for $220/mo.), the clear message being that the Hetzner box is 50-100x more capable, and also cheaper. A big new piece of Rails is [Kamal](https://kamal-deploy.org/), a system that's meant to make deployment to raw metal as simple as it is on Heroku. Kamal bundles the new [Kamal Proxy](https://github.com/basecamp/kamal-proxy), a reverse proxy that coordinates deploys, terminates TLS, and handles graceful restarts.
 
-<img src="/photographs{{DownloadedImage $.Ctx "/fragments/rails-world-2024/performance-m" "https://www.dropbox.com/scl/fi/3w12dz0sw7eqrwhnu8dun/performance-m.jpg?rlkey=eh9r8m6uc4011f7t4hhnctxsh&dl=1" 600}}" loading="lazy" class="rounded-md">
+<img src="/photographs{{DownloadedImage "/fragments/rails-world-2024/performance-m" "https://www.dropbox.com/scl/fi/3w12dz0sw7eqrwhnu8dun/performance-m.jpg?rlkey=eh9r8m6uc4011f7t4hhnctxsh&dl=1" 600}}" loading="lazy" class="rounded-md">
 
-<img src="/photographs{{DownloadedImage $.Ctx "/fragments/rails-world-2024/hetzner" "https://www.dropbox.com/scl/fi/wbm4jcjud1841m02ywral/hetzner.jpg?rlkey=92s8o57of5xmpuy2kb1anujqp&dl=1" 600}}" loading="lazy" class="rounded-md">
+<img src="/photographs{{DownloadedImage "/fragments/rails-world-2024/hetzner" "https://www.dropbox.com/scl/fi/wbm4jcjud1841m02ywral/hetzner.jpg?rlkey=92s8o57of5xmpuy2kb1anujqp&dl=1" 600}}" loading="lazy" class="rounded-md">
 
 He's got a point with this one. For a long time servers represented a huge capital investment and distraction from building an actual product, and in that context AWS and its ancillaries are an attractive idea. But as anyone who's used a lot of AWS could tell you, it may be cheap in the beginning, but it's only a matter of time until that inverts, and AWS bills become a recurring nightmare.
 
@@ -65,7 +65,7 @@ Post.search title: "announcement", content: "solid search"
 
 ---
 
-<img src="/photographs{{DownloadedImage $.Ctx "/fragments/rails-world-2024/conference-hall" "https://www.dropbox.com/scl/fi/f7k4l1f2n9gyjkltxzv5o/L1000198.JPG?rlkey=bffu4mm72i3uha2xqgg0s3r7p&dl=1" 600}}" loading="lazy" class="rounded-md">
+<img src="/photographs{{DownloadedImage "/fragments/rails-world-2024/conference-hall" "https://www.dropbox.com/scl/fi/f7k4l1f2n9gyjkltxzv5o/L1000198.JPG?rlkey=bffu4mm72i3uha2xqgg0s3r7p&dl=1" 600}}" loading="lazy" class="rounded-md">
 
 ---
 

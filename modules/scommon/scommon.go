@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/brandur/modulir/modules/mtemplate"
-	"github.com/brandur/modulir/modules/mtemplatemd"
 	"github.com/brandur/sorg/modules/stemplate"
 )
 
@@ -77,12 +76,20 @@ const TwitterInfo = template.HTML(`<p>Find me on Twitter at ` +
 //////////////////////////////////////////////////////////////////////////////
 
 // HTMLTemplateFuncMap is a function map of template helpers which is the
-// combined version of the maps from ftemplate, mtemplate, and mtemplatemd.
-var HTMLTemplateFuncMap = mtemplate.CombineFuncMaps(
-	stemplate.FuncMap,
-	mtemplate.FuncMap,
-	mtemplatemd.FuncMap,
-)
+// combined version of the maps from stemplate and mtemplate.
+//
+// It leaves out `DownloadedImage` and `IncludeMarkdown`, which record what
+// they're used for, so are bound to each render instead (see renderRecorder
+// in the main package). Without them, a render that isn't bound fails on
+// using them rather than quietly not recording.
+var HTMLTemplateFuncMap = func() template.FuncMap {
+	funcMap := mtemplate.CombineFuncMaps(
+		stemplate.FuncMap,
+		mtemplate.FuncMap,
+	)
+	delete(funcMap, "DownloadedImage")
+	return funcMap
+}()
 
 // TextTemplateFuncMap is a combined set of template helpers for text
 // templates.

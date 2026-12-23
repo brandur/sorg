@@ -12,7 +12,6 @@ import (
 	"golang.org/x/xerrors"
 
 	"github.com/brandur/modulir"
-	"github.com/brandur/modulir/modules/mtemplatemd"
 	"github.com/brandur/sorg/modules/scommon"
 )
 
@@ -74,6 +73,16 @@ func (r *DependencyRegistry) parseGoTemplate(baseTmpl *template.Template,
 func (r *DependencyRegistry) renderGoTemplate(ctx context.Context, c *modulir.Context,
 	source, target string, locals map[string]any,
 ) error {
+	return r.renderGoTemplateRecording(ctx, c, source, target, locals, nil)
+}
+
+// renderGoTemplateRecording is like renderGoTemplate, but has the template's
+// functions record into rec (see renderRecorder), so the caller can do
+// something with what was recorded, like download the images that the
+// template asked for.
+func (r *DependencyRegistry) renderGoTemplateRecording(ctx context.Context, c *modulir.Context,
+	source, target string, locals map[string]any, rec *renderRecorder,
+) error {
 	file, err := os.Create(target)
 	if err != nil {
 		return xerrors.Errorf("error creating target file: %w", err)
@@ -83,17 +92,30 @@ func (r *DependencyRegistry) renderGoTemplate(ctx context.Context, c *modulir.Co
 	writer := bufio.NewWriter(file)
 	defer writer.Flush()
 
-	return r.renderGoTemplateWriter(ctx, c, source, writer, locals)
+	return r.renderGoTemplateWriterRecording(ctx, c, source, writer, locals, rec)
 }
 
 func (r *DependencyRegistry) renderGoTemplateWriter(ctx context.Context, c *modulir.Context,
 	source string, writer io.Writer, locals map[string]any,
 ) error {
-	ctx, includeMarkdownContainer := mtemplatemd.Context(ctx)
+	return r.renderGoTemplateWriterRecording(ctx, c, source, writer, locals, nil)
+}
 
-	locals["Ctx"] = ctx
+// renderGoTemplateWriterRecording renders a template to writer. Its
+// functions record into rec, or if rec is nil, into a recorder of its own,
+// in which case the template can't ask for images, because nothing would
+// download them.
+func (r *DependencyRegistry) renderGoTemplateWriterRecording(ctx context.Context, c *modulir.Context,
+	source string, writer io.Writer, locals map[string]any, rec *renderRecorder,
+) error {
+	recording := rec != nil
+	if !recording {
+		rec = &renderRecorder{}
+	}
 
-	tmpl, dependencies, err := r.parseGoTemplate(template.New("base_empty"), source)
+	// Functions added to the base are shared by every template parsed into
+	// it, so they're available to sub-templates too.
+	tmpl, dependencies, err := r.parseGoTemplate(template.New("base_empty").Funcs(rec.htmlFuncs()), source)
 	if err != nil {
 		return err
 	}
@@ -102,7 +124,11 @@ func (r *DependencyRegistry) renderGoTemplateWriter(ctx context.Context, c *modu
 		return xerrors.Errorf("error executing template: %w", err)
 	}
 
-	r.setDependencies(ctx, c, source, append(dependencies, includeMarkdownContainer.Dependencies...))
+	if !recording && len(rec.images) > 0 {
+		return xerrors.Errorf("template %q uses `DownloadedImage`, which is only supported in pages", source)
+	}
+
+	r.setDependencies(ctx, c, source, append(dependencies, rec.includes...))
 
 	return nil
 }

@@ -203,8 +203,6 @@ func build(c *modulir.Context) []error {
 
 	ctx := context.Background()
 
-	ctx, downloadedImageContainer := mtemplate.DownloadedImageContext(ctx)
-
 	//
 	// Common directories
 	//
@@ -950,13 +948,32 @@ func build(c *modulir.Context) []error {
 		}
 	}
 
-	// From `DownloadedImage` template tags.
+	// From `DownloadedImage` template tags, which are recorded with what
+	// asked for them.
 	{
-		for i := range downloadedImageContainer.Images {
-			imageInfo := downloadedImageContainer.Images[i]
+		var images []*downloadedImage
+		for _, article := range articles {
+			images = append(images, article.downloadedImages...)
+		}
+		for _, fragment := range fragments {
+			images = append(images, fragment.downloadedImages...)
+		}
+		for _, page := range pages {
+			images = append(images, page.downloadedImages...)
+		}
 
-			c.AddJob("downloaded image: "+imageInfo.Slug, func() (bool, error) {
-				return fetchAndResizeDownloadedImage(c, c.SourceDir+"/content/photographs", imageInfo)
+		// The same image can be in more than one place (like the latest now
+		// entry, which is on its own page and the index), but should only be
+		// made once.
+		seen := make(map[string]struct{})
+		for _, image := range images {
+			if _, ok := seen[image.Slug]; ok {
+				continue
+			}
+			seen[image.Slug] = struct{}{}
+
+			c.AddJob("downloaded image: "+image.Slug, func() (bool, error) {
+				return fetchAndResizeDownloadedImage(c, c.SourceDir+"/content/photographs", image)
 			})
 		}
 	}
@@ -1113,6 +1130,10 @@ type Article struct {
 	// included as TOML frontmatter, but rather calculated from the article's
 	// content, rendered, and then added separately.
 	TOC template.HTML `toml:"-"`
+
+	// downloadedImages are images that the article's content asks for with
+	// `DownloadedImage`, which the build downloads and resizes.
+	downloadedImages []*downloadedImage
 }
 
 // publishingInfo produces a brief spiel about publication which is intended to
@@ -1391,6 +1412,10 @@ type Fragment struct {
 
 	// Title is the fragment's title.
 	Title string `toml:"title" validate:"required"`
+
+	// downloadedImages are images that the fragment's content asks for with
+	// `DownloadedImage`, which the build downloads and resizes.
+	downloadedImages []*downloadedImage
 }
 
 // PublishingInfo produces a brief spiel about publication which is intended to
@@ -1430,6 +1455,10 @@ type Page struct {
 	// Set the first time a page is rendered and updated every subsequent
 	// render.
 	dependencies []string
+
+	// downloadedImages are images that the page asks for with
+	// `DownloadedImage`, which the build downloads and resizes.
+	downloadedImages []*downloadedImage
 }
 
 // Photo is a photograph.
@@ -1807,15 +1836,15 @@ func fetchAndResizePhoto(c *modulir.Context, targetDir string, photo *Photo) (bo
 }
 
 func fetchAndResizeDownloadedImage(c *modulir.Context,
-	targetDir string, imageInfo *mtemplate.DownloadedImageInfo,
+	targetDir string, image *downloadedImage,
 ) (bool, error) {
-	base := filepath.Base(imageInfo.Slug)
-	dir := targetDir + filepath.Dir(imageInfo.Slug)
+	base := filepath.Base(image.Slug)
+	dir := targetDir + filepath.Dir(image.Slug)
 
-	return fetchAndResizeImage(c, imageInfo.URL, dir, base, scommon.ImageTargetExt(imageInfo.OriginalExt()), mimage.PhotoGravityCenter,
+	return fetchAndResizeImage(c, image.URL, dir, base, image.targetExt(), mimage.PhotoGravityCenter,
 		[]mimage.PhotoSize{
-			{Suffix: "", Width: imageInfo.Width, CropSettings: cropDefault},
-			{Suffix: "@2x", Width: imageInfo.Width * 2, CropSettings: cropDefault},
+			{Suffix: "", Width: image.Width, CropSettings: cropDefault},
+			{Suffix: "@2x", Width: image.Width * 2, CropSettings: cropDefault},
 		})
 }
 
@@ -2124,14 +2153,12 @@ func renderArticle(ctx context.Context, c *modulir.Context, source string,
 	article.Draft = scommon.IsDraft(source)
 	article.Slug = scommon.ExtractSlug(source)
 
-	content, err := mmarkdownext.Render(string(data), &mmarkdownext.RenderOptions{
-		TemplateData: map[string]any{
-			"Ctx": ctx,
-		},
-	})
+	var rec renderRecorder
+	content, err := rec.renderMarkdown(string(data), nil)
 	if err != nil {
 		return true, err
 	}
+	article.downloadedImages = rec.images
 
 	content, footnotes, ok := strings.Cut(content, `<div class="footnotes">`)
 	if ok {
@@ -2507,14 +2534,12 @@ func renderFragment(ctx context.Context, c *modulir.Context, source string,
 	fragment.Draft = scommon.IsDraft(source)
 	fragment.Slug = scommon.ExtractSlug(source)
 
-	content, err := mmarkdownext.Render(string(data), &mmarkdownext.RenderOptions{
-		TemplateData: map[string]any{
-			"Ctx": ctx,
-		},
-	})
+	var rec renderRecorder
+	content, err := rec.renderMarkdown(string(data), nil)
 	if err != nil {
 		return true, err
 	}
+	fragment.downloadedImages = rec.images
 
 	content, footnotes, ok := strings.Cut(content, `<div class="footnotes">`)
 	if ok {
@@ -3033,12 +3058,14 @@ func renderPage(ctx context.Context, c *modulir.Context,
 
 	locals := getLocals(nil)
 
-	err = dependencies.renderGoTemplate(ctx, c, source, target, locals)
+	var rec renderRecorder
+	err = dependencies.renderGoTemplateRecording(ctx, c, source, target, locals, &rec)
 	if err != nil {
 		return true, err
 	}
 
 	pageMeta.dependencies = dependencies.getDependencies(source)
+	pageMeta.downloadedImages = rec.images
 
 	return true, nil
 }

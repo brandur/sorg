@@ -15,7 +15,6 @@ import (
 
 	"github.com/brandur/modulir"
 	"github.com/brandur/modulir/modules/mfile"
-	"github.com/brandur/modulir/modules/mmarkdownext"
 	"github.com/brandur/modulir/modules/mtoml"
 	"github.com/brandur/sorg/modules/scommon"
 )
@@ -50,12 +49,16 @@ type NowEntry struct {
 	ImageSrc string `toml:"image_src,omitempty"`
 
 	// ImageURL is the URL of a header image to download and resize at build
-	// time, like the `DownloadedImage` template function.
+	// time, like the `DownloadedImage` template function (at 1300 wide).
 	ImageURL string `toml:"image_url,omitempty"`
 
 	// Title is a short summary of the entry, shown in its heading after its
 	// month (e.g. "December 2026: <title>") and in the archive list.
 	Title string `toml:"title"`
+
+	// downloadedImages are images that the entry asks for, like its header
+	// image (see ImageURL), which the build downloads and resizes.
+	downloadedImages []*downloadedImage
 }
 
 // Slug is the entry's date as used in its URL, like "2026-12-19".
@@ -128,7 +131,7 @@ func renderNow(ctx context.Context, c *modulir.Context, pageMeta map[string]*Pag
 		if filepath.Ext(source) != ".md" {
 			continue
 		}
-		entry, err := parseNowEntry(ctx, c, source)
+		entry, err := parseNowEntry(c, source)
 		if err != nil {
 			return true, err
 		}
@@ -163,7 +166,7 @@ func renderNow(ctx context.Context, c *modulir.Context, pageMeta map[string]*Pag
 		}
 
 		mu.Lock()
-		pageMeta[pagePath] = &Page{Target: target}
+		pageMeta[pagePath] = &Page{Target: target, downloadedImages: entry.downloadedImages}
 		mu.Unlock()
 		return nil
 	}
@@ -198,7 +201,7 @@ var nowLastSources []string
 // nowView is the template for every now page.
 const nowView = scommon.ViewsDir + "/now/show.tmpl.html"
 
-func parseNowEntry(ctx context.Context, c *modulir.Context, source string) (*NowEntry, error) {
+func parseNowEntry(c *modulir.Context, source string) (*NowEntry, error) {
 	var entry NowEntry
 	data, err := mtoml.ParseFileFrontmatter(c, source, &entry)
 	if err != nil {
@@ -228,35 +231,40 @@ func parseNowEntry(ctx context.Context, c *modulir.Context, source string) (*Now
 	// Frontmatter parsing trims the content's trailing newline, which is put
 	// back because without it an HTML block ending the file (like the
 	// comment at the end of the 2018 entry) isn't recognized as one.
-	markdown := nowImageHTML(&entry) +
+	var rec renderRecorder
+	imageHTML, err := nowImageHTML(&entry, &rec)
+	if err != nil {
+		return nil, err
+	}
+	markdown := imageHTML +
 		fmt.Sprintf("## %s: %s (#%s)\n\n%s\n", entry.Date.Format("January 2006"), entry.Title, entry.Anchor, data)
 
-	content, err := mmarkdownext.Render(markdown, &mmarkdownext.RenderOptions{
-		TemplateData: map[string]any{
-			"Ctx": ctx,
-		},
-	})
+	content, err := rec.renderMarkdown(markdown, nil)
 	if err != nil {
 		return nil, err
 	}
 	entry.Content = template.HTML(content)
+	entry.downloadedImages = rec.images
 
 	return &entry, nil
 }
 
 // nowImageHTML returns the HTML for an entry's header image, which bleeds
 // past the text column on larger screens, or an empty string if it has none.
-// A downloaded image is a `DownloadedImage` template call, which Markdown
-// rendering executes.
-func nowImageHTML(entry *NowEntry) string {
+// A downloaded image is recorded in rec.
+func nowImageHTML(entry *NowEntry, rec *renderRecorder) (string, error) {
 	var src string
 	switch {
 	case entry.ImageURL != "":
-		src = fmt.Sprintf(`/photographs{{DownloadedImage .Ctx %q %q 1300}}`, entry.ImageSlug, entry.ImageURL)
+		path, err := rec.downloadedImage(entry.ImageSlug, entry.ImageURL, 1300)
+		if err != nil {
+			return "", err
+		}
+		src = template.HTMLEscapeString("/photographs" + path)
 	case entry.ImageSrc != "":
 		src = template.HTMLEscapeString(entry.ImageSrc)
 	default:
-		return ""
+		return "", nil
 	}
 
 	return `<div class="my-16
@@ -267,5 +275,5 @@ func nowImageHTML(entry *NowEntry) string {
     <img src="` + src + `" alt="` + template.HTMLEscapeString(entry.ImageAlt) + `" class="lg:rounded-lg w-full" loading="lazy">
 </div>
 
-`
+`, nil
 }

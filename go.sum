@@ -7,8 +7,8 @@ github.com/aws/aws-lambda-go v1.54.0 h1:EGYpdyRGF88xszqlGcBewz811mJeRS+maNlLZXFh
 github.com/aws/aws-lambda-go v1.54.0/go.mod h1:dpMpZgvWx5vuQJfBt0zqBha60q7Dd7RfgJv23DymV8A=
 github.com/aymerick/douceur v0.2.0 h1:Mv+mAeH1Q+n9Fr+oyamOlAkUNPWPlA8PPGR0QAaYuPk=
 github.com/aymerick/douceur v0.2.0/go.mod h1:wlT5vV2O3h55X9m7iVYN0TBM0NH/MmbLnd30/FjWUq4=
-github.com/brandur/modulir v0.0.0-20250404201946-b468667fe566 h1:jJHokbdVF588h6saAYNectUtnfN1oUXesFEza+0kNXM=
-github.com/brandur/modulir v0.0.0-20250404201946-b468667fe566/go.mod h1:lrCON24lgULpQQHln/+kQAJHJBH05DtOAhrN1Q7ieTY=
+github.com/brandur/modulir v0.0.0-20261223170531-691379425ff6 h1:jlFto97+zxEzSdHorSZS6K8t6Xt64aQjKwvTEDwCCZ0=
+github.com/brandur/modulir v0.0.0-20261223170531-691379425ff6/go.mod h1:lrCON24lgULpQQHln/+kQAJHJBH05DtOAhrN1Q7ieTY=
 github.com/cpuguy83/go-md2man/v2 v2.0.2/go.mod h1:tgQtvFlXSQOSOSIRvRPT7W67SCa46tRHOmNcaadrF8o=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
