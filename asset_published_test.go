@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestPublishedPhotos(t *testing.T) {
+func TestPublishedAssets(t *testing.T) {
 	const list = "001.jpg\n001@2x.jpg\n\nsequences/002.jpg\n"
 
 	// Serves the list, the files in it, and 404s for anything else. Counts
@@ -41,7 +41,7 @@ func TestPublishedPhotos(t *testing.T) {
 			}
 
 			switch {
-			case r.URL.Path == "/photographs/"+photoPublishedListName:
+			case r.URL.Path == "/photographs/"+assetPublishedListName:
 				w.WriteHeader(int(s.listStatus.Load()))
 				_, _ = w.Write([]byte(list))
 			case files[r.URL.Path]:
@@ -57,11 +57,11 @@ func TestPublishedPhotos(t *testing.T) {
 
 	t.Run("ListedPhotoIsPublished", func(t *testing.T) {
 		s := setup(t)
-		p, err := newPublishedPhotos(getLog(), s.url, "")
+		p, err := newPublishedAssets(getLog(), "photos", s.url, "")
 		require.NoError(t, err)
 
-		require.Equal(t, photoStatusPublished, p.status(t.Context(), []string{"001.jpg", "001@2x.jpg"}))
-		require.Equal(t, photoStatusPublished, p.status(t.Context(), []string{"sequences/002.jpg"}))
+		require.Equal(t, assetStatusPublished, p.status(t.Context(), []string{"001.jpg", "001@2x.jpg"}))
+		require.Equal(t, assetStatusPublished, p.status(t.Context(), []string{"sequences/002.jpg"}))
 
 		// The list is fetched once, and production isn't asked about photos.
 		require.Equal(t, int32(1), s.gets.Load())
@@ -70,28 +70,28 @@ func TestPublishedPhotos(t *testing.T) {
 
 	t.Run("UnlistedPhotoIsCheckedInProduction", func(t *testing.T) {
 		s := setup(t, "new.jpg", "new@2x.jpg")
-		p, err := newPublishedPhotos(getLog(), s.url, "")
+		p, err := newPublishedAssets(getLog(), "photos", s.url, "")
 		require.NoError(t, err)
 
 		// Published since the list was made, like after a `git pull`.
-		require.Equal(t, photoStatusPublished, p.status(t.Context(), []string{"new.jpg", "new@2x.jpg"}))
+		require.Equal(t, assetStatusPublished, p.status(t.Context(), []string{"new.jpg", "new@2x.jpg"}))
 		require.Equal(t, int32(1), s.heads.Load())
 
 		// Remembered, so production isn't asked again.
-		require.Equal(t, photoStatusPublished, p.status(t.Context(), []string{"new.jpg", "new@2x.jpg"}))
+		require.Equal(t, assetStatusPublished, p.status(t.Context(), []string{"new.jpg", "new@2x.jpg"}))
 		require.Equal(t, int32(1), s.heads.Load())
 
 		// Not published anywhere, like a photo that was just added.
-		require.Equal(t, photoStatusUnpublished, p.status(t.Context(), []string{"other.jpg"}))
+		require.Equal(t, assetStatusUnpublished, p.status(t.Context(), []string{"other.jpg"}))
 	})
 
 	t.Run("PartlyListedPhotoIsCheckedInProduction", func(t *testing.T) {
 		s := setup(t)
-		p, err := newPublishedPhotos(getLog(), s.url, "")
+		p, err := newPublishedAssets(getLog(), "photos", s.url, "")
 		require.NoError(t, err)
 
 		// A new size of a photo that's otherwise published needs making.
-		require.Equal(t, photoStatusUnpublished, p.status(t.Context(), []string{"001_large.jpg", "001.jpg"}))
+		require.Equal(t, assetStatusUnpublished, p.status(t.Context(), []string{"001_large.jpg", "001.jpg"}))
 	})
 
 	t.Run("AuthoritativeListIsNotChecked", func(t *testing.T) {
@@ -99,55 +99,55 @@ func TestPublishedPhotos(t *testing.T) {
 		listPath := filepath.Join(t.TempDir(), "published.txt")
 		require.NoError(t, os.WriteFile(listPath, []byte(list), 0o600))
 
-		p, err := newPublishedPhotos(getLog(), s.url, listPath)
+		p, err := newPublishedAssets(getLog(), "photos", s.url, listPath)
 		require.NoError(t, err)
 
-		require.Equal(t, photoStatusPublished, p.status(t.Context(), []string{"001.jpg", "001@2x.jpg"}))
+		require.Equal(t, assetStatusPublished, p.status(t.Context(), []string{"001.jpg", "001@2x.jpg"}))
 
 		// Production has it, but the list says it doesn't, and the list wins.
-		require.Equal(t, photoStatusUnpublished, p.status(t.Context(), []string{"new.jpg"}))
+		require.Equal(t, assetStatusUnpublished, p.status(t.Context(), []string{"new.jpg"}))
 
 		require.Equal(t, int32(0), s.gets.Load())
 		require.Equal(t, int32(0), s.heads.Load())
 	})
 
 	t.Run("MissingListFileIsAnError", func(t *testing.T) {
-		_, err := newPublishedPhotos(getLog(), "http://localhost", filepath.Join(t.TempDir(), "nope.txt"))
+		_, err := newPublishedAssets(getLog(), "photos", "http://localhost", filepath.Join(t.TempDir(), "nope.txt"))
 		require.Error(t, err)
 	})
 
 	t.Run("ListFailureIsRetried", func(t *testing.T) {
 		s := setup(t)
 		s.listStatus.Store(http.StatusServiceUnavailable)
-		p, err := newPublishedPhotos(getLog(), s.url, "")
+		p, err := newPublishedAssets(getLog(), "photos", s.url, "")
 		require.NoError(t, err)
 
 		// Without the list, production is asked directly.
-		require.Equal(t, photoStatusPublished, p.status(t.Context(), []string{"001.jpg", "001@2x.jpg"}))
+		require.Equal(t, assetStatusPublished, p.status(t.Context(), []string{"001.jpg", "001@2x.jpg"}))
 		require.Equal(t, int32(1), s.gets.Load())
 		require.Equal(t, int32(1), s.heads.Load())
 
 		// Not retried right away, so this one is checked in production too,
 		// which doesn't have it.
-		require.Equal(t, photoStatusUnpublished, p.status(t.Context(), []string{"sequences/002.jpg"}))
+		require.Equal(t, assetStatusUnpublished, p.status(t.Context(), []string{"sequences/002.jpg"}))
 		require.Equal(t, int32(1), s.gets.Load())
 
 		// But is after a while.
 		s.listStatus.Store(http.StatusOK)
-		p.lastAttempt = time.Now().Add(-photoPublishedRetryInterval)
-		require.Equal(t, photoStatusPublished, p.status(t.Context(), []string{"sequences/002.jpg"}))
+		p.lastAttempt = time.Now().Add(-assetPublishedRetryInterval)
+		require.Equal(t, assetStatusPublished, p.status(t.Context(), []string{"sequences/002.jpg"}))
 		require.Equal(t, int32(2), s.gets.Load())
 	})
 
 	t.Run("UnreachableIsUnknown", func(t *testing.T) {
-		p, err := newPublishedPhotos(getLog(), "http://127.0.0.1:1/photographs", "")
+		p, err := newPublishedAssets(getLog(), "photos", "http://127.0.0.1:1/photographs", "")
 		require.NoError(t, err)
 
-		require.Equal(t, photoStatusUnknown, p.status(t.Context(), []string{"001.jpg"}))
+		require.Equal(t, assetStatusUnknown, p.status(t.Context(), []string{"001.jpg"}))
 	})
 
 	t.Run("NilIsUnpublished", func(t *testing.T) {
-		var p *publishedPhotos
-		require.Equal(t, photoStatusUnpublished, p.status(t.Context(), []string{"001.jpg"}))
+		var p *publishedAssets
+		require.Equal(t, assetStatusUnpublished, p.status(t.Context(), []string{"001.jpg"}))
 	})
 }

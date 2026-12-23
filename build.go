@@ -1,11 +1,11 @@
 package main
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"encoding/base32"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html"
 	"html/template"
@@ -1755,17 +1755,17 @@ func fetchAndResizeImage(c *modulir.Context,
 	}
 
 	switch photoPublished.status(context.Background(), files) {
-	case photoStatusPublished:
+	case assetStatusPublished:
 		photoBackfill.add(slug, files)
 		return false, nil
 
-	case photoStatusUnknown:
+	case assetStatusUnknown:
 		// Probably offline, which would make fetching the original fail too.
 		// The next build tries again.
 		c.Log.Infof("Skipping photo '%s' because it's unknown whether it's published", slug)
 		return false, nil
 
-	case photoStatusUnpublished:
+	case assetStatusUnpublished:
 	}
 
 	// mimage skips a photo that has a marker file, which were used to track
@@ -1851,10 +1851,17 @@ func fetchAndResizePhotoTwitter(c *modulir.Context, targetDir string,
 		mimage.PhotoGravityCenter, twitterPhotoSizes)
 }
 
-// TODO: Needs to be refactored to skip videos that production already has,
-// like photos do.
+// Videos known to exist locally, keyed by their path. Like photosComplete.
+var videosComplete sync.Map
+
+// Fetches a video from its original URL, unless that's already been done.
 //
-// TODO: Needs to be refactored to do a less manual fetch (probably in Modulir).
+// Like photos (see fetchAndResizeImage), a video that exists locally is done.
+// Otherwise, if it's already published to production, it doesn't need to be
+// fetched again: `sorg loop` downloads it from production in the background,
+// and `sorg build` skips it, because nothing it builds needs the file. Only a
+// video that production doesn't have is fetched from its original URL. See
+// docs/photographs.md.
 //
 // TODO: May want to eventually support non-manual video cutting.
 func fetchVideo(ctx context.Context, c *modulir.Context, targetDir string, videoURL string) (bool, error) {
@@ -1864,50 +1871,86 @@ func fetchVideo(ctx context.Context, c *modulir.Context, targetDir string, video
 	}
 
 	target := filepath.Join(targetDir, filepath.Base(u.Path))
-
+	if _, ok := videosComplete.Load(target); ok {
+		return false, nil
+	}
 	if mfile.Exists(target) {
+		videosComplete.Store(target, struct{}{})
 		return false, nil
 	}
 
-	err = mfile.EnsureDir(c, targetDir)
-	if err != nil {
+	videosDir := filepath.Join(c.SourceDir, "content", assetKindVideos.dir)
+	file, err := filepath.Rel(videosDir, target)
+	if err != nil || strings.HasPrefix(file, "..") {
+		return false, xerrors.Errorf("video '%s' isn't in the videos directory", target)
+	}
+	file = filepath.ToSlash(file)
+
+	switch videoPublished.status(ctx, []string{file}) {
+	case assetStatusPublished:
+		videoBackfill.add(file, []string{file})
+		return false, nil
+
+	case assetStatusUnknown:
+		// Probably offline, which would make fetching the original fail too.
+		// The next build tries again.
+		c.Log.Infof("Skipping video '%s' because it's unknown whether it's published", file)
+		return false, nil
+
+	case assetStatusUnpublished:
+	}
+
+	if err := downloadFile(ctx, c, u, target); err != nil {
 		return false, err
+	}
+
+	videosComplete.Store(target, struct{}{})
+	return true, nil
+}
+
+// Downloads a URL to target. The file is downloaded to a temporary directory
+// and moved into place once it's complete so that a failed download never
+// leaves a partial file that looks like a finished one.
+func downloadFile(ctx context.Context, c *modulir.Context, u *url.URL, target string) error {
+	if err := mfile.EnsureDir(c, filepath.Dir(target)); err != nil {
+		return err
+	}
+	if err := mfile.EnsureDir(c, scommon.TempDir); err != nil {
+		return err
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
 	if err != nil {
-		return false, xerrors.Errorf("error creating request: %w", err)
+		return xerrors.Errorf("error creating request: %w", err)
 	}
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return false, xerrors.Errorf("error fetching: %v", u.String())
+		return xerrors.Errorf("error fetching '%s': %w", u.String(), err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return false, xerrors.Errorf("unexpected status code fetching '%v': %d",
+		return xerrors.Errorf("unexpected status code fetching '%s': %d",
 			u.String(), resp.StatusCode)
 	}
 
-	f, err := os.Create(target)
+	f, err := os.CreateTemp(scommon.TempDir, "download-*-"+filepath.Base(target))
 	if err != nil {
-		return false, xerrors.Errorf("error creating '%v': %w", target, err)
+		return xerrors.Errorf("error creating temporary file: %w", err)
 	}
-	defer f.Close()
+	defer os.Remove(f.Name()) // no-op after a successful rename
 
-	w := bufio.NewWriter(f)
-
-	// probably not needed
-	defer w.Flush()
-
-	_, err = io.Copy(w, resp.Body)
-	if err != nil {
-		return false, xerrors.Errorf("error copying to '%v' from HTTP response: %w",
-			target, err)
+	_, err = io.Copy(f, resp.Body)
+	if err := errors.Join(err, f.Close()); err != nil {
+		return xerrors.Errorf("error downloading '%s' to '%s': %w", u.String(), f.Name(), err)
 	}
 
-	return true, nil
+	if err := os.Rename(f.Name(), target); err != nil {
+		return xerrors.Errorf("error moving download into place at '%s': %w", target, err)
+	}
+
+	return nil
 }
 
 // Gets a map of local values for use while rendering a template and includes

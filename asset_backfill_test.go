@@ -12,28 +12,28 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestPhotoBackfiller(t *testing.T) {
-	setup := func(t *testing.T, handler http.HandlerFunc) *photoBackfiller {
+func TestAssetBackfiller(t *testing.T) {
+	setup := func(t *testing.T, handler http.HandlerFunc) *assetBackfiller {
 		t.Helper()
 
 		server := httptest.NewServer(handler)
 		t.Cleanup(server.Close)
 
 		dir := t.TempDir()
-		return newPhotoBackfiller(getLog(), server.URL+"/photographs",
+		return newAssetBackfiller(getLog(), "photos", server.URL+"/photographs",
 			filepath.Join(dir, "photographs"), filepath.Join(dir, "staging"))
 	}
 
-	write := func(t *testing.T, b *photoBackfiller, file, content string) {
+	write := func(t *testing.T, b *assetBackfiller, file, content string) {
 		t.Helper()
-		target := filepath.Join(b.photosDir, file)
+		target := filepath.Join(b.dir, file)
 		require.NoError(t, os.MkdirAll(filepath.Dir(target), 0o755))
 		require.NoError(t, os.WriteFile(target, []byte(content), 0o600))
 	}
 
-	requireContent := func(t *testing.T, b *photoBackfiller, file, content string) {
+	requireContent := func(t *testing.T, b *assetBackfiller, file, content string) {
 		t.Helper()
-		data, err := os.ReadFile(filepath.Join(b.photosDir, file))
+		data, err := os.ReadFile(filepath.Join(b.dir, file))
 		require.NoError(t, err)
 		require.Equal(t, content, string(data))
 	}
@@ -69,7 +69,7 @@ func TestPhotoBackfiller(t *testing.T) {
 		require.NoError(t, b.fetchPending(t.Context()))
 
 		require.Empty(t, b.pending)
-		require.NoFileExists(t, filepath.Join(b.photosDir, "001.jpg"))
+		require.NoFileExists(t, filepath.Join(b.dir, "001.jpg"))
 	})
 
 	t.Run("FailureLeavesPhotosPending", func(t *testing.T) {
@@ -100,20 +100,20 @@ func TestPhotoBackfiller(t *testing.T) {
 		b.add("001", []string{"001.jpg", "001@2x.jpg"})
 		require.Error(t, b.fetchPending(t.Context()))
 
-		require.NoFileExists(t, filepath.Join(b.photosDir, "001.jpg"))
+		require.NoFileExists(t, filepath.Join(b.dir, "001.jpg"))
 	})
 
 	t.Run("NilIsNoOp", func(_ *testing.T) {
-		var b *photoBackfiller
+		var b *assetBackfiller
 		b.add("001", []string{"001.jpg"})
 	})
 }
 
 func TestCompareBackfillPhotos(t *testing.T) {
-	photos := []*backfillPhoto{
+	photos := []*backfillAsset{
 		{slug: "twitter/999-1"}, {slug: "123"}, {slug: "sequences/001"}, {slug: "atoms/abc/one"}, {slug: "sequences/002"},
 	}
-	slices.SortFunc(photos, compareBackfillPhotos)
+	slices.SortFunc(photos, compareBackfillAssets)
 
 	slugs := make([]string, 0, len(photos))
 	for _, photo := range photos {

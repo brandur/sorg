@@ -148,6 +148,7 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWSAccessKeyID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWSSecretAccessKey }}
       PHOTOS_PUBLISHED_FILE: /tmp/photos-published.txt
+      VIDEOS_PUBLISHED_FILE: /tmp/videos-published.txt
 
     needs:
       - check_and_test
@@ -181,10 +182,10 @@ jobs:
           check-latest: true
           go-version-file: "go.mod"
 
-      # List the photos that production already has so that the build only
-      # fetches and resizes new ones. See docs/photographs.md.
-      - name: "List published photos"
-        run: make photographs-list-published
+      # List the photos and videos that production already has so that the
+      # build only fetches new ones. See docs/photographs.md.
+      - name: "List published assets"
+        run: make assets-list-published
 
       - name: "Build: Development"
         run: make build
@@ -207,6 +208,7 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWSAccessKeyID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWSSecretAccessKey }}
       PHOTOS_PUBLISHED_FILE: /tmp/photos-published.txt
+      VIDEOS_PUBLISHED_FILE: /tmp/videos-published.txt
       # Set at the job level so that steps can check for its presence in `if`.
       TURBOPUFFER_API_KEY: ${{ secrets.TURBOPUFFER_API_KEY }}
 
@@ -242,10 +244,10 @@ jobs:
           check-latest: true
           go-version-file: "go.mod"
 
-      # List the photos that production already has so that the build only
-      # fetches and resizes new ones. See docs/photographs.md.
-      - name: "List published photos"
-        run: make photographs-list-published
+      # List the photos and videos that production already has so that the
+      # build only fetches new ones. See docs/photographs.md.
+      - name: "List published assets"
+        run: make assets-list-published
 
       - name: "Build: Production"
         run: make build
@@ -258,11 +260,11 @@ jobs:
           S3_BUCKET: brandur.org
           TARGET_DIR: ./public
 
-      # Publish the list of photos that production has, now including this
-      # deploy's new ones, for builds without AWS access like on development
-      # machines. See docs/photographs.md.
-      - name: "Publish photo list"
-        run: make photographs-publish-list
+      # Publish the lists of photos and videos that production has, now
+      # including this deploy's new ones, for builds without AWS access like
+      # on development machines. See docs/photographs.md.
+      - name: "Publish asset lists"
+        run: make assets-publish-list
 
       # Sync search documents produced by the build to Turbopuffer. Runs after
       # deploy so that new results never link to pages that don't exist yet.

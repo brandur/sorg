@@ -40,12 +40,13 @@ have been made already. For each photo, in order:
 Whether production has a photo comes from a list of the
 photo files it has:
 
-* **In CI**, before building, `make
-  photographs-list-published` lists the production bucket's
-  `photographs/` into `PHOTOS_PUBLISHED_FILE`. That's
-  authoritative, so only photos that aren't in it are made,
-  and nothing is downloaded. After deploying, `make
-  photographs-publish-list` uploads a fresh list to
+* **In CI**, before building, `make assets-list-published`
+  lists the production bucket's `photographs/` into
+  `PHOTOS_PUBLISHED_FILE` (and `videos/` into
+  `VIDEOS_PUBLISHED_FILE`, see below). That's authoritative,
+  so only photos that aren't in it are made, and nothing is
+  downloaded. After deploying, `make assets-publish-list`
+  uploads a fresh list to
   [brandur.org/photographs/_published.txt][list].
 
 * **Elsewhere**, like on a development machine, the build
@@ -83,6 +84,26 @@ needed.
 A photo is remembered as finished once its files are found,
 so if they're deleted while `sorg loop` runs, restart it to
 have them made or downloaded again.
+
+## Videos
+
+Videos (currently only on atoms) work the same way. They're
+fetched from their original URL rather than resized, so they
+don't need ImageMagick, and they're stored in
+`content/videos` (also not in Git) and served from
+`/videos`. CI lists production's videos into
+`VIDEOS_PUBLISHED_FILE`, and publishes
+[brandur.org/videos/_published.txt][video-list] after
+deploying. `sorg loop` downloads missing videos in the
+background along with photos, and `PHOTO_BACKFILL=false`
+turns off both.
+
+Another kind of downloaded asset can use the same system by
+adding an `assetKind` (see `asset_published.go`), a
+published list in the Makefile and CI, and a sync in `make
+deploy`.
+
+[video-list]: https://brandur.org/videos/_published.txt
 
 ## Recovering from a lost bucket
 

@@ -53,7 +53,7 @@ ifdef AWS_ACCESS_KEY_ID
 	# Note that we don't delete because it could result in a race condition in
 	# that files that are uploaded with special directives below could be
 	# removed even while the S3 bucket is actively in-use.
-	aws s3 sync $(TARGET_DIR) s3://$(S3_BUCKET)/ --acl public-read --cache-control max-age=$(SHORT_TTL) --content-type text/html --exclude 'assets*' --exclude 'photographs*' $(AWS_CLI_FLAGS)
+	aws s3 sync $(TARGET_DIR) s3://$(S3_BUCKET)/ --acl public-read --cache-control max-age=$(SHORT_TTL) --content-type text/html --exclude 'assets*' --exclude 'photographs*' --exclude 'videos*' $(AWS_CLI_FLAGS)
 
 	@echo "\n=== Syncing media assets\n"
 
@@ -69,6 +69,12 @@ ifdef AWS_ACCESS_KEY_ID
 	# Photographs are identical to assets above except without `--delete`
 	# because any given build probably doesn't have the entire set.
 	aws s3 sync $(TARGET_DIR)/photographs/ s3://$(S3_BUCKET)/photographs/ --acl public-read --cache-control max-age=$(LONG_TTL) --follow-symlinks --size-only $(AWS_CLI_FLAGS)
+
+	@echo "\n=== Syncing videos\n"
+
+	# Same as photographs. Videos used to be synced with HTML above, which gave
+	# them an HTML content type. See `make videos-fix-content-types`.
+	aws s3 sync $(TARGET_DIR)/videos/ s3://$(S3_BUCKET)/videos/ --acl public-read --cache-control max-age=$(LONG_TTL) --follow-symlinks --size-only $(AWS_CLI_FLAGS)
 
 	@echo "\n=== Syncing Atom feeds\n"
 
@@ -253,44 +259,67 @@ else
 	# No AWS access key. Skipping photographs-download.
 endif
 
-# The bucket that photographs are served from, and the list of them that's
-# published alongside. See docs/photographs.md.
-PHOTOGRAPHS_PUBLISHED_BUCKET := brandur.org
-PHOTOGRAPHS_PUBLISHED_LIST := _published.txt
+# The bucket that photographs and videos are served from. A list of each
+# kind's files is published alongside them. See docs/photographs.md.
+ASSETS_PUBLISHED_BUCKET := brandur.org
+ASSETS_PUBLISHED_LIST := _published.txt
+
+# Lists the files of each kind of asset that production already has (into
+# PHOTOS_PUBLISHED_FILE and VIDEOS_PUBLISHED_FILE) so that a build skips them.
+.PHONY: assets-list-published
+assets-list-published: photographs-list-published videos-list-published
+
+# Publishes the list of each kind of asset that production has, for builds that
+# don't have AWS access (like on a development machine). Run after a deploy so
+# that they include the deploy's new files.
+.PHONY: assets-publish-list
+assets-publish-list: photographs-publish-list videos-publish-list
 
 # Lists the photo files that production already has into PHOTOS_PUBLISHED_FILE,
-# one per line relative to the photographs directory, so that a build skips
-# them. Leftover marker files and the published list itself aren't photos.
-#
-# Steps are separate rather than piped so that a failed listing fails the
-# target instead of producing an empty list, which would have a build remake
-# every photo.
+# one per line relative to the photographs directory. Fails if production has
+# none, because a build would then try to remake every photo.
 .PHONY: photographs-list-published
 photographs-list-published: check-photos-published-file
 ifdef AWS_ACCESS_KEY_ID
-	aws s3api list-objects-v2 --bucket $(PHOTOGRAPHS_PUBLISHED_BUCKET) --prefix photographs/ --query 'Contents[].Key' --output json > $(PHOTOS_PUBLISHED_FILE).json
-	@if [ "$$(tr -d '[:space:]' < $(PHOTOS_PUBLISHED_FILE).json)" = "null" ] || [ "$$(tr -d '[:space:]' < $(PHOTOS_PUBLISHED_FILE).json)" = "[]" ]; then \
-		echo "Production has no photographs. If its bucket was lost, restore them from the cache bucket with \`make photographs-restore\` rather than having a build remake every photo. See docs/photographs.md." >&2; \
-		exit 1; \
-	fi
-	jq -r '.[] | ltrimstr("photographs/")' $(PHOTOS_PUBLISHED_FILE).json > $(PHOTOS_PUBLISHED_FILE).all
-	grep -v -e '\.marker$$' -e '^$(PHOTOGRAPHS_PUBLISHED_LIST)$$' $(PHOTOS_PUBLISHED_FILE).all | sort > $(PHOTOS_PUBLISHED_FILE)
-	rm $(PHOTOS_PUBLISHED_FILE).json $(PHOTOS_PUBLISHED_FILE).all
-	wc -l $(PHOTOS_PUBLISHED_FILE)
+	scripts/list_published.sh $(ASSETS_PUBLISHED_BUCKET) photographs $(PHOTOS_PUBLISHED_FILE) --require-nonempty
 else
 	# No AWS access key. Skipping photographs-list-published.
 endif
 
-# Publishes the list of photo files that production has, for builds that
-# don't have AWS access (like on a development machine). Run after a deploy so
-# that it includes the deploy's new photos.
 .PHONY: photographs-publish-list
 photographs-publish-list: photographs-list-published
 ifdef AWS_ACCESS_KEY_ID
-	aws s3 cp $(PHOTOS_PUBLISHED_FILE) s3://$(PHOTOGRAPHS_PUBLISHED_BUCKET)/photographs/$(PHOTOGRAPHS_PUBLISHED_LIST) --acl public-read --cache-control max-age=60 --content-type "text/plain; charset=utf-8"
+	aws s3 cp $(PHOTOS_PUBLISHED_FILE) s3://$(ASSETS_PUBLISHED_BUCKET)/photographs/$(ASSETS_PUBLISHED_LIST) --acl public-read --cache-control max-age=60 --content-type "text/plain; charset=utf-8"
 else
 	# No AWS access key. Skipping photographs-publish-list.
 endif
+
+# Lists the video files that production already has into VIDEOS_PUBLISHED_FILE,
+# one per line relative to the videos directory. Unlike photos, there are few
+# enough that having none isn't an error.
+.PHONY: videos-list-published
+videos-list-published: check-videos-published-file
+ifdef AWS_ACCESS_KEY_ID
+	scripts/list_published.sh $(ASSETS_PUBLISHED_BUCKET) videos $(VIDEOS_PUBLISHED_FILE)
+else
+	# No AWS access key. Skipping videos-list-published.
+endif
+
+.PHONY: videos-publish-list
+videos-publish-list: videos-list-published
+ifdef AWS_ACCESS_KEY_ID
+	aws s3 cp $(VIDEOS_PUBLISHED_FILE) s3://$(ASSETS_PUBLISHED_BUCKET)/videos/$(ASSETS_PUBLISHED_LIST) --acl public-read --cache-control max-age=60 --content-type "text/plain; charset=utf-8"
+else
+	# No AWS access key. Skipping videos-publish-list.
+endif
+
+# Videos used to be uploaded along with HTML, which gave them a `text/html`
+# content type and a short cache TTL. New ones are uploaded correctly, but ones
+# already in production need this run once to fix them in place.
+.PHONY: videos-fix-content-types
+videos-fix-content-types: check-aws-keys
+	aws s3 cp s3://$(ASSETS_PUBLISHED_BUCKET)/videos/ s3://$(ASSETS_PUBLISHED_BUCKET)/videos/ --recursive --exclude '*' --include '*.mp4' --metadata-directive REPLACE --acl public-read --cache-control max-age=$(LONG_TTL) --content-type video/mp4
+	aws s3 cp s3://$(ASSETS_PUBLISHED_BUCKET)/videos/ s3://$(ASSETS_PUBLISHED_BUCKET)/videos/ --recursive --exclude '*' --include '*.webm' --metadata-directive REPLACE --acl public-read --cache-control max-age=$(LONG_TTL) --content-type video/webm
 
 # Copies resized photographs from the cache bucket into production, which is
 # how to recover if production's bucket is lost. CI uploads every photo it
@@ -298,7 +327,7 @@ endif
 .PHONY: photographs-restore
 photographs-restore:
 ifdef AWS_ACCESS_KEY_ID
-	aws s3 sync s3://$(PHOTOGRAPHS_S3_BUCKET)/ s3://$(PHOTOGRAPHS_PUBLISHED_BUCKET)/photographs/ --acl public-read --cache-control max-age=$(LONG_TTL) --exclude "*.marker"
+	aws s3 sync s3://$(PHOTOGRAPHS_S3_BUCKET)/ s3://$(ASSETS_PUBLISHED_BUCKET)/photographs/ --acl public-read --cache-control max-age=$(LONG_TTL) --exclude "*.marker"
 else
 	# No AWS access key. Skipping photographs-restore.
 endif
@@ -356,4 +385,10 @@ endif
 check-photos-published-file:
 ifndef PHOTOS_PUBLISHED_FILE
 	$(error PHOTOS_PUBLISHED_FILE is required)
+endif
+
+.PHONY: check-videos-published-file
+check-videos-published-file:
+ifndef VIDEOS_PUBLISHED_FILE
+	$(error VIDEOS_PUBLISHED_FILE is required)
 endif

@@ -43,7 +43,7 @@ Starts the build loop that watches for local changes and runs
 when they're detected. A webserver is started on PORT (default
 5002).`),
 		Run: func(_ *cobra.Command, _ []string) {
-			initPhotoPublished()
+			initAssetsPublished()
 			modulir.Build(getModulirConfig(), build)
 		},
 	}
@@ -56,9 +56,9 @@ when they're detected. A webserver is started on PORT (default
 Runs the build loop one time and places the result in TARGET_DIR
 (default ./public/).`),
 		Run: func(_ *cobra.Command, _ []string) {
-			initPhotoPublished()
+			initAssetsPublished()
 			if conf.PhotoBackfill {
-				startPhotoBackfill()
+				startAssetBackfill()
 			}
 			if conf.SearchIndexOnBuild {
 				startSearchIndexOnBuild()
@@ -223,9 +223,9 @@ type Conf struct {
 	// NumAtomEntries is the number of entries to put in Atom feeds.
 	NumAtomEntries int `env:"NUM_ATOM_ENTRIES,default=20"`
 
-	// PhotoBackfill is whether `sorg loop` downloads resized photos that are
-	// missing locally from production in the background. Has no effect on
-	// `sorg build`.
+	// PhotoBackfill is whether `sorg loop` downloads resized photos and
+	// videos that are missing locally from production in the background. Has
+	// no effect on `sorg build`.
 	PhotoBackfill bool `env:"PHOTO_BACKFILL,default=true"`
 
 	// PhotosPublishedFile is a list of the photo files that production
@@ -287,6 +287,10 @@ type Conf struct {
 
 	// Verbose is whether the program will print debug output as it's running.
 	Verbose bool `env:"VERBOSE,default=false"`
+
+	// VideosPublishedFile is like PhotosPublishedFile, but for videos, relative
+	// to the videos directory (see `make videos-list-published`).
+	VideosPublishedFile string `env:"VIDEOS_PUBLISHED_FILE"`
 }
 
 //////////////////////////////////////////////////////////////////////////////
