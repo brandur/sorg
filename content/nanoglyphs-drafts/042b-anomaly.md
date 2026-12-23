@@ -193,7 +193,7 @@ Still, low taxes, a decent airport, a well run state, far enough north to avoid 
 
 ## What happened here? (#what-happened-here)
 
-For a delinquent newsletter with long periods between sends, it's impossible not to notice that this is by far its worst period of delinquency with its long_est_ period between sends. I don't have much in the way of an excuse, except that this is the third time over the space of a year I've written issue 042, and in the previous two times I came right up to the finish line, and just didn't hit "send". Why? Don't know.
+For a delinquent newsletter with long periods between sends, it's impossible not to notice that this is by far its worst period of delinquency with its long*est* period between sends. I don't have much in the way of an excuse, except that this is the third time over the space of a year I've written issue 042, and in the previous two times I came right up to the finish line, and just didn't hit "send". Why? Don't know.
 
 It's not lost on me that every one of these is way too much of a production. Not only is a longer edition more work for me to write, but it's more work for people to read. I've noticed in recent years that most often even for newsletter which I receive and _like_, I don't get through the entire thing, and I expect that's true of other people too. For the next couple sends I'm going to experience with a shorter format thet's faster to write, and more likely to be read.
 

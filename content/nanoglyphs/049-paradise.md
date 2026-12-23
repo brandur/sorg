@@ -87,7 +87,7 @@ I've thought a lot about what we could've done differently over the years. You c
 
 * Support **Docker**, but don't let its existence make you crazy (it freaked all of us out when it was released). Buildpacks are still good, and have major advantages over requiring `Dockerfile`s for everything.
 
-* **All in on Go:** We had some early proponents of Go in the company (you might say the earli_est_), but only amongst the ivory tower crowd who didn't touch production. It'd come into play eventually, but only after it wasn't very exciting to get into. We should have pulled it in early to replace the routing layer and CLI, and used it to demonstrate how at least in some cases, [language speed really does matter](/nanoglyphs/037-fast).
+* **All in on Go:** We had some early proponents of Go in the company (you might say the earli*est*), but only amongst the ivory tower crowd who didn't touch production. It'd come into play eventually, but only after it wasn't very exciting to get into. We should have pulled it in early to replace the routing layer and CLI, and used it to demonstrate how at least in some cases, [language speed really does matter](/nanoglyphs/037-fast).
 
 The critical consideration to tie it all together would be to keep Heroku's trademark simplicity even with added capability. Use the company's signature taste to avoid becoming AWS.
 

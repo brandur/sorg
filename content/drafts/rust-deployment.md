@@ -187,7 +187,7 @@ because by convention, all a crate's source is stored in
 > one or more containers (such as Docker containers), with
 > shared storage/network, and a specification for how to
 > run the containers.
-
+>
 > A Deployment controller provides declarative updates for
 > Pods and ReplicaSets.
 
@@ -216,8 +216,8 @@ spec:
 ### Service (#service)
 
 > A Kubernetes Service is an abstraction which defines a
-> logical set of Pods and a policy by which to access them
-> - sometimes called a micro-service. The set of Pods
+> logical set of Pods and a policy by which to access them -
+> sometimes called a micro-service. The set of Pods
 > targeted by a Service is (usually) determined by a Label
 > Selector (see below for why you might want a Service
 > without a selector).

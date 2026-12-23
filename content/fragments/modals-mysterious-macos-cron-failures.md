@@ -31,7 +31,7 @@ Elapsed time:         0.0s
 
 Being lazy, I didn't bother debugging the problem for a long time, opting instead to run the backup every so often manually. But I finally looked into it, and although not a modal this time, it was the same idea.
 
-Cron scripts are now denied disk access by default. The fix is to grant the **cron** executable itself full disk access so that its child processes will also have access to it. Go to **System Settings** → **Privacy & Security** and add `/usr/sbin/cron`. Use `Shift``⌘`+`G` in the file selection dialog to navigate to `/usr/sbin`.
+Cron scripts are now denied disk access by default. The fix is to grant the **cron** executable itself full disk access so that its child processes will also have access to it. Go to **System Settings** → **Privacy & Security** and add `/usr/sbin/cron`. Use `Shift`+`⌘`+`G` in the file selection dialog to navigate to `/usr/sbin`.
 
 It's always nice to see security shoring up, but macOS's plausibility as a server OS is moving steadily in the wrong direction.
 

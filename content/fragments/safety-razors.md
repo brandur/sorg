@@ -75,10 +75,10 @@ but it produces first rate results, and is very much a rewarding experience. If
 you're tired of annual shaving gimmicks and new blades being priced like some
 kind of luxury item, it might just be for you.
 
-[after-shave]: http://www.amazon.com/gp/product/B0085UECY2?psc=1&redirect=true&ref_=oh_aui_search_detailpage)
-[badger-brush]: http://www.amazon.com/gp/product/B003WR3QSG?psc=1&redirect=true&ref_=oh_aui_search_detailpage)
+[after-shave]: http://www.amazon.com/gp/product/B0085UECY2?psc=1&redirect=true&ref_=oh_aui_search_detailpage
+[badger-brush]: http://www.amazon.com/gp/product/B003WR3QSG?psc=1&redirect=true&ref_=oh_aui_search_detailpage
 [feather-blades]: http://www.amazon.com/gp/product/B00AGG3MNU?psc=1&redirect=true&ref_=oh_aui_search_detailpage
 [fuck-everything]: http://www.theonion.com/articles/fuck-everything-were-doing-five-blades,11056/
 [merkur-handle]: http://www.amazon.com/gp/product/B000NL0T1G?psc=1&redirect=true&ref_=oh_aui_search_detailpage
-[shaving-cream]: http://www.amazon.com/gp/product/B00837ZOI0?psc=1&redirect=true&ref_=oh_aui_search_detailpage)
+[shaving-cream]: http://www.amazon.com/gp/product/B00837ZOI0?psc=1&redirect=true&ref_=oh_aui_search_detailpage
 [straight-razor]: https://en.wikipedia.org/wiki/Straight_razor

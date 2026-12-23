@@ -148,8 +148,8 @@ showing it, I'll recommend taking a look at our reference implementation
 [Throttled](#throttled) (more on this below) which is free of heavy
 abstractions and straightforward to read. Instead, let's take a look at visual
 representation of the timeline and various variables for successful request.
-Here we see an allowed request where t<sub>0</sub> is within the bounds of TAT
-- (τ + T) (i.e. the time of the next allowed request):
+Here we see an allowed request where t<sub>0</sub> is within the bounds of TAT -
+(τ + T) (i.e. the time of the next allowed request):
 
 {{Figure "A visualization of an allowed request under GCRA. A request at time t0 is successful." (ImgSrcAndAltAndClass "/assets/images/rate-limiting/allowed-request.svg" "A visualization of an allowed request under GCRA. A request at time t0 is successful." "overflowing")}}
 

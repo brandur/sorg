@@ -36,13 +36,6 @@ func TestTransformGoTemplate(t *testing.T) {
 	assert.Equal(t, "2", s)
 }
 
-func TestTransformCodeWithLanguagePrefix(t *testing.T) {
-	assert.Equal(t,
-		`<code class="language-ruby">`,
-		must(transformCodeWithLanguagePrefix(`<code class="ruby">`, nil)),
-	)
-}
-
 func TestTransformFigures(t *testing.T) {
 	assert.Equal(t, `
 <figure>

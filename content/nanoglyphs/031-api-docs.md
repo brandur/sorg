@@ -45,7 +45,7 @@ But there were obvious downsides. A few that come to mind:
 
 * Manually writing hyper-schema was time consuming and awful. It (along with other API specifications including OpenAPI) is much more suitably read _and written_ by a machine.
 
-	  We'd also decided to be purists about the whole thing, and the JSON hyper-schema was _really written in JSON_, as opposed to a more human-friendly format like YAML or TOML. Put a brace in the wrong place? Forget a comma? Extra comma? Gods have mercy on your soul, friend.
+  We'd also decided to be purists about the whole thing, and the JSON hyper-schema was _really written in JSON_, as opposed to a more human-friendly format like YAML or TOML. Put a brace in the wrong place? Forget a comma? Extra comma? Gods have mercy on your soul, friend.
 
 * Furthermore, the whole process was just pretty manual overall. Even once the schema was written, it had to be maintained in step with API development, with changes manually pushed to Prmd and then published through Devcenter.
 
@@ -238,7 +238,7 @@ Check out the [Keycloak REST API](https://www.keycloak.org/docs-api/15.0/rest-ap
 
 ## Necromancers, by Scott Ridley (#necromancers)
 
-Like sci-fi, want a TV recommendation, and still trust me after my horrible over-optimistic _Wheel of Time_ review from a few months back? [_Raised by Wolves_](https://en.wikipedia.org/wiki/Raised_by_Wolves_(American_TV_series\)), which just started airing season two. Directed by Ridley Scott, this is the purest science fiction to make its way to a big budget production in years, and one of the precious few original ideas to be found in modern culture. It's seriously crazy -- flying snakes, acid oceans, androids performing ad-hoc facial reconstructive surgery, Travis Fimmel reprising his role as Ragnor Lothbrok -- nothing makes sense, yet there's just enough there to make me believe there's a method to the madness. I never have any idea what's going to happen next.
+Like sci-fi, want a TV recommendation, and still trust me after my horrible over-optimistic _Wheel of Time_ review from a few months back? [_Raised by Wolves_](https://en.wikipedia.org/wiki/Raised_by_Wolves_(American_TV_series)), which just started airing season two. Directed by Ridley Scott, this is the purest science fiction to make its way to a big budget production in years, and one of the precious few original ideas to be found in modern culture. It's seriously crazy -- flying snakes, acid oceans, androids performing ad-hoc facial reconstructive surgery, Travis Fimmel reprising his role as Ragnor Lothbrok -- nothing makes sense, yet there's just enough there to make me believe there's a method to the madness. I never have any idea what's going to happen next.
 
 Until next week.
 

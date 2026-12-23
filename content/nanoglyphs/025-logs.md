@@ -80,9 +80,9 @@ When operating production, you're _occasionally_ interested in specific requests
 This is where canonical log lines come in, and where they come in to perform magically. Along with being a one stop shop for seeing every important statistic of a request in one place, they're also designed to be as friendly to aggregates as logs can possibly be. Combined with a system like Splunk, I can answer all of the questions above with ad-hoc queries like these:
 
 > `canonical_log_line earliest=-2h | timechart count by status`
-
+>
 > `canonical_log_line | timechart p50(db_duration) p95(db_duration) p99(db_duration)`
-
+>
 > `canonical_log_line earliest=-10m | top by user`
 
 Canonical log lines are the one tool that I used reliably every single day of the 5+ years I worked the job. It might seem hard to believe if you've never used something similar, but they really are _that_ good.

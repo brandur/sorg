@@ -11,7 +11,7 @@ It's so worn down that it's hard to make out, and it took us a few minutes of po
 
 The plaque's second line is even harder to make out, but we can see "Engel" repeated a couple times more. This is the tree's botanical name in Latin, **_Picea Engelmannii_ Engelm**, which should more correctly be **_Picea engelmannii_ Parry ex Engelm**.
 
-The tree was named for [George Engelmann](https://en.wikipedia.org/wiki/George_Engelmann) by his protege [Charles Christopher Parry](https://en.wikipedia.org/wiki/Charles_Christopher_Parry), who validly published the spruce's name. Both their names are are included after the botanical name by convention of [botanical author citation](https://en.wikipedia.org/wiki/Author_citation_(botany). By my reading, the citations appear backwards because it was Parry who validly published the name, and therefore should appear after the "ex" instead of before, but I am not a botanist. Either way, Parry seems to have been shortchanged because his name doesn't appear at all.
+The tree was named for [George Engelmann](https://en.wikipedia.org/wiki/George_Engelmann) by his protege [Charles Christopher Parry](https://en.wikipedia.org/wiki/Charles_Christopher_Parry), who validly published the spruce's name. Both their names are are included after the botanical name by convention of [botanical author citation](https://en.wikipedia.org/wiki/Author_citation_(botany)). By my reading, the citations appear backwards because it was Parry who validly published the name, and therefore should appear after the "ex" instead of before, but I am not a botanist. Either way, Parry seems to have been shortchanged because his name doesn't appear at all.
 
 So, the plate's full reading is:
 

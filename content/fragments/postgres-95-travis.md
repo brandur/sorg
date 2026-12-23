@@ -28,7 +28,7 @@ addons:
 ```
 
 ~~A few Travis employees have indicate that they're trying to get 9.5 support on
-containers, but their comments were from ~1.5 months ago (as of this writing)
+containers, but their comments were from \~1.5 months ago (as of this writing)
 and there doesn't seem to have been any progress yet.~~
 
 ~~I'll try to keep this post up-to-date as I'm made aware of new developments.~~

@@ -8,7 +8,7 @@ title = "RED & USE"
 > USE method: utilization, saturation, and error count (rate). If it’s
 > something like an endpoint, instrument it according to Tom Wilkie’s RED
 > method: request count (rate), error count (rate), and duration.
-
+>
 > For every resource, check utilization, saturation, and errors.
 
 https://peter.bourgon.org/go-best-practices-2016/

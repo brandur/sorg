@@ -41,7 +41,7 @@ a deletion instead of a save, but elsewhere in the codebase
 a different team had installed data redaction save/delete
 hooks that had the (probably unintended) side effect of
 converting all delete operations into save operations with
-a special `op:` `:``delete` directive to flag it as a
+a special `op:` `:delete` directive to flag it as a
 deletion to the underlying machinery. This of course is
 part of the extended slightly-less-common save API which
 the limited API of the first save hooks didn’t support.

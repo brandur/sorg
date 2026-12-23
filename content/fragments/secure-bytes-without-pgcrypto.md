@@ -45,7 +45,7 @@ Internally, Postgres has a module called `pg_strong_random.c` that exports a `pg
  * Proceeding with key generation when no random data was available
  * would lead to predictable keys and security issues.
  */
- ```
+```
  
 So secure randomness is available without needing to dip into OpenSSL or `pgcrypto`. Postgres just doesn't make it available to you.
 
@@ -53,7 +53,7 @@ So secure randomness is available without needing to dip into OpenSSL or `pgcryp
  
 Luckily, there's a workaround. `pg_strong_random()` is called through another function that's exported to userspace, Postgres 13's `gen_random_uuid()` which generates a V4 UUID that's secure, random data with the exception of six variant/version bits in the middle:
  
- ``` c
+``` c
 Datum
 gen_random_uuid(PG_FUNCTION_ARGS)
 {

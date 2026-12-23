@@ -5,7 +5,7 @@ published_at = 2026-04-12T11:41:03-05:00
 title = "Caveman"
 +++
 
-An excerpt from Michael Crichton's [Congo (1980)](https://en.wikipedia.org/wiki/Congo_(novel\)):
+An excerpt from Michael Crichton's [Congo (1980)](https://en.wikipedia.org/wiki/Congo_(novel)):
 
 > “I don't understand," Elliot said. Ross explained that the "M" meant that there was more message, and he had to press the transmit button again. He pushed the button several times before he got the message, which in its entirety read:
 >

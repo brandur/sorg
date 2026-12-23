@@ -10,8 +10,10 @@ import (
 	"strings"
 	"text/template"
 
+	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/extension"
+	"github.com/yuin/goldmark/renderer/html"
 	"golang.org/x/xerrors"
-	"gopkg.in/russross/blackfriday.v2"
 
 	"github.com/brandur/sorg/modules/templatefuncs"
 )
@@ -59,7 +61,12 @@ type RenderOptions struct {
 // RenderPlain renders Markdown to HTML without any of Render's extensions,
 // for short snippets like descriptions and reviews.
 func RenderPlain(source string) string {
-	return string(blackfriday.Run([]byte(source)))
+	s, err := renderGoldmark(source)
+	if err != nil {
+		// Goldmark only errors when writing fails, which a buffer never does.
+		panic(err)
+	}
+	return s
 }
 
 // Render a Markdown string to HTML while applying all custom project-specific
@@ -99,17 +106,14 @@ var renderStack = []func(string, *RenderOptions) (string, error){
 	// DEPRECATED: Use Go template helpers instead.
 	transformFigures,
 
-	// The actual Blackfriday rendering
+	// The actual Markdown rendering
 	func(source string, _ *RenderOptions) (string, error) {
-		return string(blackfriday.Run([]byte(source))), nil
+		return renderGoldmark(source)
 	},
 
 	//
 	// Post-transformation functions
 	//
-
-	// DEPRECATED: Find a different way to do this.
-	transformCodeWithLanguagePrefix,
 
 	transformFootnotes,
 
@@ -122,10 +126,35 @@ var renderStack = []func(string, *RenderOptions) (string, error){
 	transformImagesToRetina,
 }
 
-var codeRE = regexp.MustCompile(`<code class="(\w+)">`)
+// goldmarkRenderer renders CommonMark with GitHub-flavored extensions
+// (tables, strikethrough, and links from bare URLs), definition lists, and
+// typographic quotes and dashes. Raw HTML is passed through, because content
+// is full of it.
+var goldmarkRenderer = goldmark.New(
+	goldmark.WithExtensions(
+		extension.NewTable(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)),
+		extension.Strikethrough,
+		extension.Linkify,
+		extension.DefinitionList,
+		// `<<` and `>>` stay as they are, because content uses them for
+		// things like bit shifts rather than guillemets.
+		extension.NewTypographer(extension.WithTypographicSubstitutions(extension.TypographicSubstitutions{
+			extension.LeftAngleQuote:  nil,
+			extension.RightAngleQuote: nil,
+		})),
+	),
+	goldmark.WithRendererOptions(
+		html.WithUnsafe(),
+		html.WithXHTML(),
+	),
+)
 
-func transformCodeWithLanguagePrefix(source string, _ *RenderOptions) (string, error) {
-	return codeRE.ReplaceAllString(source, `<code class="language-$1">`), nil
+func renderGoldmark(source string) (string, error) {
+	var b bytes.Buffer
+	if err := goldmarkRenderer.Convert([]byte(source), &b); err != nil {
+		return "", xerrors.Errorf("error rendering Markdown: %w", err)
+	}
+	return b.String(), nil
 }
 
 const figureHTML = `
