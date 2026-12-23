@@ -11,6 +11,18 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-23T16:38:31-06:00
+  description = """\
+Published fragment [Ten years of tech debt gone before noon](/fragments/ten-years-before-noon).
+
+Total dep reduction in this site's generator: 41 → 16.
+"""
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/9l5ftgmyhg8mwa4gvlh7d/sorg-go-mod-start-of-day.png?rlkey=gizfb280f7vutr2w7qlrtnn82&dl=1"
+    no_crop = true
+    slug = "ten-years-before-noon-go-mod"
+
+[[atoms]]
   published_at = 2026-12-22T17:11:25-07:00
   description = """\
 Published fragment [The prompt parent paradox](/fragments/prompt-parent-paradox).

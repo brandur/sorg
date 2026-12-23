@@ -351,6 +351,16 @@ slug = "fragments/streak-tracking/streaks"
 title = "Streaks screenshot"
 
 #
+# /fragments/ten-years-before-noon
+#
+
+[[photographs]]
+crop_width = 650
+original_image_url = "https://www.dropbox.com/scl/fi/9l5ftgmyhg8mwa4gvlh7d/sorg-go-mod-start-of-day.png?rlkey=gizfb280f7vutr2w7qlrtnn82&dl=1"
+slug = "fragments/ten-years-before-noon/go-mod"
+title = "sorg's go.mod at the start of the day versus now"
+
+#
 # /fragments/wanikani-midway
 #
 
