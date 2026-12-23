@@ -19,6 +19,10 @@ type downloadedImage struct {
 	// under `/photographs`, without an extension. e.g. `/belize/01/main`.
 	Slug string
 
+	// Uncropped leaves the image as it is, instead of cropping it to 3:2 (or
+	// 2:3 if it's portrait) like a photo. Useful for screenshots.
+	Uncropped bool
+
 	// URL is the image's original.
 	URL *url.URL
 
@@ -26,6 +30,11 @@ type downloadedImage struct {
 	// screens too.
 	Width int
 }
+
+// Options for `DownloadedImage`, after its width.
+const (
+	downloadedImageUncropped = "uncropped"
+)
 
 // renderRecorder records what one render's templates use, through template
 // functions bound to it: images to download (`DownloadedImage`) and Markdown
@@ -74,13 +83,29 @@ func (r *renderRecorder) renderMarkdown(source string) (string, error) {
 // relative to `/photographs`, like:
 //
 //	<img src="/photographs{{DownloadedImage "/belize/01/main" "https://..." 1200}}">
-func (r *renderRecorder) downloadedImage(slug, imageURL string, width int) (string, error) {
+//
+// Images are cropped to 3:2 (or 2:3 if they're portrait) unless given the
+// "uncropped" option after their width:
+//
+//	<img src="/photographs{{DownloadedImage "/fragments/foo/screenshot" "https://..." 650 "uncropped"}}">
+func (r *renderRecorder) downloadedImage(slug, imageURL string, width int, options ...string) (string, error) {
 	u, err := url.Parse(imageURL)
 	if err != nil {
 		return "", fmt.Errorf("error parsing image URL %q: %w", imageURL, err)
 	}
 
 	image := &downloadedImage{Slug: slug, URL: u, Width: width}
+
+	for _, option := range options {
+		switch option {
+		case downloadedImageUncropped:
+			image.Uncropped = true
+		default:
+			return "", fmt.Errorf("unknown option %q for downloaded image %q (expected %q)",
+				option, slug, downloadedImageUncropped)
+		}
+	}
+
 	if err := r.addImage(image); err != nil {
 		return "", err
 	}
@@ -90,14 +115,15 @@ func (r *renderRecorder) downloadedImage(slug, imageURL string, width int) (stri
 
 // addImage records an image. The same image can be asked for more than once,
 // but two different images can't share a slug, because they'd overwrite each
-// other's files.
+// other's files. That includes the same image at two widths, or cropped and
+// uncropped.
 func (r *renderRecorder) addImage(image *downloadedImage) error {
 	for _, existing := range r.images {
 		if existing.Slug != image.Slug {
 			continue
 		}
-		if *existing.URL != *image.URL || existing.Width != image.Width {
-			return fmt.Errorf("downloaded image %q is used for two different images or widths", image.Slug)
+		if *existing.URL != *image.URL || existing.Uncropped != image.Uncropped || existing.Width != image.Width {
+			return fmt.Errorf("downloaded image %q is used for two different images, widths, or crops", image.Slug)
 		}
 		return nil
 	}

@@ -141,10 +141,15 @@ func fetchAndResizeDownloadedImage(c *builder.Context,
 	base := filepath.Base(image.Slug)
 	dir := targetDir + filepath.Dir(image.Slug)
 
+	crop := cropDefault
+	if image.Uncropped {
+		crop = nil
+	}
+
 	return fetchAndResizeImage(c, image.URL, dir, base, image.targetExt(), imageresize.GravityCenter,
 		[]imageresize.Size{
-			{Suffix: "", Width: image.Width, Crop: cropDefault},
-			{Suffix: "@2x", Width: image.Width * 2, Crop: cropDefault},
+			{Suffix: "", Width: image.Width, Crop: crop},
+			{Suffix: "@2x", Width: image.Width * 2, Crop: crop},
 		})
 }
 

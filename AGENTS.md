@@ -14,6 +14,22 @@ var (
 )
 ```
 
+## Downloaded images
+
+Articles, fragments, and pages can download an image at build time with the `DownloadedImage` template function, which takes where to store it under `content/photographs`, the URL of its original, and its width (a `@2x` version is made too):
+
+```html
+<img src="/photographs{{DownloadedImage "/fragments/rails-world-2024/evergreen" "https://www.dropbox.com/...&dl=1" 600}}">
+```
+
+Images are cropped to 3:2 (or 2:3 if they're portrait) like photos. For a screenshot or anything else that shouldn't be cropped, add the `"uncropped"` option after the width:
+
+```html
+<img src="/photographs{{DownloadedImage "/fragments/ten-years-before-noon/go-mod" "https://www.dropbox.com/...&dl=1" 650 "uncropped"}}">
+```
+
+An image is only made when its files don't already exist, so changing an existing image's crop or width means deleting its old files first.
+
 ## Photos in newsletter issues
 
 Nanoglyph and Passages issues (`content/nanoglyphs/`, `content/passages/`, and their `-drafts` directories) can embed photos by the URL of their original, with no entry in `content/photographs/_other_meta.toml`:

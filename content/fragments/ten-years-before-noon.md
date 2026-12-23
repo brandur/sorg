@@ -15,7 +15,7 @@ A targeted task I sent its way was one that I've wanted to do for years but neve
 Claude blasted through this project I'd been putting off for years in 10 minutes. Total dep reduction 41 → 16.
 
 <figure>
-    <a href="/photographs/fragments/ten-years-before-noon/go-mod@2x.png"><img alt="sorg's go.mod at the start of the day versus now." loading="lazy" src="/photographs/fragments/ten-years-before-noon/go-mod.png" srcset="/photographs/fragments/ten-years-before-noon/go-mod@2x.png 2x, /photographs/fragments/ten-years-before-noon/go-mod.png 1x"></a>
+    <a href="/photographs/fragments/ten-years-before-noon/go-mod@2x.png"><img src="/photographs{{DownloadedImage "/fragments/ten-years-before-noon/go-mod" "https://www.dropbox.com/scl/fi/9l5ftgmyhg8mwa4gvlh7d/sorg-go-mod-start-of-day.png?rlkey=gizfb280f7vutr2w7qlrtnn82&dl=1" 650 "uncropped"}}" alt="sorg's go.mod at the start of the day versus now." loading="lazy"></a>
     <figcaption>sorg's go.mod at the start of the day versus now.</figcaption>
 </figure>
 
