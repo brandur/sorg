@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -565,12 +566,20 @@ func WriteDocumentsFile(path string, docs []*Document) error {
 		return fmt.Errorf("error marshaling documents: %w", err)
 	}
 
-	// Write atomically so that the indexer never reads a partial file.
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
+	// Write atomically so that the indexer never reads a partial file. The
+	// temporary file's name is unique so that two builds writing at once
+	// (like two build loops) don't clobber each other's.
+	tmp, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*.tmp")
+	if err != nil {
+		return fmt.Errorf("error creating documents file: %w", err)
+	}
+	defer os.Remove(tmp.Name()) // no-op once renamed
+
+	_, err = tmp.Write(data)
+	if err := errors.Join(err, tmp.Close()); err != nil {
 		return fmt.Errorf("error writing documents: %w", err)
 	}
-	if err := os.Rename(tmp, path); err != nil {
+	if err := os.Rename(tmp.Name(), path); err != nil {
 		return fmt.Errorf("error renaming documents file: %w", err)
 	}
 	return nil

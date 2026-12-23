@@ -31,6 +31,14 @@ func TestAssetBackfiller(t *testing.T) {
 		require.NoError(t, os.WriteFile(target, []byte(content), 0o600))
 	}
 
+	// Each batch stages files in its own directory, which is removed after.
+	requireStagingEmpty := func(t *testing.T, b *assetBackfiller) {
+		t.Helper()
+		entries, err := os.ReadDir(b.stagingDir)
+		require.NoError(t, err)
+		require.Empty(t, entries)
+	}
+
 	requireContent := func(t *testing.T, b *assetBackfiller, file, content string) {
 		t.Helper()
 		data, err := os.ReadFile(filepath.Join(b.dir, file))
@@ -51,6 +59,7 @@ func TestAssetBackfiller(t *testing.T) {
 
 		requireContent(t, b, "sequences/001.jpg", "local")
 		requireContent(t, b, "sequences/001@2x.jpg", "/photographs/sequences/001@2x.jpg")
+		requireStagingEmpty(t, b)
 	})
 
 	t.Run("AddsEachPhotoOnce", func(t *testing.T) {
@@ -101,6 +110,7 @@ func TestAssetBackfiller(t *testing.T) {
 		require.Error(t, b.fetchPending(t.Context()))
 
 		require.NoFileExists(t, filepath.Join(b.dir, "001.jpg"))
+		requireStagingEmpty(t, b)
 	})
 
 	t.Run("NilIsNoOp", func(_ *testing.T) {

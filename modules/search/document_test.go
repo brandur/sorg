@@ -1,8 +1,11 @@
 package search
 
 import (
+	"errors"
+	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -119,6 +122,33 @@ func TestDocumentsFile(t *testing.T) {
 	read, err := ReadDocumentsFile(path)
 	require.NoError(t, err)
 	require.Equal(t, docs, read)
+
+	t.Run("ConcurrentWrites", func(t *testing.T) {
+		// Like two build loops writing the same file at once.
+		var wg sync.WaitGroup
+		errs := make([]error, 8)
+		for i := range errs {
+			wg.Go(func() {
+				for range 20 {
+					if err := WriteDocumentsFile(path, docs); err != nil {
+						errs[i] = err
+						return
+					}
+				}
+			})
+		}
+		wg.Wait()
+		require.NoError(t, errors.Join(errs...))
+
+		read, err := ReadDocumentsFile(path)
+		require.NoError(t, err)
+		require.Equal(t, docs, read)
+
+		// No temporary files are left behind.
+		entries, err := os.ReadDir(filepath.Dir(path))
+		require.NoError(t, err)
+		require.Len(t, entries, 1)
+	})
 }
 
 func TestContentTokens(t *testing.T) {

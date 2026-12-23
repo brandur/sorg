@@ -58,11 +58,14 @@ var (
 // backfiller fills those in from the background so that the build never waits
 // on it.
 type assetBackfiller struct {
-	baseURL    string
-	client     *http.Client
-	dir        string
-	log        builder.LoggerInterface
-	name       string
+	baseURL string
+	client  *http.Client
+	dir     string
+	log     builder.LoggerInterface
+	name    string
+
+	// stagingDir holds a fresh staging directory for each batch, so that two
+	// processes backfilling at once (like two build loops) never share files.
 	stagingDir string
 
 	// Signals that something's been added to pending.
@@ -229,6 +232,15 @@ func (b *assetBackfiller) missing(assets []*backfillAsset) []*backfillAsset {
 // watches top level asset directories like photographs (for `_meta.toml`),
 // and would otherwise rebuild for each one.
 func (b *assetBackfiller) fetchBatch(ctx context.Context, assets []*backfillAsset) error {
+	if err := os.MkdirAll(b.stagingDir, 0o755); err != nil {
+		return fmt.Errorf("error creating staging directory: %w", err)
+	}
+	stagingDir, err := os.MkdirTemp(b.stagingDir, "batch-*")
+	if err != nil {
+		return fmt.Errorf("error creating staging directory: %w", err)
+	}
+	defer os.RemoveAll(stagingDir)
+
 	var (
 		errs   []error
 		mu     sync.Mutex
@@ -243,7 +255,7 @@ func (b *assetBackfiller) fetchBatch(ctx context.Context, assets []*backfillAsse
 			wg.Go(func() {
 				defer func() { <-sem }()
 
-				err := b.fetchFile(ctx, file)
+				err := b.fetchFile(ctx, stagingDir, file)
 
 				mu.Lock()
 				defer mu.Unlock()
@@ -269,7 +281,7 @@ func (b *assetBackfiller) fetchBatch(ctx context.Context, assets []*backfillAsse
 		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 			return fmt.Errorf("error creating asset directory: %w", err)
 		}
-		if err := os.Rename(filepath.Join(b.stagingDir, file), target); err != nil {
+		if err := os.Rename(filepath.Join(stagingDir, file), target); err != nil {
 			return fmt.Errorf("error moving asset into place: %w", err)
 		}
 	}
@@ -281,8 +293,8 @@ func (b *assetBackfiller) fetchBatch(ctx context.Context, assets []*backfillAsse
 	return nil
 }
 
-// fetchFile downloads a single file to the staging directory.
-func (b *assetBackfiller) fetchFile(ctx context.Context, file string) error {
+// fetchFile downloads a single file to a batch's staging directory.
+func (b *assetBackfiller) fetchFile(ctx context.Context, stagingDir, file string) error {
 	fileURL, err := url.JoinPath(b.baseURL, filepath.ToSlash(file)) //nolint:gosec // file is the site's own asset path
 	if err != nil {
 		return fmt.Errorf("error building asset URL: %w", err)
@@ -307,7 +319,7 @@ func (b *assetBackfiller) fetchFile(ctx context.Context, file string) error {
 		return fmt.Errorf("unexpected status code fetching '%s': %d", fileURL, resp.StatusCode)
 	}
 
-	target := filepath.Join(b.stagingDir, file)
+	target := filepath.Join(stagingDir, file)
 	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 		return fmt.Errorf("error creating staging directory: %w", err)
 	}
