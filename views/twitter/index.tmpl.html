@@ -42,7 +42,7 @@
         Tweets per <span data-chart-unit>month</span>
     </figcaption>
     <div class="relative" data-chart-plot>
-        <div data-chart-tooltip class="absolute hidden pointer-events-none whitespace-nowrap rounded bg-white px-2 py-1 font-sans text-xs shadow-md ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700" role="status" aria-live="polite">
+        <div data-chart-tooltip class="absolute hidden pointer-events-none whitespace-nowrap rounded-sm bg-white px-2 py-1 font-sans text-xs shadow-md ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700" role="status" aria-live="polite">
             <div data-chart-tooltip-value class="font-semibold tabular-nums text-proseLinks dark:text-proseInvertLinks"></div>
             <div data-chart-tooltip-label class="text-slate-500 dark:text-slate-400"></div>
         </div>
@@ -168,7 +168,7 @@
             width,
             height,
             viewBox: `0 0 ${width} ${height}`,
-            class: "chart_svg block overflow-visible font-sans text-proseLinks dark:text-proseInvertLinks cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded-sm",
+            class: "chart_svg block overflow-visible font-sans text-proseLinks dark:text-proseInvertLinks cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-slate-400 rounded-xs",
             role: "img",
             tabindex: "0",
         });
@@ -351,7 +351,7 @@
         that sticks to the top of the window, with the year being read in
         bold.
     */}}
-    <nav id="twitter-years-bar" aria-label="Years" class="sticky top-0 z-10 -mx-8 mb-2 overflow-x-auto whitespace-nowrap border-b border-slate-200 bg-[#f6f5e9]/90 px-8 py-2 font-mono text-sm tracking-tighter backdrop-blur [scrollbar-width:none] dark:border-slate-700 dark:bg-slate-800/90 md:hidden">
+    <nav id="twitter-years-bar" aria-label="Years" class="sticky top-0 z-10 -mx-8 mb-2 overflow-x-auto whitespace-nowrap border-b border-slate-200 bg-[#f6f5e9]/90 px-8 py-2 font-mono text-sm tracking-tighter backdrop-blur-sm [scrollbar-width:none] dark:border-slate-700 dark:bg-slate-800/90 md:hidden">
         {{- range $year := .TweetsByYearAndMonth -}}
             <a href="#year-{{$year.Year}}" data-year="{{$year.Year}}" class="mr-3 text-slate-500 aria-[current=true]:font-bold aria-[current=true]:text-proseLinks dark:text-slate-400 dark:aria-[current=true]:text-proseInvertLinks">{{$year.Year}}</a>
         {{- end -}}
@@ -388,7 +388,7 @@
                 </div>
             </div>
         </div>
-        <div class="pb-8 dark:border-slate-700 md:border-l-[1px] md:flex-grow md:min-w-0 md:pl-6">
+        <div class="pb-8 dark:border-slate-700 md:border-l-[1px] md:grow md:min-w-0 md:pl-6">
             {{range $year := .TweetsByYearAndMonth}}
                 <a href="#year-{{$year.Year}}" class="mt-6 block w-fit first:mt-0">
                     <h2 id="year-{{$year.Year}}" class="scroll-mt-12 font-bold text-sm text-proseLinks tracking-tighter dark:text-proseInvertLinks md:scroll-mt-4">{{$year.Year}}</h2>
@@ -586,7 +586,7 @@
             <a href="{{.URLRetina}}" class="mt-2 block w-fit">
                 <img loading="lazy" src="{{.URL}}" srcset="{{.URLRetina}} 2x, {{.URL}} 1x" alt=""
                     {{if .DisplayWidth}}width="{{.DisplayWidth}}" height="{{.DisplayHeight}}"{{end}}
-                    class="h-auto max-w-full rounded">
+                    class="h-auto max-w-full rounded-sm">
             </a>
         {{- end -}}
     {{- else if $images -}}
@@ -596,7 +596,7 @@
                 {{- $wide := and (eq $i 0) (eq (len $images) 3) -}}
                 <a href="{{$image.URLRetina}}" class="block {{if $wide}}col-span-2{{end}}">
                     <img loading="lazy" src="{{$image.URL}}" srcset="{{$image.URLRetina}} 2x, {{$image.URL}} 1x" alt=""
-                        class="h-full w-full rounded object-cover {{if $wide}}aspect-[2/1]{{else}}aspect-[4/3]{{end}}">
+                        class="h-full w-full rounded-sm object-cover {{if $wide}}aspect-[2/1]{{else}}aspect-[4/3]{{end}}">
                 </a>
             {{- end -}}
         </div>

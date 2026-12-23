@@ -53,7 +53,7 @@
                     height.
                 -->
                 <div class="border-b flex items-stretch text-center dark:border-slate-700">
-                    <div class="border-r flex-grow dark:border-slate-700">
+                    <div class="border-r grow dark:border-slate-700">
                         <div class="flex h-full items-center">
                             <div class="px-4 py-4">
                                 <div class="font-bold mb-0.5 text-proseLinks dark:text-proseInvertLinks">Published</div>
@@ -61,7 +61,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="flex-grow h-full min-w-0">
+                    <div class="grow h-full min-w-0">
                         <div class="flex items-center">
                             <div class="px-4 py-4">
                                 <div class="font-bold mb-0.5 text-proseLinks dark:text-proseInvertLinks">Location</div>
@@ -85,7 +85,7 @@
 
         <div class="font-bold my-1 text-proseLinks text-sm dark:text-proseInvertLinks md:hidden">{{FormatTime .Article.PublishedAt "Jan 2, 2006"}}</div>
 
-        <div class="pb-8 md:border-l md:flex-grow md:min-w-0 dark:border-slate-700 md:pl-8 xl:pr-8">
+        <div class="pb-8 md:border-l md:grow md:min-w-0 dark:border-slate-700 md:pl-8 xl:pr-8">
             {{if ne .Article.TOC ""}}
                 <!--
                     IMPORTANT: The TOC is duplicated below so that it can be part of
@@ -106,13 +106,13 @@
                     prose prose-sm dark:prose-invert
                     prose-li:my-2
 
-                    prose-ol:prose-li:list-[lower-alpha] prose-ol:prose-li:my-2
-                    prose-a:prose-li:prose-li:font-normal prose-li:prose-li:my-1 prose-li:prose-li:text-[0.65rem]
+                    prose-li:prose-ol:list-[lower-alpha] prose-li:prose-ol:my-2
+                    prose-li:prose-li:prose-a:font-normal prose-li:prose-li:my-1 prose-li:prose-li:text-[0.65rem]
 
-                    prose-ol:prose-li:prose-li:list-[lower-roman]
+                    prose-li:prose-li:prose-ol:list-[lower-roman]
                     prose-li:prose-li:prose-li:text-[0.6rem]
 
-                    text-xs
+                    text-xs leading-4
                 ">
                     {{.Article.TOC}}
                 </div>
@@ -124,16 +124,16 @@
                 prose-a:border-b prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
                 prose-blockquote:font-normal prose-blockquote:text-slate-800 dark:prose-blockquote:text-slate-300
                 hover:prose-a:border-b-slate-200
-                prose-code:prose-a:text-sm prose-code:prose-p:text-sm
+                prose-a:prose-code:text-sm prose-p:prose-code:text-sm
                 prose-figcaption:italic prose-figcaption:mx-8 prose-figcaption:my-8 prose-figcaption:text-sm
                 prose-img:w-full
                 prose-h1:font-bold prose-h1:text-base
-                prose-h2:text-base prose-h2:mb-1 prose-a:prose-h2:border-b-0 prose-a:prose-h2:font-bold
-                prose-h3:text-sm prose-h3:mb-1 prose-a:prose-h3:border-b-0 prose-a:prose-h3:font-bold
-                prose-h4:text-sm prose-h4:mb-1 prose-a:prose-h4:border-b-0 prose-a:prose-h4:font-bold
+                prose-h2:text-base prose-h2:mb-1 prose-h2:prose-a:border-b-0 prose-h2:prose-a:font-bold
+                prose-h3:text-sm prose-h3:mb-1 prose-h3:prose-a:border-b-0 prose-h3:prose-a:font-bold
+                prose-h4:text-sm prose-h4:mb-1 prose-h4:prose-a:border-b-0 prose-h4:prose-a:font-bold
                 prose-hr:my-10 prose-hr:md:-mx-[2rem] prose-hr:md:w-[calc(100%+4rem)] dark:prose-hr:border-slate-700
                 prose-p:font-serif
-                prose-p:prose-blockquote:font-sans
+                prose-blockquote:prose-p:font-sans
                 prose-pre:leading-[1.15rem] prose-pre:text-[0.9rem]
                 prose-strong:font-sans dark:prose-strong:text-slate-100
                 prose-ol:font-serif
@@ -157,14 +157,14 @@
                     prose prose-sm dark:prose-invert
                     prose-li:my-2
 
-                    prose-ol:prose-li:list-[lower-alpha] prose-ol:prose-li:my-2
-                    prose-a:prose-li:prose-li:font-normal prose-li:prose-li:my-1 prose-li:prose-li:text-[0.65rem]
+                    prose-li:prose-ol:list-[lower-alpha] prose-li:prose-ol:my-2
+                    prose-li:prose-li:prose-a:font-normal prose-li:prose-li:my-1 prose-li:prose-li:text-[0.65rem]
 
-                    prose-ol:prose-li:prose-li:list-[lower-roman]
+                    prose-li:prose-li:prose-ol:list-[lower-roman]
                     prose-li:prose-li:prose-li:text-[0.6rem]
 
                     sticky top-5
-                    text-xs
+                    text-xs leading-4
                 ">
                     {{.Article.TOC}}
                 </div>
@@ -181,7 +181,7 @@
                 prose prose-sm dark:prose-invert
                 prose-a:border-b prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
                 hover:prose-a:border-b-slate-200
-                prose-code:prose-a:text-sm prose-code:prose-p:text-sm
+                prose-a:prose-code:text-sm prose-p:prose-code:text-sm
                 prose-p:font-serif
                 prose-strong:font-sans
                 ">
@@ -199,7 +199,7 @@
                 prose prose-sm dark:prose-invert
                 prose-a:border-b prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
                 hover:prose-a:border-b-slate-200
-                prose-code:prose-a:text-sm prose-code:prose-p:text-sm
+                prose-a:prose-code:text-sm prose-p:prose-code:text-sm
                 prose-p:font-serif
                 prose-strong:font-sans
                 ">

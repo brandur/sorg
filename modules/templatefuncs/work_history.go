@@ -77,15 +77,15 @@ var workHistoryTemplate = template.Must(template.New("work_history").Parse(strin
                     {{- if .Detail}}<div class="text-[11px] text-slate-600 dark:text-slate-300">{{.Detail}}</div>{{end -}}
                 <div class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">{{.Dates}}</div></div>
                 <div class="relative h-5" style="{{.Colors}}">
-                    <div tabindex="0" aria-label="{{.Name}}, {{with .DetailLong}}{{.}}, {{end}}{{.Dates}}, {{.Duration}}" class="group absolute inset-y-0 cursor-default outline-none before:absolute before:-inset-x-1.5 before:inset-y-0 before:content-[''] hover:z-30 focus:z-30" style="left: {{.Left}}%; width: max(3px, {{.Width}}%)">
-                        <div class="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 {{if .Square}}rounded-l-sm{{else}}rounded-sm{{end}} bg-[var(--c)] transition-[filter] group-hover:brightness-110 group-focus:brightness-110 dark:bg-[var(--cd,var(--c))]"></div>
+                    <div tabindex="0" aria-label="{{.Name}}, {{with .DetailLong}}{{.}}, {{end}}{{.Dates}}, {{.Duration}}" class="group absolute inset-y-0 cursor-default outline-hidden before:absolute before:-inset-x-1.5 before:inset-y-0 before:content-[''] hover:z-30 focus:z-30" style="left: {{.Left}}%; width: max(3px, {{.Width}}%)">
+                        <div class="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 {{if .Square}}rounded-l-xs{{else}}rounded-xs{{end}} bg-[var(--c)] transition-[filter] group-hover:brightness-110 group-focus:brightness-110 dark:bg-[var(--cd,var(--c))]"></div>
                         {{- if .Acquired}}
                         <div class="absolute left-full top-0 h-5 w-[3px] bg-slate-900 dark:bg-slate-100"></div>
                         {{- else if .Ongoing}}
                         <div class="absolute left-full top-1/2 h-3 w-2 -translate-y-1/2 bg-[var(--c)] [clip-path:polygon(0_0,100%_50%,0_100%)] dark:bg-[var(--cd,var(--c))]"></div>
                         {{- end}}
                         <div role="tooltip" class="pointer-events-none invisible absolute bottom-full mb-2 {{if .TooltipRight}}right-0{{else}}left-0{{end}} w-max max-w-[13rem] rounded-md sm:max-w-none bg-slate-900 px-3 py-2 text-left leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 dark:bg-slate-100 dark:text-slate-900">
-                            <div class="flex items-center gap-1.5 text-[13px] font-semibold"><span class="inline-block size-2.5 rounded-sm bg-[var(--c)] dark:bg-[var(--cd,var(--c))]"></span>{{.Name}}{{if .Acquired}} <span class="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.12em] opacity-60">acquired</span>{{end}}</div>
+                            <div class="flex items-center gap-1.5 text-[13px] font-semibold"><span class="inline-block size-2.5 rounded-xs bg-[var(--c)] dark:bg-[var(--cd,var(--c))]"></span>{{.Name}}{{if .Acquired}} <span class="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.12em] opacity-60">acquired</span>{{end}}</div>
                             {{- with .DetailLong}}
                             <div class="mt-0.5 text-[11px] font-medium">{{.}}</div>
                             {{- end}}

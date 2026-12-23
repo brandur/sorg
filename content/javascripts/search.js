@@ -573,7 +573,7 @@
         var legend = h('div', { class: 'flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-[11px] text-slate-500 dark:text-slate-400' },
             TRACE_LEGEND.map(function (item) {
                 return h('span', { class: 'inline-flex items-center gap-1.5' }, [
-                    h('span', { class: 'inline-block h-2 w-2 rounded-sm ' + TRACE_COLORS[item[0]] }), item[1]
+                    h('span', { class: 'inline-block h-2 w-2 rounded-xs ' + TRACE_COLORS[item[0]] }), item[1]
                 ]);
             }));
 
@@ -588,7 +588,7 @@
                 }, [r.label, r.note ? h('span', { class: 'hidden text-slate-400 sm:inline dark:text-slate-500' }, [' · ' + r.note]) : null]),
                 h('div', { class: 'relative h-2.5' }, [
                     h('div', {
-                        class: 'absolute top-0 h-full rounded-sm ' + TRACE_COLORS[r.kind],
+                        class: 'absolute top-0 h-full rounded-xs ' + TRACE_COLORS[r.kind],
                         style: 'left:' + Math.min(left, 100) + '%;width:max(2px,' + Math.min(width, 100 - Math.min(left, 100)) + '%)'
                     })
                 ]),
@@ -1041,7 +1041,7 @@
                 h('span', { class: 'flex items-center gap-1.5' }, [typeDot(result.type), info.label].concat(result.published_at ? [h('span', { class: 'text-slate-300 dark:text-slate-600', 'aria-hidden': 'true' }, ['·']), formatDate(result.published_at, true)] : [])),
                 signals.length ? h('span', { class: 'flex gap-1' }, signals.map(function (sig) {
                     var label = ({ keyword: 'bm25', semantic: 'vec', fuzzy: 'fuzzy' })[sig[0]];
-                    return term(label, label + ' ' + sig[1], 'cursor-help rounded bg-slate-200/70 px-1 font-mono text-[10px] text-slate-600 group-aria-selected:bg-white/70 dark:bg-slate-800 dark:text-slate-300 dark:group-aria-selected:bg-slate-700');
+                    return term(label, label + ' ' + sig[1], 'cursor-help rounded-sm bg-slate-200/70 px-1 font-mono text-[10px] text-slate-600 group-aria-selected:bg-white/70 dark:bg-slate-800 dark:text-slate-300 dark:group-aria-selected:bg-slate-700');
                 })) : null
             ]);
 
@@ -1257,7 +1257,7 @@
                 return p;
             }
             return h('div', { class: marginClass + ' flow-root' }, [
-                h('div', { class: 'float-right ml-4 mt-1 sm:hidden' }, [image(result.image_url, 'aspect-square w-20 rounded-md object-cover shadow-sm ring-1 ring-black/5')]),
+                h('div', { class: 'float-right ml-4 mt-1 sm:hidden' }, [image(result.image_url, 'aspect-square w-20 rounded-md object-cover shadow-xs ring-1 ring-black/5')]),
                 p
             ]);
         }
@@ -1335,12 +1335,12 @@
             // Larger screens show the image beside the whole result. Small
             // screens float it into the snippet instead (see snippetBlock).
             var thumb = result.image_url
-                ? h('div', { class: 'hidden shrink-0 self-center sm:block' }, [image(result.image_url, 'aspect-square w-36 rounded-lg object-cover shadow-sm ring-1 ring-black/5 md:w-40')])
+                ? h('div', { class: 'hidden shrink-0 self-center sm:block' }, [image(result.image_url, 'aspect-square w-36 rounded-lg object-cover shadow-xs ring-1 ring-black/5 md:w-40')])
                 : null;
 
             return h('li', {}, [
                 resultCard(result.url,
-                    'group -mx-4 flex cursor-pointer gap-6 rounded-xl px-4 py-6 transition-colors hover:bg-white/70 focus-visible:bg-white/70 focus-visible:outline-none dark:hover:bg-slate-900/50 dark:focus-visible:bg-slate-900/50 md:-mx-6 md:px-6',
+                    'group -mx-4 flex cursor-pointer gap-6 rounded-xl px-4 py-6 transition-colors hover:bg-white/70 focus-visible:bg-white/70 focus-visible:outline-hidden dark:hover:bg-slate-900/50 dark:focus-visible:bg-slate-900/50 md:-mx-6 md:px-6',
                     [text, thumb])
             ]);
         }

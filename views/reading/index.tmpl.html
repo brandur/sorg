@@ -38,7 +38,7 @@
                 </div>
             </div>
         </div>
-        <div class="pb-8 dark:border-slate-700 md:border-l-[1px] md:flex-grow md:min-w-0">
+        <div class="pb-8 dark:border-slate-700 md:border-l-[1px] md:grow md:min-w-0">
             {{range .ReadingsByYear}}
                 <div class="border-b-[1px] py-6 dark:border-slate-700 md:pl-6" id="year_{{.Year}}">
                     <h2 class="font-bold text-md text-proseLinks tracking-tighter dark:text-proseInvertLinks">{{.Year}}</h2>
@@ -48,7 +48,7 @@
                     {{- range .Readings -}}
                         <div class="border-b-[1px] flex flex-col dark:border-slate-700 md:pl-6">
                             <div class="flex gap-6 py-6">
-                                <div class="flex-grow {{if ne .Review ""}} lg:basis-[250px] lg:flex-grow-0 lg:flex-shrink-0 {{end}}">
+                                <div class="grow {{if ne .Review ""}} lg:basis-[250px] lg:flex-grow-0 lg:flex-shrink-0 {{end}}">
                                     <div class="flex flex-col gap-1">
                                         <div class="font-semibold text-proseLinks text-sm dark:text-proseInvertLinks">{{.Title}}</div>
                                         <div class="italic text-proseBody text-xs dark:text-proseInvertBody">{{.AuthorsDisplay}}</div>

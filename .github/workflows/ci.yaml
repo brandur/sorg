@@ -117,7 +117,7 @@ jobs:
     timeout-minutes: 3
 
     env:
-      TAILWIND_VERSION: v3.4.15
+      TAILWIND_VERSION: v4.3.5
 
     steps:
       - name: Checkout

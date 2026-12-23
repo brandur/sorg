@@ -44,10 +44,10 @@
             prose prose-lg dark:prose-invert
             prose-a:border-b-[1px] prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
             hover:prose-a:border-b-slate-200
-            prose-code:prose-a:text-xs prose-code:prose-p:text-sm
-            prose-h2:text-sm prose-h2:mb-1 prose-a:prose-h2:border-b-0 prose-a:prose-h2:font-bold
+            prose-a:prose-code:text-xs prose-p:prose-code:text-sm
+            prose-h2:text-sm prose-h2:mb-1 prose-h2:prose-a:border-b-0 prose-h2:prose-a:font-bold
             prose-p:font-serif
-            prose-p:prose-blockquote:font-sans
+            prose-blockquote:prose-p:font-sans
             prose-strong:font-sans
             prose-ol:font-serif
             prose-ul:font-serif
@@ -72,9 +72,9 @@
     <div class="container max-w-[800px] mx-auto my-8">
         <div id="now-archive" class="max-w-[625px] mx-auto mt-16">
             <div class="flex items-center gap-5 mb-10">
-                <div class="flex-grow h-px bg-gradient-to-r from-transparent to-slate-300 dark:to-slate-600"></div>
+                <div class="grow h-px bg-gradient-to-r from-transparent to-slate-300 dark:to-slate-600"></div>
                 <h2 class="font-sans font-semibold text-[0.7rem] text-slate-500 -mr-[0.25em] tracking-[0.25em] uppercase dark:text-slate-400">Archive</h2>
-                <div class="flex-grow h-px bg-gradient-to-l from-transparent to-slate-300 dark:to-slate-600"></div>
+                <div class="grow h-px bg-gradient-to-l from-transparent to-slate-300 dark:to-slate-600"></div>
             </div>
 
             {{- /*
@@ -91,7 +91,7 @@
                     <span class="{{template "now_archive_year_class"}}">{{if eq $j 0}}{{$year.Year}}{{end}}</span>
                     <span class="{{template "now_archive_date_class"}}">{{$entry.Date.Format "Jan 2"}}</span>
                     {{- if eq $entry $.Current}}
-                    <span class="min-w-0"><a href="/now" data-permalink="{{$entry.URL}}" class="{{template "now_archive_link_class"}}">{{$entry.Title}}</a> <span class="bg-slate-200 font-sans font-semibold ml-1 px-1.5 py-0.5 rounded text-[0.6rem] text-slate-600 uppercase tracking-wide dark:bg-slate-700 dark:text-slate-300">Current</span></span>
+                    <span class="min-w-0"><a href="/now" data-permalink="{{$entry.URL}}" class="{{template "now_archive_link_class"}}">{{$entry.Title}}</a> <span class="bg-slate-200 font-sans font-semibold ml-1 px-1.5 py-0.5 rounded-sm text-[0.6rem] text-slate-600 uppercase tracking-wide dark:bg-slate-700 dark:text-slate-300">Current</span></span>
                     {{- else}}
                     <span class="min-w-0"><a href="{{$entry.URL}}" class="{{template "now_archive_link_class"}}">{{$entry.Title}}</a></span>
                     {{- end}}

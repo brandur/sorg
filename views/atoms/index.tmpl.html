@@ -46,22 +46,22 @@
                 {{- if eq .Date "" -}}
                 <div></div>
                 {{- else if eq .Level 0 -}}
-                <div class="contrib-cell contrib-empty aspect-square rounded-sm" data-date="{{ .Date }}" data-count="0"></div>
+                <div class="contrib-cell contrib-empty aspect-square rounded-xs" data-date="{{ .Date }}" data-count="0"></div>
                 {{- else if eq .Level 1 -}}
-                <div class="contrib-cell aspect-square rounded-sm bg-emerald-200 dark:bg-emerald-900" data-date="{{ .Date }}" data-count="{{ .Count }}"></div>
+                <div class="contrib-cell aspect-square rounded-xs bg-emerald-200 dark:bg-emerald-900" data-date="{{ .Date }}" data-count="{{ .Count }}"></div>
                 {{- else if eq .Level 2 -}}
-                <div class="contrib-cell aspect-square rounded-sm bg-emerald-400 dark:bg-emerald-700" data-date="{{ .Date }}" data-count="{{ .Count }}"></div>
+                <div class="contrib-cell aspect-square rounded-xs bg-emerald-400 dark:bg-emerald-700" data-date="{{ .Date }}" data-count="{{ .Count }}"></div>
                 {{- else if eq .Level 3 -}}
-                <div class="contrib-cell aspect-square rounded-sm bg-emerald-500 dark:bg-emerald-500" data-date="{{ .Date }}" data-count="{{ .Count }}"></div>
+                <div class="contrib-cell aspect-square rounded-xs bg-emerald-500 dark:bg-emerald-500" data-date="{{ .Date }}" data-count="{{ .Count }}"></div>
                 {{- else -}}
-                <div class="contrib-cell aspect-square rounded-sm bg-emerald-700 dark:bg-emerald-300" data-date="{{ .Date }}" data-count="{{ .Count }}"></div>
+                <div class="contrib-cell aspect-square rounded-xs bg-emerald-700 dark:bg-emerald-300" data-date="{{ .Date }}" data-count="{{ .Count }}"></div>
                 {{- end -}}
             {{- end -}}
         {{- end -}}
     </div>
 
     {{- /* Tooltip */ -}}
-    <div id="contrib-tooltip" class="pointer-events-none absolute z-10 hidden rounded bg-slate-800 px-2 py-1 text-xs text-white shadow dark:bg-slate-200 dark:text-slate-900" style="white-space: nowrap;"></div>
+    <div id="contrib-tooltip" class="pointer-events-none absolute z-10 hidden rounded-sm bg-slate-800 px-2 py-1 text-xs text-white shadow-sm dark:bg-slate-200 dark:text-slate-900" style="white-space: nowrap;"></div>
 </div>
 
 <style>

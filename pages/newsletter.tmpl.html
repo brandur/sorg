@@ -28,9 +28,9 @@
         prose prose-lg dark:prose-invert
         prose-a:border-b-[1px] prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
         hover:prose-a:border-b-slate-200
-        prose-code:prose-a:text-xs prose-code:prose-p:text-sm
+        prose-a:prose-code:text-xs prose-p:prose-code:text-sm
         prose-p:font-serif
-        prose-p:prose-blockquote:font-sans
+        prose-blockquote:prose-p:font-sans
         prose-strong:font-sans
         prose-ol:font-serif
         prose-ul:font-serif
@@ -41,7 +41,7 @@
         </a>
 
         <form method="post" action="https://nanoglyph-signup.brandur.org/submit">
-            <input type="email" name="email" placeholder="Email" class="align-bottom border border-black h-10 px-2 dark:placeholder-slate-500 dark:text-black">
+            <input type="email" name="email" placeholder="Email" class="align-bottom border border-black h-10 px-2 dark:placeholder:text-slate-500 dark:text-black">
             <input type="hidden" name="really_simple_protection" value="The wheel turns.">
             <input type="submit" value="Subscribe to Nanoglyph" class="bg-black h-10 mx-1 px-5 text-xs text-white uppercase dark:bg-slate-700 dark:text-white">
         </form>

@@ -78,7 +78,7 @@
                         </div>
 
                         <div class="flex gap-5">
-                            <div class="min-w-0 flex-grow">
+                            <div class="min-w-0 grow">
                                 {{- if .Title -}}
                                 <a href="/atoms/{{.Slug}}" class="mb-1 inline-block border-b border-slate-300 font-sans text-[1.1rem] font-bold leading-snug hover:border-slate-500 dark:border-slate-600 dark:hover:border-slate-400">{{.Title}}</a>
                                 {{- end -}}
@@ -113,7 +113,7 @@
                             {{- if .Photos -}}
                             {{- $photo := index .Photos 0 -}}
                             <a href="/atoms/{{.Slug}}" class="mt-1 flex-shrink-0">
-                                <img class="aspect-[3/2] w-24 rounded object-cover md:w-28" loading="lazy" alt=""
+                                <img class="aspect-[3/2] w-24 rounded-sm object-cover md:w-28" loading="lazy" alt=""
                                     src="/photographs/atoms/{{.Slug}}/{{$photo.Slug}}{{$photo.TargetExt}}"
                                     srcset="/photographs/atoms/{{.Slug}}/{{$photo.Slug}}@2x{{$photo.TargetExt}} 2x,
                                     /photographs/atoms/{{.Slug}}/{{$photo.Slug}}{{$photo.TargetExt}} 1x">
