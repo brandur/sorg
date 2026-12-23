@@ -2154,7 +2154,7 @@ func renderArticle(ctx context.Context, c *modulir.Context, source string,
 	article.Slug = scommon.ExtractSlug(source)
 
 	var rec renderRecorder
-	content, err := rec.renderMarkdown(string(data), nil)
+	content, err := rec.renderMarkdown(string(data))
 	if err != nil {
 		return true, err
 	}
@@ -2535,7 +2535,7 @@ func renderFragment(ctx context.Context, c *modulir.Context, source string,
 	fragment.Slug = scommon.ExtractSlug(source)
 
 	var rec renderRecorder
-	content, err := rec.renderMarkdown(string(data), nil)
+	content, err := rec.renderMarkdown(string(data))
 	if err != nil {
 		return true, err
 	}

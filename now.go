@@ -239,7 +239,7 @@ func parseNowEntry(c *modulir.Context, source string) (*NowEntry, error) {
 	markdown := imageHTML +
 		fmt.Sprintf("## %s: %s (#%s)\n\n%s\n", entry.Date.Format("January 2006"), entry.Title, entry.Anchor, data)
 
-	content, err := rec.renderMarkdown(markdown, nil)
+	content, err := rec.renderMarkdown(markdown)
 	if err != nil {
 		return nil, err
 	}

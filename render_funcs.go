@@ -68,14 +68,8 @@ func (r *renderRecorder) funcs() map[string]any {
 
 // renderMarkdown renders Markdown with the recorder's functions available to
 // its templates.
-func (r *renderRecorder) renderMarkdown(source string, options *mmarkdownext.RenderOptions) (string, error) {
-	var opts mmarkdownext.RenderOptions
-	if options != nil {
-		opts = *options
-	}
-	opts.FuncMap = r.textFuncs()
-
-	return mmarkdownext.Render(source, &opts)
+func (r *renderRecorder) renderMarkdown(source string) (string, error) {
+	return mmarkdownext.Render(source, &mmarkdownext.RenderOptions{FuncMap: r.textFuncs()})
 }
 
 // downloadedImage is the `DownloadedImage` template function. It records an
@@ -128,7 +122,7 @@ func (r *renderRecorder) includeMarkdown(filename string) (htmltemplate.HTML, er
 		r.includes = append(r.includes, filename)
 	}
 
-	s, err := r.renderMarkdown(string(data), nil)
+	s, err := r.renderMarkdown(string(data))
 	if err != nil {
 		return "", xerrors.Errorf("error rendering included Markdown %q: %w", filename, err)
 	}
