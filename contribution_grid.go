@@ -32,13 +32,13 @@ type ContributionMonth struct {
 }
 
 // buildContributionGrid builds a GitHub-style contribution grid from atoms
-// covering the last 52 weeks.
+// covering the 52 weeks before now, plus the current week up to today.
 //
 // Each atom counts on the date in its own published_at offset, which is the
 // date shown on the atom itself. So an atom published at 19:57 CST on Dec 20
 // is on Dec 20, even though it's already Dec 21 in UTC. This doesn't depend on
 // the time zone of the machine running the build (UTC in CI).
-func buildContributionGrid(atoms []*Atom) *ContributionGrid {
+func buildContributionGrid(atoms []*Atom, now time.Time) *ContributionGrid {
 	// The grid ends on today's date in the time zone of the latest atom, which
 	// is a good guess as to where I am right now.
 	var latest *Atom
@@ -47,7 +47,7 @@ func buildContributionGrid(atoms []*Atom) *ContributionGrid {
 			latest = a
 		}
 	}
-	now := time.Now().UTC()
+	now = now.UTC()
 	if latest != nil {
 		now = now.In(latest.PublishedAt.Location())
 	}
