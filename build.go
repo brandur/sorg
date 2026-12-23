@@ -226,6 +226,11 @@ func build(c *modulir.Context) []error {
 			c.TargetDir + "/twitter",
 			scommon.TempDir,
 			versionedAssetsDir,
+
+			// Symlinked into the target below. It's not in Git, and a build
+			// that has nothing to download wouldn't otherwise make it, which
+			// would leave a broken symlink that fails `make deploy`.
+			c.SourceDir + "/content/videos",
 		}
 		for _, dir := range commonDirs {
 			err := mfile.EnsureDir(c, dir)
