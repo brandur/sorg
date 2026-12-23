@@ -4,11 +4,15 @@ linters:
   default: all
 
   disable:
+    # deprecated, and replaced by gomodguard_v2
+    - gomodguard
+
     # obnoxious
     - cyclop
     - depguard
     - dupl
     - exhaustruct
+    - exhaustruct_v5
     - forcetypeassert
     - funlen
     - gochecknoglobals

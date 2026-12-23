@@ -716,7 +716,7 @@ func build(c *builder.Context) []error {
 	// Feed (Postgres)
 	{
 		c.AddJob("articles feed (postgres)", func() (bool, error) {
-			return renderArticlesFeed(c, articles, tagPointer(tagPostgres),
+			return renderArticlesFeed(c, articles, new(tagPostgres),
 				articlesChanged)
 		})
 	}
@@ -3066,10 +3066,4 @@ func renderTwitter(ctx context.Context, c *builder.Context, tweets []*quantified
 	}
 
 	return true, nil
-}
-
-// Gets a pointer to a tag just to work around the fact that you can take the
-// address of a constant like `tagPostgres`.
-func tagPointer(tag Tag) *Tag {
-	return &tag
 }

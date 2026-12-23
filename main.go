@@ -323,7 +323,7 @@ func builderConfig() *builder.Config {
 	return &builder.Config{
 		Concurrency: conf.Concurrency,
 		Log:         getLog(),
-		LogColor:    term.IsTerminal(int(os.Stdout.Fd())), //nolint:gosec
+		LogColor:    term.IsTerminal(int(os.Stdout.Fd())),
 		Port:        conf.Port,
 		SourceDir:   ".",
 		TargetDir:   conf.TargetDir,

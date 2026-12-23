@@ -101,8 +101,8 @@ func TestMergeReranked(t *testing.T) {
 		return Row{"id": json.RawMessage(strconv.Quote(id)), "$dist": json.RawMessage(strconv.FormatFloat(dist, 'f', -1, 64))}
 	}
 	merged := mergeReranked([]*QueryResponse{
-		{QueryResult: QueryResult{Rows: []Row{row("c", 0.9), row("a", 0.5)}}},
-		{QueryResult: QueryResult{Rows: []Row{row("d", 0.7), row("b", 0.5)}}},
+		{Rows: []Row{row("c", 0.9), row("a", 0.5)}},
+		{Rows: []Row{row("d", 0.7), row("b", 0.5)}},
 	})
 	ids := make([]string, 0, len(merged.Results[0].Rows))
 	for _, r := range merged.Results[0].Rows {

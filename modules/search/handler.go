@@ -74,8 +74,7 @@ func (h *Handler) search(w http.ResponseWriter, r *http.Request) {
 	resp, err := h.Searcher.Search(r.Context(), params)
 	if err != nil {
 		status, message := http.StatusBadGateway, "search failed"
-		var apiErr *APIError
-		if errors.As(err, &apiErr) {
+		if apiErr, ok := errors.AsType[*APIError](err); ok {
 			switch apiErr.StatusCode {
 			case http.StatusTooManyRequests:
 				// Most likely the reranker's rate limit.

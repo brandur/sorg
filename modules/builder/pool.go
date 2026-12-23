@@ -216,8 +216,7 @@ func (p *Pool) logErrors(errs []error) {
 		// When dealing with an errored job (in practice, this is going to be
 		// the common case), we can provide a little more detail on what went
 		// wrong.
-		var job *Job
-		if errors.As(err, &job) {
+		if job, ok := errors.AsType[*Job](err); ok {
 			p.log.Errorf(
 				p.colorizer.Bold(p.colorizer.Red("Job error:")).String()+
 					" %v (job: '%s', time: %v)",

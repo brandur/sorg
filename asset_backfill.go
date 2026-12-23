@@ -284,7 +284,7 @@ func (b *assetBackfiller) fetchBatch(ctx context.Context, assets []*backfillAsse
 
 // fetchFile downloads a single file to the staging directory.
 func (b *assetBackfiller) fetchFile(ctx context.Context, file string) error {
-	fileURL, err := url.JoinPath(b.baseURL, filepath.ToSlash(file))
+	fileURL, err := url.JoinPath(b.baseURL, filepath.ToSlash(file)) //nolint:gosec // file is the site's own asset path
 	if err != nil {
 		return xerrors.Errorf("error building asset URL: %w", err)
 	}

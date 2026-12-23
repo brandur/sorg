@@ -249,7 +249,7 @@ func (p *publishedAssets) read(r io.Reader) error {
 
 // probe asks production whether it has a file.
 func (p *publishedAssets) probe(ctx context.Context, file string) assetStatus {
-	fileURL, err := url.JoinPath(p.baseURL, filepath.ToSlash(file))
+	fileURL, err := url.JoinPath(p.baseURL, filepath.ToSlash(file)) //nolint:gosec // file is the site's own asset path
 	if err != nil {
 		p.log.Errorf("Published %s: error building URL: %v", p.name, err)
 		return assetStatusUnknown
