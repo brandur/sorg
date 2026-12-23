@@ -10,9 +10,9 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/yuin/goldmark"
-	"github.com/yuin/goldmark/extension"
-	"github.com/yuin/goldmark/renderer/html"
+	"github.com/yuin/goldmark/v2/extension"
+	"github.com/yuin/goldmark/v2/parser"
+	"github.com/yuin/goldmark/v2/renderer/html"
 	"golang.org/x/xerrors"
 
 	"github.com/brandur/sorg/modules/templatefuncs"
@@ -126,32 +126,39 @@ var renderStack = []func(string, *RenderOptions) (string, error){
 	transformImagesToRetina,
 }
 
-// goldmarkRenderer renders CommonMark with GitHub-flavored extensions
-// (tables, strikethrough, and links from bare URLs), definition lists, and
-// typographic quotes and dashes. Raw HTML is passed through, because content
-// is full of it.
-var goldmarkRenderer = goldmark.New(
-	goldmark.WithExtensions(
-		extension.NewTable(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)),
-		extension.Strikethrough,
-		extension.Linkify,
-		extension.DefinitionList,
-		// `<<` and `>>` stay as they are, because content uses them for
-		// things like bit shifts rather than guillemets.
-		extension.NewTypographer(extension.WithTypographicSubstitutions(extension.TypographicSubstitutions{
-			extension.LeftAngleQuote:  nil,
-			extension.RightAngleQuote: nil,
-		})),
-	),
-	goldmark.WithRendererOptions(
-		html.WithUnsafe(),
-		html.WithXHTML(),
+// goldmarkParser parses CommonMark with GitHub-flavored extensions (tables,
+// strikethrough, and links from bare URLs), definition lists, and typographic
+// quotes and dashes. It's safe for concurrent use.
+var goldmarkParser = parser.New(parser.WithExtensions(
+	extension.NewTableParser(),
+	extension.NewStrikethroughParser(),
+	extension.NewLinkifyParser(),
+	extension.NewDefinitionListParser(),
+	// `<<` and `>>` stay as they are, because content uses them for things
+	// like "much less than" rather than guillemets. An empty substitution
+	// turns one off.
+	extension.NewTypographerParser(extension.WithTypographicSubstitutions(map[extension.TypographicPunctuation]string{
+		extension.LeftAngleQuote:  "",
+		extension.RightAngleQuote: "",
+	})),
+))
+
+// goldmarkRenderer renders what goldmarkParser parses. Raw HTML is passed
+// through, because content is full of it.
+var goldmarkRenderer = html.New(
+	html.WithUnsafe(),
+	html.WithXHTML(),
+	html.WithExtensions(
+		extension.NewTableHTMLRenderer(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)),
+		extension.NewStrikethroughHTMLRenderer(),
+		extension.NewDefinitionListHTMLRenderer(),
 	),
 )
 
 func renderGoldmark(source string) (string, error) {
 	var b bytes.Buffer
-	if err := goldmarkRenderer.Convert([]byte(source), &b); err != nil {
+	doc := goldmarkParser.ParseStringSource(source)
+	if err := goldmarkRenderer.RenderStringSource(&b, source, doc); err != nil {
 		return "", xerrors.Errorf("error rendering Markdown: %w", err)
 	}
 	return b.String(), nil
