@@ -15,7 +15,7 @@ import (
 
 	"golang.org/x/xerrors"
 
-	"github.com/brandur/modulir"
+	"github.com/brandur/sorg/modules/builder"
 )
 
 const (
@@ -95,7 +95,7 @@ type publishedAssets struct {
 
 	baseURL string
 	client  *http.Client
-	log     modulir.LoggerInterface
+	log     builder.LoggerInterface
 	name    string
 
 	mu          sync.Mutex
@@ -123,7 +123,7 @@ func initAssetsPublished() {
 // (used in logs) whose files are at baseURL. If listPath is set, files are
 // loaded from it, and the result is authoritative. Otherwise, they're fetched
 // from production when first needed.
-func newPublishedAssets(log modulir.LoggerInterface, name, baseURL, listPath string) (*publishedAssets, error) {
+func newPublishedAssets(log builder.LoggerInterface, name, baseURL, listPath string) (*publishedAssets, error) {
 	p := &publishedAssets{
 		baseURL: baseURL,
 		client:  &http.Client{Timeout: 30 * time.Second},

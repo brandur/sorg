@@ -17,9 +17,9 @@ import (
 
 	"golang.org/x/xerrors"
 
-	"github.com/brandur/modulir"
-	"github.com/brandur/modulir/modules/mfile"
-	"github.com/brandur/sorg/modules/scommon"
+	"github.com/brandur/sorg/modules/builder"
+	"github.com/brandur/sorg/modules/common"
+	"github.com/brandur/sorg/modules/fileutil"
 )
 
 const (
@@ -62,7 +62,7 @@ type assetBackfiller struct {
 	baseURL    string
 	client     *http.Client
 	dir        string
-	log        modulir.LoggerInterface
+	log        builder.LoggerInterface
 	name       string
 	stagingDir string
 
@@ -88,7 +88,7 @@ type backfillAsset struct {
 
 // newAssetBackfiller makes a backfiller for the asset kind called name (used
 // in logs), which downloads files from baseURL into dir.
-func newAssetBackfiller(log modulir.LoggerInterface, name, baseURL, dir, stagingDir string) *assetBackfiller {
+func newAssetBackfiller(log builder.LoggerInterface, name, baseURL, dir, stagingDir string) *assetBackfiller {
 	return &assetBackfiller{
 		baseURL:    baseURL,
 		client:     &http.Client{Timeout: 2 * time.Minute},
@@ -106,7 +106,7 @@ func startAssetBackfill() {
 	start := func(kind assetKind) *assetBackfiller {
 		b := newAssetBackfiller(getLog(), kind.name, kind.baseURL(),
 			filepath.Join(".", "content", kind.dir),
-			filepath.Join(scommon.TempDir, "backfill-"+kind.dir))
+			filepath.Join(common.TempDir, "backfill-"+kind.dir))
 		go b.run(context.Background())
 		return b
 	}
@@ -213,7 +213,7 @@ func (b *assetBackfiller) missing(assets []*backfillAsset) []*backfillAsset {
 	var missing []*backfillAsset
 	for _, asset := range assets {
 		files := slices.DeleteFunc(slices.Clone(asset.files), func(file string) bool {
-			return mfile.Exists(filepath.Join(b.dir, file))
+			return fileutil.Exists(filepath.Join(b.dir, file))
 		})
 		if len(files) > 0 {
 			missing = append(missing, &backfillAsset{slug: asset.slug, files: files})

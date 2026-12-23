@@ -1,5 +1,5 @@
 /**
- * Search for brandur.org, backed by the search API in modules/ssearch (a
+ * Search for brandur.org, backed by the search API in modules/search (a
  * Lambda behind CloudFront at /api/*, which queries Turbopuffer).
  *
  * Drives two UIs:

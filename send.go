@@ -11,9 +11,9 @@ import (
 	"github.com/mailgun/mailgun-go/v4"
 	"golang.org/x/xerrors"
 
-	"github.com/brandur/modulir"
-	"github.com/brandur/sorg/modules/scommon"
-	"github.com/brandur/sorg/modules/snewsletter"
+	"github.com/brandur/sorg/modules/builder"
+	"github.com/brandur/sorg/modules/common"
+	"github.com/brandur/sorg/modules/newsletter"
 )
 
 //////////////////////////////////////////////////////////////////////////////
@@ -26,11 +26,11 @@ import (
 //
 //////////////////////////////////////////////////////////////////////////////
 
-func sendNewsletter(c *modulir.Context, source string, live, staging bool) {
+func sendNewsletter(c *builder.Context, source string, live, staging bool) {
 	ctx := context.Background()
 
 	if err := renderAndSend(ctx, c, source, live, staging); err != nil {
-		scommon.ExitWithError(err)
+		common.ExitWithError(err)
 	}
 }
 
@@ -48,7 +48,6 @@ func sendNewsletter(c *modulir.Context, source string, live, staging bool) {
 type newsletterInfo struct {
 	ContentDir         string
 	ContentDirDrafts   string
-	Layout             string
 	MailAddress        string
 	MailAddressStaging string
 	TitleFormat        string
@@ -76,22 +75,20 @@ var (
 	newsletterInfoNanoglyphs = &newsletterInfo{
 		ContentDir:         "./content/nanoglyphs",
 		ContentDirDrafts:   "./content/nanoglyphs-drafts",
-		Layout:             scommon.NanoglyphsLayout,
 		MailAddress:        "nanoglyph@" + mailDomain,
 		MailAddressStaging: "nanoglyph-staging@" + mailDomain,
 		TitleFormat:        "ⓝ Nanoglyph %s — %s",
-		View:               scommon.ViewsDir + "/nanoglyphs/show.tmpl.html",
+		View:               common.ViewsDir + "/nanoglyphs/show.tmpl.html",
 	}
 
 	// Metadata for the Passages & Glass newsletter.
 	newsletterInfoPassages = &newsletterInfo{
 		ContentDir:         "./content/passages",
 		ContentDirDrafts:   "./content/passages-drafts",
-		Layout:             scommon.PassagesLayout,
 		MailAddress:        "passages@" + mailDomain,
 		MailAddressStaging: "passages-staging@" + mailDomain,
 		TitleFormat:        "Passages & Glass %s — %s",
-		View:               scommon.ViewsDir + "/passages/show.tmpl.html",
+		View:               common.ViewsDir + "/passages/show.tmpl.html",
 	}
 
 	// All infos combined into a slice.
@@ -124,7 +121,7 @@ func matchNewsletter(source string) (*newsletterInfo, bool) {
 	return nil, false
 }
 
-func renderAndSend(ctx context.Context, c *modulir.Context, source string, live, staging bool) error {
+func renderAndSend(ctx context.Context, c *builder.Context, source string, live, staging bool) error {
 	if conf.MailgunAPIKey == "" {
 		return xerrors.Errorf(
 			"MAILGUN_API_KEY must be configured in the environment")
@@ -143,7 +140,7 @@ func renderAndSend(ctx context.Context, c *modulir.Context, source string, live,
 	dir := filepath.Dir(source)
 	name := filepath.Base(source)
 
-	issue, err := snewsletter.Render(c, dir, name, conf.AbsoluteURL, true)
+	issue, err := newsletter.Render(dir, name, conf.AbsoluteURL, true)
 	if err != nil {
 		return err
 	}

@@ -11,14 +11,9 @@ import (
 
 	"golang.org/x/xerrors"
 
-	"github.com/brandur/modulir"
-	"github.com/brandur/sorg/modules/scommon"
+	"github.com/brandur/sorg/modules/builder"
+	"github.com/brandur/sorg/modules/templatefuncs"
 )
-
-//
-// TODO: Extract types/functions below this line to something better, probably
-// in Modulir.
-//
 
 // DependencyRegistry maps Go template sources to other Go template sources that
 // have been included in them as dependencies. It's used to know when to trigger
@@ -62,7 +57,7 @@ func (r *DependencyRegistry) parseGoTemplate(baseTmpl *template.Template,
 		baseTmpl = newBaseTmpl
 	}
 
-	newBaseTmpl, err := baseTmpl.New(path).Funcs(scommon.HTMLTemplateFuncMap).Parse(string(templateData))
+	newBaseTmpl, err := baseTmpl.New(path).Funcs(templatefuncs.FuncMap).Parse(string(templateData))
 	if err != nil {
 		return nil, nil, xerrors.Errorf("error reading parsing template %q: %w", path, err)
 	}
@@ -70,7 +65,7 @@ func (r *DependencyRegistry) parseGoTemplate(baseTmpl *template.Template,
 	return newBaseTmpl, dependencies, nil
 }
 
-func (r *DependencyRegistry) renderGoTemplate(ctx context.Context, c *modulir.Context,
+func (r *DependencyRegistry) renderGoTemplate(ctx context.Context, c *builder.Context,
 	source, target string, locals map[string]any,
 ) error {
 	return r.renderGoTemplateRecording(ctx, c, source, target, locals, nil)
@@ -80,7 +75,7 @@ func (r *DependencyRegistry) renderGoTemplate(ctx context.Context, c *modulir.Co
 // functions record into rec (see renderRecorder), so the caller can do
 // something with what was recorded, like download the images that the
 // template asked for.
-func (r *DependencyRegistry) renderGoTemplateRecording(ctx context.Context, c *modulir.Context,
+func (r *DependencyRegistry) renderGoTemplateRecording(ctx context.Context, c *builder.Context,
 	source, target string, locals map[string]any, rec *renderRecorder,
 ) error {
 	file, err := os.Create(target)
@@ -95,7 +90,7 @@ func (r *DependencyRegistry) renderGoTemplateRecording(ctx context.Context, c *m
 	return r.renderGoTemplateWriterRecording(ctx, c, source, writer, locals, rec)
 }
 
-func (r *DependencyRegistry) renderGoTemplateWriter(ctx context.Context, c *modulir.Context,
+func (r *DependencyRegistry) renderGoTemplateWriter(ctx context.Context, c *builder.Context,
 	source string, writer io.Writer, locals map[string]any,
 ) error {
 	return r.renderGoTemplateWriterRecording(ctx, c, source, writer, locals, nil)
@@ -105,7 +100,7 @@ func (r *DependencyRegistry) renderGoTemplateWriter(ctx context.Context, c *modu
 // functions record into rec, or if rec is nil, into a recorder of its own,
 // in which case the template can't ask for images, because nothing would
 // download them.
-func (r *DependencyRegistry) renderGoTemplateWriterRecording(ctx context.Context, c *modulir.Context,
+func (r *DependencyRegistry) renderGoTemplateWriterRecording(ctx context.Context, c *builder.Context,
 	source string, writer io.Writer, locals map[string]any, rec *renderRecorder,
 ) error {
 	recording := rec != nil
@@ -133,7 +128,7 @@ func (r *DependencyRegistry) renderGoTemplateWriterRecording(ctx context.Context
 	return nil
 }
 
-func (r *DependencyRegistry) setDependencies(_ context.Context, c *modulir.Context,
+func (r *DependencyRegistry) setDependencies(_ context.Context, c *builder.Context,
 	source string, dependencies []string,
 ) {
 	r.sourcesMu.Lock()

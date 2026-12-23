@@ -10,21 +10,21 @@ import (
 
 	"golang.org/x/xerrors"
 
-	"github.com/brandur/sorg/modules/ssearch"
+	"github.com/brandur/sorg/modules/search"
 )
 
 // turbopufferClient returns a client using the write key, for indexing.
-func turbopufferClient() (*ssearch.Client, error) {
+func turbopufferClient() (*search.Client, error) {
 	if conf.TurbopufferAPIKey == "" {
 		return nil, xerrors.New("TURBOPUFFER_API_KEY must be set")
 	}
-	return ssearch.NewClient(conf.TurbopufferAPIKey, conf.TurbopufferRegion), nil
+	return search.NewClient(conf.TurbopufferAPIKey, conf.TurbopufferRegion), nil
 }
 
 // turbopufferReadClient returns a client for serving searches. It uses the
 // read-only key, falling back to the write key so that local development only
 // needs one key.
-func turbopufferReadClient() (*ssearch.Client, error) {
+func turbopufferReadClient() (*search.Client, error) {
 	apiKey := conf.TurbopufferReadAPIKey
 	if apiKey == "" {
 		apiKey = conf.TurbopufferAPIKey
@@ -32,7 +32,7 @@ func turbopufferReadClient() (*ssearch.Client, error) {
 	if apiKey == "" {
 		return nil, xerrors.New("TURBOPUFFER_READ_API_KEY (or TURBOPUFFER_API_KEY) must be set")
 	}
-	return ssearch.NewClient(apiKey, conf.TurbopufferRegion), nil
+	return search.NewClient(apiKey, conf.TurbopufferRegion), nil
 }
 
 func searchIndex(dryRun bool) error {
@@ -42,7 +42,7 @@ func searchIndex(dryRun bool) error {
 	}
 
 	path := searchDocumentsPath()
-	docs, err := ssearch.ReadDocumentsFile(path)
+	docs, err := search.ReadDocumentsFile(path)
 	if err != nil {
 		return xerrors.Errorf("error reading search documents (run a build first?): %w", err)
 	}
@@ -54,8 +54,8 @@ func searchIndex(dryRun bool) error {
 	log := getLog()
 	start := time.Now()
 
-	stats, err := ssearch.Index(context.Background(), client, conf.TurbopufferNamespace, docs,
-		&ssearch.IndexOptions{
+	stats, err := search.Index(context.Background(), client, conf.TurbopufferNamespace, docs,
+		&search.IndexOptions{
 			DryRun: dryRun,
 			Logf:   log.Infof,
 		})
@@ -75,8 +75,8 @@ func searchServe(port int) error {
 		return err
 	}
 
-	handler := &ssearch.Handler{
-		Searcher:    &ssearch.Searcher{Client: client, Namespace: conf.TurbopufferNamespace},
+	handler := &search.Handler{
+		Searcher:    &search.Searcher{Client: client, Namespace: conf.TurbopufferNamespace},
 		Logger:      slog.New(slog.NewTextHandler(os.Stderr, nil)),
 		AllowOrigin: "*",
 	}

@@ -9,7 +9,7 @@ module.exports = {
         "./content/javascripts/search.js",
         "./content/markdown/**/*.md",
         "./layouts/**/*.{html,js}",
-        "./modules/stemplate/work_history.go",
+        "./modules/templatefuncs/work_history.go",
         "./now.go",
         "./pages/**/*.{html,js}",
         "./views/_*.ace",

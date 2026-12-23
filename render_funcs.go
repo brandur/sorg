@@ -4,15 +4,13 @@ import (
 	htmltemplate "html/template"
 	"net/url"
 	"os"
-	"path/filepath"
 	"slices"
-	"strings"
 	texttemplate "text/template"
 
 	"golang.org/x/xerrors"
 
-	"github.com/brandur/modulir/modules/mmarkdownext"
-	"github.com/brandur/sorg/modules/scommon"
+	"github.com/brandur/sorg/modules/imageresize"
+	"github.com/brandur/sorg/modules/markdown"
 )
 
 // downloadedImage is an image that content asks for with `DownloadedImage`,
@@ -69,7 +67,7 @@ func (r *renderRecorder) funcs() map[string]any {
 // renderMarkdown renders Markdown with the recorder's functions available to
 // its templates.
 func (r *renderRecorder) renderMarkdown(source string) (string, error) {
-	return mmarkdownext.Render(source, &mmarkdownext.RenderOptions{FuncMap: r.textFuncs()})
+	return markdown.Render(source, &markdown.RenderOptions{FuncMap: r.textFuncs()})
 }
 
 // downloadedImage is the `DownloadedImage` template function. It records an
@@ -135,8 +133,7 @@ func (i *downloadedImage) path() string {
 	return i.Slug + i.targetExt()
 }
 
-// targetExt returns the extension of the image's resized files, which is the
-// same as its original's, except for formats that aren't web friendly.
+// targetExt returns the extension of the image's resized files.
 func (i *downloadedImage) targetExt() string {
-	return scommon.ImageTargetExt(strings.ToLower(filepath.Ext(i.URL.Path)))
+	return imageresize.TargetExt(i.URL.Path)
 }

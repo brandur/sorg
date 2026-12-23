@@ -10,9 +10,8 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	"github.com/brandur/modulir"
-	"github.com/brandur/modulir/modules/mimage"
-	"github.com/brandur/sorg/modules/scommon"
+	"github.com/brandur/sorg/modules/builder"
+	"github.com/brandur/sorg/modules/imageresize"
 )
 
 //////////////////////////////////////////////////////////////////////////////
@@ -44,7 +43,7 @@ when they're detected. A webserver is started on PORT (default
 5002).`),
 		Run: func(_ *cobra.Command, _ []string) {
 			initAssetsPublished()
-			modulir.Build(getModulirConfig(), build)
+			builder.Build(builderConfig(), build)
 		},
 	}
 	rootCmd.AddCommand(buildCommand)
@@ -63,7 +62,7 @@ Runs the build loop one time and places the result in TARGET_DIR
 			if conf.SearchIndexOnBuild {
 				startSearchIndexOnBuild()
 			}
-			modulir.BuildLoop(getModulirConfig(), build)
+			builder.BuildLoop(builderConfig(), build)
 		},
 	}
 	rootCmd.AddCommand(loopCommand)
@@ -80,7 +79,7 @@ environment for this to work as it executes against the Mailgun
 API.`),
 		Args: cobra.ExactArgs(1),
 		Run: func(_ *cobra.Command, args []string) {
-			c := &modulir.Context{
+			c := &builder.Context{
 				Forced: true, // bypasses some cache checks that won't work with this minimal context
 				Log:    getLog(),
 			}
@@ -137,10 +136,9 @@ TURBOPUFFER_READ_API_KEY, or falls back to TURBOPUFFER_API_KEY.`),
 		os.Exit(1)
 	}
 
-	mimage.MagickBin = conf.MagickBin
-	mimage.MozJPEGBin = conf.MozJPEGBin
-	mimage.PNGQuantBin = conf.PNGQuantBin
-	mimage.TempDir = scommon.TempDir
+	imageresize.MagickBin = conf.MagickBin
+	imageresize.MozJPEGBin = conf.MozJPEGBin
+	imageresize.PNGQuantBin = conf.PNGQuantBin
 
 	if err := rootCmd.Execute(); err != nil {
 		fmt.Fprintf(os.Stderr, "Error executing command: %v", err)
@@ -319,10 +317,10 @@ func getLog() *logrus.Logger {
 	return log
 }
 
-// getModulirConfig interprets Conf to produce a configuration suitable to pass
-// to a Modulir build loop.
-func getModulirConfig() *modulir.Config {
-	return &modulir.Config{
+// builderConfig interprets Conf to produce a configuration for a build or
+// build loop.
+func builderConfig() *builder.Config {
+	return &builder.Config{
 		Concurrency: conf.Concurrency,
 		Log:         getLog(),
 		LogColor:    term.IsTerminal(int(os.Stdout.Fd())), //nolint:gosec

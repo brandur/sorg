@@ -11,10 +11,10 @@ import (
 
 	"golang.org/x/xerrors"
 
-	"github.com/brandur/modulir"
-	"github.com/brandur/sorg/modules/scommon"
-	"github.com/brandur/sorg/modules/snewsletter"
-	"github.com/brandur/sorg/modules/ssearch"
+	"github.com/brandur/sorg/modules/builder"
+	"github.com/brandur/sorg/modules/common"
+	"github.com/brandur/sorg/modules/newsletter"
+	"github.com/brandur/sorg/modules/search"
 )
 
 // searchDocumentsPath is where the build writes documents for search
@@ -28,16 +28,16 @@ func searchDocumentsPath() string {
 // state. Drafts are excluded, as are photos, whose short captions carry too
 // little context and tend to crowd out better results.
 func searchSources(sourceDir string, articles []*Article, atoms []*Atom, fragments []*Fragment,
-	nanoglyphs, passages []*snewsletter.Issue, sequences []*SequenceEntry,
-) []*ssearch.Source {
-	var sources []*ssearch.Source
+	nanoglyphs, passages []*newsletter.Issue, sequences []*SequenceEntry,
+) []*search.Source {
+	var sources []*search.Source
 
 	for _, a := range articles {
 		if a.Draft {
 			continue
 		}
-		sources = append(sources, &ssearch.Source{
-			Type:        ssearch.TypeArticle,
+		sources = append(sources, &search.Source{
+			Type:        search.TypeArticle,
 			Slug:        a.Slug,
 			Title:       a.Title,
 			URL:         "/" + a.Slug,
@@ -51,8 +51,8 @@ func searchSources(sourceDir string, articles []*Article, atoms []*Atom, fragmen
 		if f.Draft {
 			continue
 		}
-		sources = append(sources, &ssearch.Source{
-			Type:        ssearch.TypeFragment,
+		sources = append(sources, &search.Source{
+			Type:        search.TypeFragment,
 			Slug:        f.Slug,
 			Title:       f.Title,
 			URL:         "/fragments/" + f.Slug,
@@ -63,16 +63,16 @@ func searchSources(sourceDir string, articles []*Article, atoms []*Atom, fragmen
 
 	for _, issues := range []struct {
 		typ    string
-		issues []*snewsletter.Issue
+		issues []*newsletter.Issue
 	}{
-		{ssearch.TypeNanoglyph, nanoglyphs},
-		{ssearch.TypePassage, passages},
+		{search.TypeNanoglyph, nanoglyphs},
+		{search.TypePassage, passages},
 	} {
 		for _, issue := range issues.issues {
 			if issue.Draft {
 				continue
 			}
-			sources = append(sources, &ssearch.Source{
+			sources = append(sources, &search.Source{
 				Type:        issues.typ,
 				Slug:        issue.Slug,
 				Title:       issue.Title,
@@ -93,8 +93,8 @@ func searchSources(sourceDir string, articles []*Article, atoms []*Atom, fragmen
 		if len(a.Photos) > 0 {
 			imageURL = fmt.Sprintf("/photographs/atoms/%s/%s_large%s", a.Slug, a.Photos[0].Slug, a.Photos[0].TargetExt())
 		}
-		sources = append(sources, &ssearch.Source{
-			Type:        ssearch.TypeAtom,
+		sources = append(sources, &search.Source{
+			Type:        search.TypeAtom,
 			Slug:        a.Slug,
 			Title:       title,
 			URL:         "/atoms/" + a.Slug,
@@ -109,8 +109,8 @@ func searchSources(sourceDir string, articles []*Article, atoms []*Atom, fragmen
 		if len(e.Photos) > 0 {
 			imageURL = fmt.Sprintf("/photographs/sequences/%s_large%s", e.Photos[0].Slug, e.Photos[0].TargetExt())
 		}
-		sources = append(sources, &ssearch.Source{
-			Type:        ssearch.TypeSequence,
+		sources = append(sources, &search.Source{
+			Type:        search.TypeSequence,
 			Slug:        e.Slug,
 			Title:       e.Title,
 			URL:         "/sequences/" + e.Slug,
@@ -125,7 +125,7 @@ func searchSources(sourceDir string, articles []*Article, atoms []*Atom, fragmen
 
 // renderSearchDocuments chunks all indexable content and writes it out for
 // the `search-index` command.
-func renderSearchDocuments(c *modulir.Context, anyChanged bool) (bool, error) {
+func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 	if !anyChanged {
 		return false, nil
 	}
@@ -135,12 +135,12 @@ func renderSearchDocuments(c *modulir.Context, anyChanged bool) (bool, error) {
 		return true, err
 	}
 
-	var docs []*ssearch.Document
+	var docs []*search.Document
 	for _, src := range searchSources(c.SourceDir, articles, atoms, fragments, nanoglyphs, passages, sequences) {
-		docs = append(docs, ssearch.ChunkSource(src)...)
+		docs = append(docs, search.ChunkSource(src)...)
 	}
 	for _, src := range pageSources {
-		pageDocs := ssearch.ChunkSource(src)
+		pageDocs := search.ChunkSource(src)
 
 		// Some pages are purely visual (e.g. /glass), leaving only their
 		// title, which makes for a useless result.
@@ -151,7 +151,7 @@ func renderSearchDocuments(c *modulir.Context, anyChanged bool) (bool, error) {
 	}
 
 	target := searchDocumentsPath()
-	if err := ssearch.WriteDocumentsFile(target, docs); err != nil {
+	if err := search.WriteDocumentsFile(target, docs); err != nil {
 		return true, err
 	}
 
@@ -175,7 +175,7 @@ func searchImageURL(sourceDir, imageDir, hookURL string) string {
 
 // issueSearchImageURL picks a newsletter issue's thumbnail. Nanoglyphs have a
 // full size main image, which is better than the tiny hook image when present.
-func issueSearchImageURL(sourceDir, typ string, issue *snewsletter.Issue) string {
+func issueSearchImageURL(sourceDir, typ string, issue *newsletter.Issue) string {
 	if issue.ImageURL != "" {
 		return issue.ImageURL
 	}
@@ -193,16 +193,16 @@ var titleRE = regexp.MustCompile(`(?s)<title>(.*?)</title>`)
 // Unlike other content, pages are Go templates without any structured data,
 // so they're indexed from their rendered HTML, which is why this runs after
 // pages are built. Site chrome like navigation is marked with
-// ssearch.SkipAttr so that only a page's own content is indexed. Pages have
+// search.SkipAttr so that only a page's own content is indexed. Pages have
 // no publish date, so they get no recency boost.
-func searchPageSources(pages map[string]*Page) ([]*ssearch.Source, error) {
+func searchPageSources(pages map[string]*Page) ([]*search.Source, error) {
 	pagePaths := make([]string, 0, len(pages))
 	for pagePath := range pages {
 		pagePaths = append(pagePaths, pagePath)
 	}
 	slices.Sort(pagePaths)
 
-	sources := make([]*ssearch.Source, 0, len(pagePaths))
+	sources := make([]*search.Source, 0, len(pagePaths))
 	for _, pagePath := range pagePaths {
 		page := pages[pagePath]
 		if page.Draft || page.Target == "" || slices.Contains(searchExcludedPages, pagePath) {
@@ -217,11 +217,11 @@ func searchPageSources(pages map[string]*Page) ([]*ssearch.Source, error) {
 
 		title := pagePath
 		if m := titleRE.FindStringSubmatch(content); m != nil {
-			title = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(html.UnescapeString(m[1])), scommon.TitleSuffix))
+			title = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(html.UnescapeString(m[1])), common.TitleSuffix))
 		}
 
-		sources = append(sources, &ssearch.Source{
-			Type:  ssearch.TypePage,
+		sources = append(sources, &search.Source{
+			Type:  search.TypePage,
 			Slug:  pagePath,
 			Title: title,
 			URL:   "/" + strings.TrimSuffix(pagePath, "/index"),

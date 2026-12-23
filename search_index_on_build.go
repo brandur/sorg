@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/xerrors"
 
-	"github.com/brandur/sorg/modules/ssearch"
+	"github.com/brandur/sorg/modules/search"
 )
 
 // Indexing on build keeps a development namespace in sync with local content
@@ -33,7 +33,7 @@ var searchIndexTrigger chan struct{}
 // checkSearchIndexOnBuild returns an error if indexing on build can't run with
 // the given configuration.
 func checkSearchIndexOnBuild(namespace, apiKey string) error {
-	if namespace == ssearch.DefaultNamespace {
+	if namespace == search.DefaultNamespace {
 		return xerrors.Errorf("refusing to index production namespace %q on build; set TURBOPUFFER_NAMESPACE to a development namespace (`make dev` does this)", namespace)
 	}
 	if apiKey == "" {

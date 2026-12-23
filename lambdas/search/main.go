@@ -2,7 +2,7 @@
 // function with a function URL. CloudFront routes /api/* on the main site to
 // it, so the browser calls it from the same origin.
 //
-// It's a thin adapter around ssearch.Handler, which does the real work and is
+// It's a thin adapter around search.Handler, which does the real work and is
 // also run locally by `sorg search-serve`.
 package main
 
@@ -19,7 +19,7 @@ import (
 	"github.com/aws/aws-lambda-go/events"
 	"github.com/aws/aws-lambda-go/lambda"
 
-	"github.com/brandur/sorg/modules/ssearch"
+	"github.com/brandur/sorg/modules/search"
 )
 
 func main() {
@@ -31,10 +31,10 @@ func main() {
 		os.Exit(1)
 	}
 
-	handler := &ssearch.Handler{
-		Searcher: &ssearch.Searcher{
-			Client:    ssearch.NewClient(apiKey, envOr("TURBOPUFFER_REGION", ssearch.DefaultRegion)),
-			Namespace: envOr("TURBOPUFFER_NAMESPACE", ssearch.DefaultNamespace),
+	handler := &search.Handler{
+		Searcher: &search.Searcher{
+			Client:    search.NewClient(apiKey, envOr("TURBOPUFFER_REGION", search.DefaultRegion)),
+			Namespace: envOr("TURBOPUFFER_NAMESPACE", search.DefaultNamespace),
 		},
 		Logger: logger,
 	}

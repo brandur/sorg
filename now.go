@@ -13,10 +13,9 @@ import (
 
 	"golang.org/x/xerrors"
 
-	"github.com/brandur/modulir"
-	"github.com/brandur/modulir/modules/mfile"
-	"github.com/brandur/modulir/modules/mtoml"
-	"github.com/brandur/sorg/modules/scommon"
+	"github.com/brandur/sorg/modules/builder"
+	"github.com/brandur/sorg/modules/common"
+	"github.com/brandur/sorg/modules/fileutil"
 )
 
 // nowDir holds now page entries, one Markdown file per entry named for its
@@ -104,11 +103,11 @@ func groupNowEntriesByYear(entries []*NowEntry) []*nowYear {
 //
 // Rendered pages are added to pageMeta like static pages so that they're
 // indexed for search.
-func renderNow(ctx context.Context, c *modulir.Context, pageMeta map[string]*Page, mu *sync.RWMutex) (bool, error) {
+func renderNow(ctx context.Context, c *builder.Context, pageMeta map[string]*Page, mu *sync.RWMutex) (bool, error) {
 	// Not cached like other content directories, which would miss a newly
 	// added entry for a while in a build loop. There are few entries, so
 	// listing them is cheap.
-	sources, err := mfile.ReadDirWithOptions(c, path.Join(c.SourceDir, nowDir), &mfile.ReadDirOptions{})
+	sources, err := fileutil.ReadDir(path.Join(c.SourceDir, nowDir), &fileutil.ReadDirOptions{})
 	if err != nil {
 		return false, err
 	}
@@ -131,7 +130,7 @@ func renderNow(ctx context.Context, c *modulir.Context, pageMeta map[string]*Pag
 		if filepath.Ext(source) != ".md" {
 			continue
 		}
-		entry, err := parseNowEntry(c, source)
+		entry, err := parseNowEntry(source)
 		if err != nil {
 			return true, err
 		}
@@ -145,7 +144,7 @@ func renderNow(ctx context.Context, c *modulir.Context, pageMeta map[string]*Pag
 	slices.SortFunc(entries, func(a, b *NowEntry) int { return b.Date.Compare(a.Date) })
 	years := groupNowEntriesByYear(entries)
 
-	if err := mfile.EnsureDir(c, path.Join(c.TargetDir, "now")); err != nil {
+	if err := fileutil.EnsureDir(path.Join(c.TargetDir, "now")); err != nil {
 		return true, err
 	}
 
@@ -199,11 +198,11 @@ func renderNow(ctx context.Context, c *modulir.Context, pageMeta map[string]*Pag
 var nowLastSources []string
 
 // nowView is the template for every now page.
-const nowView = scommon.ViewsDir + "/now/show.tmpl.html"
+const nowView = common.ViewsDir + "/now/show.tmpl.html"
 
-func parseNowEntry(c *modulir.Context, source string) (*NowEntry, error) {
+func parseNowEntry(source string) (*NowEntry, error) {
 	var entry NowEntry
-	data, err := mtoml.ParseFileFrontmatter(c, source, &entry)
+	data, err := fileutil.ParseTOMLFrontmatter(source, &entry)
 	if err != nil {
 		return nil, err
 	}
@@ -236,10 +235,10 @@ func parseNowEntry(c *modulir.Context, source string) (*NowEntry, error) {
 	if err != nil {
 		return nil, err
 	}
-	markdown := imageHTML +
+	markdownSource := imageHTML +
 		fmt.Sprintf("## %s: %s (#%s)\n\n%s\n", entry.Date.Format("January 2006"), entry.Title, entry.Anchor, data)
 
-	content, err := rec.renderMarkdown(markdown)
+	content, err := rec.renderMarkdown(markdownSource)
 	if err != nil {
 		return nil, err
 	}

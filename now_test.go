@@ -7,15 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/require"
-
-	"github.com/brandur/modulir"
 )
 
 func TestParseNowEntry(t *testing.T) {
-	c := modulir.NewContext(&modulir.Args{Log: logrus.New()})
-
 	write := func(t *testing.T, name, content string) string {
 		t.Helper()
 		source := filepath.Join(t.TempDir(), name)
@@ -32,7 +27,7 @@ image_alt = "The Mill"
 
 Hello.
 `)
-		entry, err := parseNowEntry(c, source)
+		entry, err := parseNowEntry(source)
 		require.NoError(t, err)
 		require.Len(t, entry.downloadedImages, 1)
 		require.Equal(t, "/now/2026-dec-19", entry.downloadedImages[0].Slug)
@@ -62,7 +57,7 @@ image_alt = "Photo"
 
 Hello.
 `)
-		entry, err := parseNowEntry(c, source)
+		entry, err := parseNowEntry(source)
 		require.NoError(t, err)
 		require.Contains(t, string(entry.Content), `<h2 id="rbac" class="link"><a href="#rbac">July 2024: RBAC, Python</a></h2>`)
 		require.Contains(t, string(entry.Content), `src="/assets/images/now/photo.jpg"`)
@@ -70,7 +65,7 @@ Hello.
 
 	t.Run("NoImage", func(t *testing.T) {
 		source := write(t, "2024-09-04.md", "+++\ntitle = \"Home from DC\"\n+++\n\nHello.\n")
-		entry, err := parseNowEntry(c, source)
+		entry, err := parseNowEntry(source)
 		require.NoError(t, err)
 		require.NotContains(t, string(entry.Content), "<img")
 		require.Empty(t, entry.ImageSlug)
@@ -80,20 +75,20 @@ Hello.
 	// like a comment needs to be recognized.
 	t.Run("TrailingHTMLComment", func(t *testing.T) {
 		source := write(t, "2018-04-20.md", "+++\ntitle = \"Old\"\n+++\n\nHello.\n\n<!--\n\nHidden.\n\n-->\n")
-		entry, err := parseNowEntry(c, source)
+		entry, err := parseNowEntry(source)
 		require.NoError(t, err)
 		require.NotContains(t, string(entry.Content), "<p>Hidden.</p>")
 	})
 
 	t.Run("BadName", func(t *testing.T) {
 		source := write(t, "berlin.md", "+++\ntitle = \"Berlin\"\n+++\n\nHello.\n")
-		_, err := parseNowEntry(c, source)
+		_, err := parseNowEntry(source)
 		require.ErrorContains(t, err, "should be named for its date")
 	})
 
 	t.Run("NoTitle", func(t *testing.T) {
 		source := write(t, "2026-12-19.md", "+++\n+++\n\nHello.\n")
-		_, err := parseNowEntry(c, source)
+		_, err := parseNowEntry(source)
 		require.ErrorContains(t, err, "no title")
 	})
 
@@ -105,13 +100,13 @@ image_url = "https://example.com/b.jpg"
 image_alt = "Photo"
 +++
 `)
-		_, err := parseNowEntry(c, source)
+		_, err := parseNowEntry(source)
 		require.ErrorContains(t, err, "only one of image_src and image_url")
 	})
 
 	t.Run("NoImageAlt", func(t *testing.T) {
 		source := write(t, "2026-12-19.md", "+++\ntitle = \"No alt\"\nimage_src = \"/a.jpg\"\n+++\n")
-		_, err := parseNowEntry(c, source)
+		_, err := parseNowEntry(source)
 		require.ErrorContains(t, err, "no image_alt")
 	})
 }

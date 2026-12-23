@@ -12,7 +12,7 @@ Nanoglyph and Passages issues (`content/nanoglyphs/`, `content/passages/`, and t
 ![Gondola](https://www.dropbox.com/scl/fi/.../2W4A9097.JPG?rlkey=...&dl=0 "portrait")
 ```
 
-How it works (implemented in `modules/snewsletter/snewsletter.go`, with download jobs registered in `build.go`):
+How it works (implemented in `modules/newsletter/newsletter.go`, with download jobs registered in `build.go`):
 
 * **What's converted:** any Markdown image with an `http://` or `https://` source **on a line of its own**, from **any host, not just Dropbox**. The build downloads it, resizes it, and replaces it with `<img src="/photographs/..." class="wide">` (or `wide_portrait`), the same HTML that older issues write by hand. A non-Dropbox image on its own line is therefore served from the site, not hotlinked.
 * **What's left alone:** images with local paths (like `/assets/images/...`), images inside a paragraph, and raw `<img>` tags. To hotlink a remote image, write it as a raw `<img>` tag.

@@ -11,7 +11,7 @@ import (
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/require"
 
-	"github.com/brandur/modulir"
+	"github.com/brandur/sorg/modules/builder"
 )
 
 func TestFetchVideo(t *testing.T) {
@@ -21,7 +21,7 @@ func TestFetchVideo(t *testing.T) {
 		url      string
 		requests atomic.Int32
 	}
-	setup := func(t *testing.T, publishedList string) (*modulir.Context, *server) {
+	setup := func(t *testing.T, publishedList string) (*builder.Context, *server) {
 		t.Helper()
 
 		s := &server{}
@@ -46,11 +46,11 @@ func TestFetchVideo(t *testing.T) {
 		videoPublished = published
 		t.Cleanup(func() { videoPublished = prevPublished })
 
-		c := modulir.NewContext(&modulir.Args{Log: logrus.New(), SourceDir: t.TempDir()})
+		c := builder.NewContext(&builder.Args{Log: logrus.New(), SourceDir: t.TempDir()})
 		return c, s
 	}
 
-	targetDir := func(c *modulir.Context) string {
+	targetDir := func(c *builder.Context) string {
 		return filepath.Join(c.SourceDir, "content", "videos", "atoms", "abc")
 	}
 

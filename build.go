@@ -5,15 +5,11 @@ import (
 	"context"
 	"encoding/base32"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"html"
 	"html/template"
-	"io"
 	"maps"
 	"math/big"
-	"net/http"
-	"net/url"
 	"os"
 	"path"
 	"path/filepath"
@@ -28,19 +24,16 @@ import (
 	xhtml "golang.org/x/net/html"
 	"golang.org/x/xerrors"
 
-	"github.com/brandur/modulir"
-	"github.com/brandur/modulir/modules/matom"
-	"github.com/brandur/modulir/modules/mfile"
-	"github.com/brandur/modulir/modules/mimage"
-	"github.com/brandur/modulir/modules/mmarkdown"
-	"github.com/brandur/modulir/modules/mmarkdownext"
-	"github.com/brandur/modulir/modules/mtemplate"
-	"github.com/brandur/modulir/modules/mtoc"
-	"github.com/brandur/modulir/modules/mtoml"
-	"github.com/brandur/sorg/modules/scommon"
-	"github.com/brandur/sorg/modules/snewsletter"
-	"github.com/brandur/sorg/modules/squantified"
-	"github.com/brandur/sorg/modules/stemplate"
+	"github.com/brandur/sorg/modules/atomfeed"
+	"github.com/brandur/sorg/modules/builder"
+	"github.com/brandur/sorg/modules/common"
+	"github.com/brandur/sorg/modules/fileutil"
+	"github.com/brandur/sorg/modules/imageresize"
+	"github.com/brandur/sorg/modules/markdown"
+	"github.com/brandur/sorg/modules/newsletter"
+	"github.com/brandur/sorg/modules/quantified"
+	"github.com/brandur/sorg/modules/templatefuncs"
+	"github.com/brandur/sorg/modules/toc"
 )
 
 //////////////////////////////////////////////////////////////////////////////
@@ -78,17 +71,16 @@ var (
 	atoms        []*Atom
 	dependencies = NewDependencyRegistry()
 	fragments    []*Fragment
-	nanoglyphs   []*snewsletter.Issue
-	passages     []*snewsletter.Issue
+	nanoglyphs   []*newsletter.Issue
+	passages     []*newsletter.Issue
 	pages        = make(map[string]*Page)
 	photos       []*Photo
 	photosOther  []*Photo
 	sequences    []*SequenceEntry
-	tweets       []*squantified.Tweet
+	tweets       []*quantified.Tweet
 )
 
 // Time zone to show articles / fragments / etc. publishing times in.
-var localLocation = mustLocation("America/Los_Angeles")
 
 // List of common build dependencies, a change in any of which will trigger a
 // rebuild on everything: partial views, JavaScripts, and stylesheets. Even
@@ -111,8 +103,6 @@ var validate = validator.New()
 //////////////////////////////////////////////////////////////////////////////
 
 func init() {
-	mmarkdownext.FuncMap = scommon.TextTemplateFuncMap
-	stemplate.LocalLocation = localLocation
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -126,7 +116,7 @@ func init() {
 //////////////////////////////////////////////////////////////////////////////
 
 //nolint:maintidx
-func build(c *modulir.Context) []error {
+func build(c *builder.Context) []error {
 	//
 	// PHASE 0: Setup
 	//
@@ -148,8 +138,8 @@ func build(c *modulir.Context) []error {
 
 	// Generate a set of JavaScript sources to add to universal sources.
 	{
-		javaScriptSources, err := mfile.ReadDirCached(c, c.SourceDir+"/content/javascripts",
-			&mfile.ReadDirOptions{ShowMeta: true})
+		javaScriptSources, err := fileutil.ReadDirCached(c.SourceDir+"/content/javascripts",
+			&fileutil.ReadDirOptions{ShowMeta: true})
 		if err != nil {
 			return []error{err}
 		}
@@ -158,8 +148,8 @@ func build(c *modulir.Context) []error {
 
 	// Generate a list of partial views to add to universal sources.
 	{
-		sources, err := mfile.ReadDirCached(c, c.SourceDir+"/views",
-			&mfile.ReadDirOptions{ShowMeta: true})
+		sources, err := fileutil.ReadDirCached(c.SourceDir+"/views",
+			&fileutil.ReadDirOptions{ShowMeta: true})
 		if err != nil {
 			return []error{err}
 		}
@@ -176,8 +166,8 @@ func build(c *modulir.Context) []error {
 
 	// Generate a set of stylesheet sources to add to universal sources.
 	{
-		stylesheetSources, err := mfile.ReadDirCached(c, c.SourceDir+"/content/stylesheets",
-			&mfile.ReadDirOptions{ShowMeta: true})
+		stylesheetSources, err := fileutil.ReadDirCached(c.SourceDir+"/content/stylesheets",
+			&fileutil.ReadDirOptions{ShowMeta: true})
 		if err != nil {
 			return []error{err}
 		}
@@ -222,7 +212,7 @@ func build(c *modulir.Context) []error {
 			c.TargetDir + "/runs",
 			c.TargetDir + "/sequences",
 			c.TargetDir + "/twitter",
-			scommon.TempDir,
+			common.TempDir,
 			versionedAssetsDir,
 
 			// Symlinked into the target below. It's not in Git, and a build
@@ -231,7 +221,7 @@ func build(c *modulir.Context) []error {
 			c.SourceDir + "/content/videos",
 		}
 		for _, dir := range commonDirs {
-			err := mfile.EnsureDir(c, dir)
+			err := fileutil.EnsureDir(dir)
 			if err != nil {
 				return []error{nil}
 			}
@@ -257,7 +247,7 @@ func build(c *modulir.Context) []error {
 			{c.SourceDir + "/content/videos", c.TargetDir + "/videos"},
 		}
 		for _, link := range commonSymlinks {
-			err := mfile.EnsureSymlink(c, link[0], link[1])
+			err := fileutil.EnsureSymlink(link[0], link[1])
 			if err != nil {
 				return []error{nil}
 			}
@@ -272,13 +262,13 @@ func build(c *modulir.Context) []error {
 	var articlesMu sync.Mutex
 
 	{
-		sources, err := mfile.ReadDirCached(c, c.SourceDir+"/content/articles", nil)
+		sources, err := fileutil.ReadDirCached(c.SourceDir+"/content/articles", nil)
 		if err != nil {
 			return []error{err}
 		}
 
 		if conf.Drafts {
-			drafts, err := mfile.ReadDirCached(c, c.SourceDir+"/content/drafts", nil)
+			drafts, err := fileutil.ReadDirCached(c.SourceDir+"/content/drafts", nil)
 			if err != nil {
 				return []error{err}
 			}
@@ -317,7 +307,7 @@ func build(c *modulir.Context) []error {
 			atomsChanged = true
 
 			var atomsWrapper AtomWrapper
-			err := mtoml.ParseFile(c, source, &atomsWrapper)
+			err := fileutil.ParseTOMLFile(source, &atomsWrapper)
 			if err != nil {
 				return true, err
 			}
@@ -348,7 +338,7 @@ func build(c *modulir.Context) []error {
 					}
 				}
 
-				atom.DescriptionHTML = template.HTML(wrapTables(string(mmarkdown.Render(c, []byte(atom.Description)))))
+				atom.DescriptionHTML = template.HTML(wrapTables(markdown.RenderPlain(atom.Description)))
 				atom.Slug = atomSlug(atom.PublishedAt)
 
 				atom.changed = true
@@ -373,13 +363,13 @@ func build(c *modulir.Context) []error {
 	var fragmentsMu sync.Mutex
 
 	{
-		sources, err := mfile.ReadDirCached(c, c.SourceDir+"/content/fragments", nil)
+		sources, err := fileutil.ReadDirCached(c.SourceDir+"/content/fragments", nil)
 		if err != nil {
 			return []error{err}
 		}
 
 		if conf.Drafts {
-			drafts, err := mfile.ReadDirCached(c, c.SourceDir+"/content/fragments-drafts", nil)
+			drafts, err := fileutil.ReadDirCached(c.SourceDir+"/content/fragments-drafts", nil)
 			if err != nil {
 				return []error{err}
 			}
@@ -405,13 +395,13 @@ func build(c *modulir.Context) []error {
 	var nanoglyphsMu sync.Mutex
 
 	{
-		sources, err := mfile.ReadDirCached(c, c.SourceDir+"/content/nanoglyphs", nil)
+		sources, err := fileutil.ReadDirCached(c.SourceDir+"/content/nanoglyphs", nil)
 		if err != nil {
 			return []error{err}
 		}
 
 		if conf.Drafts {
-			drafts, err := mfile.ReadDirCached(c, c.SourceDir+"/content/nanoglyphs-drafts", nil)
+			drafts, err := fileutil.ReadDirCached(c.SourceDir+"/content/nanoglyphs-drafts", nil)
 			if err != nil {
 				return []error{err}
 			}
@@ -437,13 +427,13 @@ func build(c *modulir.Context) []error {
 	var pagesMu sync.RWMutex
 
 	{
-		sources, err := mfile.ReadDirCached(c, c.SourceDir+"/pages", &mfile.ReadDirOptions{RecurseDirs: true})
+		sources, err := fileutil.ReadDirCached(c.SourceDir+"/pages", &fileutil.ReadDirOptions{RecurseDirs: true})
 		if err != nil {
 			return []error{err}
 		}
 
 		if conf.Drafts {
-			drafts, err := mfile.ReadDirCached(c, c.SourceDir+"/pages-drafts", &mfile.ReadDirOptions{RecurseDirs: true})
+			drafts, err := fileutil.ReadDirCached(c.SourceDir+"/pages-drafts", &fileutil.ReadDirOptions{RecurseDirs: true})
 			if err != nil {
 				return []error{err}
 			}
@@ -487,13 +477,13 @@ func build(c *modulir.Context) []error {
 	var passagesMu sync.Mutex
 
 	{
-		sources, err := mfile.ReadDirCached(c, c.SourceDir+"/content/passages", nil)
+		sources, err := fileutil.ReadDirCached(c.SourceDir+"/content/passages", nil)
 		if err != nil {
 			return []error{err}
 		}
 
 		if conf.Drafts {
-			drafts, err := mfile.ReadDirCached(c, c.SourceDir+"/content/passages-drafts", nil)
+			drafts, err := fileutil.ReadDirCached(c.SourceDir+"/content/passages-drafts", nil)
 			if err != nil {
 				return []error{err}
 			}
@@ -526,7 +516,7 @@ func build(c *modulir.Context) []error {
 			}
 
 			var photosWrapper PhotoWrapper
-			err := mtoml.ParseFile(c, source, &photosWrapper)
+			err := fileutil.ParseTOMLFile(source, &photosWrapper)
 			if err != nil {
 				return true, err
 			}
@@ -550,7 +540,7 @@ func build(c *modulir.Context) []error {
 			}
 
 			var photosWrapper PhotoWrapper
-			err := mtoml.ParseFile(c, source, &photosWrapper)
+			err := fileutil.ParseTOMLFile(source, &photosWrapper)
 			if err != nil {
 				return true, err
 			}
@@ -611,7 +601,7 @@ func build(c *modulir.Context) []error {
 			sequenceChanged = true
 
 			var sequenceWrapper SequenceWrapper
-			err := mtoml.ParseFile(c, source, &sequenceWrapper)
+			err := fileutil.ParseTOMLFile(source, &sequenceWrapper)
 			if err != nil {
 				return true, err
 			}
@@ -642,7 +632,7 @@ func build(c *modulir.Context) []error {
 					}
 				}
 
-				entry.DescriptionHTML = template.HTML(wrapTables(string(mmarkdown.Render(c, []byte(entry.Description)))))
+				entry.DescriptionHTML = template.HTML(wrapTables(markdown.RenderPlain(entry.Description)))
 
 				entry.changed = true
 			}
@@ -661,14 +651,14 @@ func build(c *modulir.Context) []error {
 
 	{
 		c.AddJob("twitter data/twitter.toml", func() (bool, error) {
-			source := scommon.DataDir + "/twitter.toml"
+			source := common.DataDir + "/twitter.toml"
 
 			if !c.Changed(source) {
 				return false, nil
 			}
 
 			var err error
-			tweets, err = squantified.ReadTwitterData(c, source)
+			tweets, err = quantified.ReadTwitterData(c, source)
 			if err != nil {
 				return true, err
 			}
@@ -698,8 +688,8 @@ func build(c *modulir.Context) []error {
 	{
 		slices.SortFunc(articles, func(a, b *Article) int { return b.PublishedAt.Compare(a.PublishedAt) })
 		slices.SortFunc(fragments, func(a, b *Fragment) int { return b.PublishedAt.Compare(a.PublishedAt) })
-		slices.SortFunc(nanoglyphs, func(a, b *snewsletter.Issue) int { return b.PublishedAt.Compare(a.PublishedAt) })
-		slices.SortFunc(passages, func(a, b *snewsletter.Issue) int { return b.PublishedAt.Compare(a.PublishedAt) })
+		slices.SortFunc(nanoglyphs, func(a, b *newsletter.Issue) int { return b.PublishedAt.Compare(a.PublishedAt) })
+		slices.SortFunc(passages, func(a, b *newsletter.Issue) int { return b.PublishedAt.Compare(a.PublishedAt) })
 		slices.SortFunc(photos, func(a, b *Photo) int { return b.OccurredAt.Compare(a.OccurredAt) })
 	}
 
@@ -1142,7 +1132,7 @@ func (a *Article) publishingInfo() map[string]string {
 	info := make(map[string]string)
 
 	info["Article"] = a.Title
-	info["Published"] = a.PublishedAt.In(localLocation).Format("January 2, 2006")
+	info["Published"] = a.PublishedAt.In(templatefuncs.LocalLocation).Format("January 2, 2006")
 	info["Location"] = a.Location
 
 	return info
@@ -1424,7 +1414,7 @@ func (f *Fragment) publishingInfo() map[string]string {
 	info := make(map[string]string)
 
 	info["Fragment"] = html.EscapeString(f.Title)
-	info["Published"] = f.PublishedAt.In(localLocation).Format("January 2, 2006")
+	info["Published"] = f.PublishedAt.In(templatefuncs.LocalLocation).Format("January 2, 2006")
 
 	if f.Location != "" {
 		info["Location"] = f.Location
@@ -1521,9 +1511,6 @@ type Photo struct {
 
 	// Title is the title of the photograph.
 	Title string `toml:"title"`
-
-	// Internal
-	originalExt string `toml:"-"`
 }
 
 func (p *Photo) Equal(other *Photo) bool {
@@ -1541,21 +1528,13 @@ func (p *Photo) Equal(other *Photo) bool {
 		p.Title == other.Title
 }
 
-func (p *Photo) OriginalExt() string {
-	if p.originalExt != "" {
-		return p.originalExt
-	}
-
-	p.originalExt = extCanonical(p.OriginalImageURL)
-	return p.originalExt
-}
-
+// TargetExt is the extension of the photo's resized files.
 func (p *Photo) TargetExt() string {
 	if p.OverrideExt != "" {
 		return p.OverrideExt
 	}
 
-	return scommon.ImageTargetExt(p.OriginalExt())
+	return imageresize.TargetExt(p.OriginalImageURL)
 }
 
 // PhotoWrapper is a data structure intended to represent the data structure at
@@ -1667,7 +1646,7 @@ type fragmentYear struct {
 // readingYear holds a collection of readings grouped by year.
 type readingYear struct {
 	Year     int
-	Readings []*squantified.Reading
+	Readings []*quantified.Reading
 }
 
 // twitterCard represents a Twitter "card" (i.e. one of those rich media boxes
@@ -1721,272 +1700,6 @@ func atomSlug(publishedAt time.Time) string {
 	return lexicographicBase32Encoding.EncodeToString(i.Bytes())
 }
 
-func extCanonical(originalURL string) string {
-	u, err := url.Parse(originalURL)
-	if err != nil {
-		panic(err)
-	}
-
-	return strings.ToLower(filepath.Ext(u.Path))
-}
-
-var cropDefault = &mimage.PhotoCropSettings{Portrait: "2:3", Landscape: "3:2"}
-
-var defaultPhotoSizes = []mimage.PhotoSize{
-	{Suffix: "", Width: 333, CropSettings: cropDefault},
-	{Suffix: "@2x", Width: 667, CropSettings: cropDefault},
-	{Suffix: "_large", Width: 1500, CropSettings: cropDefault},
-	{Suffix: "_large@2x", Width: 3000, CropSettings: cropDefault},
-}
-
-var defaultPhotoSizesNoCrop = []mimage.PhotoSize{
-	{Suffix: "", Width: 333, CropSettings: nil},
-	{Suffix: "@2x", Width: 667, CropSettings: nil},
-	{Suffix: "_large", Width: 1500, CropSettings: nil},
-	{Suffix: "_large@2x", Width: 3000, CropSettings: nil},
-}
-
-// Photos whose resized files are all known to exist locally, keyed by their
-// path without an extension. Lets a build loop skip checking the filesystem for
-// them again. Deleting a photo's files needs a restart to have them remade.
-var photosComplete sync.Map
-
-// Fetches and resizes an image, unless that's already been done. All photos
-// should go through here rather than using mimage directly.
-//
-// A photo that has all its resized files locally is done. Otherwise, if it's
-// already published to production, it doesn't need to be made again: `sorg
-// loop` downloads its files in the background, and `sorg build` skips it,
-// because nothing it builds needs the files. Only a photo that production
-// doesn't have is fetched from its original URL and resized. See
-// docs/photographs.md.
-func fetchAndResizeImage(c *modulir.Context,
-	u *url.URL, targetDir, targetSlug, targetExt string,
-	cropGravity mimage.PhotoGravity, photoSizes []mimage.PhotoSize,
-) (bool, error) {
-	sourceNoExt := filepath.Join(targetDir, targetSlug)
-	if _, ok := photosComplete.Load(sourceNoExt); ok {
-		return false, nil
-	}
-
-	photosDir := filepath.Join(c.SourceDir, "content", "photographs")
-	slug, err := filepath.Rel(photosDir, sourceNoExt)
-	if err != nil || strings.HasPrefix(slug, "..") {
-		return false, xerrors.Errorf("photo '%s' isn't in the photographs directory", sourceNoExt)
-	}
-
-	files := make([]string, len(photoSizes))
-	complete := true
-	for i, size := range photoSizes {
-		files[i] = slug + size.Suffix + targetExt
-		if complete && !mfile.Exists(filepath.Join(photosDir, files[i])) {
-			complete = false
-		}
-	}
-	if complete {
-		photosComplete.Store(sourceNoExt, struct{}{})
-		return false, nil
-	}
-
-	switch photoPublished.status(context.Background(), files) {
-	case assetStatusPublished:
-		photoBackfill.add(slug, files)
-		return false, nil
-
-	case assetStatusUnknown:
-		// Probably offline, which would make fetching the original fail too.
-		// The next build tries again.
-		c.Log.Infof("Skipping photo '%s' because it's unknown whether it's published", slug)
-		return false, nil
-
-	case assetStatusUnpublished:
-	}
-
-	// mimage skips a photo that has a marker file, which were used to track
-	// finished photos before published lists. Clear one that might have been
-	// left behind, and the one mimage leaves after resizing.
-	removeMarker := func() {
-		if err := os.Remove(sourceNoExt + ".marker"); err != nil && !os.IsNotExist(err) {
-			c.Log.Errorf("Error removing marker for photo '%s': %v", slug, err)
-		}
-	}
-	removeMarker()
-	defer removeMarker()
-
-	executed, err := mimage.FetchAndResizeImage(c, u, targetDir, targetSlug, targetExt, cropGravity, photoSizes)
-	if err == nil {
-		photosComplete.Store(sourceNoExt, struct{}{})
-	}
-	return executed, err
-}
-
-func fetchAndResizePhoto(c *modulir.Context, targetDir string, photo *Photo) (bool, error) {
-	u, err := url.Parse(photo.OriginalImageURL)
-	if err != nil {
-		return false, xerrors.Errorf("bad URL for photo '%s': %w", photo.Slug, err)
-	}
-
-	photoSizes := defaultPhotoSizes
-	if photo.NoCrop {
-		photoSizes = defaultPhotoSizesNoCrop
-	}
-
-	return fetchAndResizeImage(c, u, targetDir, photo.Slug, photo.TargetExt(),
-		mimage.PhotoGravity(photo.CropGravity), photoSizes)
-}
-
-func fetchAndResizeDownloadedImage(c *modulir.Context,
-	targetDir string, image *downloadedImage,
-) (bool, error) {
-	base := filepath.Base(image.Slug)
-	dir := targetDir + filepath.Dir(image.Slug)
-
-	return fetchAndResizeImage(c, image.URL, dir, base, image.targetExt(), mimage.PhotoGravityCenter,
-		[]mimage.PhotoSize{
-			{Suffix: "", Width: image.Width, CropSettings: cropDefault},
-			{Suffix: "@2x", Width: image.Width * 2, CropSettings: cropDefault},
-		})
-}
-
-func fetchAndResizePhotoOther(c *modulir.Context, targetDir string, photo *Photo) (bool, error) {
-	if photo.CropWidth == 0 {
-		return false, xerrors.Errorf("need `crop_width` specified for photo '%s'", photo.Slug)
-	}
-
-	u, err := url.Parse(photo.OriginalImageURL)
-	if err != nil {
-		return false, xerrors.Errorf("bad URL for photo '%s'", photo.Slug)
-	}
-
-	return fetchAndResizeImage(c, u, targetDir, photo.Slug, photo.TargetExt(),
-		mimage.PhotoGravity(photo.CropGravity),
-		[]mimage.PhotoSize{
-			{Suffix: "", Width: photo.CropWidth, CropSettings: nil},
-			{Suffix: "@2x", Width: photo.CropWidth * 2, CropSettings: nil},
-		})
-}
-
-var twitterPhotoSizes = []mimage.PhotoSize{
-	{Suffix: "", Width: 550},
-	{Suffix: "@2x", Width: 1100},
-}
-
-func fetchAndResizePhotoTwitter(c *modulir.Context, targetDir string,
-	tweet *squantified.Tweet, media *squantified.TweetEntitiesMedia,
-) (bool, error) {
-	u, err := url.Parse(media.URL)
-	if err != nil {
-		return false, xerrors.Errorf("bad URL for Twitter photo '%v': %w", media.ID, err)
-	}
-
-	slug := fmt.Sprintf("%v-%v", tweet.ID, media.ID)
-
-	return fetchAndResizeImage(c, u, targetDir, slug, scommon.ImageTargetExt(media.OriginalExt()),
-		mimage.PhotoGravityCenter, twitterPhotoSizes)
-}
-
-// Videos known to exist locally, keyed by their path. Like photosComplete.
-var videosComplete sync.Map
-
-// Fetches a video from its original URL, unless that's already been done.
-//
-// Like photos (see fetchAndResizeImage), a video that exists locally is done.
-// Otherwise, if it's already published to production, it doesn't need to be
-// fetched again: `sorg loop` downloads it from production in the background,
-// and `sorg build` skips it, because nothing it builds needs the file. Only a
-// video that production doesn't have is fetched from its original URL. See
-// docs/photographs.md.
-//
-// TODO: May want to eventually support non-manual video cutting.
-func fetchVideo(ctx context.Context, c *modulir.Context, targetDir string, videoURL string) (bool, error) {
-	u, err := url.Parse(videoURL)
-	if err != nil {
-		return false, xerrors.Errorf("bad URL for video '%s': %w", videoURL, err)
-	}
-
-	target := filepath.Join(targetDir, filepath.Base(u.Path))
-	if _, ok := videosComplete.Load(target); ok {
-		return false, nil
-	}
-	if mfile.Exists(target) {
-		videosComplete.Store(target, struct{}{})
-		return false, nil
-	}
-
-	videosDir := filepath.Join(c.SourceDir, "content", assetKindVideos.dir)
-	file, err := filepath.Rel(videosDir, target)
-	if err != nil || strings.HasPrefix(file, "..") {
-		return false, xerrors.Errorf("video '%s' isn't in the videos directory", target)
-	}
-	file = filepath.ToSlash(file)
-
-	switch videoPublished.status(ctx, []string{file}) {
-	case assetStatusPublished:
-		videoBackfill.add(file, []string{file})
-		return false, nil
-
-	case assetStatusUnknown:
-		// Probably offline, which would make fetching the original fail too.
-		// The next build tries again.
-		c.Log.Infof("Skipping video '%s' because it's unknown whether it's published", file)
-		return false, nil
-
-	case assetStatusUnpublished:
-	}
-
-	if err := downloadFile(ctx, c, u, target); err != nil {
-		return false, err
-	}
-
-	videosComplete.Store(target, struct{}{})
-	return true, nil
-}
-
-// Downloads a URL to target. The file is downloaded to a temporary directory
-// and moved into place once it's complete so that a failed download never
-// leaves a partial file that looks like a finished one.
-func downloadFile(ctx context.Context, c *modulir.Context, u *url.URL, target string) error {
-	if err := mfile.EnsureDir(c, filepath.Dir(target)); err != nil {
-		return err
-	}
-	if err := mfile.EnsureDir(c, scommon.TempDir); err != nil {
-		return err
-	}
-
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
-	if err != nil {
-		return xerrors.Errorf("error creating request: %w", err)
-	}
-
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return xerrors.Errorf("error fetching '%s': %w", u.String(), err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return xerrors.Errorf("unexpected status code fetching '%s': %d",
-			u.String(), resp.StatusCode)
-	}
-
-	f, err := os.CreateTemp(scommon.TempDir, "download-*-"+filepath.Base(target))
-	if err != nil {
-		return xerrors.Errorf("error creating temporary file: %w", err)
-	}
-	defer os.Remove(f.Name()) // no-op after a successful rename
-
-	_, err = io.Copy(f, resp.Body)
-	if err := errors.Join(err, f.Close()); err != nil {
-		return xerrors.Errorf("error downloading '%s' to '%s': %w", u.String(), f.Name(), err)
-	}
-
-	if err := os.Rename(f.Name(), target); err != nil {
-		return xerrors.Errorf("error moving download into place at '%s': %w", target, err)
-	}
-
-	return nil
-}
-
 // Gets a map of local values for use while rendering a template and includes
 // a few "special" values that are globally relevant to all templates.
 func getLocals(locals map[string]any) map[string]any {
@@ -1997,9 +1710,9 @@ func getLocals(locals map[string]any) map[string]any {
 		"Release":           Release,
 		"SearchAPIURL":      conf.SearchAPIURL,
 		"SorgEnv":           conf.SorgEnv,
-		"TitleSuffix":       scommon.TitleSuffix,
+		"TitleSuffix":       common.TitleSuffix,
 		"TwitterCard":       nil,
-		"TwitterInfo":       scommon.TwitterInfo,
+		"TwitterInfo":       common.TwitterInfo,
 	}
 
 	maps.Copy(defaults, locals)
@@ -2039,7 +1752,7 @@ func groupFragmentsByYear(fragments []*Fragment) []*fragmentYear {
 	return years
 }
 
-func groupReadingsByYear(readings []*squantified.Reading) []*readingYear {
+func groupReadingsByYear(readings []*quantified.Reading) []*readingYear {
 	var year *readingYear
 	var years []*readingYear
 
@@ -2077,7 +1790,7 @@ func insertOrReplaceFragment(fragments *[]*Fragment, fragment *Fragment) {
 	*fragments = append(*fragments, fragment)
 }
 
-func insertOrReplaceNewsletter(issues *[]*snewsletter.Issue, issue *snewsletter.Issue) {
+func insertOrReplaceNewsletter(issues *[]*newsletter.Issue, issue *newsletter.Issue) {
 	for i, s := range *issues {
 		if issue.Slug == s.Slug {
 			(*issues)[i] = issue
@@ -2088,22 +1801,14 @@ func insertOrReplaceNewsletter(issues *[]*snewsletter.Issue, issue *snewsletter.
 	*issues = append(*issues, issue)
 }
 
-func mustLocation(locationName string) *time.Location {
-	location, err := time.LoadLocation(locationName)
-	if err != nil {
-		panic(err)
-	}
-	return location
-}
-
 // Remove the "./pages" directory and extension, but keep the rest of the
 // path.
 //
 // Looks something like "about", or "nested/about".
 func pagePathKey(source string) string {
-	pagePath := mfile.MustAbs(source)
-	pagePath = strings.TrimPrefix(pagePath, mfile.MustAbs("./pages-drafts")+"/")
-	pagePath = strings.TrimPrefix(pagePath, mfile.MustAbs("./pages")+"/")
+	pagePath := fileutil.MustAbs(source)
+	pagePath = strings.TrimPrefix(pagePath, fileutil.MustAbs("./pages-drafts")+"/")
+	pagePath = strings.TrimPrefix(pagePath, fileutil.MustAbs("./pages")+"/")
 	pagePath = strings.TrimSuffix(pagePath, path.Ext(pagePath))
 	pagePath = strings.TrimSuffix(pagePath, path.Ext(pagePath)) // again, for `.tmpl.html`
 	return pagePath
@@ -2128,19 +1833,19 @@ func pathAsImage(extensionlessPath string) (string, bool) {
 	return "", false
 }
 
-func renderArticle(ctx context.Context, c *modulir.Context, source string,
+func renderArticle(ctx context.Context, c *builder.Context, source string,
 	articles *[]*Article, articlesChanged *bool, mu *sync.Mutex,
 ) (bool, error) {
 	sourceChanged := c.Changed(source)
 
-	sourceTmpl := scommon.ViewsDir + "/articles/show.tmpl.html"
+	sourceTmpl := common.ViewsDir + "/articles/show.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
 	if !sourceChanged && !viewsChanged {
 		return false, nil
 	}
 
 	var article Article
-	data, err := mtoml.ParseFileFrontmatter(c, source, &article)
+	data, err := fileutil.ParseTOMLFrontmatter(source, &article)
 	if err != nil {
 		return true, err
 	}
@@ -2150,8 +1855,8 @@ func renderArticle(ctx context.Context, c *modulir.Context, source string,
 		return true, err
 	}
 
-	article.Draft = scommon.IsDraft(source)
-	article.Slug = scommon.ExtractSlug(source)
+	article.Draft = common.IsDraft(source)
+	article.Slug = common.ExtractSlug(source)
 
 	var rec renderRecorder
 	content, err := rec.renderMarkdown(string(data))
@@ -2168,20 +1873,20 @@ func renderArticle(ctx context.Context, c *modulir.Context, source string,
 	article.Content = template.HTML(wrapTables(content))
 	article.Footnotes = template.HTML(footnotes) // may be empty
 
-	toc, err := mtoc.RenderFromHTML(string(article.Content))
+	tocHTML, err := toc.RenderFromHTML(string(article.Content))
 	if err != nil {
 		return true, err
 	}
 
-	article.TOC = template.HTML(toc)
+	article.TOC = template.HTML(tocHTML)
 
 	if article.Hook != "" {
-		hook, err := mmarkdownext.Render(string(article.Hook), nil)
+		hook, err := markdown.Render(string(article.Hook), nil)
 		if err != nil {
 			return true, err
 		}
 
-		article.Hook = template.HTML(mtemplate.CollapseParagraphs(hook))
+		article.Hook = template.HTML(templatefuncs.CollapseParagraphs(hook))
 	}
 
 	format, ok := pathAsImage(
@@ -2221,8 +1926,8 @@ func renderArticle(ctx context.Context, c *modulir.Context, source string,
 	return true, nil
 }
 
-func renderArticlesIndex(ctx context.Context, c *modulir.Context, articles []*Article, articlesChanged bool) (bool, error) {
-	sourceTmpl := scommon.ViewsDir + "/articles/index.tmpl.html"
+func renderArticlesIndex(ctx context.Context, c *builder.Context, articles []*Article, articlesChanged bool) (bool, error) {
+	sourceTmpl := common.ViewsDir + "/articles/index.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
 	if !articlesChanged && !viewsChanged {
 		return false, nil
@@ -2238,7 +1943,7 @@ func renderArticlesIndex(ctx context.Context, c *modulir.Context, articles []*Ar
 		path.Join(c.TargetDir, "articles/index.html"), locals)
 }
 
-func renderArticlesFeed(_ *modulir.Context, articles []*Article, tag *Tag, articlesChanged bool) (bool, error) {
+func renderArticlesFeed(_ *builder.Context, articles []*Article, tag *Tag, articlesChanged bool) (bool, error) {
 	if !articlesChanged {
 		return false, nil
 	}
@@ -2249,16 +1954,16 @@ func renderArticlesFeed(_ *modulir.Context, articles []*Article, tag *Tag, artic
 	}
 	atomPath := name + ".atom"
 
-	title := "Articles" + scommon.TitleSuffix
+	title := "Articles" + common.TitleSuffix
 	if tag != nil {
-		title = fmt.Sprintf("Articles%s (%s)", scommon.TitleSuffix, *tag)
+		title = fmt.Sprintf("Articles%s (%s)", common.TitleSuffix, *tag)
 	}
 
-	feed := &matom.Feed{
+	feed := &atomfeed.Feed{
 		Title: title,
-		ID:    "tag:" + scommon.AtomTag + ",2013:/" + name,
+		ID:    "tag:" + common.AtomTag + ",2013:/" + name,
 
-		Links: []*matom.Link{
+		Links: []*atomfeed.Link{
 			{Rel: "self", Type: "application/atom+xml", Href: "https://brandur.org/" + atomPath},
 			{Rel: "alternate", Type: "text/html", Href: "https://brandur.org"},
 		},
@@ -2277,16 +1982,16 @@ func renderArticlesFeed(_ *modulir.Context, articles []*Article, tag *Tag, artic
 			break
 		}
 
-		entry := &matom.Entry{
+		entry := &atomfeed.Entry{
 			Title:     article.Title,
 			Summary:   string(article.Hook),
-			Content:   &matom.EntryContent{Content: string(article.Content), Type: "html"},
+			Content:   &atomfeed.EntryContent{Content: string(article.Content), Type: "html"},
 			Published: article.PublishedAt,
 			Updated:   article.PublishedAt,
-			Link:      &matom.Link{Href: conf.AbsoluteURL + "/" + article.Slug},
-			ID:        "tag:" + scommon.AtomTag + "," + article.PublishedAt.Format("2006-01-02") + ":" + article.Slug,
+			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/" + article.Slug},
+			ID:        "tag:" + common.AtomTag + "," + article.PublishedAt.Format("2006-01-02") + ":" + article.Slug,
 
-			AuthorName: scommon.AtomAuthorName,
+			AuthorName: common.AtomAuthorName,
 			AuthorURI:  conf.AbsoluteURL,
 		}
 		feed.Entries = append(feed.Entries, entry)
@@ -2306,9 +2011,9 @@ func renderArticlesFeed(_ *modulir.Context, articles []*Article, tag *Tag, artic
 // instead).
 const maxAtomsIndex = 15
 
-func renderAtomArchive(ctx context.Context, c *modulir.Context, atoms []*Atom, atomsChanged bool,
+func renderAtomArchive(ctx context.Context, c *builder.Context, atoms []*Atom, atomsChanged bool,
 ) (bool, error) {
-	source := scommon.ViewsDir + "/atoms/index.tmpl.html"
+	source := common.ViewsDir + "/atoms/index.tmpl.html"
 
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
 	if !atomsChanged && !viewsChanged {
@@ -2328,9 +2033,9 @@ func renderAtomArchive(ctx context.Context, c *modulir.Context, atoms []*Atom, a
 	return true, nil
 }
 
-func renderAtom(ctx context.Context, c *modulir.Context, atom *Atom, atomIndex int, atomsChanged bool,
+func renderAtom(ctx context.Context, c *builder.Context, atom *Atom, atomIndex int, atomsChanged bool,
 ) (bool, error) {
-	source := scommon.ViewsDir + "/atoms/show.tmpl.html"
+	source := common.ViewsDir + "/atoms/show.tmpl.html"
 
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
 	if !atomsChanged && !viewsChanged {
@@ -2412,20 +2117,20 @@ func truncateString(str string, maxLength int) string {
 
 // Renders an Atom feed for atoms. The entries slice is assumed to be
 // pre-sorted.
-func renderAtomFeed(ctx context.Context, c *modulir.Context, atoms []*Atom, atomsChanged bool,
+func renderAtomFeed(ctx context.Context, c *builder.Context, atoms []*Atom, atomsChanged bool,
 ) (bool, error) {
-	source := scommon.ViewsDir + "/atoms/_atom_atom.tmpl.html"
+	source := common.ViewsDir + "/atoms/_atom_atom.tmpl.html"
 
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
 	if !atomsChanged && !viewsChanged {
 		return false, nil
 	}
 
-	feed := &matom.Feed{
-		Title: "Atoms " + scommon.TitleSuffix,
-		ID:    "tag:" + scommon.AtomTag + ",2019:atoms",
+	feed := &atomfeed.Feed{
+		Title: "Atoms " + common.TitleSuffix,
+		ID:    "tag:" + common.AtomTag + ",2019:atoms",
 
-		Links: []*matom.Link{
+		Links: []*atomfeed.Link{
 			{Rel: "self", Type: "application/atom+xml", Href: "https://brandur.org/atoms.atom"},
 			{Rel: "alternate", Type: "text/html", Href: "https://brandur.org"},
 		},
@@ -2455,16 +2160,16 @@ func renderAtomFeed(ctx context.Context, c *modulir.Context, atoms []*Atom, atom
 			title = *atom.Title
 		}
 
-		entry := &matom.Entry{
+		entry := &atomfeed.Entry{
 			Title:     title,
-			Content:   &matom.EntryContent{Content: contentBuf.String(), Type: "html"},
+			Content:   &atomfeed.EntryContent{Content: contentBuf.String(), Type: "html"},
 			Published: atom.PublishedAt,
 			Updated:   atom.PublishedAt,
-			Link:      &matom.Link{Href: conf.AbsoluteURL + "/atoms/" + atom.Slug},
-			ID: "tag:" + scommon.AtomTag + "," + atom.PublishedAt.Format("2006-01-02") +
+			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/atoms/" + atom.Slug},
+			ID: "tag:" + common.AtomTag + "," + atom.PublishedAt.Format("2006-01-02") +
 				":atoms:" + atom.Slug,
 
-			AuthorName: scommon.AtomAuthorName,
+			AuthorName: common.AtomAuthorName,
 			AuthorURI:  conf.AbsoluteURL,
 		}
 		feed.Entries = append(feed.Entries, entry)
@@ -2480,9 +2185,9 @@ func renderAtomFeed(ctx context.Context, c *modulir.Context, atoms []*Atom, atom
 	return true, feed.Encode(f, "  ")
 }
 
-func renderAtomIndex(ctx context.Context, c *modulir.Context, atoms []*Atom, atomsChanged bool,
+func renderAtomIndex(ctx context.Context, c *builder.Context, atoms []*Atom, atomsChanged bool,
 ) (bool, error) {
-	source := scommon.ViewsDir + "/atoms/index.tmpl.html"
+	source := common.ViewsDir + "/atoms/index.tmpl.html"
 
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
 	if !atomsChanged && !viewsChanged {
@@ -2509,19 +2214,19 @@ func renderAtomIndex(ctx context.Context, c *modulir.Context, atoms []*Atom, ato
 	return true, nil
 }
 
-func renderFragment(ctx context.Context, c *modulir.Context, source string,
+func renderFragment(ctx context.Context, c *builder.Context, source string,
 	fragments *[]*Fragment, fragmentsChanged *bool, mu *sync.Mutex,
 ) (bool, error) {
 	sourceChanged := c.Changed(source)
 
-	sourceTmpl := scommon.ViewsDir + "/fragments/show.tmpl.html"
+	sourceTmpl := common.ViewsDir + "/fragments/show.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
 	if !sourceChanged && !viewsChanged {
 		return false, nil
 	}
 
 	var fragment Fragment
-	data, err := mtoml.ParseFileFrontmatter(c, source, &fragment)
+	data, err := fileutil.ParseTOMLFrontmatter(source, &fragment)
 	if err != nil {
 		return true, err
 	}
@@ -2531,8 +2236,8 @@ func renderFragment(ctx context.Context, c *modulir.Context, source string,
 		return true, err
 	}
 
-	fragment.Draft = scommon.IsDraft(source)
-	fragment.Slug = scommon.ExtractSlug(source)
+	fragment.Draft = common.IsDraft(source)
+	fragment.Slug = common.ExtractSlug(source)
 
 	var rec renderRecorder
 	content, err := rec.renderMarkdown(string(data))
@@ -2550,12 +2255,12 @@ func renderFragment(ctx context.Context, c *modulir.Context, source string,
 	fragment.Footnotes = template.HTML(footnotes) // may be empty
 
 	if fragment.Hook != "" {
-		hook, err := mmarkdownext.Render(string(fragment.Hook), nil)
+		hook, err := markdown.Render(string(fragment.Hook), nil)
 		if err != nil {
 			return true, err
 		}
 
-		fragment.Hook = template.HTML(mtemplate.CollapseParagraphs(hook))
+		fragment.Hook = template.HTML(templatefuncs.CollapseParagraphs(hook))
 	}
 
 	card := &twitterCard{
@@ -2588,18 +2293,18 @@ func renderFragment(ctx context.Context, c *modulir.Context, source string,
 	return true, nil
 }
 
-func renderFragmentsFeed(_ *modulir.Context, fragments []*Fragment,
+func renderFragmentsFeed(_ *builder.Context, fragments []*Fragment,
 	fragmentsChanged bool,
 ) (bool, error) {
 	if !fragmentsChanged {
 		return false, nil
 	}
 
-	feed := &matom.Feed{
-		Title: "Fragments" + scommon.TitleSuffix,
-		ID:    "tag:" + scommon.AtomTag + ",2013:/fragments",
+	feed := &atomfeed.Feed{
+		Title: "Fragments" + common.TitleSuffix,
+		ID:    "tag:" + common.AtomTag + ",2013:/fragments",
 
-		Links: []*matom.Link{
+		Links: []*atomfeed.Link{
 			{Rel: "self", Type: "application/atom+xml", Href: "https://brandur.org/fragments.atom"},
 			{Rel: "alternate", Type: "text/html", Href: "https://brandur.org"},
 		},
@@ -2614,17 +2319,17 @@ func renderFragmentsFeed(_ *modulir.Context, fragments []*Fragment,
 			break
 		}
 
-		entry := &matom.Entry{
+		entry := &atomfeed.Entry{
 			Title:     fragment.Title,
 			Summary:   string(fragment.Hook),
-			Content:   &matom.EntryContent{Content: string(fragment.Content), Type: "html"},
+			Content:   &atomfeed.EntryContent{Content: string(fragment.Content), Type: "html"},
 			Published: fragment.PublishedAt,
 			Updated:   fragment.PublishedAt,
-			Link:      &matom.Link{Href: conf.AbsoluteURL + "/fragments/" + fragment.Slug},
-			ID: "tag:" + scommon.AtomTag + "," + fragment.PublishedAt.Format("2006-01-02") +
+			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/fragments/" + fragment.Slug},
+			ID: "tag:" + common.AtomTag + "," + fragment.PublishedAt.Format("2006-01-02") +
 				":fragments/" + fragment.Slug,
 
-			AuthorName: scommon.AtomAuthorName,
+			AuthorName: common.AtomAuthorName,
 			AuthorURI:  conf.AbsoluteURL,
 		}
 		feed.Entries = append(feed.Entries, entry)
@@ -2640,10 +2345,10 @@ func renderFragmentsFeed(_ *modulir.Context, fragments []*Fragment,
 	return true, feed.Encode(f, "  ")
 }
 
-func renderFragmentsIndex(ctx context.Context, c *modulir.Context, fragments []*Fragment,
+func renderFragmentsIndex(ctx context.Context, c *builder.Context, fragments []*Fragment,
 	fragmentsChanged bool,
 ) (bool, error) {
-	sourceTmpl := scommon.ViewsDir + "/fragments/index.tmpl.html"
+	sourceTmpl := common.ViewsDir + "/fragments/index.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
 	if !fragmentsChanged && !viewsChanged {
 		return false, nil
@@ -2659,17 +2364,17 @@ func renderFragmentsIndex(ctx context.Context, c *modulir.Context, fragments []*
 		path.Join(c.TargetDir, "fragments/index.html"), locals)
 }
 
-func renderNanoglyph(ctx context.Context, c *modulir.Context, source string,
-	issues *[]*snewsletter.Issue, nanoglyphsChanged *bool, mu *sync.Mutex,
+func renderNanoglyph(ctx context.Context, c *builder.Context, source string,
+	issues *[]*newsletter.Issue, nanoglyphsChanged *bool, mu *sync.Mutex,
 ) (bool, error) {
 	sourceChanged := c.Changed(source)
-	sourceTmpl := scommon.ViewsDir + "/nanoglyphs/show.tmpl.html"
+	sourceTmpl := common.ViewsDir + "/nanoglyphs/show.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
 	if !sourceChanged && !viewsChanged {
 		return false, nil
 	}
 
-	issue, err := snewsletter.Render(c, filepath.Dir(source), filepath.Base(source),
+	issue, err := newsletter.Render(filepath.Dir(source), filepath.Base(source),
 		"", false)
 	if err != nil {
 		return true, err
@@ -2711,7 +2416,7 @@ func renderNanoglyph(ctx context.Context, c *modulir.Context, source string,
 	return true, nil
 }
 
-func renderNanoglyphsFeed(_ *modulir.Context, issues []*snewsletter.Issue, nanoglyphsChanged bool) (bool, error) {
+func renderNanoglyphsFeed(_ *builder.Context, issues []*newsletter.Issue, nanoglyphsChanged bool) (bool, error) {
 	if !nanoglyphsChanged {
 		return false, nil
 	}
@@ -2719,11 +2424,11 @@ func renderNanoglyphsFeed(_ *modulir.Context, issues []*snewsletter.Issue, nanog
 	name := "nanoglyphs"
 	filename := name + ".atom"
 
-	feed := &matom.Feed{
-		Title: "Nanoglyph" + scommon.TitleSuffix,
-		ID:    "tag:" + scommon.AtomTag + ",2013:/" + name,
+	feed := &atomfeed.Feed{
+		Title: "Nanoglyph" + common.TitleSuffix,
+		ID:    "tag:" + common.AtomTag + ",2013:/" + name,
 
-		Links: []*matom.Link{
+		Links: []*atomfeed.Link{
 			{Rel: "self", Type: "application/atom+xml", Href: "https://brandur.org/" + filename},
 			{Rel: "alternate", Type: "text/html", Href: "https://brandur.org"},
 		},
@@ -2743,15 +2448,15 @@ func renderNanoglyphsFeed(_ *modulir.Context, issues []*snewsletter.Issue, nanog
 			content = template.HTML(fmt.Sprintf(`<p><img src="%s" alt="%s" /></p>`, issue.ImageURL, issue.ImageAlt)) + content
 		}
 
-		entry := &matom.Entry{
+		entry := &atomfeed.Entry{
 			Title:     fmt.Sprintf("Nanoglyph %s — %s", issue.Number, issue.Title),
-			Content:   &matom.EntryContent{Content: string(content), Type: "html"},
+			Content:   &atomfeed.EntryContent{Content: string(content), Type: "html"},
 			Published: issue.PublishedAt,
 			Updated:   issue.PublishedAt,
-			Link:      &matom.Link{Href: conf.AbsoluteURL + "/nanoglyphs/" + issue.Slug},
-			ID:        "tag:" + scommon.AtomTag + "," + issue.PublishedAt.Format("2006-01-02") + ":" + issue.Slug,
+			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/nanoglyphs/" + issue.Slug},
+			ID:        "tag:" + common.AtomTag + "," + issue.PublishedAt.Format("2006-01-02") + ":" + issue.Slug,
 
-			AuthorName: scommon.AtomAuthorName,
+			AuthorName: common.AtomAuthorName,
 			AuthorURI:  conf.AbsoluteURL,
 		}
 		feed.Entries = append(feed.Entries, entry)
@@ -2767,10 +2472,10 @@ func renderNanoglyphsFeed(_ *modulir.Context, issues []*snewsletter.Issue, nanog
 	return true, feed.Encode(f, "  ")
 }
 
-func renderNanoglyphsIndex(ctx context.Context, c *modulir.Context, issues []*snewsletter.Issue,
+func renderNanoglyphsIndex(ctx context.Context, c *builder.Context, issues []*newsletter.Issue,
 	nanoglyphsChanged bool,
 ) (bool, error) {
-	sourceTmpl := scommon.ViewsDir + "/nanoglyphs/index.tmpl.html"
+	sourceTmpl := common.ViewsDir + "/nanoglyphs/index.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
 	if !nanoglyphsChanged && !viewsChanged {
 		return false, nil
@@ -2785,17 +2490,17 @@ func renderNanoglyphsIndex(ctx context.Context, c *modulir.Context, issues []*sn
 		path.Join(c.TargetDir, "nanoglyphs/index.html"), locals)
 }
 
-func renderPassage(ctx context.Context, c *modulir.Context, source string,
-	issues *[]*snewsletter.Issue, passagesChanged *bool, mu *sync.Mutex,
+func renderPassage(ctx context.Context, c *builder.Context, source string,
+	issues *[]*newsletter.Issue, passagesChanged *bool, mu *sync.Mutex,
 ) (bool, error) {
 	sourceChanged := c.Changed(source)
-	sourceTmpl := scommon.ViewsDir + "/passages/show.tmpl.html"
+	sourceTmpl := common.ViewsDir + "/passages/show.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
 	if !sourceChanged && !viewsChanged {
 		return false, nil
 	}
 
-	issue, err := snewsletter.Render(c, filepath.Dir(source), filepath.Base(source),
+	issue, err := newsletter.Render(filepath.Dir(source), filepath.Base(source),
 		"", false)
 	if err != nil {
 		return true, err
@@ -2827,7 +2532,7 @@ func renderPassage(ctx context.Context, c *modulir.Context, source string,
 	return true, nil
 }
 
-func renderPassagesFeed(_ *modulir.Context, issues []*snewsletter.Issue, passagesChanged bool) (bool, error) {
+func renderPassagesFeed(_ *builder.Context, issues []*newsletter.Issue, passagesChanged bool) (bool, error) {
 	if !passagesChanged {
 		return false, nil
 	}
@@ -2835,11 +2540,11 @@ func renderPassagesFeed(_ *modulir.Context, issues []*snewsletter.Issue, passage
 	name := "passages"
 	filename := name + ".atom"
 
-	feed := &matom.Feed{
-		Title: "Passages & Glass" + scommon.TitleSuffix,
-		ID:    "tag:" + scommon.AtomTag + ",2013:/" + name,
+	feed := &atomfeed.Feed{
+		Title: "Passages & Glass" + common.TitleSuffix,
+		ID:    "tag:" + common.AtomTag + ",2013:/" + name,
 
-		Links: []*matom.Link{
+		Links: []*atomfeed.Link{
 			{Rel: "self", Type: "application/atom+xml", Href: "https://brandur.org/" + filename},
 			{Rel: "alternate", Type: "text/html", Href: "https://brandur.org"},
 		},
@@ -2859,15 +2564,15 @@ func renderPassagesFeed(_ *modulir.Context, issues []*snewsletter.Issue, passage
 			content = template.HTML(fmt.Sprintf(`<p><img src="%s" alt="%s" /></p>`, issue.ImageURL, issue.ImageAlt)) + content
 		}
 
-		entry := &matom.Entry{
+		entry := &atomfeed.Entry{
 			Title:     fmt.Sprintf("Passages & Glass %s — %s", issue.Number, issue.Title),
-			Content:   &matom.EntryContent{Content: string(content), Type: "html"},
+			Content:   &atomfeed.EntryContent{Content: string(content), Type: "html"},
 			Published: issue.PublishedAt,
 			Updated:   issue.PublishedAt,
-			Link:      &matom.Link{Href: conf.AbsoluteURL + "/passages/" + issue.Slug},
-			ID:        "tag:" + scommon.AtomTag + "," + issue.PublishedAt.Format("2006-01-02") + ":" + issue.Slug,
+			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/passages/" + issue.Slug},
+			ID:        "tag:" + common.AtomTag + "," + issue.PublishedAt.Format("2006-01-02") + ":" + issue.Slug,
 
-			AuthorName: scommon.AtomAuthorName,
+			AuthorName: common.AtomAuthorName,
 			AuthorURI:  conf.AbsoluteURL,
 		}
 		feed.Entries = append(feed.Entries, entry)
@@ -2883,10 +2588,10 @@ func renderPassagesFeed(_ *modulir.Context, issues []*snewsletter.Issue, passage
 	return true, feed.Encode(f, "  ")
 }
 
-func renderPassagesIndex(ctx context.Context, c *modulir.Context, issues []*snewsletter.Issue,
+func renderPassagesIndex(ctx context.Context, c *builder.Context, issues []*newsletter.Issue,
 	passagesChanged bool,
 ) (bool, error) {
-	sourceTmpl := scommon.ViewsDir + "/passages/index.tmpl.html"
+	sourceTmpl := common.ViewsDir + "/passages/index.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
 	if !passagesChanged && !viewsChanged {
 		return false, nil
@@ -2915,11 +2620,11 @@ type RecentWriting struct {
 // Number of recent atoms shown on the home page.
 const homeNumAtoms = 3
 
-func renderHome(ctx context.Context, c *modulir.Context,
-	articles []*Article, atoms []*Atom, fragments []*Fragment, nanoglyphs []*snewsletter.Issue, sequences []*SequenceEntry,
+func renderHome(ctx context.Context, c *builder.Context,
+	articles []*Article, atoms []*Atom, fragments []*Fragment, nanoglyphs []*newsletter.Issue, sequences []*SequenceEntry,
 	articlesChanged, atomsChanged, fragmentsChanged, nanoglyphsChanged, photosChanged, sequencesChanged bool,
 ) (bool, error) {
-	sourceTmpl := scommon.ViewsDir + "/index.tmpl.html"
+	sourceTmpl := common.ViewsDir + "/index.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(sourceTmpl)...)
 	if !articlesChanged && !atomsChanged && !fragmentsChanged && !nanoglyphsChanged && !photosChanged && !sequencesChanged && !viewsChanged {
 		return false, nil
@@ -2994,7 +2699,7 @@ func renderHome(ctx context.Context, c *modulir.Context,
 		path.Join(c.TargetDir, "index.html"), locals)
 }
 
-func renderPage(ctx context.Context, c *modulir.Context,
+func renderPage(ctx context.Context, c *builder.Context,
 	source string, meta map[string]*Page, mu *sync.RWMutex,
 ) (bool, error) {
 	pagePath := pagePathKey(source)
@@ -3012,14 +2717,8 @@ func renderPage(ctx context.Context, c *modulir.Context,
 	mu.RUnlock()
 
 	viewsChanged := c.ChangedAny(append(
-		[]string{
-			scommon.MainLayout,
-			source,
-		},
-		append(
-			universalSources,
-			pageDependencies...,
-		)...,
+		append([]string{source}, universalSources...),
+		pageDependencies...,
 	)...)
 	if !viewsChanged {
 		return false, nil
@@ -3047,7 +2746,7 @@ func renderPage(ctx context.Context, c *modulir.Context,
 
 	// Pages get their titles by using inner templates. That must be triggered
 	// by sending an empty string as `Title`.
-	err := mfile.EnsureDir(c, path.Dir(target))
+	err := fileutil.EnsureDir(path.Dir(target))
 	if err != nil {
 		return true, err
 	}
@@ -3070,8 +2769,8 @@ func renderPage(ctx context.Context, c *modulir.Context,
 	return true, nil
 }
 
-func renderReading(ctx context.Context, c *modulir.Context) (bool, error) {
-	source := scommon.ViewsDir + "/reading/index.tmpl.html"
+func renderReading(ctx context.Context, c *builder.Context) (bool, error) {
+	source := common.ViewsDir + "/reading/index.tmpl.html"
 	viewsChanged := c.ChangedAny(
 		append([]string{
 			c.SourceDir + "/content/reading/_meta.toml",
@@ -3082,7 +2781,7 @@ func renderReading(ctx context.Context, c *modulir.Context) (bool, error) {
 		return false, nil
 	}
 
-	readings, err := squantified.GetReadingsData(c, c.SourceDir+"/content/reading/_meta.toml")
+	readings, err := quantified.GetReadingsData(c, c.SourceDir+"/content/reading/_meta.toml")
 	if err != nil {
 		return false, err
 	}
@@ -3101,10 +2800,10 @@ func renderReading(ctx context.Context, c *modulir.Context) (bool, error) {
 	return true, nil
 }
 
-func renderPhotoIndex(ctx context.Context, c *modulir.Context, photos []*Photo,
+func renderPhotoIndex(ctx context.Context, c *builder.Context, photos []*Photo,
 	photosChanged bool,
 ) (bool, error) {
-	source := scommon.ViewsDir + "/photos/index.tmpl.html"
+	source := common.ViewsDir + "/photos/index.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
 	if !photosChanged && !viewsChanged {
 		return false, nil
@@ -3122,7 +2821,7 @@ func renderPhotoIndex(ctx context.Context, c *modulir.Context, photos []*Photo,
 	return true, nil
 }
 
-func renderRobotsTxt(c *modulir.Context) (bool, error) {
+func renderRobotsTxt(c *builder.Context) (bool, error) {
 	if !c.FirstRun && !c.Forced {
 		return false, nil
 	}
@@ -3163,8 +2862,8 @@ Disallow: /photos
 	return true, nil
 }
 
-func renderRuns(ctx context.Context, c *modulir.Context) (bool, error) {
-	source := scommon.ViewsDir + "/runs/index.tmpl.html"
+func renderRuns(ctx context.Context, c *builder.Context) (bool, error) {
+	source := common.ViewsDir + "/runs/index.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
 	if !c.FirstRun && !viewsChanged {
 		return false, nil
@@ -3182,20 +2881,20 @@ func renderRuns(ctx context.Context, c *modulir.Context) (bool, error) {
 
 // Renders an Atom feed for sequences. The entries slice is assumed to be
 // pre-sorted.
-func renderSequenceFeed(ctx context.Context, c *modulir.Context,
+func renderSequenceFeed(ctx context.Context, c *builder.Context,
 	entries []*SequenceEntry, sequencesChanged bool,
 ) (bool, error) {
-	source := scommon.ViewsDir + "/sequences/_entry_atom.tmpl.html"
+	source := common.ViewsDir + "/sequences/_entry_atom.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
 	if !sequencesChanged && !viewsChanged {
 		return false, nil
 	}
 
-	feed := &matom.Feed{
-		Title: "Sequences" + scommon.TitleSuffix,
-		ID:    "tag:" + scommon.AtomTag + ",2019:sequences",
+	feed := &atomfeed.Feed{
+		Title: "Sequences" + common.TitleSuffix,
+		ID:    "tag:" + common.AtomTag + ",2019:sequences",
 
-		Links: []*matom.Link{
+		Links: []*atomfeed.Link{
 			{Rel: "self", Type: "application/atom+xml", Href: "https://brandur.org/sequences.atom"},
 			{Rel: "alternate", Type: "text/html", Href: "https://brandur.org"},
 		},
@@ -3220,16 +2919,16 @@ func renderSequenceFeed(ctx context.Context, c *modulir.Context,
 			return true, err
 		}
 
-		entry := &matom.Entry{
+		entry := &atomfeed.Entry{
 			Title:     entry.Slug + " — " + entry.Title,
-			Content:   &matom.EntryContent{Content: contentBuf.String(), Type: "html"},
+			Content:   &atomfeed.EntryContent{Content: contentBuf.String(), Type: "html"},
 			Published: entry.PublishedAt,
 			Updated:   entry.PublishedAt,
-			Link:      &matom.Link{Href: conf.AbsoluteURL + "/sequences/" + entry.Slug},
-			ID: "tag:" + scommon.AtomTag + "," + entry.PublishedAt.Format("2006-01-02") +
+			Link:      &atomfeed.Link{Href: conf.AbsoluteURL + "/sequences/" + entry.Slug},
+			ID: "tag:" + common.AtomTag + "," + entry.PublishedAt.Format("2006-01-02") +
 				":sequences:" + entry.Slug,
 
-			AuthorName: scommon.AtomAuthorName,
+			AuthorName: common.AtomAuthorName,
 			AuthorURI:  conf.AbsoluteURL,
 		}
 		feed.Entries = append(feed.Entries, entry)
@@ -3245,9 +2944,9 @@ func renderSequenceFeed(ctx context.Context, c *modulir.Context,
 	return true, feed.Encode(f, "  ")
 }
 
-func renderSequenceEntry(ctx context.Context, c *modulir.Context, entry *SequenceEntry, sequencesChanged bool,
+func renderSequenceEntry(ctx context.Context, c *builder.Context, entry *SequenceEntry, sequencesChanged bool,
 ) (bool, error) {
-	source := scommon.ViewsDir + "/sequences/show.tmpl.html"
+	source := common.ViewsDir + "/sequences/show.tmpl.html"
 
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
 	if !sequencesChanged && !viewsChanged {
@@ -3281,10 +2980,10 @@ func renderSequenceEntry(ctx context.Context, c *modulir.Context, entry *Sequenc
 	return true, nil
 }
 
-func renderSequencesIndex(ctx context.Context, c *modulir.Context, entries []*SequenceEntry,
+func renderSequencesIndex(ctx context.Context, c *builder.Context, entries []*SequenceEntry,
 	sequenceChanged bool,
 ) (bool, error) {
-	source := scommon.ViewsDir + "/sequences/index.tmpl.html"
+	source := common.ViewsDir + "/sequences/index.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
 	if !sequenceChanged && !viewsChanged {
 		return false, nil
@@ -3318,8 +3017,8 @@ const (
 	twitterTopMinLikes = 5
 )
 
-func renderTwitter(ctx context.Context, c *modulir.Context, tweets []*squantified.Tweet, tweetsChanged bool, page twitterPage) (bool, error) {
-	source := scommon.ViewsDir + "/twitter/index.tmpl.html"
+func renderTwitter(ctx context.Context, c *builder.Context, tweets []*quantified.Tweet, tweetsChanged bool, page twitterPage) (bool, error) {
+	source := common.ViewsDir + "/twitter/index.tmpl.html"
 	viewsChanged := c.ChangedAny(dependencies.getDependencies(source)...)
 	if !tweetsChanged && !viewsChanged {
 		return false, nil
@@ -3327,22 +3026,22 @@ func renderTwitter(ctx context.Context, c *modulir.Context, tweets []*squantifie
 
 	// Threads are shown together under their first tweet, so the timelines
 	// list only first tweets, and counts include the rest of their threads.
-	timeline := squantified.TimelineTweets(tweets, false)
-	timelineWithReplies := squantified.TimelineTweets(tweets, true)
+	timeline := quantified.TimelineTweets(tweets, false)
+	timelineWithReplies := quantified.TimelineTweets(tweets, true)
 
 	ts := timeline
 	if page == twitterPageWithReplies {
 		ts = timelineWithReplies
 	}
 
-	var tweetsByYearAndMonth []*squantified.TweetYear
+	var tweetsByYearAndMonth []*quantified.TweetYear
 	if page == twitterPageTop {
-		tweetsByYearAndMonth = squantified.TopTweetsByYear(timeline, twitterTopPerYear, twitterTopMinLikes)
+		tweetsByYearAndMonth = quantified.TopTweetsByYear(timeline, twitterTopPerYear, twitterTopMinLikes)
 	} else {
-		tweetsByYearAndMonth = squantified.GroupTwitterByYearAndMonth(ts)
+		tweetsByYearAndMonth = quantified.GroupTwitterByYearAndMonth(ts)
 	}
 
-	tweetCountsByMonth := squantified.GetTwitterByMonth(squantified.WithThreads(ts))
+	tweetCountsByMonth := quantified.GetTwitterByMonth(quantified.WithThreads(ts))
 
 	tweetCountsByMonthData, err := json.Marshal(tweetCountsByMonth)
 	if err != nil {
@@ -3350,7 +3049,7 @@ func renderTwitter(ctx context.Context, c *modulir.Context, tweets []*squantifie
 	}
 
 	locals := getLocals(map[string]any{
-		"NumTweets":            len(squantified.WithThreads(timeline)),
+		"NumTweets":            len(quantified.WithThreads(timeline)),
 		"NumTweetsWithReplies": len(tweets),
 		"Top":                  page == twitterPageTop,
 		"TopMinLikes":          twitterTopMinLikes,

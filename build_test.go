@@ -19,12 +19,6 @@ func init() {
 	}
 }
 
-func TestExtCanonical(t *testing.T) {
-	require.Equal(t, ".jpg", extCanonical("https://example.com/image.jpg"))
-	require.Equal(t, ".jpg", extCanonical("https://example.com/image.JPG"))
-	require.Equal(t, ".jpg", extCanonical("https://example.com/image.jpg?query"))
-}
-
 func TestHTMLToPlainText(t *testing.T) {
 	require.Equal(t, "A more elegant way to sort using Go 1.22’s cmp.Or helper.",
 		htmlToPlainText("A more elegant way to sort using Go 1.22&rsquo;s <code>cmp.Or</code> helper."))
@@ -50,14 +44,14 @@ func TestLexicographicBase32(t *testing.T) {
 }
 
 func TestPagePathKey(t *testing.T) {
-	require.Equal(t, "about", pagePathKey("./pages/about.ace"))
-	require.Equal(t, "about", pagePathKey("./pages-drafts/about.ace"))
+	require.Equal(t, "about", pagePathKey("./pages/about.tmpl.html"))
+	require.Equal(t, "about", pagePathKey("./pages-drafts/about.tmpl.html"))
 
-	require.Equal(t, "deep/about", pagePathKey("./pages/deep/about.ace"))
-	require.Equal(t, "deep/about", pagePathKey("./pages-drafts/deep/about.ace"))
+	require.Equal(t, "deep/about", pagePathKey("./pages/deep/about.tmpl.html"))
+	require.Equal(t, "deep/about", pagePathKey("./pages-drafts/deep/about.tmpl.html"))
 
-	require.Equal(t, "really/deep/about", pagePathKey("./pages/really/deep/about.ace"))
-	require.Equal(t, "really/deep/about", pagePathKey("./pages-drafts/really/deep/about.ace"))
+	require.Equal(t, "really/deep/about", pagePathKey("./pages/really/deep/about.tmpl.html"))
+	require.Equal(t, "really/deep/about", pagePathKey("./pages-drafts/really/deep/about.tmpl.html"))
 }
 
 func TestBuildContributionGrid(t *testing.T) {
