@@ -1487,11 +1487,13 @@
         else modal.open();
     });
 
-    // Shortcut hints default to the Mac glyph; show Ctrl elsewhere.
-    if (!IS_MAC) {
-        document.querySelectorAll('[data-search-shortcut]').forEach(function (el) { el.textContent = 'Ctrl K'; });
-    }
-
     // Lets a link like /fragments#search open the popup on load.
     if (window.location.hash === '#search' && !page) modal.open();
+
+    // This file is only loaded the first time search is wanted (see
+    // views/_search.tmpl.html), which then opens search with this.
+    window.openSearch = function () {
+        if (page) page.focus();
+        else modal.open();
+    };
 })();

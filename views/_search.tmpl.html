@@ -38,4 +38,72 @@
     </div>
 </div>
 
-<script src="/assets/{{.Release}}/javascripts/search.js" defer></script>
+{{- /*
+    search.js is about 80 KB, so it's only loaded the first time search is
+    wanted: on Cmd+K (Ctrl+K) or "/", a click on a [data-search-open] link, or
+    a #search link. It starts loading early when the pointer or focus reaches a
+    [data-search-open] link, and loads right away on the search page. Once
+    loaded, it handles all of these itself.
+*/ -}}
+<script>
+(function () {
+    var src = "/assets/{{.Release}}/javascripts/search.js";
+    var script = null;
+
+    // Loads search.js if it isn't already loading, then opens search.
+    function load(open) {
+        if (!script) {
+            script = document.createElement('script');
+            script.src = src;
+            script.onload = function () {
+                document.removeEventListener('keydown', onKeydown);
+                document.removeEventListener('click', onClick);
+            };
+            document.head.appendChild(script);
+        }
+        if (open) {
+            if (window.openSearch) window.openSearch();
+            else script.addEventListener('load', function () { window.openSearch(); });
+        }
+    }
+
+    function isTypingTarget(el) {
+        if (!el) return false;
+        var tag = el.tagName;
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+    }
+
+    function onKeydown(e) {
+        if ((e.key === 'k' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) ||
+            (e.key === '/' && !e.metaKey && !e.ctrlKey && !isTypingTarget(document.activeElement))) {
+            e.preventDefault();
+            load(true);
+        }
+    }
+
+    // Links to /search still work without JavaScript.
+    function onClick(e) {
+        var trigger = e.target.closest && e.target.closest('[data-search-open]');
+        if (!trigger || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        load(true);
+    }
+
+    function onIntent(e) {
+        if (e.target.closest && e.target.closest('[data-search-open]')) load(false);
+    }
+
+    document.addEventListener('keydown', onKeydown);
+    document.addEventListener('click', onClick);
+    document.addEventListener('pointerover', onIntent, { passive: true });
+    document.addEventListener('focusin', onIntent);
+
+    // Shortcut hints default to the Mac glyph; show Ctrl elsewhere.
+    if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+        document.querySelectorAll('[data-search-shortcut]').forEach(function (el) { el.textContent = 'Ctrl K'; });
+    }
+
+    // search.js opens the popup for a #search link itself once it's loaded.
+    if (document.getElementById('search_page') || window.location.hash === '#search') load(false);
+})();
+</script>
