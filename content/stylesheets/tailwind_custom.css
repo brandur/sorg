@@ -384,3 +384,34 @@ html.dark .fragment_content :not(pre) > code {
 html.dark .fragment_content figcaption {
     color: #94a3b8;
 }
+
+/*
+ * Code blocks, highlighted when the site is built (see
+ * modules/markdown/syntax.go, and content/stylesheets/syntax.css for their
+ * colors). This applies to articles, fragments, and atoms (`.prose`), and to
+ * newsletter issues on the web. A hairline border sets them off from the page.
+ */
+:is(.prose, .nanoglyph_content, .passages_content) pre.chroma {
+    border: 1px solid rgb(0 0 0 / 0.08);
+    line-height: 1.6;
+}
+
+html.dark :is(.prose, .nanoglyph_content, .passages_content) pre.chroma {
+    border-color: rgb(255 255 255 / 0.07);
+}
+
+/*
+ * On phones, code blocks run to the edges of the screen, which leaves more
+ * room for long lines. Their margins are measured from the screen rather than
+ * the page's padding, which differs between kinds of page. Code blocks in
+ * lists, quotes, and tables, which are indented, are left as they are.
+ */
+@media (max-width: 639px) {
+    :is(.prose, .nanoglyph_content, .passages_content) pre.chroma:not(:is(li, blockquote, td) pre) {
+        border-left-width: 0;
+        border-radius: 0;
+        border-right-width: 0;
+        margin-left: calc(50% - 50vw);
+        margin-right: calc(50% - 50vw);
+    }
+}

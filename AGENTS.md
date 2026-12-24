@@ -44,7 +44,7 @@ They're rendered by `modules/markdown/footnotes.go` as superscript numbers linki
 
 ## Syntax highlighting
 
-Code blocks that name a language are highlighted when the site is built, by Chroma in `modules/markdown/syntax.go`, so pages need no JavaScript for it. Its colors are in `content/stylesheets/syntax.css`, which is generated: after changing the themes or upgrading Chroma, update it with `UPDATE_SYNTAX_CSS=true go test ./modules/markdown/` (a test fails while it's out of date).
+Code blocks that name a language are highlighted when the site is built, by Chroma in `modules/markdown/syntax.go`, so pages need no JavaScript for it. Its colors are in `content/stylesheets/syntax.css`, which is generated: after changing the themes or upgrading Chroma, update it with `UPDATE_SYNTAX_CSS=true go test ./modules/markdown/` (a test fails while it's out of date). Their layout (spacing, borders, and full-width blocks on phones) is in `content/stylesheets/tailwind_custom.css`.
 
 ## Photos in newsletter issues
 

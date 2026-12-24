@@ -20,9 +20,10 @@ func TestRenderCodeBlocks(t *testing.T) {
 			"</span></span></code></pre>\n",
 		must(Render("```not-a-language\na < b\n```", nil)))
 
-	// No language, and indented code blocks, are left alone.
-	assert.Equal(t, "<pre><code>a &lt; b\n</code></pre>\n", must(Render("```\na < b\n```", nil)))
-	assert.Equal(t, "<pre><code>a &lt; b\n</code></pre>\n", must(Render("    a < b", nil)))
+	// No language, and indented code blocks, get the same colors but aren't
+	// highlighted.
+	assert.Equal(t, "<pre class=\"chroma\"><code>a &lt; b\n</code></pre>\n", must(Render("```\na < b\n```", nil)))
+	assert.Equal(t, "<pre class=\"chroma\"><code>a &lt; b\n</code></pre>\n", must(Render("    a < b", nil)))
 }
 
 func TestSyntaxCSS(t *testing.T) {
