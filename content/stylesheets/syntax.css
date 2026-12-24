@@ -70,8 +70,8 @@
 .chroma .gu { color: #7b5f9a }
 
 /* nord */
-html.dark .chroma { color: #d8dee9; background-color: #2e3440; -webkit-text-size-adjust: none }
-html.dark .chroma .err { color: #e17f87 }
+html.dark .chroma { color: #d8dee9; background-color: #1f2336; -webkit-text-size-adjust: none }
+html.dark .chroma .err { color: #ce6f77 }
 html.dark .chroma .k { color: #81a1c1 }
 html.dark .chroma .kc { color: #81a1c1 }
 html.dark .chroma .kd { color: #81a1c1 }
@@ -82,9 +82,9 @@ html.dark .chroma .kt { color: #81a1c1 }
 html.dark .chroma .na { color: #8fbcbb }
 html.dark .chroma .nc { color: #8fbcbb; font-style: italic }
 html.dark .chroma .no { color: #8fbcbb; font-style: italic }
-html.dark .chroma .nd { color: #d38a73 }
-html.dark .chroma .ni { color: #d38a73 }
-html.dark .chroma .ne { color: #e17f87 }
+html.dark .chroma .nd { color: #d08770 }
+html.dark .chroma .ni { color: #d08770 }
+html.dark .chroma .ne { color: #ce6f77 }
 html.dark .chroma .nl { color: #8fbcbb }
 html.dark .chroma .nn { color: #8fbcbb }
 html.dark .chroma .py { color: #8fbcbb }
@@ -98,7 +98,7 @@ html.dark .chroma .sa { color: #a3be8c }
 html.dark .chroma .sb { color: #a3be8c }
 html.dark .chroma .sc { color: #a3be8c }
 html.dark .chroma .dl { color: #a3be8c }
-html.dark .chroma .sd { color: #8e9cb7 }
+html.dark .chroma .sd { color: #7e8ca6 }
 html.dark .chroma .s2 { color: #a3be8c }
 html.dark .chroma .se { color: #ebcb8b }
 html.dark .chroma .sh { color: #a3be8c }
@@ -107,32 +107,32 @@ html.dark .chroma .sx { color: #a3be8c }
 html.dark .chroma .sr { color: #ebcb8b }
 html.dark .chroma .s1 { color: #a3be8c }
 html.dark .chroma .ss { color: #a3be8c }
-html.dark .chroma .m { color: #b690af }
-html.dark .chroma .mb { color: #b690af }
-html.dark .chroma .mf { color: #b690af }
-html.dark .chroma .mh { color: #b690af }
-html.dark .chroma .mi { color: #b690af }
-html.dark .chroma .il { color: #b690af }
-html.dark .chroma .mo { color: #b690af }
+html.dark .chroma .m { color: #b48ead }
+html.dark .chroma .mb { color: #b48ead }
+html.dark .chroma .mf { color: #b48ead }
+html.dark .chroma .mh { color: #b48ead }
+html.dark .chroma .mi { color: #b48ead }
+html.dark .chroma .il { color: #b48ead }
+html.dark .chroma .mo { color: #b48ead }
 html.dark .chroma .o { color: #81a1c1 }
 html.dark .chroma .ow { color: #81a1c1 }
 html.dark .chroma .or { color: #81a1c1 }
 html.dark .chroma .p { color: #eceff4 }
-html.dark .chroma .c { color: #8e9cb7; font-style: italic }
-html.dark .chroma .ch { color: #8e9cb7; font-style: italic }
-html.dark .chroma .cm { color: #8e9cb7; font-style: italic }
-html.dark .chroma .c1 { color: #8e9cb7; font-style: italic }
-html.dark .chroma .cs { color: #8e9cb7; font-style: italic }
-html.dark .chroma .cp { color: #7a9ecb; font-style: italic }
-html.dark .chroma .cpf { color: #7a9ecb; font-style: italic }
-html.dark .chroma .gd { color: #e17f87 }
+html.dark .chroma .c { color: #7e8ca6; font-style: italic }
+html.dark .chroma .ch { color: #7e8ca6; font-style: italic }
+html.dark .chroma .cm { color: #7e8ca6; font-style: italic }
+html.dark .chroma .c1 { color: #7e8ca6; font-style: italic }
+html.dark .chroma .cs { color: #7e8ca6; font-style: italic }
+html.dark .chroma .cp { color: #6a8db9; font-style: italic }
+html.dark .chroma .cpf { color: #6a8db9; font-style: italic }
+html.dark .chroma .gd { color: #ce6f77 }
 html.dark .chroma .ge { font-style: italic }
-html.dark .chroma .gr { color: #e17f87 }
+html.dark .chroma .gr { color: #ce6f77 }
 html.dark .chroma .gh { color: #88c0d0 }
 html.dark .chroma .gi { color: #a3be8c }
-html.dark .chroma .gp { color: #919cb3 }
+html.dark .chroma .gp { color: #818ca1 }
 html.dark .chroma .gu { color: #88c0d0 }
-html.dark .chroma .gt { color: #e17f87 }
+html.dark .chroma .gt { color: #ce6f77 }
 html.dark .chroma .n { color: inherit; font-style: inherit }
 html.dark .chroma .nv { color: inherit; font-style: inherit }
 html.dark .chroma .vc { color: inherit; font-style: inherit }

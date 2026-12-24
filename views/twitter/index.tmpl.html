@@ -38,13 +38,13 @@
 */}}
 {{if not .Top}}
 <figure id="tweets-chart" class="px-4 md:px-10" data-counts="{{.TweetCountsByMonth}}">
-    <figcaption class="font-sans mb-2 text-xs text-slate-500 dark:text-slate-400">
+    <figcaption class="font-sans mb-2 text-xs text-slate-500 dark:text-night-400">
         Tweets per <span data-chart-unit>month</span>
     </figcaption>
     <div class="relative" data-chart-plot>
-        <div data-chart-tooltip class="absolute hidden pointer-events-none whitespace-nowrap rounded-sm bg-white px-2 py-1 font-sans text-xs shadow-md ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-night-700" role="status" aria-live="polite">
+        <div data-chart-tooltip class="absolute hidden pointer-events-none whitespace-nowrap rounded-sm bg-white px-2 py-1 font-sans text-xs shadow-md ring-1 ring-slate-200 dark:bg-night-900 dark:ring-night-700" role="status" aria-live="polite">
             <div data-chart-tooltip-value class="font-semibold tabular-nums text-proseLinks dark:text-proseInvertLinks"></div>
-            <div data-chart-tooltip-label class="text-slate-500 dark:text-slate-400"></div>
+            <div data-chart-tooltip-label class="text-slate-500 dark:text-night-400"></div>
         </div>
     </div>
 </figure>
@@ -182,12 +182,12 @@
         for (let v = 0; v <= yMax; v += yStep) {
             el("line", {
                 x1: margin.left, x2: width - margin.right, y1: y(v), y2: y(v),
-                class: v === 0 ? "stroke-slate-400 dark:stroke-slate-500" : "stroke-slate-200 dark:stroke-slate-700",
+                class: v === 0 ? "stroke-slate-400 dark:stroke-night-500" : "stroke-slate-200 dark:stroke-night-700",
                 "stroke-width": 1, "shape-rendering": "crispEdges",
             }, grid);
             const label = el("text", {
                 x: margin.left - 6, y: y(v), dy: "0.32em", "text-anchor": "end",
-                class: "fill-slate-500 dark:fill-slate-400",
+                class: "fill-slate-500 dark:fill-night-400",
             }, grid);
             label.textContent = v.toLocaleString();
         }
@@ -205,11 +205,11 @@
             if (tx < margin.left + 12 || tx > width - margin.right - 12) continue;
             el("line", {
                 x1: tx, x2: tx, y1: y(0), y2: y(0) + 4,
-                class: "stroke-slate-400 dark:stroke-slate-500", "shape-rendering": "crispEdges",
+                class: "stroke-slate-400 dark:stroke-night-500", "shape-rendering": "crispEdges",
             }, grid);
             const label = el("text", {
                 x: tx, y: y(0) + 16, "text-anchor": "middle",
-                class: "fill-slate-500 dark:fill-slate-400",
+                class: "fill-slate-500 dark:fill-night-400",
             }, grid);
             label.textContent = year;
         }
@@ -234,19 +234,19 @@
         const peakLabel = el("text", {
             x: peakX, y: y(peak.count) - 8,
             "text-anchor": peakX < margin.left + 40 ? "start" : peakX > width - margin.right - 40 ? "end" : "middle",
-            class: "fill-slate-600 dark:fill-slate-300 text-[10px] tabular-nums",
+            class: "fill-slate-600 dark:fill-night-300 text-[10px] tabular-nums",
         }, svg);
         peakLabel.textContent = peak.count.toLocaleString();
 
         // Hover and focus.
         const crosshair = el("line", {
             y1: margin.top, y2: y(0),
-            class: "stroke-slate-400 dark:stroke-slate-500", "stroke-width": 1,
+            class: "stroke-slate-400 dark:stroke-night-500", "stroke-width": 1,
             "shape-rendering": "crispEdges", visibility: "hidden",
         }, svg);
         const dot = el("circle", {
             r: 4, fill: "currentColor", "stroke-width": 2,
-            class: "stroke-[#f7f6ed] dark:stroke-slate-900", visibility: "hidden",
+            class: "stroke-[#f7f6ed] dark:stroke-night-900", visibility: "hidden",
         }, svg);
 
         let active = null;
@@ -351,9 +351,9 @@
         that sticks to the top of the window, with the year being read in
         bold.
     */}}
-    <nav id="twitter-years-bar" aria-label="Years" class="sticky top-0 z-10 -mx-8 mb-2 overflow-x-auto whitespace-nowrap border-b border-slate-200 bg-[#f6f5e9]/90 px-8 py-2 font-mono text-sm tracking-tighter backdrop-blur-sm [scrollbar-width:none] dark:border-night-700 dark:bg-slate-800/90 md:hidden">
+    <nav id="twitter-years-bar" aria-label="Years" class="sticky top-0 z-10 -mx-8 mb-2 overflow-x-auto whitespace-nowrap border-b border-slate-200 bg-[#f6f5e9]/90 px-8 py-2 font-mono text-sm tracking-tighter backdrop-blur-sm [scrollbar-width:none] dark:border-night-700 dark:bg-[#1a1b26]/90 md:hidden">
         {{- range $year := .TweetsByYearAndMonth -}}
-            <a href="#year-{{$year.Year}}" data-year="{{$year.Year}}" class="mr-3 text-slate-500 aria-[current=true]:font-bold aria-[current=true]:text-proseLinks dark:text-slate-400 dark:aria-[current=true]:text-proseInvertLinks">{{$year.Year}}</a>
+            <a href="#year-{{$year.Year}}" data-year="{{$year.Year}}" class="mr-3 text-slate-500 aria-[current=true]:font-bold aria-[current=true]:text-proseLinks dark:text-night-400 dark:aria-[current=true]:text-proseInvertLinks">{{$year.Year}}</a>
         {{- end -}}
     </nav>
 
@@ -377,7 +377,7 @@
                                     <ul data-year-months="{{$year.Year}}" class="hidden mb-3.5 mt-4 text-[0.7rem] leading-4">
                                         {{range $month := .Months}}
                                             <li>
-                                                <a href="#month-{{$year.Year}}-{{Downcase $month.Month.String}}" data-month="{{$year.Year}}-{{Downcase $month.Month.String}}" class="text-slate-500 hover:text-proseLinks aria-[current=true]:font-bold aria-[current=true]:text-proseLinks dark:text-slate-400 dark:hover:text-proseInvertLinks dark:aria-[current=true]:text-proseInvertLinks">{{MonthName $month.Month}}</a>
+                                                <a href="#month-{{$year.Year}}-{{Downcase $month.Month.String}}" data-month="{{$year.Year}}-{{Downcase $month.Month.String}}" class="text-slate-500 hover:text-proseLinks aria-[current=true]:font-bold aria-[current=true]:text-proseLinks dark:text-night-400 dark:hover:text-proseInvertLinks dark:aria-[current=true]:text-proseInvertLinks">{{MonthName $month.Month}}</a>
                                             </li>
                                         {{end}}
                                     </ul>

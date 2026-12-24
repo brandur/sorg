@@ -23,12 +23,12 @@ import (
 // syntaxRenderer, checked in as content/stylesheets/syntax.css (a test makes
 // sure it's up to date).
 //
-// It uses the rose-pine-dawn theme on a darker background, and nord in dark
-// mode. Both are changed a little: nothing is bold, comments and the names of
-// classes and constants are italic, and colors too faint to read easily are
-// darkened (or lightened in dark mode) until they stand out enough. The layout
-// of code blocks (spacing, borders, and so on) is in
-// content/stylesheets/tailwind_custom.css.
+// It uses the rose-pine-dawn theme, and nord in dark mode, both on other
+// backgrounds than their own. Both are changed a little: nothing is bold,
+// comments and the names of classes and constants are italic, and colors too
+// faint to read easily are darkened (or lightened in dark mode) until they
+// stand out enough. The layout of code blocks (spacing, borders, and so on) is
+// in content/stylesheets/tailwind_custom.css.
 func SyntaxCSS() (string, error) {
 	var (
 		b strings.Builder
@@ -121,7 +121,9 @@ var syntaxThemes = []syntaxTheme{
 	// Rosé Pine Dawn on a darker beige than its own background, which is too
 	// close to the page's color, and a little more vivid to stand out on it.
 	{name: "rose-pine-dawn", background: "#efece5", saturation: 1.3},
-	{name: "nord", prefix: "html.dark "},
+	// Nord on the night-800 gray from tailwind_base.css instead of its own
+	// blue-gray, to fit the page's background in dark mode.
+	{name: "nord", background: "#1f2336", prefix: "html.dark "},
 }
 
 // syntaxFormatter writes classes instead of inline styles, so that the colors

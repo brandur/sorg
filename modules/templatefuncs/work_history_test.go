@@ -22,7 +22,7 @@ func TestRenderWorkHistoryChart(t *testing.T) {
 	assert.Contains(t, html, `aria-label="Old Co, Bachelor of Science, Things, Jan 2010 – Jan 2015, 5 years"`)
 
 	// Detail: short form in the label, long form in the popup.
-	assert.Contains(t, html, `text-slate-600 dark:text-slate-300">B.Sc. Things</div>`)
+	assert.Contains(t, html, `text-slate-600 dark:text-night-300">B.Sc. Things</div>`)
 	assert.Contains(t, html, `font-medium">Bachelor of Science, Things</div>`)
 	assert.Equal(t, 1, strings.Count(html, "B.Sc. Things"))
 	assert.Contains(t, html, "Jan 2010 – Jan 2015")

@@ -64,27 +64,27 @@ var workHistoryTemplate = template.Must(template.New("work_history").Parse(strin
     <div class="relative">
         <div class="pointer-events-none absolute inset-y-0 left-[var(--label)] right-0" aria-hidden="true">
             {{- range .Ticks}}
-            <div class="absolute inset-y-0 border-l border-dashed border-slate-200 dark:border-slate-700/70" style="left: {{.Left}}%"></div>
+            <div class="absolute inset-y-0 border-l border-dashed border-slate-200 dark:border-night-700/70" style="left: {{.Left}}%"></div>
             {{- end}}
         </div>
         <ol class="relative">
             {{- range .Rows}}
             <li class="grid grid-cols-[var(--label)_1fr] items-center py-1.5">
-                <div class="pr-3 leading-tight"><div class="text-[13px] font-medium text-slate-900 dark:text-slate-100">
+                <div class="pr-3 leading-tight"><div class="text-[13px] font-medium text-slate-900 dark:text-night-100">
                     {{- if .URL}}<a href="{{.URL}}" class="hover:underline">{{.Name}}</a>{{else}}{{.Name}}{{end}}
-                    {{- if .Acquired}} <span class="ml-1 inline-flex items-center gap-1 align-middle text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400"><span class="inline-block h-2.5 w-[3px] bg-slate-900 dark:bg-slate-100"></span>acquired</span>{{end -}}
+                    {{- if .Acquired}} <span class="ml-1 inline-flex items-center gap-1 align-middle text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-night-400"><span class="inline-block h-2.5 w-[3px] bg-slate-900 dark:bg-night-100"></span>acquired</span>{{end -}}
                 </div>
-                    {{- if .Detail}}<div class="text-[11px] text-slate-600 dark:text-slate-300">{{.Detail}}</div>{{end -}}
-                <div class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">{{.Dates}}</div></div>
+                    {{- if .Detail}}<div class="text-[11px] text-slate-600 dark:text-night-300">{{.Detail}}</div>{{end -}}
+                <div class="text-[11px] tabular-nums text-slate-500 dark:text-night-400">{{.Dates}}</div></div>
                 <div class="relative h-5" style="{{.Colors}}">
                     <div tabindex="0" aria-label="{{.Name}}, {{with .DetailLong}}{{.}}, {{end}}{{.Dates}}, {{.Duration}}" class="group absolute inset-y-0 cursor-default outline-hidden before:absolute before:-inset-x-1.5 before:inset-y-0 before:content-[''] hover:z-30 focus:z-30" style="left: {{.Left}}%; width: max(3px, {{.Width}}%)">
                         <div class="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 {{if .Square}}rounded-l-xs{{else}}rounded-xs{{end}} bg-[var(--c)] transition-[filter] group-hover:brightness-110 group-focus:brightness-110 dark:bg-[var(--cd,var(--c))]"></div>
                         {{- if .Acquired}}
-                        <div class="absolute left-full top-0 h-5 w-[3px] bg-slate-900 dark:bg-slate-100"></div>
+                        <div class="absolute left-full top-0 h-5 w-[3px] bg-slate-900 dark:bg-night-100"></div>
                         {{- else if .Ongoing}}
                         <div class="absolute left-full top-1/2 h-3 w-2 -translate-y-1/2 bg-[var(--c)] [clip-path:polygon(0_0,100%_50%,0_100%)] dark:bg-[var(--cd,var(--c))]"></div>
                         {{- end}}
-                        <div role="tooltip" class="pointer-events-none invisible absolute bottom-full mb-2 {{if .TooltipRight}}right-0{{else}}left-0{{end}} w-max max-w-[13rem] rounded-md sm:max-w-none bg-slate-900 px-3 py-2 text-left leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 dark:bg-slate-100 dark:text-slate-900">
+                        <div role="tooltip" class="pointer-events-none invisible absolute bottom-full mb-2 {{if .TooltipRight}}right-0{{else}}left-0{{end}} w-max max-w-[13rem] rounded-md sm:max-w-none bg-slate-900 px-3 py-2 text-left leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 dark:bg-night-100 dark:text-night-900">
                             <div class="flex items-center gap-1.5 text-[13px] font-semibold"><span class="inline-block size-2.5 rounded-xs bg-[var(--c)] dark:bg-[var(--cd,var(--c))]"></span>{{.Name}}{{if .Acquired}} <span class="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.12em] opacity-60">acquired</span>{{end}}</div>
                             {{- with .DetailLong}}
                             <div class="mt-0.5 text-[11px] font-medium">{{.}}</div>
@@ -99,9 +99,9 @@ var workHistoryTemplate = template.Must(template.New("work_history").Parse(strin
         </ol>
         <div class="grid grid-cols-[var(--label)_1fr]" aria-hidden="true">
             <div></div>
-            <div class="relative h-5 border-t border-slate-300 dark:border-slate-600">
+            <div class="relative h-5 border-t border-slate-300 dark:border-night-600">
                 {{- range .Ticks}}
-                <span class="absolute top-1 -translate-x-1/2 text-[11px] tabular-nums text-slate-500 dark:text-slate-400" style="left: {{.Left}}%">{{.Year}}</span>
+                <span class="absolute top-1 -translate-x-1/2 text-[11px] tabular-nums text-slate-500 dark:text-night-400" style="left: {{.Left}}%">{{.Year}}</span>
                 {{- end}}
             </div>
         </div>

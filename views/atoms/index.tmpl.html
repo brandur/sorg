@@ -35,7 +35,7 @@
     {{- /* Month labels with border segments */ -}}
     <div class="relative mb-3 h-5">
         {{- range .ContributionGrid.MonthLabels -}}
-        <span class="absolute text-[11px] font-bold text-slate-400 dark:text-slate-500 border-b-2 border-slate-200 dark:border-night-700" style="left: {{ .OffsetPct }}%; width: {{ .WidthPct }}%; padding-bottom: 2px;">{{ .Name }}</span>
+        <span class="absolute text-[11px] font-bold text-slate-400 dark:text-night-500 border-b-2 border-slate-200 dark:border-night-700" style="left: {{ .OffsetPct }}%; width: {{ .WidthPct }}%; padding-bottom: 2px;">{{ .Name }}</span>
         {{- end -}}
     </div>
 
@@ -61,7 +61,7 @@
     </div>
 
     {{- /* Tooltip */ -}}
-    <div id="contrib-tooltip" class="pointer-events-none absolute z-10 hidden rounded-sm bg-slate-800 px-2 py-1 text-xs text-white shadow-sm dark:bg-slate-200 dark:text-slate-900" style="white-space: nowrap;"></div>
+    <div id="contrib-tooltip" class="pointer-events-none absolute z-10 hidden rounded-sm bg-slate-800 px-2 py-1 text-xs text-white shadow-sm dark:bg-night-200 dark:text-night-900" style="white-space: nowrap;"></div>
 </div>
 
 <style>

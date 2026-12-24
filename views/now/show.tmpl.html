@@ -10,7 +10,7 @@
 
 {{- define "now_archive_row_class" -}}flex items-baseline py-1{{- end -}}
 {{- define "now_archive_year_class" -}}font-mono font-bold mr-4 shrink-0 text-proseLinks text-right text-xs tracking-tighter w-10 dark:text-proseInvertLinks{{- end -}}
-{{- define "now_archive_date_class" -}}font-mono shrink-0 text-slate-500 text-xs tracking-tighter w-14 dark:text-slate-400{{- end -}}
+{{- define "now_archive_date_class" -}}font-mono shrink-0 text-slate-500 text-xs tracking-tighter w-14 dark:text-night-400{{- end -}}
 {{- define "now_archive_link_class" -}}border-b-[1px] border-b-slate-200 font-serif text-proseLinks aria-[current=page]:border-b-proseLinks aria-[current=page]:font-semibold dark:aria-[current=page]:border-b-proseInvertLinks hover:border-b-black dark:border-b-night-700 dark:text-proseInvertLinks dark:hover:border-b-proseInvertLinks{{- end -}}
 
 {{- define "atoms_content" -}}
@@ -72,9 +72,9 @@
     <div class="container max-w-[800px] mx-auto my-8">
         <div id="now-archive" class="max-w-[625px] mx-auto mt-16">
             <div class="flex items-center gap-5 mb-10">
-                <div class="grow h-px bg-gradient-to-r from-transparent to-slate-300 dark:to-slate-600"></div>
-                <h2 class="font-sans font-semibold text-[0.7rem] text-slate-500 -mr-[0.25em] tracking-[0.25em] uppercase dark:text-slate-400">Archive</h2>
-                <div class="grow h-px bg-gradient-to-l from-transparent to-slate-300 dark:to-slate-600"></div>
+                <div class="grow h-px bg-gradient-to-r from-transparent to-slate-300 dark:to-night-600"></div>
+                <h2 class="font-sans font-semibold text-[0.7rem] text-slate-500 -mr-[0.25em] tracking-[0.25em] uppercase dark:text-night-400">Archive</h2>
+                <div class="grow h-px bg-gradient-to-l from-transparent to-slate-300 dark:to-night-600"></div>
             </div>
 
             {{- /*
@@ -91,7 +91,7 @@
                     <span class="{{template "now_archive_year_class"}}">{{if eq $j 0}}{{$year.Year}}{{end}}</span>
                     <span class="{{template "now_archive_date_class"}}">{{$entry.Date.Format "Jan 2"}}</span>
                     {{- if eq $entry $.Current}}
-                    <span class="min-w-0"><a href="/now" data-permalink="{{$entry.URL}}" class="{{template "now_archive_link_class"}}">{{$entry.Title}}</a> <span class="bg-slate-200 font-sans font-semibold ml-1 px-1.5 py-0.5 rounded-sm text-[0.6rem] text-slate-600 uppercase tracking-wide dark:bg-slate-700 dark:text-slate-300">Current</span></span>
+                    <span class="min-w-0"><a href="/now" data-permalink="{{$entry.URL}}" class="{{template "now_archive_link_class"}}">{{$entry.Title}}</a> <span class="bg-slate-200 font-sans font-semibold ml-1 px-1.5 py-0.5 rounded-sm text-[0.6rem] text-slate-600 uppercase tracking-wide dark:bg-night-700 dark:text-night-300">Current</span></span>
                     {{- else}}
                     <span class="min-w-0"><a href="{{$entry.URL}}" class="{{template "now_archive_link_class"}}">{{$entry.Title}}</a></span>
                     {{- end}}

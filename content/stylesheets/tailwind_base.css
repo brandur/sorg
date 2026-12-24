@@ -27,13 +27,20 @@
     --color-proseInvertBody: #d1d5db; /* --tw-prose-invert-body */
     --color-proseInvertLinks: #fff;   /* --tw-prose-invert-links */
 
-    /* Grays for borders and dividers in dark mode, tinted like the page's
-       background (Tokyo Night's) instead of Tailwind's bluer slate. Each is
-       as much lighter than the background as the slate it replaces was. */
+    /* Grays for dark mode, tinted like the page's background (Tokyo Night's)
+       instead of Tailwind's bluer slate. The darker ones are as much lighter
+       or darker than the background as the slate they replace was, so
+       borders, panels, and dim text stand out from it as much as before. */
+    --color-night-100: #f3f4f9;
+    --color-night-200: #e5e7f0;
+    --color-night-300: #cfd3e1;
+    --color-night-400: #9196ac;
     --color-night-500: #5d6278;
     --color-night-600: #3f4458;
     --color-night-700: #2d3144;
     --color-night-800: #1f2336;
+    --color-night-900: #14151f;
+    --color-night-950: #0d0e15;
 }
 
 /* Defaults from Tailwind v3 that v4 changed, so that borders, placeholders,
@@ -70,7 +77,7 @@
     /* Tweets on the Twitter pages. There are thousands on a page, so their
        styles are here instead of repeated on each one. */
     .tweet {
-        @apply -mx-2 scroll-mt-12 rounded-sm px-2 py-0.5 target:bg-amber-200/40 dark:target:bg-slate-700/60 md:scroll-mt-4;
+        @apply -mx-2 scroll-mt-12 rounded-sm px-2 py-0.5 target:bg-amber-200/40 dark:target:bg-night-700/60 md:scroll-mt-4;
     }
 
     .tweet_text {
@@ -88,11 +95,11 @@
     }
 
     .tweet_text a {
-        @apply border-b border-b-slate-300 text-proseLinks hover:border-b-black dark:border-b-slate-600 dark:text-proseInvertLinks dark:hover:border-b-proseInvertLinks;
+        @apply border-b border-b-slate-300 text-proseLinks hover:border-b-black dark:border-b-night-600 dark:text-proseInvertLinks dark:hover:border-b-proseInvertLinks;
     }
 
     .tweet_meta {
-        @apply mt-1 flex flex-wrap gap-x-2 font-sans text-[0.7rem] text-slate-500 dark:text-slate-400;
+        @apply mt-1 flex flex-wrap gap-x-2 font-sans text-[0.7rem] text-slate-500 dark:text-night-400;
     }
 
     .tweet_meta a {
@@ -100,11 +107,11 @@
     }
 
     .tweet_thread {
-        @apply mb-1 ml-0.5 mt-2 space-y-3 border-l-2 border-slate-200 pl-3 dark:border-slate-700;
+        @apply mb-1 ml-0.5 mt-2 space-y-3 border-l-2 border-slate-200 pl-3 dark:border-night-700;
     }
 
     /* Keyboard key hints in search. */
     .search_kbd {
-        @apply inline-flex min-w-[1.3rem] items-center justify-center rounded-sm border border-b-2 border-slate-300 bg-white px-1 font-sans text-[10px] font-medium leading-4 text-slate-600 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300;
+        @apply inline-flex min-w-[1.3rem] items-center justify-center rounded-sm border border-b-2 border-slate-300 bg-white px-1 font-sans text-[10px] font-medium leading-4 text-slate-600 dark:border-night-600 dark:bg-night-800 dark:text-night-300;
     }
 }

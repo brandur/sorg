@@ -128,7 +128,7 @@
         context: ['Context', 'How much text a model can read at once, measured in tokens (pieces of words, about 4 characters each in English). 32k tokens is roughly 120,000 characters.']
     };
 
-    var TERM_CLASS = 'cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-slate-500/70';
+    var TERM_CLASS = 'cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-night-500/70';
 
     // term wraps content in an element that shows a definition from TERMS on
     // hover. Pass a class to replace the default dotted underline.
@@ -148,12 +148,12 @@
             tooltipEl = h('div', {
                 id: 'search_tooltip',
                 role: 'tooltip',
-                class: 'pointer-events-none fixed z-[60] max-w-[17rem] rounded-md bg-slate-900 px-3 py-2 font-sans text-xs normal-case leading-snug tracking-normal text-slate-200 shadow-lg dark:bg-slate-100 dark:text-slate-700'
+                class: 'pointer-events-none fixed z-[60] max-w-[17rem] rounded-md bg-slate-900 px-3 py-2 font-sans text-xs normal-case leading-snug tracking-normal text-slate-200 shadow-lg dark:bg-night-100 dark:text-night-700'
             });
             document.body.appendChild(tooltipEl);
         }
         clear(tooltipEl);
-        tooltipEl.appendChild(h('div', { class: 'mb-0.5 font-semibold text-white dark:text-slate-900' }, [def[0]]));
+        tooltipEl.appendChild(h('div', { class: 'mb-0.5 font-semibold text-white dark:text-night-900' }, [def[0]]));
         tooltipEl.appendChild(h('div', {}, [def[1]]));
         tooltipEl.classList.remove('hidden');
         tooltipTarget = target;
@@ -310,9 +310,9 @@
 
         function stat(label, value, detail) {
             return h('div', { class: 'flex flex-col justify-center text-center ' + (compact ? 'px-3 py-2.5 sm:px-5 sm:py-4' : 'px-4 py-3.5 md:px-9 md:py-9') }, [
-                h('div', { class: (compact ? 'text-[9px]' : 'text-[10px]') + ' font-sans font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400' }, [label]),
+                h('div', { class: (compact ? 'text-[9px]' : 'text-[10px]') + ' font-sans font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-night-400' }, [label]),
                 h('div', { class: (compact ? 'mt-0.5 text-lg' : 'mt-1 text-[1.7rem]') + ' font-serif leading-tight tabular-nums text-proseLinks dark:text-proseInvertLinks' }, [value]),
-                detail ? h('div', { class: (compact ? 'text-xs leading-snug' : 'mt-0.5 text-sm') + ' font-serif italic text-slate-500 dark:text-slate-400' }, [detail]) : null
+                detail ? h('div', { class: (compact ? 'text-xs leading-snug' : 'mt-0.5 text-sm') + ' font-serif italic text-slate-500 dark:text-night-400' }, [detail]) : null
             ]);
         }
 
@@ -344,7 +344,7 @@
             secondValue = h('span', {}, others.map(function (r, i) {
                 var value = ms(r.server_total_ms);
                 return i < others.length - 1
-                    ? h('span', {}, [value.replace(' ms', ''), h('span', { class: 'px-1 text-slate-300 dark:text-slate-600' }, ['/'])])
+                    ? h('span', {}, [value.replace(' ms', ''), h('span', { class: 'px-1 text-slate-300 dark:text-night-600' }, ['/'])])
                     : value;
             }));
             // What the requests returned, in the same order as the values,
@@ -403,8 +403,8 @@
             class: compact
                 // Cells carry the vertical padding so dividers run the full
                 // height, meeting the rules above and below the grid.
-                ? 'grid grid-cols-2 py-1.5 sm:grid-cols-4 sm:divide-x sm:divide-slate-200 sm:py-0 dark:sm:divide-slate-700/80'
-                : 'grid grid-cols-2 py-2.5 md:grid-cols-4 md:divide-x md:divide-slate-300 md:py-0 dark:md:divide-slate-700'
+                ? 'grid grid-cols-2 py-1.5 sm:grid-cols-4 sm:divide-x sm:divide-slate-200 sm:py-0 dark:sm:divide-night-700/80'
+                : 'grid grid-cols-2 py-2.5 md:grid-cols-4 md:divide-x md:divide-slate-300 md:py-0 dark:md:divide-night-700'
         }, [
             stat(term('search', 'Search'), ms(s.server_total_ms), searchDetail),
             stat(secondLabel, secondValue, secondDetail),
@@ -418,7 +418,7 @@
     //////////////////////////////////////////////////////////////////////////
 
     var TRACE_COLORS = {
-        total: 'bg-slate-400 dark:bg-slate-500',
+        total: 'bg-slate-400 dark:bg-night-500',
         network: 'bg-sky-500',
         tpuf: 'bg-amber-500',
         code: 'bg-emerald-500',
@@ -570,7 +570,7 @@
         if (resp.prefetched) meta.push('reranked in the background');
         if (resp.cachedBy) meta.push('from ' + ({ browser: 'browser', cloudfront: 'CloudFront' }[resp.cachedBy] || '') + ' cache');
 
-        var legend = h('div', { class: 'flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-[11px] text-slate-500 dark:text-slate-400' },
+        var legend = h('div', { class: 'flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-[11px] text-slate-500 dark:text-night-400' },
             TRACE_LEGEND.map(function (item) {
                 return h('span', { class: 'inline-flex items-center gap-1.5' }, [
                     h('span', { class: 'inline-block h-2 w-2 rounded-xs ' + TRACE_COLORS[item[0]] }), item[1]
@@ -582,10 +582,10 @@
             var width = r.dur * scale;
             return h('div', { class: 'grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_4rem] items-center gap-x-3 py-[3px] sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_4.5rem]' }, [
                 h('div', {
-                    class: 'truncate font-mono text-[11px] ' + (r.depth === 0 ? 'font-semibold text-slate-900 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300'),
+                    class: 'truncate font-mono text-[11px] ' + (r.depth === 0 ? 'font-semibold text-slate-900 dark:text-night-100' : 'text-slate-600 dark:text-night-300'),
                     style: 'padding-left:' + (r.depth * 0.75) + 'rem',
                     title: r.title || r.label
-                }, [r.label, r.note ? h('span', { class: 'hidden text-slate-400 sm:inline dark:text-slate-500' }, [' · ' + r.note]) : null]),
+                }, [r.label, r.note ? h('span', { class: 'hidden text-slate-400 sm:inline dark:text-night-500' }, [' · ' + r.note]) : null]),
                 h('div', { class: 'relative h-2.5' }, [
                     h('div', {
                         class: 'absolute top-0 h-full rounded-xs ' + TRACE_COLORS[r.kind],
@@ -593,17 +593,17 @@
                     })
                 ]),
                 h('div', {
-                    class: 'text-right font-mono text-[11px] tabular-nums ' + (r.depth <= 1 ? 'text-slate-900 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'),
+                    class: 'text-right font-mono text-[11px] tabular-nums ' + (r.depth <= 1 ? 'text-slate-900 dark:text-night-100' : 'text-slate-500 dark:text-night-400'),
                     title: r.est ? 'Estimated: half of a round trip, less the time spent at the other end' : null
                 }, [(r.est ? '≈' : '') + traceMS(r.dur)])
             ]);
         });
 
-        return h('div', { class: 'mt-3 border-l-2 border-slate-300 py-1 pl-4 dark:border-slate-600' }, [
+        return h('div', { class: 'mt-3 border-l-2 border-slate-300 py-1 pl-4 dark:border-night-600' }, [
             legend,
-            meta.length ? h('div', { class: 'mt-2 font-mono text-[11px] text-slate-500 dark:text-slate-400' }, [meta.join(' · ')]) : null,
+            meta.length ? h('div', { class: 'mt-2 font-mono text-[11px] text-slate-500 dark:text-night-400' }, [meta.join(' · ')]) : null,
             h('div', { class: 'mt-2' }, rows),
-            h('p', { class: 'mt-2 font-sans text-[11px] text-slate-500 dark:text-slate-400' }, [
+            h('p', { class: 'mt-2 font-sans text-[11px] text-slate-500 dark:text-night-400' }, [
                 '≈ estimated: a network round trip is measured, but not each direction, so each gets half of what’s left after the time spent at the other end.'
             ])
         ]);
@@ -998,11 +998,11 @@
 
             if (status === 'idle') {
                 emptyEl.classList.remove('hidden');
-                emptyEl.appendChild(h('p', { class: 'mb-3' }, ['Hybrid search over everything on this site, running on ', h('a', { href: 'https://turbopuffer.com', class: 'border-b border-slate-300 hover:border-slate-600 dark:border-slate-600 dark:hover:border-slate-300' }, ['Turbopuffer']), ': BM25 and vector results fused as you type, or ', h('kbd', { class: 'search_kbd' }, [IS_MAC ? '⌘' : 'Ctrl']), ' ', h('kbd', { class: 'search_kbd' }, ['↵']), ' to rerank with a model. Try:']));
+                emptyEl.appendChild(h('p', { class: 'mb-3' }, ['Hybrid search over everything on this site, running on ', h('a', { href: 'https://turbopuffer.com', class: 'border-b border-slate-300 hover:border-slate-600 dark:border-night-600 dark:hover:border-night-300' }, ['Turbopuffer']), ': BM25 and vector results fused as you type, or ', h('kbd', { class: 'search_kbd' }, [IS_MAC ? '⌘' : 'Ctrl']), ' ', h('kbd', { class: 'search_kbd' }, ['↵']), ' to rerank with a model. Try:']));
                 emptyEl.appendChild(h('div', { class: 'flex flex-wrap gap-2' }, EXAMPLES.map(function (ex) {
                     return h('button', {
                         type: 'button',
-                        class: 'rounded-full border border-slate-300 px-3 py-1 text-slate-600 transition-colors hover:border-slate-500 hover:text-slate-900 dark:border-slate-600 dark:text-slate-300 dark:hover:border-slate-400 dark:hover:text-white',
+                        class: 'rounded-full border border-slate-300 px-3 py-1 text-slate-600 transition-colors hover:border-slate-500 hover:text-slate-900 dark:border-night-600 dark:text-night-300 dark:hover:border-night-400 dark:hover:text-white',
                         onclick: function () { input.value = ex; input.focus(); search('fast'); }
                     }, [ex]);
                 })));
@@ -1033,27 +1033,27 @@
 
             var main = h('div', { class: 'min-w-0 flex-1' }, [
                 hasTitle ? h('div', { class: 'flex items-baseline gap-2' }, [
-                    h('span', { class: 'truncate font-sans text-[15px] font-medium text-slate-900 dark:text-slate-100' }, [result.title]),
-                    result.heading ? h('span', { class: 'hidden truncate font-sans text-xs text-slate-500 dark:text-slate-400 sm:inline' }, ['§ ' + result.heading]) : null
+                    h('span', { class: 'truncate font-sans text-[15px] font-medium text-slate-900 dark:text-night-100' }, [result.title]),
+                    result.heading ? h('span', { class: 'hidden truncate font-sans text-xs text-slate-500 dark:text-night-400 sm:inline' }, ['§ ' + result.heading]) : null
                 ]) : null,
                 result.snippet ? h('p', {
-                    class: 'mt-0.5 font-serif text-sm leading-snug text-slate-600 dark:text-slate-400 ' + (hasTitle ? 'line-clamp-1' : 'line-clamp-2 text-[15px] text-slate-800 dark:text-slate-200')
+                    class: 'mt-0.5 font-serif text-sm leading-snug text-slate-600 dark:text-night-400 ' + (hasTitle ? 'line-clamp-1' : 'line-clamp-2 text-[15px] text-slate-800 dark:text-night-200')
                 }, snippetNodes(result.snippet)) : null
             ]);
 
             var signals = signalParts(result);
-            var meta = h('div', { class: 'hidden shrink-0 flex-col items-end gap-1 pt-0.5 font-sans text-[11px] text-slate-500 dark:text-slate-400 sm:flex' }, [
-                h('span', { class: 'flex items-center gap-1.5' }, [typeDot(result.type), info.label].concat(result.published_at ? [h('span', { class: 'text-slate-300 dark:text-slate-600', 'aria-hidden': 'true' }, ['·']), formatDate(result.published_at, true)] : [])),
+            var meta = h('div', { class: 'hidden shrink-0 flex-col items-end gap-1 pt-0.5 font-sans text-[11px] text-slate-500 dark:text-night-400 sm:flex' }, [
+                h('span', { class: 'flex items-center gap-1.5' }, [typeDot(result.type), info.label].concat(result.published_at ? [h('span', { class: 'text-slate-300 dark:text-night-600', 'aria-hidden': 'true' }, ['·']), formatDate(result.published_at, true)] : [])),
                 signals.length ? h('span', { class: 'flex gap-1' }, signals.map(function (sig) {
                     var label = ({ keyword: 'bm25', semantic: 'vec', fuzzy: 'fuzzy' })[sig[0]];
-                    return term(label, label + ' ' + sig[1], 'cursor-help rounded-sm bg-slate-200/70 px-1 font-mono text-[10px] text-slate-600 group-aria-selected:bg-white/70 dark:bg-slate-800 dark:text-slate-300 dark:group-aria-selected:bg-slate-700');
+                    return term(label, label + ' ' + sig[1], 'cursor-help rounded-sm bg-slate-200/70 px-1 font-mono text-[10px] text-slate-600 group-aria-selected:bg-white/70 dark:bg-night-700 dark:text-night-300 dark:group-aria-selected:bg-night-600');
                 })) : null
             ]);
 
             return h('li', { role: 'option', 'aria-selected': i === state.selected ? 'true' : 'false', class: 'group' }, [
                 h('a', {
                     href: result.url,
-                    class: 'flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors group-aria-selected:bg-slate-200/60 dark:group-aria-selected:bg-slate-800',
+                    class: 'flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors group-aria-selected:bg-slate-200/60 dark:group-aria-selected:bg-night-700',
                     onmousemove: function () { if (state.selected !== i) select(i); }
                 }, [
                     h('span', { class: 'pt-[7px] sm:hidden' }, [typeDot(result.type)]),
@@ -1198,7 +1198,7 @@
                 ? 'Top ' + resp.results.length + ' results for “' + resp.query + '”'
                 : '';
             modeEl.appendChild(resp.mode === 'rerank'
-                ? h('span', {}, ['Reranked by ', term('zerank', 'zerank-2', TERM_CLASS + ' font-medium text-slate-700 dark:text-slate-200')])
+                ? h('span', {}, ['Reranked by ', term('zerank', 'zerank-2', TERM_CLASS + ' font-medium text-slate-700 dark:text-night-200')])
                 : h('span', {}, [term('hybrid', 'Hybrid'), ', fused by ', term('rrf', 'RRF'), h('span', { class: 'hidden sm:inline' }, [' · press ', h('kbd', { class: 'search_kbd' }, ['↵']), ' to rerank'])]));
 
             if (!resp.results.length) {
@@ -1216,7 +1216,7 @@
             emptyEl.appendChild(h('div', { class: 'flex flex-wrap justify-center gap-2' }, EXAMPLES.map(function (ex) {
                 return h('button', {
                     type: 'button',
-                    class: 'rounded-full border border-slate-300 px-4 py-1.5 text-sm text-slate-600 transition-colors hover:border-slate-500 hover:text-slate-900 dark:border-slate-600 dark:text-slate-300 dark:hover:border-slate-400 dark:hover:text-white',
+                    class: 'rounded-full border border-slate-300 px-4 py-1.5 text-sm text-slate-600 transition-colors hover:border-slate-500 hover:text-slate-900 dark:border-night-600 dark:text-night-300 dark:hover:border-night-400 dark:hover:text-white',
                     onclick: function () { input.value = ex; state.q = ex; state.mode = 'fast'; search(true); }
                 }, [ex]);
             })));
@@ -1238,8 +1238,8 @@
                     type: 'button',
                     'aria-pressed': active ? 'true' : 'false',
                     class: 'flex items-center gap-2 rounded-md border px-3 py-1 font-sans text-[13px] transition-colors ' + (active
-                        ? 'border-slate-800 bg-slate-800 text-white dark:border-slate-200 dark:bg-slate-200 dark:text-slate-900'
-                        : 'border-slate-300 bg-white/50 text-slate-700 hover:border-slate-500 dark:border-slate-700 dark:bg-transparent dark:text-slate-300 dark:hover:border-slate-500'),
+                        ? 'border-slate-800 bg-slate-800 text-white dark:border-night-200 dark:bg-night-200 dark:text-night-900'
+                        : 'border-slate-300 bg-white/50 text-slate-700 hover:border-slate-500 dark:border-night-700 dark:bg-transparent dark:text-night-300 dark:hover:border-night-500'),
                     onclick: function () {
                         state.types = active
                             ? state.types.filter(function (t) { return t !== type; })
@@ -1249,7 +1249,7 @@
                 }, [
                     typeDot(type),
                     typeInfo(type).plural,
-                    count ? h('span', { class: active ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500' }, [String(count)]) : null
+                    count ? h('span', { class: active ? 'text-slate-300 dark:text-night-600' : 'text-slate-400 dark:text-night-500' }, [String(count)]) : null
                 ]));
             });
         }
@@ -1283,8 +1283,8 @@
             return h('div', { class: 'min-w-0 flex-1' }, [
                 h('div', { class: 'flex items-center gap-2 font-sans text-[11px]' }, [
                     typeDot(result.type),
-                    h('span', { class: 'font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400' }, [typeInfo(result.type).label]),
-                    h('span', { class: 'text-slate-300 dark:text-slate-600', 'aria-hidden': 'true' }, ['/']),
+                    h('span', { class: 'font-medium uppercase tracking-wider text-slate-500 dark:text-night-400' }, [typeInfo(result.type).label]),
+                    h('span', { class: 'text-slate-300 dark:text-night-600', 'aria-hidden': 'true' }, ['/']),
                     h('span', { class: 'font-bold tracking-tighter text-proseLinks dark:text-proseInvertLinks' }, [date])
                 ]),
                 result.title ? h('h2', { class: 'mt-3 font-sans text-base font-bold leading-snug text-proseLinks decoration-slate-400 decoration-1 underline-offset-4 group-hover:underline dark:text-proseInvertLinks' }, [result.title]) : null,
@@ -1329,20 +1329,20 @@
             var info = typeInfo(result.type);
             var hasTitle = !!result.title;
 
-            var meta = h('div', { class: 'flex items-center gap-2 font-sans text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400' }, [
+            var meta = h('div', { class: 'flex items-center gap-2 font-sans text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-night-400' }, [
                 typeDot(result.type),
                 info.label,
-                result.published_at ? h('span', { class: 'text-slate-300 dark:text-slate-600', 'aria-hidden': 'true' }, ['/']) : null,
+                result.published_at ? h('span', { class: 'text-slate-300 dark:text-night-600', 'aria-hidden': 'true' }, ['/']) : null,
                 result.published_at ? h('span', { class: 'font-normal' }, [formatDate(result.published_at)]) : null
             ]);
 
             var text = result.type === 'atom' ? renderAtomText(result, resp) : h('div', { class: 'min-w-0 flex-1' }, [
                 meta,
-                hasTitle ? h('h2', { class: 'mt-2 font-serif text-[1.4rem] leading-tight text-proseLinks decoration-slate-300 decoration-1 underline-offset-4 group-hover:underline dark:text-proseInvertLinks dark:decoration-slate-600' }, [result.title]) : null,
-                result.heading ? h('div', { class: 'mt-1.5 font-sans text-sm text-slate-500 dark:text-slate-400' }, ['§ ' + result.heading]) : null,
+                hasTitle ? h('h2', { class: 'mt-2 font-serif text-[1.4rem] leading-tight text-proseLinks decoration-slate-300 decoration-1 underline-offset-4 group-hover:underline dark:text-proseInvertLinks dark:decoration-night-600' }, [result.title]) : null,
+                result.heading ? h('div', { class: 'mt-1.5 font-sans text-sm text-slate-500 dark:text-night-400' }, ['§ ' + result.heading]) : null,
                 snippetBlock(result, 'mt-2.5', hasTitle
                     ? 'font-serif text-[1.05rem] leading-relaxed text-proseBody dark:text-proseInvertBody ' + (result.type === 'sequence' ? 'line-clamp-6' : 'line-clamp-3')
-                    : 'line-clamp-4 font-serif text-[1.15rem] leading-relaxed text-proseLinks decoration-slate-300 decoration-1 underline-offset-4 group-hover:underline dark:text-proseInvertLinks dark:decoration-slate-600'),
+                    : 'line-clamp-4 font-serif text-[1.15rem] leading-relaxed text-proseLinks decoration-slate-300 decoration-1 underline-offset-4 group-hover:underline dark:text-proseInvertLinks dark:decoration-night-600'),
                 renderResultSignals(result, resp)
             ]);
 
@@ -1354,7 +1354,7 @@
 
             return h('li', {}, [
                 resultCard(result.url,
-                    'group -mx-4 flex cursor-pointer gap-6 rounded-xl px-4 py-6 transition-colors hover:bg-white/70 focus-visible:bg-white/70 focus-visible:outline-hidden dark:hover:bg-slate-900/50 dark:focus-visible:bg-slate-900/50 md:-mx-6 md:px-6',
+                    'group -mx-4 flex cursor-pointer gap-6 rounded-xl px-4 py-6 transition-colors hover:bg-white/70 focus-visible:bg-white/70 focus-visible:outline-hidden dark:hover:bg-night-900/50 dark:focus-visible:bg-night-900/50 md:-mx-6 md:px-6',
                     [text, thumb])
             ]);
         }
@@ -1379,8 +1379,8 @@
                 ? ['rerank', result.score.toPrecision(4)]
                 : unfused ? ['similarity', result.score.toFixed(3)] : ['rrf', result.score.toFixed(4)]);
 
-            return h('div', { class: 'mt-3 flex flex-wrap gap-x-4 gap-y-1 font-sans text-[11px] text-slate-400 dark:text-slate-500' }, items.map(function (item) {
-                return h('span', {}, [term(item[0], item[0]), ' ', h('span', { class: 'font-mono text-slate-600 dark:text-slate-400' }, [item[1]])]);
+            return h('div', { class: 'mt-3 flex flex-wrap gap-x-4 gap-y-1 font-sans text-[11px] text-slate-400 dark:text-night-500' }, items.map(function (item) {
+                return h('span', {}, [term(item[0], item[0]), ' ', h('span', { class: 'font-mono text-slate-600 dark:text-night-400' }, [item[1]])]);
             }));
         }
 
@@ -1397,7 +1397,7 @@
             }, [
                 // A custom marker, since the native one's spacing can't be styled
                 // consistently across browsers.
-                h('summary', { class: 'flex cursor-pointer select-none list-none items-center gap-[7px] font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 [&::-webkit-details-marker]:hidden' }, [
+                h('summary', { class: 'flex cursor-pointer select-none list-none items-center gap-[7px] font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 hover:text-slate-900 dark:text-night-400 dark:hover:text-night-200 [&::-webkit-details-marker]:hidden' }, [
                     h('span', { class: 'text-[9px] transition-transform group-open/section:rotate-90', 'aria-hidden': 'true' }, ['▶']),
                     title
                 ]),
@@ -1416,9 +1416,9 @@
 
             traceBox = h('div', {}, [traceWaterfall(resp)]);
             statsPanel.appendChild(h('div', {}, [
-                h('div', { class: 'border-y border-slate-300 dark:border-slate-700' }, [statsGrid(resp, false)]),
+                h('div', { class: 'border-y border-slate-300 dark:border-night-700' }, [statsGrid(resp, false)]),
                 section('trace', 'Trace', traceBox),
-                section('query', 'Turbopuffer query', h('pre', { class: 'mt-3 max-h-[32rem] overflow-auto border-l-2 border-slate-300 py-1 pl-4 font-mono text-[11px] leading-[1.45] text-slate-700 dark:border-slate-600 dark:text-slate-300' }, [
+                section('query', 'Turbopuffer query', h('pre', { class: 'mt-3 max-h-[32rem] overflow-auto border-l-2 border-slate-300 py-1 pl-4 font-mono text-[11px] leading-[1.45] text-slate-700 dark:border-night-600 dark:text-night-300' }, [
                     compactJSON(resp.request)
                 ]))
             ]));

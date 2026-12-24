@@ -47,7 +47,7 @@ a.feed_icon::after {
 }
 
 html.dark .nav_item:hover:after {
-    background: #e2e8f0;
+    background: #e5e7f0;
 }
 
 html.dark img[src$=".svg"], .dark svg {
@@ -129,7 +129,7 @@ html.dark .theme_toggle label {
 
 html.dark .theme_toggle label:hover,
 html.dark .theme_toggle label:has(input:checked) {
-    color: #e2e8f0;
+    color: #e5e7f0;
 }
 
 .theme_toggle label:has(input:focus-visible) {
@@ -261,7 +261,7 @@ html.dark .prose thead {
 }
 
 html.dark .prose thead th {
-    color: #94a3b8;
+    color: #9196ac;
 }
 
 html.dark .prose tbody tr {
@@ -394,7 +394,7 @@ html.dark .fragment_content :not(pre) > code {
 }
 
 html.dark .fragment_content figcaption {
-    color: #94a3b8;
+    color: #9196ac;
 }
 
 /*
