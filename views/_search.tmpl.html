@@ -1,7 +1,8 @@
 {{- /*
     Search popup, opened with Cmd+K (Ctrl+K), "/", or the magnifying glass in
-    the nav. Its behavior lives in content/javascripts/search.js, which also
-    drives the full search page at /search.
+    the nav. The script below opens it, and the rest of its behavior lives in
+    content/javascripts/search.js, which also drives the full search page at
+    /search.
 */ -}}
 <div id="search_modal" data-search-skip class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Search brandur.org"
     data-api-url="{{.SearchAPIURL}}">
@@ -10,11 +11,12 @@
     <div class="relative mx-auto mt-4 w-[calc(100%-2rem)] max-w-[680px] overflow-hidden rounded-2xl
                 border border-slate-300/70 bg-[#fbfaf3] shadow-2xl shadow-slate-900/20
                 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/50 md:mt-[12vh]">
-        <form data-search-form class="flex items-center gap-3 border-b border-slate-200 px-5 dark:border-slate-700/80" role="search">
+        {{- /* The action is for pressing enter before search.js has loaded. */}}
+        <form data-search-form action="/search" class="flex items-center gap-3 border-b border-slate-200 px-5 dark:border-slate-700/80" role="search">
             <svg class="search_icon h-5 w-5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
             </svg>
-            <input data-search-input type="search" autocomplete="off" spellcheck="false" maxlength="200"
+            <input data-search-input name="q" type="search" autocomplete="off" spellcheck="false" maxlength="200"
                 placeholder="Search articles, fragments, atoms…" aria-label="Search"
                 class="min-w-0 flex-1 appearance-none bg-transparent py-4 font-sans text-lg text-slate-900 placeholder:text-slate-400 focus:outline-hidden dark:text-slate-100 dark:placeholder:text-slate-500 [&::-webkit-search-cancel-button]:hidden">
             <span data-search-spinner class="hidden h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-slate-300 border-t-slate-600 dark:border-slate-600 dark:border-t-slate-300" aria-hidden="true"></span>
@@ -42,29 +44,55 @@
     search.js is about 80 KB, so it's only loaded the first time search is
     wanted: on Cmd+K (Ctrl+K) or "/", a click on a [data-search-open] link, or
     a #search link. It starts loading early when the pointer or focus reaches a
-    [data-search-open] link, and loads right away on the search page. Once
-    loaded, it handles all of these itself.
+    [data-search-open] link, and loads right away on the search page.
+
+    This script opens the popup itself, so that it appears and can be typed in
+    immediately, however long search.js takes. When search.js arrives, it picks
+    up an open popup along with anything typed in it, and handles all of these
+    itself from then on.
 */ -}}
 <script>
 (function () {
     var src = "/assets/{{.Release}}/javascripts/search.js";
     var script = null;
+    var modal = document.getElementById('search_modal');
+    var page = document.getElementById('search_page');
 
-    // Loads search.js if it isn't already loading, then opens search.
-    function load(open) {
-        if (!script) {
-            script = document.createElement('script');
-            script.src = src;
-            script.onload = function () {
-                document.removeEventListener('keydown', onKeydown);
-                document.removeEventListener('click', onClick);
-            };
-            document.head.appendChild(script);
+    // Loads search.js if it isn't already loading.
+    function load() {
+        if (script) return;
+        script = document.createElement('script');
+        script.src = src;
+        script.onload = function () {
+            document.removeEventListener('keydown', onKeydown);
+            document.removeEventListener('click', onClick);
+        };
+        // Try again the next time search is opened.
+        script.onerror = function () { script = null; };
+        document.head.appendChild(script);
+    }
+
+    function isOpen() {
+        return !modal.classList.contains('hidden');
+    }
+
+    function open() {
+        load();
+        if (page) {
+            page.querySelector('[data-search-input]').focus();
+            return;
         }
-        if (open) {
-            if (window.openSearch) window.openSearch();
-            else script.addEventListener('load', function () { window.openSearch(); });
-        }
+        if (isOpen()) return;
+        modal.returnFocus = document.activeElement; // search.js reads this too
+        modal.classList.remove('hidden');
+        document.documentElement.classList.add('overflow-hidden');
+        modal.querySelector('[data-search-input]').focus();
+    }
+
+    function close() {
+        modal.classList.add('hidden');
+        document.documentElement.classList.remove('overflow-hidden');
+        if (modal.returnFocus && modal.returnFocus.focus) modal.returnFocus.focus();
     }
 
     function isTypingTarget(el) {
@@ -74,23 +102,33 @@
     }
 
     function onKeydown(e) {
-        if ((e.key === 'k' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) ||
-            (e.key === '/' && !e.metaKey && !e.ctrlKey && !isTypingTarget(document.activeElement))) {
+        if (e.key === 'k' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) {
             e.preventDefault();
-            load(true);
+            if (isOpen()) close();
+            else open();
+        } else if (e.key === '/' && !e.metaKey && !e.ctrlKey && !isTypingTarget(document.activeElement)) {
+            e.preventDefault();
+            open();
+        } else if (e.key === 'Escape' && isOpen()) {
+            e.preventDefault();
+            close();
         }
     }
 
     // Links to /search still work without JavaScript.
     function onClick(e) {
-        var trigger = e.target.closest && e.target.closest('[data-search-open]');
-        if (!trigger || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        if (!e.target.closest) return;
+        if (e.target.closest('#search_modal [data-search-close]')) {
+            close();
+            return;
+        }
+        if (!e.target.closest('[data-search-open]') || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
-        load(true);
+        open();
     }
 
     function onIntent(e) {
-        if (e.target.closest && e.target.closest('[data-search-open]')) load(false);
+        if (e.target.closest && e.target.closest('[data-search-open]')) load();
     }
 
     document.addEventListener('keydown', onKeydown);
@@ -103,7 +141,8 @@
         document.querySelectorAll('[data-search-shortcut]').forEach(function (el) { el.textContent = 'Ctrl K'; });
     }
 
-    // search.js opens the popup for a #search link itself once it's loaded.
-    if (document.getElementById('search_page') || window.location.hash === '#search') load(false);
+    // Lets a link like /fragments#search open the popup on load.
+    if (page) load();
+    else if (window.location.hash === '#search') open();
 })();
 </script>

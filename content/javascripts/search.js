@@ -940,10 +940,15 @@
             lastFocus = document.activeElement;
             modalRoot.classList.remove('hidden');
             document.documentElement.classList.add('overflow-hidden');
-            warm();
             if (typeof initialQuery === 'string') input.value = initialQuery;
             input.focus();
             input.select();
+            start();
+        }
+
+        // Fills in a popup that's just been opened.
+        function start() {
+            warm();
             if (input.value.trim()) search('fast');
             else render('idle');
         }
@@ -1088,6 +1093,15 @@
         modalRoot.addEventListener('click', function (e) {
             if (e.target.closest('[data-search-close]')) close();
         });
+
+        // This file is only loaded the first time search is wanted, and the
+        // script that loads it (in views/_search.tmpl.html) opens the popup
+        // without waiting for it. Pick up from there, including a query typed
+        // in the meantime.
+        if (isOpen()) {
+            lastFocus = modalRoot.returnFocus;
+            start();
+        }
 
         return { open: open, close: close, isOpen: isOpen };
     })();
@@ -1486,14 +1500,4 @@
         if (page) page.focus();
         else modal.open();
     });
-
-    // Lets a link like /fragments#search open the popup on load.
-    if (window.location.hash === '#search' && !page) modal.open();
-
-    // This file is only loaded the first time search is wanted (see
-    // views/_search.tmpl.html), which then opens search with this.
-    window.openSearch = function () {
-        if (page) page.focus();
-        else modal.open();
-    };
 })();
