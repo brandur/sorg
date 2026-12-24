@@ -239,13 +239,25 @@ html.dark .theme_toggle svg {
     padding-top: 0.55em;
 }
 
+/*
+ * In dark mode, Tailwind Typography draws rules, quote borders, and table
+ * borders in its bluish gray. These are the night grays from
+ * tailwind_base.css instead, tinted like the page's background.
+ */
+.prose {
+    --tw-prose-invert-hr: #2d3144;
+    --tw-prose-invert-quote-borders: #2d3144;
+    --tw-prose-invert-th-borders: #3f4458;
+    --tw-prose-invert-td-borders: #2d3144;
+}
+
 html.dark .prose table {
-    border-bottom-color: #64748b;
-    border-top-color: #64748b;
+    border-bottom-color: #5d6278;
+    border-top-color: #5d6278;
 }
 
 html.dark .prose thead {
-    border-bottom-color: #475569;
+    border-bottom-color: #3f4458;
 }
 
 html.dark .prose thead th {
@@ -253,7 +265,7 @@ html.dark .prose thead th {
 }
 
 html.dark .prose tbody tr {
-    border-bottom-color: #1e293b;
+    border-bottom-color: #1f2336;
 }
 
 @media (max-width: 640px) {

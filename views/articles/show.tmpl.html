@@ -34,7 +34,7 @@
     <div class="md:flex">
         <div class="basis-[170px] flex-grow-0 flex-shrink-0 hidden md:block"> <!-- needed for sticky -->
             <div class="leading-normal text-xs tracking-tighter sticky text-center text-proseBody top-5 dark:text-proseInvertBody">
-                <div class="border-b px-4 pb-4 dark:border-slate-700">
+                <div class="border-b px-4 pb-4 dark:border-night-700">
                     <div class="font-bold mb-0.5 text-proseLinks dark:text-proseInvertLinks">Article</div>
                     <div>
                         <a href="/{{.Article.Slug}}">
@@ -52,8 +52,8 @@
                     the right, it centers itself, and its border is only partial
                     height.
                 -->
-                <div class="border-b flex items-stretch text-center dark:border-slate-700">
-                    <div class="border-r grow dark:border-slate-700">
+                <div class="border-b flex items-stretch text-center dark:border-night-700">
+                    <div class="border-r grow dark:border-night-700">
                         <div class="flex h-full items-center">
                             <div class="px-4 py-4">
                                 <div class="font-bold mb-0.5 text-proseLinks dark:text-proseInvertLinks">Published</div>
@@ -72,7 +72,7 @@
                 </div>
 
                 {{if .Article.HNLink}}
-                    <div class="border-b px-4 py-4 dark:border-slate-700">
+                    <div class="border-b px-4 py-4 dark:border-night-700">
                         See comments and reaction <strong><a href="{{.Article.HNLink}}" class="text-proseLinks dark:text-proseInvertLinks">on Hacker News</a></strong>.
                     </div>
                 {{end}}
@@ -85,7 +85,7 @@
 
         <div class="font-bold my-1 text-proseLinks text-sm dark:text-proseInvertLinks md:hidden">{{FormatTime .Article.PublishedAt "Jan 2, 2006"}}</div>
 
-        <div class="pb-8 md:border-l md:grow md:min-w-0 dark:border-slate-700 md:pl-8 xl:pr-8">
+        <div class="pb-8 md:border-l md:grow md:min-w-0 dark:border-night-700 md:pl-8 xl:pr-8">
             {{if ne .Article.TOC ""}}
                 <!--
                     IMPORTANT: The TOC is duplicated below so that it can be part of
@@ -93,7 +93,7 @@
                     ones. Make changes in both places.
                 -->
                 <div class="
-                    border-b border-l dark:border-slate-700
+                    border-b border-l dark:border-night-700
                     hidden md:block xl:hidden
                     float-right
                     max-w-[190px]
@@ -144,7 +144,7 @@
             </div>
         </div>
         {{if ne .Article.TOC ""}}
-            <div class="basis-[190px] border-l flex-grow-0 flex-shrink-0 hidden dark:border-slate-700 xl:block">
+            <div class="basis-[190px] border-l flex-grow-0 flex-shrink-0 hidden dark:border-night-700 xl:block">
                 <!--
                     IMPORTANT: The TOC is duplicated above so that it can be part of
                     the flexbox at large sizes, but inlined at contents at smaller
@@ -174,7 +174,7 @@
 </div>
 
 {{if .Article.Footnotes}}
-<div class="border-t p-8 w-vp dark:border-slate-700">
+<div class="border-t p-8 w-vp dark:border-night-700">
     <div class="container max-w-[650px] mx-auto">
         <div class="hyphens-auto
                 max-w-none
@@ -192,7 +192,7 @@
 {{end}}
 
 {{if .Article.Attributions}}
-<div class="border-t p-8 w-vp dark:border-slate-700">
+<div class="border-t p-8 w-vp dark:border-night-700">
     <div class="container max-w-[650px] mx-auto">
         <div class="hyphens-auto
                 max-w-none
@@ -211,7 +211,7 @@
 </div>
 {{end}}
 
-<div class="border-t pb-20 p-8 w-vp dark:border-slate-700">
+<div class="border-t pb-20 p-8 w-vp dark:border-night-700">
     <div class="container max-w-[650px] mx-auto">
         <div class="hyphens-auto
             italic

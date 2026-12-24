@@ -37,7 +37,7 @@
                 </div>
             </div>
         </div>
-        <div class="pb-8 dark:border-slate-700 md:border-l-[1px] md:grow md:min-w-0 md:pl-6">
+        <div class="pb-8 dark:border-night-700 md:border-l-[1px] md:grow md:min-w-0 md:pl-6">
             {{range .ArticlesByYear}}
             <h2 id="year_{{.Year}}" class="font-bold text-md text-proseLinks tracking-tighter dark:text-proseInvertLinks">{{.Year}}</h2>
 
@@ -52,7 +52,7 @@
                     {{end}}
                     <div class="mb-2">
                         <a href="/{{.Slug}}"
-                            class="border-b-[1px] border-b-slate-200 font-semibold text-proseLinks dark:text-proseInvertLinks dark:border-b-slate-700 hover:border-b-black dark:hover:border-b-proseInvertLinks">{{.Title}}</a>
+                            class="border-b-[1px] border-b-slate-200 font-semibold text-proseLinks dark:text-proseInvertLinks dark:border-b-night-700 hover:border-b-black dark:hover:border-b-proseInvertLinks">{{.Title}}</a>
                         <span
                             class="italic ml-0.5 text-slate-500 text-xs">{{FormatTime .PublishedAt "Jan 2, 2006"}}</span>
                     </div>

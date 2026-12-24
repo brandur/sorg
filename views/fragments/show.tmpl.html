@@ -39,7 +39,7 @@
     <div class="md:flex">
         <div class="basis-[115px] flex-grow-0 flex-shrink-0 hidden md:block"> <!-- needed for sticky -->
             <div class="my-1 leading-normal text-proseBody text-xs tracking-tighter sticky text-right top-5 dark:text-proseInvertBody">
-                <div class="border-b px-4 pb-4 dark:border-slate-700">
+                <div class="border-b px-4 pb-4 dark:border-night-700">
                     <div class="font-bold mb-0.5 text-proseLinks dark:text-proseInvertLinks">Fragment</div>
                     <div>
                         <a href="/fragments/{{.Fragment.Slug}}">
@@ -48,12 +48,12 @@
                     </div>
                 </div>
 
-                <div class="border-b px-4 py-4 dark:border-slate-700">
+                <div class="border-b px-4 py-4 dark:border-night-700">
                     <div class="font-bold mb-0.5 text-proseLinks dark:text-proseInvertLinks">Published</div>
                     <div class="font-normal">{{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
                 </div>
 
-                <div class="italic px-4 py-4 dark:border-slate-700">
+                <div class="italic px-4 py-4 dark:border-night-700">
                     <p class="mb-2">I'm on X/Twitter at <a href="https://twitter.com/brandur" class="font-bold text-proseLinks dark:text-proseInvertLinks">@brandur</a>.</p>
                 </div>
             </div>
@@ -61,7 +61,7 @@
 
         <div class="font-bold my-1 text-proseLinks text-sm dark:text-proseInvertLinks md:hidden">{{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
 
-        <div class="pb-8 dark:border-slate-700 md:border-l md:grow md:min-w-0 md:pl-8">
+        <div class="pb-8 dark:border-night-700 md:border-l md:grow md:min-w-0 md:pl-8">
             <div class="fragment_content hyphens-auto
                 max-w-none
                 prose prose-md dark:prose-invert
@@ -89,7 +89,7 @@
 </div>
 
 {{if .Fragment.Footnotes}}
-<div class="border-t p-8 w-vp dark:border-slate-700">
+<div class="border-t p-8 w-vp dark:border-night-700">
     <div class="container max-w-[550px] mx-auto">
         <div class="hyphens-auto
                 max-w-none
@@ -106,7 +106,7 @@
 </div>
 {{end}}
 
-<div class="border-t pb-20 p-8 w-vp dark:border-slate-700">
+<div class="border-t pb-20 p-8 w-vp dark:border-night-700">
     <div class="container max-w-[550px] mx-auto">
         <div class="italic max-w-none
             prose prose-sm dark:prose-invert

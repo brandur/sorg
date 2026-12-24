@@ -41,10 +41,10 @@
                 placeholder="What are you looking for?"
                 class="w-full appearance-none rounded-2xl border border-slate-300/80 bg-white py-4 pl-[3.75rem] pr-32 font-sans text-xl text-slate-900 shadow-lg shadow-slate-900/[0.04]
                        transition placeholder:text-slate-400 focus:border-slate-400 focus:shadow-xl focus:shadow-slate-900/[0.07] focus:outline-hidden
-                       dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-black/20 dark:placeholder:text-slate-500 dark:focus:border-slate-500
+                       dark:border-night-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-black/20 dark:placeholder:text-slate-500 dark:focus:border-slate-500
                        md:py-5 md:text-2xl [&::-webkit-search-cancel-button]:hidden">
             <div class="absolute right-5 top-1/2 flex -translate-y-1/2 items-center gap-3">
-                <span data-search-spinner class="hidden h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-slate-600 dark:border-slate-600 dark:border-t-slate-300" aria-hidden="true"></span>
+                <span data-search-spinner class="hidden h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-slate-600 dark:border-night-600 dark:border-t-slate-300" aria-hidden="true"></span>
                 <span class="hidden items-center gap-1.5 font-sans text-xs text-slate-400 sm:flex"><kbd class="search_kbd">↵</kbd> rerank</span>
             </div>
         </form>
@@ -55,7 +55,7 @@
 
         <div class="xl:grid xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-14">
             <div class="min-w-0">
-                <div class="mt-8 flex items-baseline justify-between gap-4 border-b border-slate-200 pb-3 font-sans text-xs text-slate-500 dark:border-slate-700/80 dark:text-slate-400">
+                <div class="mt-8 flex items-baseline justify-between gap-4 border-b border-slate-200 pb-3 font-sans text-xs text-slate-500 dark:border-night-700/80 dark:text-slate-400">
                     <span data-search-summary aria-live="polite"></span>
                     <span data-search-mode class="text-right"></span>
                 </div>
@@ -70,38 +70,38 @@
                 Dotted-underlined terms (data-term) show a definition from
                 TERMS in content/javascripts/search.js on hover.
             */ -}}
-            <aside aria-labelledby="search_about" class="mx-auto mt-8 max-w-[720px] border-t border-slate-200 pt-6 dark:border-slate-700/80
+            <aside aria-labelledby="search_about" class="mx-auto mt-8 max-w-[720px] border-t border-slate-200 pt-6 dark:border-night-700/80
                 xl:mx-0 xl:self-start xl:border-l xl:border-t-0 xl:pt-0">
                 <h2 id="search_about" class="font-serif xl:pl-6 text-xl tracking-tight text-proseLinks dark:text-proseInvertLinks">What's going on here?</h2>
-                <div class="mt-1 divide-y divide-slate-200 text-pretty font-serif text-sm leading-snug text-proseBody dark:divide-slate-700/80 dark:text-proseInvertBody">
+                <div class="mt-1 divide-y divide-slate-200 text-pretty font-serif text-sm leading-snug text-proseBody dark:divide-night-700/80 dark:text-proseInvertBody">
                     <section class="space-y-4 pb-5 pt-3 xl:pl-6">
-                        <p>This page runs a hybrid search strategy through <a href="https://turbopuffer.com" class="border-b border-slate-400 hover:border-slate-200 dark:border-slate-500 dark:hover:border-slate-700">Turbopuffer</a>, where I work. I built it to dogfood the product and give me a better understanding of vector databases. I wrote this helper text for your education and for mine.</p>
+                        <p>This page runs a hybrid search strategy through <a href="https://turbopuffer.com" class="border-b border-slate-400 hover:border-slate-200 dark:border-night-500 dark:hover:border-slate-700">Turbopuffer</a>, where I work. I built it to dogfood the product and give me a better understanding of vector databases. I wrote this helper text for your education and for mine.</p>
                         <p>It executes two distinct kinds of search:</p>
                         <ul class="mt-2 list-disc space-y-3 pl-4 marker:text-slate-400 dark:marker:text-slate-500">
                             <li><strong class="font-semibold">Keyword (full-text):</strong> Matches the exact words you typed, so it’s precise about names and terms. Uses Best Matching 25 (BM25), a standard full-text ranking function. Documents score higher the more often they contain query keywords, especially rare words, with diminishing returns for repeats.</li>
-                            <li><strong class="font-semibold">Semantic (vector):</strong> Matches by meaning, so it finds results that use different words for the same idea. The query’s <span data-term="embedding" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-slate-500/70">embedding vector</span> is compared to every chunk’s, producing a <span data-term="cosine" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-slate-500/70">cosine distance</span> from 0 (same direction, same meaning) to 2 (opposite). Strong matches are ~0.4–0.65. Above ~0.8 is a weak match, but still returned when nothing closer exists.</li>
+                            <li><strong class="font-semibold">Semantic (vector):</strong> Matches by meaning, so it finds results that use different words for the same idea. The query’s <span data-term="embedding" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-night-500/70">embedding vector</span> is compared to every chunk’s, producing a <span data-term="cosine" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-night-500/70">cosine distance</span> from 0 (same direction, same meaning) to 2 (opposite). Strong matches are ~0.4–0.65. Above ~0.8 is a weak match, but still returned when nothing closer exists.</li>
                         </ul>
-                        <p>A third fuzzy search on titles adds tolerance for typos. All three run in a single request to Turbopuffer, made by way of a <span data-term="lambda" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-slate-500/70">Lambda function</span> that holds an API key.</p>
+                        <p>A third fuzzy search on titles adds tolerance for typos. All three run in a single request to Turbopuffer, made by way of a <span data-term="lambda" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-night-500/70">Lambda function</span> that holds an API key.</p>
                         <p>Caching may happen at three levels:</p>
                         <ul class="mt-2 list-disc space-y-3 pl-4 marker:text-slate-400 dark:marker:text-slate-500">
-                            <li>Your browser to <span data-term="cloudfront" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-slate-500/70">CloudFront</span>.</li>
+                            <li>Your browser to <span data-term="cloudfront" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-night-500/70">CloudFront</span>.</li>
                             <li>At CloudFront, which caches the results of the invoked Lambda function.</li>
-                            <li>Inside Turbopuffer, which caches tracts that it’s pulled out of <span data-term="blobstore" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-slate-500/70">blob store</span> on SSD or in memory for faster subsequent access.</li>
+                            <li>Inside Turbopuffer, which caches tracts that it’s pulled out of <span data-term="blobstore" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-night-500/70">blob store</span> on SSD or in memory for faster subsequent access.</li>
                         </ul>
                     </section>
                     <section class="py-5 xl:pl-6">
                         <h3 class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Ranking</h3>
                         <div class="mt-1 space-y-4">
-                            <p>As you type, results are ranked using a quick ranking function called <span data-term="rrf" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-slate-500/70">RRF</span> (reciprocal rank fusion) that runs inside the Lambda function. The three searches score results in ways that can’t be compared (a BM25 score and a cosine distance measure different things), so RRF ignores scores and looks only at where a result ranked in each search.</p>
+                            <p>As you type, results are ranked using a quick ranking function called <span data-term="rrf" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-night-500/70">RRF</span> (reciprocal rank fusion) that runs inside the Lambda function. The three searches score results in ways that can’t be compared (a BM25 score and a cosine distance measure different things), so RRF ignores scores and looks only at where a result ranked in each search.</p>
                             <p>From each search it appears in, a result earns <span class="whitespace-nowrap">weight ÷ (k + rank)</span>, and these are added together. Semantic search has a weight of 1.2, keyword 1.0, and fuzzy 0.5. k = 60, a value that comes from the paper that introduced RRF. It keeps neighboring ranks close in value, so a result that does well in two searches beats one that’s first in only one: #1 in keyword and #3 in semantic scores <span class="whitespace-nowrap">1.0 ÷ 61 + 1.2 ÷ 63 ≈ 0.035</span>, while #1 in semantic alone scores <span class="whitespace-nowrap">1.2 ÷ 61 ≈ 0.020</span>.</p>
-                            <p>When you press ↵ to fully execute the search, results are reranked using ZeroEntropy’s <span data-term="zerank" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-slate-500/70">zerank-2</span> model. It reads the query and each result together, catching nuance that might otherwise be missed, but is too slow to run over the whole index.</p>
+                            <p>When you press ↵ to fully execute the search, results are reranked using ZeroEntropy’s <span data-term="zerank" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-night-500/70">zerank-2</span> model. It reads the query and each result together, catching nuance that might otherwise be missed, but is too slow to run over the whole index.</p>
                         </div>
                     </section>
                     <section class="py-5 xl:pl-6">
                         <h3 class="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Embedding models</h3>
                         <div class="mt-1 space-y-4">
                             <p>Semantic search uses an embedding model. Content is broken up into pieces of ~2,000 characters, and each is run through the model to produce a vector.</p>
-                            <p>We use Nemotron 3.5 8B, an 8 billion <span data-term="parameters" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-slate-500/70">parameter</span> embedding model from Nvidia (this is large for its kind; many popular embedding models are under a billion). It’s <span data-term="openweight" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-slate-500/70">open weight</span>, performs well on benchmarks, and its <span data-term="context" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-slate-500/70">32k-token context</span> fits whole sections. Turbopuffer runs the model in its API at index and query time.</p>
+                            <p>We use Nemotron 3.5 8B, an 8 billion <span data-term="parameters" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-night-500/70">parameter</span> embedding model from Nvidia (this is large for its kind; many popular embedding models are under a billion). It’s <span data-term="openweight" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-night-500/70">open weight</span>, performs well on benchmarks, and its <span data-term="context" class="cursor-help underline decoration-slate-400/60 decoration-dotted underline-offset-[3px] dark:decoration-night-500/70">32k-token context</span> fits whole sections. Turbopuffer runs the model in its API at index and query time.</p>
                             <p>This site uses 1,024-dimension vectors per embedding. Nemotron can produce vectors up to 4,096, but is trained so that smaller vectors stay accurate.</p>
                         </div>
                     </section>

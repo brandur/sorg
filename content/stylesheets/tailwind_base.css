@@ -26,6 +26,14 @@
     --color-proseLinks: #111827;      /* --tw-prose-links */
     --color-proseInvertBody: #d1d5db; /* --tw-prose-invert-body */
     --color-proseInvertLinks: #fff;   /* --tw-prose-invert-links */
+
+    /* Grays for borders and dividers in dark mode, tinted like the page's
+       background (Tokyo Night's) instead of Tailwind's bluer slate. Each is
+       as much lighter than the background as the slate it replaces was. */
+    --color-night-500: #5d6278;
+    --color-night-600: #3f4458;
+    --color-night-700: #2d3144;
+    --color-night-800: #1f2336;
 }
 
 /* Defaults from Tailwind v3 that v4 changed, so that borders, placeholders,

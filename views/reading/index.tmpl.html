@@ -38,15 +38,15 @@
                 </div>
             </div>
         </div>
-        <div class="pb-8 dark:border-slate-700 md:border-l-[1px] md:grow md:min-w-0">
+        <div class="pb-8 dark:border-night-700 md:border-l-[1px] md:grow md:min-w-0">
             {{range .ReadingsByYear}}
-                <div class="border-b-[1px] py-6 dark:border-slate-700 md:pl-6" id="year_{{.Year}}">
+                <div class="border-b-[1px] py-6 dark:border-night-700 md:pl-6" id="year_{{.Year}}">
                     <h2 class="font-bold text-md text-proseLinks tracking-tighter dark:text-proseInvertLinks">{{.Year}}</h2>
                 </div>
 
                 <ul>
                     {{- range .Items -}}
-                        <div class="border-b-[1px] flex flex-col dark:border-slate-700 md:pl-6">
+                        <div class="border-b-[1px] flex flex-col dark:border-night-700 md:pl-6">
                             <div class="flex gap-6 py-6">
                                 <div class="grow {{if ne .Review ""}} lg:basis-[250px] lg:flex-grow-0 lg:flex-shrink-0 {{end}}">
                                     <div class="flex flex-col gap-1">

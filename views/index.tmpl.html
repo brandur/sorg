@@ -5,7 +5,7 @@
 {{- define "atoms_content" -}}
 
 <div class="">
-    <div class="border-b px-12 py-20 dark:border-slate-700">
+    <div class="border-b px-12 py-20 dark:border-night-700">
         <div class="mx-auto max-w-[750px]
             prose prose-lg dark:prose-invert
             prose-a:border-b prose-a:border-slate-500 prose-a:font-bold prose-a:font-sans prose-a:no-underline
@@ -16,7 +16,7 @@
     </div>
 
     {{- if .Sequence -}}
-    <div class="border-b py-12 dark:border-slate-700 md:py-20">
+    <div class="border-b py-12 dark:border-night-700 md:py-20">
         <div class="max-w-[1200px] mx-auto">
             <a href="/sequences/{{.Sequence.Slug}}">
                 <img src="/photographs/sequences/{{(index .Sequence.Photos 0).Slug}}_large{{(index .Sequence.Photos 0).TargetExt}}" srcset="/photographs/sequences/{{(index .Sequence.Photos 0).Slug}}_large@2x{{(index .Sequence.Photos 0).TargetExt}} 2x, /photographs/sequences/{{(index .Sequence.Photos 0).Slug}}_large{{(index .Sequence.Photos 0).TargetExt}} 1x" class="xl:rounded-lg w-full" fetchpriority="high">
@@ -59,7 +59,7 @@
             </div>
 
             {{- if .RecentAtoms -}}
-            <div class="min-w-0 lg:border-l lg:pl-14 lg:py-20 dark:border-slate-700">
+            <div class="min-w-0 lg:border-l lg:pl-14 lg:py-20 dark:border-night-700">
                 <h2 class="mb-8 text-center leading-5 font-sans text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">Recent atoms</h2>
 
                 <div class="flex flex-col gap-9">
@@ -80,7 +80,7 @@
                         <div class="flex gap-5">
                             <div class="min-w-0 grow">
                                 {{- if .Title -}}
-                                <a href="/atoms/{{.Slug}}" class="mb-1 inline-block border-b border-slate-300 font-sans text-[1.1rem] font-bold leading-snug hover:border-slate-500 dark:border-slate-600 dark:hover:border-slate-400">{{.Title}}</a>
+                                <a href="/atoms/{{.Slug}}" class="mb-1 inline-block border-b border-slate-300 font-sans text-[1.1rem] font-bold leading-snug hover:border-slate-500 dark:border-night-600 dark:hover:border-slate-400">{{.Title}}</a>
                                 {{- end -}}
 
                                 {{- /*
