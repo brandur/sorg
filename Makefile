@@ -242,8 +242,15 @@ lint:
 # The search server is stopped when the loop exits. `go run` doesn't forward
 # SIGTERM to the program it's running, so kill its child process as well as
 # `go run` itself.
+#
+# In a terminal that supports it (like Rex), the loop restarts with the
+# terminal after a crash or reboot. The recipe's shell reports `make dev` for
+# its parent, make, and keeps the token that reports need from the programs it
+# starts.
 .PHONY: dev
 dev:
+	scripts/report_program_resume.sh "$$PPID" make dev; \
+	unset OSC7577_TOKEN; \
 	export TURBOPUFFER_NAMESPACE=$(SEARCH_DEV_NAMESPACE); \
 	go run . search-serve & SEARCH_PID=$$!; \
 	trap 'pkill -P $$SEARCH_PID; kill $$SEARCH_PID 2>/dev/null' EXIT; \
