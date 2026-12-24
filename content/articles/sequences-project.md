@@ -25,9 +25,9 @@ continued production of content that lives outside those
 walls. A fond memory of the earlier days of the internet
 was the experimentation -- people building new sites and
 projects in every medium from writing to Photoshop to
-interactive Flash [1].
+interactive Flash [^1].
 
-In that spirit [2]: I just arrived in Berlin, and am
+In that spirit [^2]: I just arrived in Berlin, and am
 running a tiny photography and writing project called
 ***Sequences*** while I'm here. The format is a photograph
 every day, accompanied by a few words that I'll try to keep
@@ -40,9 +40,9 @@ I'm publishing everything via <a href="/sequences.atom" class="feed-icon">feed</
 
 {{Figure "A sequences sample page: a large vista with some text accompaniment. All independent." (ImgSrcAndAltAndClass "/assets/images/sequences-project/sample.png" "A sequences sample page: a large vista with some text accompaniment. All independent." "overflowing")}}
 
-[1] Not every idea was a good one.
+[^1]: Not every idea was a good one.
 
-[2] I'm not doing quite as well on the exploratory front,
+[^2]: I'm not doing quite as well on the exploratory front,
 but building a Flexbox-based (still quite possibly the
 single greatest innovation in CSS of all time) image
 gallery, and trying a few new CSS techniques were new to

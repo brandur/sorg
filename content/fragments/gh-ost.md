@@ -27,7 +27,7 @@ An ex-colleague of mine posted this glib reaction to Gh-ost's release:
 That might look like a simplification, and it is, but not by much. Postgres
 uses clever mechanics that allow the addition or removal of either a column or
 an index a non-blocking operation so that a live database can stay online
-through these changes without interruption [1]. There are people out there
+through these changes without interruption [^1]. There are people out there
 making tweaks to their Postgres schemas that contain data sets as large as
 GitHub's _every day_ without any assistance from specialized tools. I know this
 because I was one of them.
@@ -55,7 +55,7 @@ article on gh-ost, I feel bad about the aggressive tone that this article
 originally conveyed and have tried to correct my hubris by amending it
 accordingly. Changes are visible in its [Git history][history].
 
-[1] There are some limitations to online schema changes in Postgres, most
+[^1]: There are some limitations to online schema changes in Postgres, most
     notably that adding a column with a `DEFAULT` clause or changing a column's
     type will require a rewrite. These are described in detail in the Postgres
     documentation for [ALTER TABLE][alter-table-notes].

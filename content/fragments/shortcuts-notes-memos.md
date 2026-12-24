@@ -15,7 +15,7 @@ Pretty simple. Two parts:
 * Look up a note with a specific name, put it in a variable.
 * Take spoken text and append it to found note.
 
-I thought I'd be able to activate it by saying, "Hey Siri Scratch [1] Here's my memo", but there's a meaningful pause that has to be in there. Actual usage is more like, "Hey Siri Scratch < wait for Siri to activate shortcut > Here's my memo". You can activate it without unlocking the phone, which is nice for when you're hands-free out on a walk, although that's somewhat dependent on how much you trust Apple's transcription.
+I thought I'd be able to activate it by saying, "Hey Siri Scratch [^1] Here's my memo", but there's a meaningful pause that has to be in there. Actual usage is more like, "Hey Siri Scratch < wait for Siri to activate shortcut > Here's my memo". You can activate it without unlocking the phone, which is nice for when you're hands-free out on a walk, although that's somewhat dependent on how much you trust Apple's transcription.
 
 ## So, is low code, good? (#low-code)
 
@@ -25,4 +25,4 @@ It works now, but gods, imagine doing something actually hard. Once again, I'll 
 
 After initial success with my first shortcut, I tried to build another, only to find that another major limitation at the moment is app support. Some apps like Strava and Streaks support them, but most don't -- for example, I tried to build one to pause any currently playing sound and a start a meditation session, only to find that none of the meditation apps I have installed can do that. I was able to make one that lets me set my morning calisthenics task as complete via voice, which is something.
 
-[1] "Scratch" being the name of the shortcut.
+[^1]: "Scratch" being the name of the shortcut.

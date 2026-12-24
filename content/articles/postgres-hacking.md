@@ -248,7 +248,7 @@ become widely considered to more legible.
 
 One good method for producing a patch that will be
 acceptable on the mailing list is the use of `git
-format-patch` [1]. This command formats each commit as a
+format-patch` [^1]. This command formats each commit as a
 separate file named based on the commit message, and
 includes each entire commit message within the files for
 extra context. For example:
@@ -329,5 +329,5 @@ EOT
 [pg-hackers]: https://www.postgresql.org/list/pgsql-hackers/
 [pgindent-readme]: https://github.com/postgres/postgres/blob/master/src/tools/pgindent/README
 
-[1] Note that `git format-patch` is not officially endorsed and so your mileage
+[^1]: Note that `git format-patch` is not officially endorsed and so your mileage
     with its usage may vary.

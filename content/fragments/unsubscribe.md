@@ -35,7 +35,7 @@ a message every day whether or not they had anything
 worthwhile to say, and the worst offenders up to two or
 three. The overwhelming majority were pinnacles of
 non-deals; for example the industry-wide favorite of
-apparel companies: 20% off clearance items [1].
+apparel companies: 20% off clearance items [^1].
 
 Ironically, email marketers are going to kill their own
 industry through a classic tragedy of the commons. By
@@ -48,4 +48,4 @@ before they're not going to be reading those messages.
 Today, I've cut my subscriptions back to practically none.
 I haven't missed them yet.
 
-[1] And available ~365 days a year.
+[^1]: And available ~365 days a year.

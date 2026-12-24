@@ -33,7 +33,7 @@ Heroku's erosion resistance suggests solving the problem by minimizing the surfa
 
 ---
 
-Time would show that the original idea of erosion resistance was a _little_ on the optimistic side. Heroku's first `cedar` stack would eventually require an upgrade to `cedar-14`, and that was subsequently replaced by more regular stack upgrades in the form of `heroku-16`, `heroku-18`, and `heroku-20` [1], each one requiring some user intervention as slugs tended to be tied to system dependencies in subtle ways, but it's still turned out to be one of the stickiest ideas of the cloud age, with the core philosophy being subsequently baked deep into Docker and container images, now a keystone of all cloud infrastructure.
+Time would show that the original idea of erosion resistance was a _little_ on the optimistic side. Heroku's first `cedar` stack would eventually require an upgrade to `cedar-14`, and that was subsequently replaced by more regular stack upgrades in the form of `heroku-16`, `heroku-18`, and `heroku-20` [^1], each one requiring some user intervention as slugs tended to be tied to system dependencies in subtle ways, but it's still turned out to be one of the stickiest ideas of the cloud age, with the core philosophy being subsequently baked deep into Docker and container images, now a keystone of all cloud infrastructure.
 
 Erosion resistance also applies beyond apps, and a principle that we should make an effort to apply when building anything. With every new product or project, we should be asking ourselves: how can I choose a programming language, tech stack, and database (or lack thereof) that maximizes the chances that what I'm building will be around ten years from now?
 
@@ -87,7 +87,7 @@ Posthaven is still a very small team, so it remains to be seen how long their pr
 
 ### One TLD, as generic as possible (#generic-tld)
 
-A common reason for old sites to fall offline is that even if content still has a home, their owner stops paying for the domain name. At around $10/yr [2], domains aren't _that_ expensive, but they're still a non-trivial cost over many years, especially when people own more than one. At some point they're just not worth the upkeep.
+A common reason for old sites to fall offline is that even if content still has a home, their owner stops paying for the domain name. At around $10/yr [^2], domains aren't _that_ expensive, but they're still a non-trivial cost over many years, especially when people own more than one. At some point they're just not worth the upkeep.
 
 Here's a really simple idea for erosion resistance: don't buy a TLD for every new project. Get one top-level domain that's generic sounding and which you're reasonably happy with, and then nest future projects as subdomains under it. Subdomains are free, so instead of paying for five domains forever, you're just paying for one that hosts five projects.
 
@@ -115,6 +115,6 @@ I've already written about it in [an old edition of _Passages & Glass_](/passage
 
 Until next week.
 
-[1] The numeral in a stack name like `heroku-18` indicates the major version of Ubuntu it's tied to.
+[^1]: The numeral in a stack name like `heroku-18` indicates the major version of Ubuntu it's tied to.
 
-[2] Although fluctuating much higher for specialty domains.
+[^2]: Although fluctuating much higher for specialty domains.

@@ -55,7 +55,7 @@ batches, and its design builds in resilience at every turn.
 ## Redis streams (#redis-streams)
 
 This brings us to Redis. I was happy to hear recently that
-the project will soon [1] be shipping with a new data
+the project will soon [^1] be shipping with a new data
 structure that's a perfect foundation for a unified log:
 [streams][streams]. Unlike a Redis list, records in a
 stream are assigned with addressable IDs and are indexed or
@@ -585,7 +585,7 @@ continue to be beneficial to the largest of web platforms,
 a stack built on Redis and Postgres will serve quite well
 right up until that point.
 
-[1] The expectation currently is that streams will be
+[^1]: The expectation currently is that streams will be
 available in the Redis 4.0 series by the end of the year.
 
 [journalfs]: https://en.wikipedia.org/wiki/Journaling_file_system

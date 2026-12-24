@@ -8,7 +8,7 @@ A few months ago I wrote about [starting to learn kanji](/fragments/kanji). I've
 
 WaniKani makes a difficult task as easy as it could be, but it's certainly not easy. There's enough exceptions and inconsistencies that I still have difficulty remembering readings for words I learned months ago and seen dozens of times since. Reviews from previous levels compound to the point where you're doing 100 to 200 every day, and that takes time. Getting to level 10 has been a lot of work, and I'm only a sixth of the way to the finish line.
 
-It does get a little easier beyond the first few levels. At first, kanji readings seem cruel and unusual, but after you've seen dozens of them, you start to see that there's a lot of patterns and repetitions in their use of basic Japanese fragments. Combining them to get words is an incredibly effective way to learn Japanese vocabulary, and the kanji meanings usually give you just enough of a hint to recognize what a word you've forgotten means [1].
+It does get a little easier beyond the first few levels. At first, kanji readings seem cruel and unusual, but after you've seen dozens of them, you start to see that there's a lot of patterns and repetitions in their use of basic Japanese fragments. Combining them to get words is an incredibly effective way to learn Japanese vocabulary, and the kanji meanings usually give you just enough of a hint to recognize what a word you've forgotten means [^1].
 
 ## The building blocks are the key (#building-blocks-key)
 
@@ -27,4 +27,4 @@ I've adopted this routine:
 
 WaniKani claims that you can hit level 60 in a little over a year at a rate of a level a week. This is technically possible, and some people on the community forums are able to keep this pace. For me weekly leveling is unimaginable -- I'd have to supplement WaniKani with additional memorization tools or something -- but I'm pretty happy with my current rate of one level about every two weeks. This means that if I did make it to level 60, it'd be a two-year project. That's a long time, but taking a little too long to learn the entirety of the core of Japanese vocabulary is a good problem to have.
 
-[1] Recognizing a word from its source works to varying degrees of effectiveness. e.g. Neptune (海王星, meaning "sea king star") is pretty obvious, whereas Saturn (土星, meaning "dirt star") is less so.
+[^1]: Recognizing a word from its source works to varying degrees of effectiveness. e.g. Neptune (海王星, meaning "sea king star") is pretty obvious, whereas Saturn (土星, meaning "dirt star") is less so.

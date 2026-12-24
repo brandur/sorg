@@ -13,7 +13,7 @@ Tickets were gone in 45 minutes the hour they went on sale. I tried to buy one t
 
 DHH's keynote opened the conference, and was bursting at the seams with food for thought and novel ideas, reminding me of the old world circa Rails 3 where it felt like the whole web was a new frontier that was being discovered. [Here's a video](https://www.youtube.com/watch?v=iqXjGiQ_D-A). A few highlights:
 
-* Some shots were jokingly taken at AirBnB and Twitter's propensity for extreme microservice-ification, which DHH (in jest) explained as a ZIRP [1] phenomenon. Luxury pontification that's affordable only when companies are awash in cheap money.
+* Some shots were jokingly taken at AirBnB and Twitter's propensity for extreme microservice-ification, which DHH (in jest) explained as a ZIRP [^1] phenomenon. Luxury pontification that's affordable only when companies are awash in cheap money.
 
 * With belts tightening, we'll be transitioning away from extreme developer specialization to one of the _renaissance developer_, one who ships features across every layer of the stack (frontend, backend, infrastructure, etc.). We used to just call this a full stack developer, but I'm okay with some occasional rebranding for dramatic effect.
 
@@ -103,4 +103,4 @@ Until next week.
 
 <img src="/photographs/nanoglyphs/040-rails-world/coffee-cart@2x.jpg" alt="Coffee cart" class="wide" loading="lazy">
 
-[1] ZIRP = Zero-interest Rate Policy.
+[^1]: ZIRP = Zero-interest Rate Policy.

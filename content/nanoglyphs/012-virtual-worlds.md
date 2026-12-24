@@ -31,7 +31,7 @@ With that out of the way, here's a couple recommendations from the last couple y
 
 ![Horizon Zero Dawn -- Aloy looking out on the Aurora Borealis](/assets/images/nanoglyphs/012-virtual-worlds/horizon-zero-dawn-night-3@2x.jpg)
 
-The combat is some of the best ever developed for a console [1]. It centers around a bow and arrow, and the mechanics of such -- a slight delay in drawing, aiming for (destructible) weak spots on your dino foes combined with a subtle bullet time effect strike a perfect compromise between challenge, satisfaction, and fun.
+The combat is some of the best ever developed for a console [^1]. It centers around a bow and arrow, and the mechanics of such -- a slight delay in drawing, aiming for (destructible) weak spots on your dino foes combined with a subtle bullet time effect strike a perfect compromise between challenge, satisfaction, and fun.
 
 The writing, voice acting, and graphics are all top notch. Careful design was even applied to the UI so that little tasks like healing or crafting ammunition aren't slow or annoying. Moving around the world is so much fun that I found myself completing every side quest with no prompting.
 
@@ -43,14 +43,14 @@ I held off playing the PS4 headliner [_God of War_](https://en.wikipedia.org/wik
 
 ![God of War -- Alfheim](/assets/images/nanoglyphs/012-virtual-worlds/god-of-war-1@2x.jpg)
 
-Previous entries in the _God of War_ franchise are set squarely in a world constructed on Greek mythology, but this one takes a hard left turn by placing Kratos in the realm of Midgard [2], surrounded by Norse gods and figures of lore instead of their Greek counterparts. The story purposely leaves a gaping hole in the plot between itself and previous entries, opening with Kratos and his new son who the player's never met, coming to terms with the recent death of his mother and Kratos' lover, who the player has also never met. They set out on a journey to fulfill her last wish -- that her ashes be spread at the highest peak of the nine realms.
+Previous entries in the _God of War_ franchise are set squarely in a world constructed on Greek mythology, but this one takes a hard left turn by placing Kratos in the realm of Midgard [^2], surrounded by Norse gods and figures of lore instead of their Greek counterparts. The story purposely leaves a gaping hole in the plot between itself and previous entries, opening with Kratos and his new son who the player's never met, coming to terms with the recent death of his mother and Kratos' lover, who the player has also never met. They set out on a journey to fulfill her last wish -- that her ashes be spread at the highest peak of the nine realms.
 
 
 Like _Horizon Zero Dawn_, combat focuses on many successive fights of relatively few challenging enemies. It starts with the basics of light and heavy attacks, parry, and dodge, but takes on limitless depth with the addition of new skills throughout. Kratos' primary weapon is the Leviathan Axe, which (in a nod to Thor's hammer Mjölnir) has the power to return to his hand after he throws it. The solid feeling of the axe's heavy blows, transferred to the player through a combination of spectacular visuals and force feedback through the controller, is one of the most masterfully designed weapon experiences, ever.
 
 _(Warning: Continued use of superlatives to follow.)_
 
-The game's world is gorgeous -- upon discovering a new region, I often found myself fumbling for the controller's "Share" button to take a screen capture the same way I would fumble for my camera in real life. The post-game material, including the grinding needed to get the very best armor, is shockingly fun to the point where you barely notice you're even doing it. The voice acting is superb -- Christopher Judge (Teal'c from _Stargate_) as Kratos is possibly the most perfect actor/character fit in recorded audio, and listening to Mímir [3] tell old norse myths as you paddle around the world is filler that's better than 95% of TV/movie/radio hours ever produced. Its technical excellence is impressive -- really, the graphics are legitimately breathtaking, and there are no loading screens throughout (although some tricks are employed to delay the player until new areas are ready).
+The game's world is gorgeous -- upon discovering a new region, I often found myself fumbling for the controller's "Share" button to take a screen capture the same way I would fumble for my camera in real life. The post-game material, including the grinding needed to get the very best armor, is shockingly fun to the point where you barely notice you're even doing it. The voice acting is superb -- Christopher Judge (Teal'c from _Stargate_) as Kratos is possibly the most perfect actor/character fit in recorded audio, and listening to Mímir [^3] tell old norse myths as you paddle around the world is filler that's better than 95% of TV/movie/radio hours ever produced. Its technical excellence is impressive -- really, the graphics are legitimately breathtaking, and there are no loading screens throughout (although some tricks are employed to delay the player until new areas are ready).
 
 
 ![God of War -- the world tree](/assets/images/nanoglyphs/012-virtual-worlds/god-of-war-2@2x.jpg)
@@ -69,7 +69,7 @@ _Another World_ makes a particularly compelling case study because over the year
 
 A few highlights:
 
-* It was able to run on the [Amiga A500](http://fabiensanglard.net/another_world_polygons_amiga500/index.html) largely thanks to its “blitter” [4], a dedicated co-processor that performed data transfer in parallel with the CPU. The blitter could be used to quickly fill polygons and draw their borders with a specialized “draw line mode”, acting like a primordial ancestor to a modern GPU.
+* It was able to run on the [Amiga A500](http://fabiensanglard.net/another_world_polygons_amiga500/index.html) largely thanks to its “blitter” [^4], a dedicated co-processor that performed data transfer in parallel with the CPU. The blitter could be used to quickly fill polygons and draw their borders with a specialized “draw line mode”, acting like a primordial ancestor to a modern GPU.
 * The [Atari ST](http://fabiensanglard.net/another_world_polygons_atariST/index.html) eventually featured a bitter as well, but too late in its lifecycle for many games to make use of it. _Another World_ renders entirely in software on the ST's Motorola 68k processor. This is only made possible thanks to its graphical style of wide single-color cells -- most of the frame could be drawn quickly in 16 pixel blocks, with finer edges drawn with slower per-pixel operations (see the screenshot below -- the red sections needed precision drawing, but everything else is a block).
 
 ![Another World with large areas of contiguous color and relatively few areas needing precision drawing](/assets/images/nanoglyphs/012-virtual-worlds/lester-masked.png)
@@ -135,10 +135,10 @@ There's something deeply engrained in the nature of the human condition that pre
 
 Congratulations, you've unlocked the **Voracious Conqueror of Newsletters** achievement by making it this far. Thanks for reading. As usual, feel free to hit reply and tell me what I'm not talking about.
 
-[1] Shooting arrows in _Horizon Zero Dawn_ is one of the best and most satisfying combat mechanics on any system, but is edged out ever so slightly by a truly great FPS played on PC with a mouse and keyboard. e.g. _Half-life 2_.
+[^1]: Shooting arrows in _Horizon Zero Dawn_ is one of the best and most satisfying combat mechanics on any system, but is edged out ever so slightly by a truly great FPS played on PC with a mouse and keyboard. e.g. _Half-life 2_.
 
-[2] Midgard is the name for Earth in old Germanic cosmology. The realm inhabited by humanity as opposed to Asgard, inhabited by the gods, or Jotunheim, realm of giants.
+[^2]: Midgard is the name for Earth in old Germanic cosmology. The realm inhabited by humanity as opposed to Asgard, inhabited by the gods, or Jotunheim, realm of giants.
 
-[3] Mímir, best known for his well of knowledge, to which Odin sacrificed his eye in pursuit of wisdom. Second best known for being a talking head who is carried and recounts secret knowledge to Odin after being separated from his body during the Æsir–Vanir War.
+[^3]: Mímir, best known for his well of knowledge, to which Odin sacrificed his eye in pursuit of wisdom. Second best known for being a talking head who is carried and recounts secret knowledge to Odin after being separated from his body during the Æsir–Vanir War.
 
-[4] The name “blitter” comes from the “bit blit” operation of the Xerox Alto, which stands for bit-block transfer.
+[^4]: The name “blitter” comes from the “bit blit” operation of the Xerox Alto, which stands for bit-block transfer.

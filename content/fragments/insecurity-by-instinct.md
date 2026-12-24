@@ -18,7 +18,7 @@ the first time such an appalling event had occurred in the shop's history. The
 fact that a client might refuse to surrender the code protecting their e-mail
 (personal and probably corporate), two-factor codes, chat history, files in
 Dropbox, notes, photos, and an untold amount of active sessions in their mobile
-browser [1] was so incredulous that it left them momentarily speechless.
+browser [^1] was so incredulous that it left them momentarily speechless.
 
 You can drop a few million on the latest iOS zero-day, but by far the easiest
 way to compromise a user's security is to just to ask them to do it (nicely of
@@ -28,6 +28,6 @@ _(To their credit, they still fixed the phone, and did a reasonable job of
 accommodating a paranoid nutcase like myself who'd obviously just removed their
 tinfoil because it wouldn't fit through the door of the building.)_
 
-[1] Note even to mention access to the SIM card that they probably left in
+[^1]: Note even to mention access to the SIM card that they probably left in
 their phone and which may be set as a recovery number on a number of their
 critical accounts.

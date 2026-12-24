@@ -15,7 +15,7 @@ Look, this whole episode was stupid, and I'll be the last one to defend Elon's c
 An important thing to understand about 429s is that they're not so much a punishment as they are a _mitigation_. Under normal use (not what happened here), they keep a system healthy even in the presence of a DDOS by short-circuiting traffic that would otherwise need to be fulfilled by resource-limited systems. A well-designed rate limiter:
 
 * Makes as few database calls as possible.
-* Stores state in something highly scalable, usually a key/value store like Redis Cluster, or even in memory [1].
+* Stores state in something highly scalable, usually a key/value store like Redis Cluster, or even in memory [^1].
 * Runs as close to the edge of the stack as possible, maybe even at [_the_ edge](https://en.wikipedia.org/wiki/Edge_computing).
 
 These techniques make it possible to fulfill millions of 429s per second at minimal cost, which is exactly what you want when your service is under attack. So even fulfilling ten 429s that otherwise might've been one successful call, you're usually (again, depends heavily on implementation) still coming out ahead because each 429 uses 1/10th, 1/100th, or 1/1000th the resources the 200 would've otherwise.
@@ -86,4 +86,4 @@ Lastly, keep in mind that we're not using an ORM, and are careful to a fault abo
 
 A long of way of saying that serving 429s is _fast_ and they shouldn't be equated with standard API requests.
 
-[1] Made possible if a service is deployed so that traffic gets roughly equally distributed between nodes. Limiting decisions won't be perfect, but can be close enough for viability.
+[^1]: Made possible if a service is deployed so that traffic gets roughly equally distributed between nodes. Limiting decisions won't be perfect, but can be close enough for viability.

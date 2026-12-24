@@ -43,12 +43,12 @@ got through about a hundred pages of the book I'm reading,
 read through some of my magazine backlog, and managed a
 late night meditation session, all of which are normally
 activities that send me straight to sleep within minutes if
-I try any of them after eight o'clock [1].
+I try any of them after eight o'clock [^1].
 
 Caffeine is a powerful tool, but apparently for me only
 when used in moderation. Your mileage may vary.
 
-[1] In fact, it worked a little _too_ well, and I found
+[^1]: In fact, it worked a little _too_ well, and I found
 myself up later than I wanted to be.
 
 [mate]: https://en.wikipedia.org/wiki/Mate_(drink)

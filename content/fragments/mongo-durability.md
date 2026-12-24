@@ -73,9 +73,9 @@ set's primary. Real durability is possible by setting the
 intervals continues to make its use not performant.
 
 MongoDB may still be missing three letters of "ACID", but
-these days it's got one on the board [1].
+these days it's got one on the board [^1].
 
-[1] MongoDB is durable assuming that the right
+[^1]: MongoDB is durable assuming that the right
     configuration tweaks are in place (`WriteConcern` `w =
     1` and `j = true`).
 

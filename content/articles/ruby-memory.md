@@ -93,7 +93,7 @@ be tweaked through configuration or environmental variable.
 The number of slots in a page is calculated roughly how
 you'd expect ([in `gc.c`][heappagealignlog]). We start with
 a target size of 16k (also 2^14 or `1 << 14`), shave a few
-bytes off for what `malloc` will need for bookkeeping [1],
+bytes off for what `malloc` will need for bookkeeping [^1],
 subtract a few more bytes for a header, and then divide by
 the known size of an `RVALUE` struct:
 
@@ -113,7 +113,7 @@ enum {
 On a 64-bit system, an `RVALUE` occupies 40 bytes. I'll
 save you some calculations, and just tell you that with its
 defaults Ruby initially allocates 24 pages at 408 slots
-each [2]. That heap is grown if more memory is needed.
+each [^2]. That heap is grown if more memory is needed.
 
 ### RVALUE: An object in a memory slot (#rvalue)
 
@@ -392,7 +392,7 @@ actual string).
 
 You may have noticed above that Ruby asked for a free slot
 from `heap_eden`. ***Eden***, named for the biblical garden
-[3], is the heap where Ruby knows that it can find live
+[^3], is the heap where Ruby knows that it can find live
 objects. It's one of two heaps tracked by the language.
 
 The other is the ***tomb***. If the garbage collector
@@ -543,16 +543,16 @@ savings we can run more workers per box and fewer total
 boxes -- with very few caveats, the fleet is immediately
 cheaper to run.
 
-[1] `malloc`'s bookkeeping is compensated for so that we
+[^1]: `malloc`'s bookkeeping is compensated for so that we
 can keep a heap page fitting nicely into a multiple of OS
 pages without overflowing onto another OS page. Because
 pages are the smallest unit that an OS will allocate to a
 process, this would make for an inefficient use of memory.
 
-[2] Astute readers may notice that we start with "only"
+[^2]: Astute readers may notice that we start with "only"
 9,792 (24 * 408) total slots, despite requesting 10,000.
 
-[3] The naming "eden" is also somewhat conventional in the
+[^3]: The naming "eden" is also somewhat conventional in the
 world of garbage collectors. You'll find reference to "eden
 space" in Java's VM too.
 

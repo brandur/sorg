@@ -20,7 +20,7 @@ Once every 60 seconds Mongo runs a background task to remove any documents in th
 The reason they're so useful is that cleaning out old data is one of the most common patterns in data design there is. Any application that reaches a certain size is eventually going to want to do it somewhere. Some examples of use at Stripe:
 
 * Removing [idempotency keys](/idempotency-keys) after 24 hours.
-* Removing records representing webhooks and the HTTP conversations we've had with servers receiving webhooks after a few weeks [1].
+* Removing records representing webhooks and the HTTP conversations we've had with servers receiving webhooks after a few weeks [^1].
 
 Over the years they've proven scalable and reliable. The number of records that they clean up in these large collections is mind-boggling, yet I can't remember a single production problem so far. Prior to TTL indexes we removed old idempotency keys manually (think `DELETE FROM ... WHERE createdTime < X`), and it was awful. Even with a sharding scheme to partition the work, the process was unreliable and constantly behind. We switched to TTL indexes, and haven't thought about it since. They're the kind of feature that just does its job, disappearing into the background to the point where you forget it's even there. The best kind of feature.
 
@@ -42,4 +42,4 @@ This works better because:
 
 My ulterior motive for calling out TTL indexes is to seed the idea in the minds of developers of other databases because this feature should exist _everywhere_. I don't know what the equivalent of a TTL index looks like in an RDMS/SQL, but I want it.
 
-[1] Webhook records are kept around for a while to allow for a retry schedule and to make request/response information available to users to help with debugging.
+[^1]: Webhook records are kept around for a while to allow for a retry schedule and to make request/response information available to users to help with debugging.

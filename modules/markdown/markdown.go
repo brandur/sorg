@@ -106,15 +106,16 @@ var renderStack = []func(string, *RenderOptions) (string, error){
 	transformFigures,
 
 	// The actual Markdown rendering
-	func(source string, _ *RenderOptions) (string, error) {
+	func(source string, options *RenderOptions) (string, error) {
+		if options != nil && options.NoFootnoteLinks {
+			return renderGoldmarkWith(goldmarkRendererNoFootnoteLinks, source)
+		}
 		return renderGoldmark(source)
 	},
 
 	//
 	// Post-transformation functions
 	//
-
-	transformFootnotes,
 
 	// Should come before `transformImagesAndLinksToAbsoluteURLs` so that
 	// relative links that are later converted to absolute aren't tagged with
@@ -133,6 +134,7 @@ var goldmarkParser = parser.New(parser.WithExtensions(
 	extension.NewStrikethroughParser(),
 	extension.NewLinkifyParser(),
 	extension.NewDefinitionListParser(),
+	extension.NewFootnoteParser(),
 	// `<<` and `>>` stay as they are, because content uses them for things
 	// like "much less than" rather than guillemets. An empty substitution
 	// turns one off.
@@ -144,20 +146,33 @@ var goldmarkParser = parser.New(parser.WithExtensions(
 
 // goldmarkRenderer renders what goldmarkParser parses. Raw HTML is passed
 // through, because content is full of it.
-var goldmarkRenderer = html.New(
-	html.WithUnsafe(),
-	html.WithXHTML(),
-	html.WithExtensions(
-		extension.NewTableHTMLRenderer(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)),
-		extension.NewStrikethroughHTMLRenderer(),
-		extension.NewDefinitionListHTMLRenderer(),
-	),
-)
+var goldmarkRenderer = html.New(goldmarkRendererOptions(&footnoteRenderer{})...)
+
+// goldmarkRendererNoFootnoteLinks is goldmarkRenderer without links between
+// footnotes and their references, for email.
+var goldmarkRendererNoFootnoteLinks = html.New(goldmarkRendererOptions(&footnoteRenderer{noLinks: true})...)
+
+func goldmarkRendererOptions(footnotes *footnoteRenderer) []html.Option {
+	return []html.Option{
+		html.WithUnsafe(),
+		html.WithXHTML(),
+		html.WithExtensions(
+			extension.NewTableHTMLRenderer(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)),
+			extension.NewStrikethroughHTMLRenderer(),
+			extension.NewDefinitionListHTMLRenderer(),
+			footnotes,
+		),
+	}
+}
 
 func renderGoldmark(source string) (string, error) {
+	return renderGoldmarkWith(goldmarkRenderer, source)
+}
+
+func renderGoldmarkWith(r html.Renderer, source string) (string, error) {
 	var b bytes.Buffer
 	doc := goldmarkParser.ParseStringSource(source)
-	if err := goldmarkRenderer.RenderStringSource(&b, source, doc); err != nil {
+	if err := r.RenderStringSource(&b, source, doc); err != nil {
 		return "", fmt.Errorf("error rendering Markdown: %w", err)
 	}
 	return b.String(), nil
@@ -289,99 +304,6 @@ func transformHeaders(source string, options *RenderOptions) (string, error) {
 
 		return templatefuncs.CollapseHTML(fmt.Sprintf(headerHTML, level, newID, newID, title, level))
 	})
-
-	return source, nil
-}
-
-// A layer that we wrap the entire footer section in for styling purposes.
-const footerWrapper = `
-<div class="footnotes">
-  %s
-</div>
-`
-
-// HTML for a footnote within the document.
-const footnoteAnchorHTML = `
-<sup id="footnote-%s">
-  <a href="#footnote-%s-source">%s</a>
-</sup>
-`
-
-// Same as footnoteAnchorHTML but without a link(this is used when sending
-// emails).
-const footnoteAnchorHTMLWithoutLink = `<sup><strong>%s</strong></sup>`
-
-// HTML for a reference to a footnote within the document.
-//
-// Make sure there's a single space before the <sup> because we're replacing
-// one as part of our search.
-const footnoteReferenceHTML = `
-<sup id="footnote-%s-source">
-  <a href="#footnote-%s">%s</a>
-</sup>
-`
-
-// Same as footnoteReferenceHTML but without a link (this is used when sending
-// emails).
-//
-// Make sure there's a single space before the <sup> because we're replacing
-// one as part of our search.
-const footnoteReferenceHTMLWithoutLink = `<sup><strong>%s</strong></sup>`
-
-// Look for the section the section at the bottom of the page that looks like
-// <p>[1] (the paragraph tag is there because Markdown will have already
-// wrapped it by this point).
-var footerRE = regexp.MustCompile(`(?ms:^<p>\[\d+\].*)`)
-
-// Look for a single footnote within the footer.
-var footnoteRE = regexp.MustCompile(`\[(\d+)\](\s+.*)`)
-
-// Note that this must be a post-transform filter. If it wasn't, our Markdown
-// renderer would not render the Markdown inside the footnotes layer because it
-// would already be wrapped in HTML.
-func transformFootnotes(source string, options *RenderOptions) (string, error) {
-	footer := footerRE.FindString(source)
-
-	if footer != "" {
-		// remove the footer for now
-		source = strings.Replace(source, footer, "", 1)
-
-		footer = footnoteRE.ReplaceAllStringFunc(footer, func(footnote string) string {
-			// first create a footnote with an anchor that links can target
-			matches := footnoteRE.FindStringSubmatch(footnote)
-			number := matches[1]
-
-			var anchor string
-			if options != nil && options.NoFootnoteLinks {
-				anchor = fmt.Sprintf(footnoteAnchorHTMLWithoutLink, number) + matches[2]
-			} else {
-				anchor = fmt.Sprintf(footnoteAnchorHTML, number, number, number) + matches[2]
-			}
-
-			// Then replace all references in the body to this footnote.
-			//
-			// Note the leading space before ` [%s]`. This is a little hacky,
-			// but is there to try and ensure that we don't try to replace
-			// strings that look like footnote references, but aren't.
-			// `KEYS[1]` from `/redis-cluster` is an example of one of these
-			// strings that might be a false positive.
-			var reference string
-			if options != nil && options.NoFootnoteLinks {
-				reference = fmt.Sprintf(footnoteReferenceHTMLWithoutLink, number)
-			} else {
-				reference = fmt.Sprintf(footnoteReferenceHTML, number, number, number)
-			}
-			source = strings.ReplaceAll(source,
-				fmt.Sprintf(` [%s]`, number),
-				" "+templatefuncs.CollapseHTML(reference))
-
-			return templatefuncs.CollapseHTML(anchor)
-		})
-
-		// and wrap the whole footer section in a layer for styling
-		footer = fmt.Sprintf(footerWrapper, footer)
-		source += footer
-	}
 
 	return source, nil
 }

@@ -102,7 +102,7 @@ Feb 1 23:07:18 platform app[web] info canonical_api_line
 total_alloc_delta=743772480
 ```
 
-It looks like this API request allocated 744 MB, but what actually happened is that it was a bad timeout that executed for a full three minutes [1]. During that time, other API requests served in the interim allocated the majority of that memory. It _didn't_ crash our 512 MB dyno because multiple GCs also occurred during that time.
+It looks like this API request allocated 744 MB, but what actually happened is that it was a bad timeout that executed for a full three minutes [^1]. During that time, other API requests served in the interim allocated the majority of that memory. It _didn't_ crash our 512 MB dyno because multiple GCs also occurred during that time.
 
 ## Pprof to S3 (#pprof-to-s3)
 
@@ -198,4 +198,4 @@ read_mem_stats_duration=0.000083s
 
 That's 50µs per invocation instead of 25µs, but given that a single DB query takes an order or two of magnitude longer at 1-10ms, a little delay to get memory stats is acceptable. If our stack was hyper performance sensitive or saturated with huge request volume, I'd take it out.
 
-[1] We're supposed to time out faster than that. I'll have to look into why this request took so log.
+[^1]: We're supposed to time out faster than that. I'll have to look into why this request took so log.

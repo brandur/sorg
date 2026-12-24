@@ -163,7 +163,7 @@ for every row and unset `atthasmissing` and
 
 Due to the relative simplicity of `attmissingval`, this
 optimization only works for default values and function
-calls that are _non-volatile_ [1]. Using it with a volatile
+calls that are _non-volatile_ [^1]. Using it with a volatile
 function like `random()` won't set `atthasmissing` and
 adding the default will have to rewrite the table like it
 did before. Non-volatile function calls work fine though.
@@ -179,7 +179,7 @@ system is complex enough that there's a lot of places where
 the new missing values have to be considered. See [the
 patch][commit] that brought it in for full details.
 
-[1] Some functions in Postgres are explicitly marked as
+[^1]: Some functions in Postgres are explicitly marked as
     `VOLATILE` to indicate that their value can change
     within a single table scan like `random()` or
     `timeofday()`. Most functions are not volatile

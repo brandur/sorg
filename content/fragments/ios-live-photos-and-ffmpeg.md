@@ -34,7 +34,7 @@ Explanation of each part:
 
 ### VP9 versus HEVC and iOS support (#vp9-hevc-ios)
 
-WebM/VP9 are widely supported and theoretically so on iOS versions of Safari, but I couldn't easily get them working there [1], so I opted to export a second video file encoded with MP4/HEVC instead which is well-supported by Apple.
+WebM/VP9 are widely supported and theoretically so on iOS versions of Safari, but I couldn't easily get them working there [^1], so I opted to export a second video file encoded with MP4/HEVC instead which is well-supported by Apple.
 
 > `ffmpeg -ss 00:00:00.50 -to 00:00:02.60 -i IMG_0347.MOV -filter:v "crop=in_w:in_w*(2/3):0:in_h-(in_w*(2/3)),scale=1200:-1" -c:v libx265 -tag:v hvc1 -an cougar-1.mp4`
 
@@ -72,4 +72,4 @@ Note that despite stripping the audio track above we still include the special k
 
 Lastly, `playsinline` is a magic Apple keyword that seems to be required to have the video start on an iPhone specifically (it seemed to work without on iPad, but it's hard to say anything for sure on Apple platforms given the absence of a hard refresh capability).
 
-[1] There may be a trick to getting WebM/VP9 working on iOS, but I timed out trying to find it.
+[^1]: There may be a trick to getting WebM/VP9 working on iOS, but I timed out trying to find it.

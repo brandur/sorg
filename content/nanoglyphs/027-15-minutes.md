@@ -48,9 +48,9 @@ The 15 weeks for upgrading Ruby at Stripe is harder to measure. This is partly e
 
 There's a myriad of reasons that upgrades took so long. The biggest was that the entire stack was so deep and so heavily custom. Everything from the sheer amount of Ruby code written (and the creative ways it was abused), to an incredibly complex production set up, to an immensely intricate Jenkins environment for CI worked as considerable upgrade back pressure. Bump that version of Ruby and things would break, _a lot_ of things. It was someone's job to go through them one by one and get the project over the line.
 
-Another big one is that very careful attention had to be paid to possible performance and memory regressions. The Stripe API runs as a single monolithic Ruby process, and a vast amount of Ruby code needs to be loaded to start it up. This is made much worse by Ruby's non-support for parallelism [1], making a forking multi-process deployment in the style of Unicorn very common. For the longest time the API ran on a heavily customized [Thin web server](https://github.com/macournoyer/thin) combined with [Einhorn](https://github.com/stripe-archive/einhorn) for Unicorn-like features.
+Another big one is that very careful attention had to be paid to possible performance and memory regressions. The Stripe API runs as a single monolithic Ruby process, and a vast amount of Ruby code needs to be loaded to start it up. This is made much worse by Ruby's non-support for parallelism [^1], making a forking multi-process deployment in the style of Unicorn very common. For the longest time the API ran on a heavily customized [Thin web server](https://github.com/macournoyer/thin) combined with [Einhorn](https://github.com/stripe-archive/einhorn) for Unicorn-like features.
 
-For those not well-versed with Ruby deployments, the way this works is that a Ruby app is loaded into a single process which then forks itself many times to produce child processes that will handle requests. In theory, the child processes can share memory with their parent, but because Ruby's GC tends to taint memory pages quickly, in practice memory isn't shared for long as copy-on-write semantics duplicate pages, and all children balloon up to the same size as their progenitor [2]. In addition to parallelism, the multi-process model also allows for graceful restarts -- the parent process will reload itself upon receiving a signal, and coordinate rotating out its children for new processes running updated code, while also giving each one time to finish what it's working on.
+For those not well-versed with Ruby deployments, the way this works is that a Ruby app is loaded into a single process which then forks itself many times to produce child processes that will handle requests. In theory, the child processes can share memory with their parent, but because Ruby's GC tends to taint memory pages quickly, in practice memory isn't shared for long as copy-on-write semantics duplicate pages, and all children balloon up to the same size as their progenitor [^2]. In addition to parallelism, the multi-process model also allows for graceful restarts -- the parent process will reload itself upon receiving a signal, and coordinate rotating out its children for new processes running updated code, while also giving each one time to finish what it's working on.
 
 Process-based parallelism is fine, except that it's not a good fit combined with Ruby's memory profile. Because of the sheer quantities of Ruby involved, each API worker needed somewhere around a gigabyte of memory, and could handle exactly one request at a time. If you're wondering how that was tenable, the answer is just more servers and more parallelism -- we deployed a whole fleet of beefy instances, and saturated each one with as many workers as memory allowed.
 
@@ -101,7 +101,7 @@ Although by no means a standard, they were coined by Twitter, and later Discord 
 
 Michael writes in about [Segment's KSUIDs](https://segment.com/blog/a-brief-history-of-the-uuid/). From that article:
 
-> Thus KSUID was born. KSUID is an abbreviation for **K**-**S**ortable **U**nique **ID**entifier. It combines the simplicity and security of UUID Version 4 with the lexicographic k-ordering properties of Flake [3].
+> Thus KSUID was born. KSUID is an abbreviation for **K**-**S**ortable **U**nique **ID**entifier. It combines the simplicity and security of UUID Version 4 with the lexicographic k-ordering properties of Flake [^3].
 
 A [K-sorted sequence](https://en.wikipedia.org/wiki/K-sorted_sequence) is one that is "roughly" ordered. Elements may not be exactly where they should be, but no element is very far off from where it more precisely should be. All the formats we've talked about so far -- ULIDs, Stripe IDs, UUID V6, Snowflakes, and KSUIDs -- are all K-sorted.
 
@@ -141,7 +141,7 @@ CREATE TABLE posts (
 
 ### ULIDs --> prod (#ulids-prod)
 
-For my own purposes, I ended up putting [ULIDs](https://github.com/ulid/spec) [4] into production. I probably would have used UUID V6 if it was more standard and more broadly available, but for my money, ULID seems to be the K-sorted ID format with the most uptake and most language-specific implementations.
+For my own purposes, I ended up putting [ULIDs](https://github.com/ulid/spec) [^4] into production. I probably would have used UUID V6 if it was more standard and more broadly available, but for my money, ULID seems to be the K-sorted ID format with the most uptake and most language-specific implementations.
 
 We were already using UUIDs so the format we chose needed to be UUID compatible. Even if didn't, being able to reuse the built-in Postgres `uuid` data type is very convenient -- drivers all support it out of the box, and there's very little friction in getting everything working. We're using [pgx](https://github.com/jackc/pgx) so our IDs are not only stored efficiently in Postgres as 16-byte arrays, but transferred efficiently as byte arrays using Postgres' binary protocol, treated as `[16]byte` in our Go code, and only rendered as strings at the last possible moment when sent to a user. (As opposed to in most languages/frameworks where UUIDs often become a string before even leaving the database.)
 
@@ -204,10 +204,10 @@ All in all, nice city. I'll be back.
 
 Until next week.
 
-[1] Ruby does finally have real parallelism, but it's still preliminary, and existing apps don't get to take advantage of it for free. More on Ractors on [issue 018](/nanoglyphs/018-ractors).
+[^1]: Ruby does finally have real parallelism, but it's still preliminary, and existing apps don't get to take advantage of it for free. More on Ractors on [issue 018](/nanoglyphs/018-ractors).
 
-[2] For more details on Ruby memory management, see ["The Limits of Copy-on-write"](/ruby-memory).
+[^2]: For more details on Ruby memory management, see ["The Limits of Copy-on-write"](/ruby-memory).
 
-[3] [Flake](https://github.com/boundary/flake) is yet another K-sorted sequence format from Boundary that was inspired by Twitter's Snowflake. It jumps back to 128 bits (from Snowflake's 64).
+[^3]: [Flake](https://github.com/boundary/flake) is yet another K-sorted sequence format from Boundary that was inspired by Twitter's Snowflake. It jumps back to 128 bits (from Snowflake's 64).
 
-[4] More on ULIDs in [issue 026](/nanoglyphs/026-ids).
+[^4]: More on ULIDs in [issue 026](/nanoglyphs/026-ids).

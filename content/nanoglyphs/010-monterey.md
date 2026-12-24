@@ -7,7 +7,7 @@ title = "Monterey; the Darker Side of Software"
 
 In January I did a dive weekend in Monterey doing some educational dives to finish my PADI Advanced Open Water certification. The photo above is of the Coast Guard Pier from the vantage point of San Carlos Beach, taken a little before sunrise.
 
-Monterey’s best known for its famous aquarium (as depicted in _Star Trek IV_ [1]) and flotilla of adorable sea otters who are regularly visible from shore, but it’s also a dive spot familiar to enthusiasts along the west coast. The Bay Area turns out to be quite hostile in terms of dive conditions, so it’s common for dive shops around here, and even as far north as Sacramento, to range all the way to Monterey to test their students in open water. I dove with a shop in Sausalito, and given how coastal the town is, you'd intuitively think they’d dive closer to home -- maybe even right off their back doorstep. But no, all their field tests happen during weekend trips to Monterey.
+Monterey’s best known for its famous aquarium (as depicted in _Star Trek IV_ [^1]) and flotilla of adorable sea otters who are regularly visible from shore, but it’s also a dive spot familiar to enthusiasts along the west coast. The Bay Area turns out to be quite hostile in terms of dive conditions, so it’s common for dive shops around here, and even as far north as Sacramento, to range all the way to Monterey to test their students in open water. I dove with a shop in Sausalito, and given how coastal the town is, you'd intuitively think they’d dive closer to home -- maybe even right off their back doorstep. But no, all their field tests happen during weekend trips to Monterey.
 
 That said, just because Monterey isn't inhospitable for diving doesn’t make it hospitable either. I was using a 7 mm wetsuit (for reference, you can dive in many popular Caribbean and Pacific spots with a 3 mm no problem) with a hood, and two layers of it padding the torso. So much neoprene that, unable to bend in any of the normal places, I walked around all day with the stiff stride of Schwarzenegger's Terminator. I felt more like the Michelin Man though, and had the suit been white instead of black, would have looked like him too.
 
@@ -89,4 +89,4 @@ Reading about the difficulties of these deep-diving projects made me feel a litt
 
 Until next week.
 
-[1] _Star Trek IV_ asserts that the aquarium visited by Kirk and Mr. Spock is across the Golden Gate in Sausalito, but it's actually the one in Monterey, which at a ~3 hour drive from San Francisco, wouldn't have been quite so plot-convenient to get to.
+[^1]: _Star Trek IV_ asserts that the aquarium visited by Kirk and Mr. Spock is across the Golden Gate in Sausalito, but it's actually the one in Monterey, which at a ~3 hour drive from San Francisco, wouldn't have been quite so plot-convenient to get to.

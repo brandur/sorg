@@ -183,8 +183,8 @@ Outside of software, I really enjoyed this [MacOS wallpaper gallery](https://512
 
 ![Mavericks default background](/assets/images/nanoglyphs/015-ruby-typing/mavericks@2x.jpg)
 
-The Mac's wallpapers are so artfully designed that they're the only product sequence I can think of [1] where every instance has wowed me beyond belief and yet the next is still _somehow better_; a feeling that's been consistent now for a dozen iterations. From abstract art, to galaxies, to California landscapes (and seascapes), every step along the way has shown transcendent taste in creative direction.
+The Mac's wallpapers are so artfully designed that they're the only product sequence I can think of [^1] where every instance has wowed me beyond belief and yet the next is still _somehow better_; a feeling that's been consistent now for a dozen iterations. From abstract art, to galaxies, to California landscapes (and seascapes), every step along the way has shown transcendent taste in creative direction.
 
 Thanks for reading and happy Canadian Thanksgiving! Until next week.
 
-[1] With the possible exception of the iPhone lineup.
+[^1]: With the possible exception of the iPhone lineup.

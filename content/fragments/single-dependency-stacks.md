@@ -4,7 +4,7 @@ published_at = 2022-02-08T18:23:50Z
 title = "Single dependency stacks"
 +++
 
-As I wrote about in [_Nanoglyph_ 030](/nanoglyphs/030-onionskin), both our major services at [Crunchy](https://www.crunchydata.com/products/crunchy-bridge/) have only one stateful dependency -- Postgres. No Mongo, Redis, ElasticSearch, or anything else [1].
+As I wrote about in [_Nanoglyph_ 030](/nanoglyphs/030-onionskin), both our major services at [Crunchy](https://www.crunchydata.com/products/crunchy-bridge/) have only one stateful dependency -- Postgres. No Mongo, Redis, ElasticSearch, or anything else [^1].
 
 It wasn't a stated objective, but we decided to see how long we could make it work. Having fewer dependencies has some major benefits:
 
@@ -18,4 +18,4 @@ It does require us to do a few things in a more unusual way. For example, normal
 
 It hasn't required any major abuse in trying to fit square pegs into round holes. If it did, we'd likely drop the single dependency principle -- we knew that it was only going to take us so far. We'll see how far that is.
 
-[1]  Okay fine, S3 too, but that's a different animal.
+[^1]:  Okay fine, S3 too, but that's a different animal.

@@ -94,7 +94,7 @@ they're always larger than the pointer size even on a
 64-bit machine, but we can get a very good proxy of their
 full value just by sampling their first 64 bits (or 32 on a
 32-bit machine). Especially for V4 UUIDs which are almost
-entirely random [1], the first 64 bits will be enough to
+entirely random [^1], the first 64 bits will be enough to
 definitively determine the order for all but unimaginably
 large data sets. Indeed, [the patch that brought in
 SortSupport for UUIDs][uuidpatch] made sorting them about
@@ -108,7 +108,7 @@ operations like `CREATE INDEX` [about three times
 faster][textblog]. My only ever patch to Postgres was
 implementing SortSupport for the `macaddr` type, which was
 fairly easy because although it's pass-by-reference, its
-values are only six bytes long [2]. On a 64-bit machine we
+values are only six bytes long [^2]. On a 64-bit machine we
 have room for all six bytes, and on 32-bit we sample the
 MAC address' first four bytes.
 
@@ -358,7 +358,7 @@ It also covers aborting the case where we have a data set
 that's poorly suited to the abbreviated key format. For
 example, imagine a million UUIDs that all shared a common
 prefix in their first eight bytes, but were distinct in
-their last eight [3]. Realistically this will be extremely
+their last eight [^3]. Realistically this will be extremely
 unusual, so abbreviated key conversion will rarely abort.
 
 ### Tuples and data types (#tuples)
@@ -548,14 +548,14 @@ string types, Robert Haas and Tom Lane for adding the
 Gierth for a [difficult implementation][numeric] for
 `numeric`. (I hope I got all that right.)
 
-[1] A note for the pedantic that V4 UUIDs usually have only
+[^1]: A note for the pedantic that V4 UUIDs usually have only
     122 bits of randomness as four bits are used for the
     version and two for the variant.
 
-[2] The new type `macaddr8` was later introduced to handle
+[^2]: The new type `macaddr8` was later introduced to handle
     EUI-64 MAC addresses, which are 64 bits long.
 
-[3] A data set of UUIDs with common datum-sized prefixes is
+[^3]: A data set of UUIDs with common datum-sized prefixes is
     a pretty unlikely scenario, but it's a little more
     realistic for variable-length string types, where users
     are storing much more free-form data.

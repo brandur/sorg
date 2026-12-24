@@ -9,7 +9,7 @@ title = "Scaling Postgres with Read Replicas & Using WAL to Counter Stale Reads"
 
 A common technique when running applications powered by
 relational databases like Postgres, MySQL, and SQL Server
-is offloading read operations to readonly replicas [1],
+is offloading read operations to readonly replicas [^1],
 helping to distribute load between more nodes in the
 system by re-routing queries that don't need to run on the
 primary. These databases are traditionally single master,
@@ -437,7 +437,7 @@ the runway for scalability while also avoiding the
 considerable overhead and operational complexity of
 partitioning.
 
-[1] A note on terminology: I use the word "replica" to
+[^1]: A note on terminology: I use the word "replica" to
 refer to a server that's tracking changes on a "primary"
 (A.K.A. "leader", "master"). Common synonyms for a replica
 include "standby", "slave", and "secondary", but I'll stick

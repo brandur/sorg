@@ -91,6 +91,6 @@ ok      github.com/brandur/go-builder-vs-buffer 4.724s
 
 ```
 
-So there you have it. At least when it comes to concatenating only strings at relatively modest sizes, `strings.Builder` is about 33% faster, and 80% faster than [1] than concatenating strings. Given that the DX is identical between the two, I'll make it my new default go to.
+So there you have it. At least when it comes to concatenating only strings at relatively modest sizes, `strings.Builder` is about 33% faster, and 80% faster than [^1] than concatenating strings. Given that the DX is identical between the two, I'll make it my new default go to.
 
-[1] Put otherwise, `bytes.Buffer` is 50% slower than `strings.Builder` and concatenating strings is 500% slower.
+[^1]: Put otherwise, `bytes.Buffer` is 50% slower than `strings.Builder` and concatenating strings is 500% slower.

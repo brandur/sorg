@@ -42,7 +42,7 @@ Here are a few major weaknesses in RSS today:
   from for this reason are _Streetsblog_ and the _AWS Official Blog_, both of
   which were ostensibly subchannels that were keyed to topics I cared about
   (San Francisco for the former and AWS announcements for the latter), but both
-  of which had very low signal to noise ratios in reality [1] [2].
+  of which had very low signal to noise ratios in reality [^1] [^2].
 * **Poor quality feeds:** A commonly seen problem are feeds that force readers
   to link to the original article by truncating content available in the RSS
   body. Although sensible for some publishers in that it probably improves ad
@@ -56,11 +56,11 @@ too much control
 
 RSS feed "ratings"?
 
-[1] _Streetsblog_ allows you to subscribe to a city blog (say San Francisco),
+[^1]: _Streetsblog_ allows you to subscribe to a city blog (say San Francisco),
 but even there still cross-posts with all kinds of irrelevant content to fill
 up the feed.
 
-[2] The _AWS Official Blog_ does indeed contain important announcements related
+[^2]: The _AWS Official Blog_ does indeed contain important announcements related
 to major new products and features, but also mixes in trivial updates and
 filler. An especially heinous offender are the "AWS Week in Review" posts,
 which allow you to re-read all the content that you just read.

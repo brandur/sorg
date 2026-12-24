@@ -22,8 +22,8 @@ Easily the biggest jump in Apple laptop design in recent memory, and better yet 
 
 These machines have already been covered ad nauseam elsewhere so I'll be brief. Every feature listed above is noticeably great -- from finally having decent quality video calls, to no longer need a dongle to pull photos off my camera, and all the way down to having real function keys to make the VSCode experience that much better.
 
-But the one I keep coming back to is the screen. When I first saw a retina screen, or went from a Pro-sized iPhone to a Max-sized iPhone, or saw the iPhone 13's 120 Hz in action for the first time, I was amazed, but mostly stopped noticing these improvements after a few weeks of use. Not so with the new MBP's mini-LED screen -- even weeks later, it still makes an impression on me every time I open my laptop's lid. The 120 Hz refresh rate is neat but that's not it -- rather, it's the incredible depth of the blacks [1] and just how bright and legible the screen is, even in daylight. Truly astounding.
+But the one I keep coming back to is the screen. When I first saw a retina screen, or went from a Pro-sized iPhone to a Max-sized iPhone, or saw the iPhone 13's 120 Hz in action for the first time, I was amazed, but mostly stopped noticing these improvements after a few weeks of use. Not so with the new MBP's mini-LED screen -- even weeks later, it still makes an impression on me every time I open my laptop's lid. The 120 Hz refresh rate is neat but that's not it -- rather, it's the incredible depth of the blacks [^1] and just how bright and legible the screen is, even in daylight. Truly astounding.
 
 So for the second year in a row -- no regrets. Best computer I've ever owned by a techno mile.
 
-[1] I'd read a review somewhere that the high contrast ratio is only really noticeable while watching movies and the like. Not so -- I notice it every moment I'm working in terminal.
+[^1]: I'd read a review somewhere that the high contrast ratio is only really noticeable while watching movies and the like. Not so -- I notice it every moment I'm working in terminal.

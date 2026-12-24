@@ -76,61 +76,65 @@ func TestTransformFigures(t *testing.T) {
 	)
 }
 
-func TestTransformFootnotes(t *testing.T) {
-	assert.Equal(t, `
-<p>This is a reference <sup id="footnote-1-source"><a href="#footnote-1">1</a></sup>
-to a footnote <sup id="footnote-2-source"><a href="#footnote-2">2</a></sup>.</p>
+func TestRenderFootnotes(t *testing.T) {
+	const source = `This is a reference [^1]
+to a footnote [^2], and [^1] again.
 
-<p>Not footnote: KEYS[1].</p>
+Not footnote: ` + "`KEYS[^1]`" + `.
 
+[^1]: Footnote one.
 
-<div class="footnotes">
-  <p><sup id="footnote-1"><a href="#footnote-1-source">1</a></sup> Footnote one.</p>
+[^2]: Footnote two, which has
+    a second line.
 
-<p><sup id="footnote-2"><a href="#footnote-2-source">2</a></sup> Footnote two.</p>
+    And a second paragraph.
+`
 
-</div>
-`,
-		must(transformFootnotes(`
-<p>This is a reference [1]
-to a footnote [2].</p>
-
-<p>Not footnote: KEYS[1].</p>
-
-<p>[1] Footnote one.</p>
-
-<p>[2] Footnote two.</p>
-`,
-			nil,
-		)),
-	)
-
-	// Without links
-	assert.Equal(t, `
-<p>This is a reference <sup><strong>1</strong></sup> to a footnote <sup><strong>2</strong></sup>.</p>
-
-<p>Not footnote: KEYS[1].</p>
-
+	assert.Equal(t, `<p>This is a reference <sup id="footnote-1-source"><a href="#footnote-1">1</a></sup>
+to a footnote <sup id="footnote-2-source"><a href="#footnote-2">2</a></sup>, and <sup id="footnote-1-source-2"><a href="#footnote-1">1</a></sup> again.</p>
+<p>Not footnote: <code>KEYS[^1]</code>.</p>
 
 <div class="footnotes">
-  <p><sup><strong>1</strong></sup> Footnote one.</p>
-
-<p><sup><strong>2</strong></sup> Footnote two.</p>
-
+<p><sup id="footnote-1"><a href="#footnote-1-source">1</a></sup> Footnote one.</p>
+<p><sup id="footnote-2"><a href="#footnote-2-source">2</a></sup> Footnote two, which has
+a second line.</p>
+<p>And a second paragraph.</p>
 </div>
-`,
-		must(transformFootnotes(`
-<p>This is a reference [1] to a footnote [2].</p>
+`, must(Render(source, nil)))
 
-<p>Not footnote: KEYS[1].</p>
+	// Without links, for email.
+	assert.Equal(t, `<p>This is a reference <sup><strong>1</strong></sup>
+to a footnote <sup><strong>2</strong></sup>, and <sup><strong>1</strong></sup> again.</p>
+<p>Not footnote: <code>KEYS[^1]</code>.</p>
 
-<p>[1] Footnote one.</p>
+<div class="footnotes">
+<p><sup><strong>1</strong></sup> Footnote one.</p>
+<p><sup><strong>2</strong></sup> Footnote two, which has
+a second line.</p>
+<p>And a second paragraph.</p>
+</div>
+`, must(Render(source, &RenderOptions{NoFootnoteLinks: true})))
 
-<p>[2] Footnote two.</p>
-`,
-			&RenderOptions{NoFootnoteLinks: true},
-		)),
-	)
+	// Footnotes keep their numbers, and stay in the order they're defined,
+	// even when referenced out of order.
+	assert.Equal(t, `<p>Second <sup id="footnote-2-source"><a href="#footnote-2">2</a></sup>, then first <sup id="footnote-1-source"><a href="#footnote-1">1</a></sup>.</p>
+
+<div class="footnotes">
+<p><sup id="footnote-1"><a href="#footnote-1-source">1</a></sup> One.</p>
+<p><sup id="footnote-2"><a href="#footnote-2-source">2</a></sup> Two.</p>
+</div>
+`, must(Render("Second [^2], then first [^1].\n\n[^1]: One.\n\n[^2]: Two.\n", nil)))
+
+	// A footnote that's never referenced is a mistake.
+	_, err := Render("No references.\n\n[^1]: Lonely.\n", nil)
+	assert.EqualError(t, err, "error rendering Markdown: footnote [^1] is never referenced")
+
+	// So is one that's defined twice.
+	_, err = Render("Reference [^1].\n\n[^1]: One.\n\n[^1]: Also one.\n", nil)
+	assert.EqualError(t, err, "error rendering Markdown: footnote [^1] is defined more than once")
+
+	// No footnotes, no footnotes section.
+	assert.Equal(t, "<p>Nothing to see.</p>\n", must(Render("Nothing to see.", nil)))
 }
 
 func TestTransformHeaders(t *testing.T) {

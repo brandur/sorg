@@ -22,7 +22,7 @@ The obvious downside of the new office is that we're now in SOMA. The upsides
 were less obvious to me before we moved in, but are now clear: quick access to
 the Bay, a location just minutes from some of the most peaceful green space in
 San Francisco (a rare luxury in this city), and doorfront access to the best
-running routes in the city [1].
+running routes in the city [^1].
 
 One of my favorite innovations in the new space is the "quiet room"; a
 soundproof area that previously functioned as Dropbox's music room, now
@@ -31,5 +31,5 @@ repurposed for distraction-free work.
 I'll miss our old stomping grounds in the Mission, but these are pretty good
 too.
 
-[1] Where "best" is defined by those with the fewest lights. A route down to
+[^1]: Where "best" is defined by those with the fewest lights. A route down to
 Heron's Head Park is one of my new favorites.

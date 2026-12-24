@@ -93,7 +93,7 @@ Transaction isolation provides many guarantees arounds data integrity, but it's 
 
 ## *Too* parallel (#too-parallel)
 
-There's a widget in our UI that's a list of checkboxes that let an administrator add or remove a team member from each access group [1] on a team. A user may select or deselect any number of the checkboxes, and submit them all at once.
+There's a widget in our UI that's a list of checkboxes that let an administrator add or remove a team member from each access group [^1] on a team. A user may select or deselect any number of the checkboxes, and submit them all at once.
 
 For a special set of system access groups, being added to one implies removal from another. For example, if a team member's added to the "admin" access group, they're removed from the "member" access group by the system automatically, even if they hadn't explicitly deselected that box in the UI.
 
@@ -201,7 +201,7 @@ Until next week.
 
 Brandur
 
-[1] An "access group" in our parlance is a customizable security group offering a configurable set of permissions on a configurable set of clusters.
+[^1]: An "access group" in our parlance is a customizable security group offering a configurable set of permissions on a configurable set of clusters.
 
 ![The Nevada N](https://www.dropbox.com/scl/fi/amb0kz21nqsq57cyovusf/L1000691.JPG?rlkey=yrk1djaff94q72utphifj9czq&dl=1)
 

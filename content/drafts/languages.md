@@ -76,12 +76,12 @@ abstractions can vary widely.
 
 ### A packaging lesson learned over decades (#packaging)
 
-Packing systems make a more nuanced example. Ruby [1] had a
+Packing systems make a more nuanced example. Ruby [^1] had a
 fairly long prehistory that started somewhere around the
 publication of Ruby 0.95 in 1995. Language maintainers
 realized it would be useful if code could be packaged up,
 distributed, and reused, and so RubyGems was born somewhere
-around Ruby 1.8 in 2003 [2].
+around Ruby 1.8 in 2003 [^2].
 
 But _just_ packages were still not enough. Projects needed
 to have a way to define a precise and stable set of
@@ -107,7 +107,7 @@ through a similar evolutionary process and are left in a
 similar state.
 
 Compare that state of affairs to a newer language like Rust
-[3] where equivalent tooling existed well before the 1.0
+[^3] where equivalent tooling existed well before the 1.0
 release. The distinction between RubyGems and Bundler turns
 out to be not useful in practice, so in Rust it's all just
 in one command called `cargo`. Toolchain management in the
@@ -328,13 +328,13 @@ millions of hours for its users as they avoid inventing
 them themselves, and working for years towards establishing
 conventions that are informal but recommended.
 
-[1] I'm going to disproportionately pick on Ruby throughout
+[^1]: I'm going to disproportionately pick on Ruby throughout
 this piece -- not because it's that much worse, but because
 I use it that much more.
 
-[2] RubyGems would officially become part of Ruby in 1.9.
+[^2]: RubyGems would officially become part of Ruby in 1.9.
 
-[3] Rust isn't the only language that does packaging well,
+[^3]: Rust isn't the only language that does packaging well,
 but they're a good example of one which I'll use for the
 purpose of this article.
 

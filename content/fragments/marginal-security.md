@@ -31,7 +31,7 @@ unusable. Restricting app passwords, for example,
 necessarily implies the immediate death of any open
 standard -- IMAP and clients like Mutt and offlineimap are
 out. U2F is neat, but because it's new enough to not be
-supported by most browsers [1]. Firefox has a plugin
+supported by most browsers [^1]. Firefox has a plugin
 available, but Google's U2F implementation in particular
 relies on APIs that are coupled to Chrome, so using it
 outside of Google's One True Browser is impossible.
@@ -54,6 +54,6 @@ impenetrable, but doing so will cut off your own oxygen
 supply. We rely only on our own rationality and ability to
 recognize and balance trade offs not to do so.
 
-[1] As of January 2017, only Chrome and Opera support U2F.
+[^1]: As of January 2017, only Chrome and Opera support U2F.
 
 [u2f]: https://en.wikipedia.org/wiki/Universal_2nd_Factor

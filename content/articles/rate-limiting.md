@@ -71,7 +71,7 @@ more evenly spaced out.
 
 GitHub's API is one such service that implements this naive algorithm (I will
 randomly pick on them, but many others do this as well), and I can use a
-benchmarking tool to help demonstrate the problem [1]. After my 5000 requests
+benchmarking tool to help demonstrate the problem [^1]. After my 5000 requests
 are through I'll be locked out for the next hour:
 
 ``` sh
@@ -168,7 +168,7 @@ synchronization (for example, by accessing the `TIME` command in Redis).
 ### Throttled (#throttled)
 
 My colleague [Andrew Metcalf][andrew-metcalf] recently upgraded the open-source
-Golang library [Throttled][throttled] [2] from a naive rate limiting
+Golang library [Throttled][throttled] [^2] from a naive rate limiting
 implementation to the one using GCRA. The package is well-documented and
 well-tested, and should serve as a pretty intuitive reference implementation
 for the curious. It's already taking production traffic at Stripe and should be
@@ -188,10 +188,10 @@ stack, we'd love for you to give Throttled a whirl and let us know how it went.
 [throttled]: https://github.com/throttled/throttled
 [throttled-rate]: https://github.com/throttled/throttled/blob/ef1aa857b069ed60f6f859f8b16350e5b7c8ec96/rate.go#L155-L239
 
-[1] Note that it appears that GitHub also has a secondary limiting mechanism
+[^1]: Note that it appears that GitHub also has a secondary limiting mechanism
     that protects its API from fast instantaneous bursts. I'm still using them
     as an example because although this does help protect them, it doesn't help
     very much in protecting me from myself (i.e. blowing through my entire
     limit with a buggy script).
 
-[2] I am also a maintainer of Throttled.
+[^2]: I am also a maintainer of Throttled.

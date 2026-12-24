@@ -28,12 +28,12 @@ got their interfaces wrong; best demonstrated by the HTTP libraries of both
 Python and Ruby.
 
 Finding that perfect balance between functionality and simplicity is incredibly
-difficult, and nobody's gotten it right so far [1]. As developers, all that we
+difficult, and nobody's gotten it right so far [^1]. As developers, all that we
 can do is endeavor to build tools that are powerful, composable, and
 practically effective, while rejecting overdesign and complexity as best as we
 can.
 
-[1] Go's probably gotten the closest so far, but even there they managed to
+[^1]: Go's probably gotten the closest so far, but even there they managed to
 botch very important things like their HTTP handler signature despite having a
 lot of years up on the competition to think about it (i.e. in that it's missing
 any kind of request context). Everything's a work in progress.

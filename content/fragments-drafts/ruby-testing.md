@@ -20,7 +20,7 @@ accidental.
 
 Besides a few basic checks on syntax, Ruby gives you zero
 guarantees. Code in all languages needs testing, but code
-in dynamic/interpreted languages [1] needs it doubly so.
+in dynamic/interpreted languages [^1] needs it doubly so.
 
 Write tests for your production apps, write tests for your
 scripts, write tests for your migrations; even write tests
@@ -33,7 +33,7 @@ still do this and who should know better. Oftentimes those
 same people will have just finished espousing the
 importance of testing to someone else moments before.
 
-[1] Compilers are better, but not foolproof. If you're a
+[^1]: Compilers are better, but not foolproof. If you're a
     JavaScript programmer that just discovered Go/a
     compiler for the first time, please continue to write
     tests.

@@ -28,7 +28,7 @@ you can fully expect it to be eventually abused. A "resource" can be anything:
 an app at Heroku, a free TLS certificate issued from Let's Encrypt, a request
 to Spotify's song search API endpoint, or anything in between.
 
-Today our core services at Stripe are rate limiting [1] on 20+ different
+Today our core services at Stripe are rate limiting [^1] on 20+ different
 dimensions. For example:
 
 * The number of inbound requests from a single user.
@@ -66,7 +66,7 @@ fairly meager rate limits though, and I eventually had to back it off to a only
 sequential fetches (no parallelism) and with sleeps of 1 to 2 seconds between
 each. Although far from the end of the world, it's probably not a good thing
 that such a small integration with a fairly modest task was rate limited so
-quickly [2].
+quickly [^2].
 
 On the other side things, Amazon is the gold standard. As a light-to-moderate
 user of their services you're unlikely to brush up limits of any kind, but even
@@ -117,11 +117,11 @@ making contribution easier, and the implementation more likely to be free of
 bugs and the memory issues that tend to plague C programs. Alternatively,
 there's also [throttled], another implementation of GCRA in pure Go.
 
-[1] I use _rate limiting_ to refer to limits measured against a time component
+[^1]: I use _rate limiting_ to refer to limits measured against a time component
 as opposed to more static limits like a ceiling on the number of allowed users
 or the maximum size of a database row.
 
-[2] Ideally, Spotify's overall limits should be raised, but 
+[^2]: Ideally, Spotify's overall limits should be raised, but 
 
 [benchmarks]: https://gist.github.com/brandur/90698498bd543598d00df46e32be3268
 [aws-service-limits]: http://docs.aws.amazon.com/general/latest/gr/aws_service_limits.html

@@ -47,8 +47,8 @@ There are of course some tradeoffs:
 
 The loose set of decision rules we came up with as to when to put a new table in the ephemeral DB instead of the main DB are (1) it should be high volume, and (2) it should be data that we can afford to lose (e.g. metrics). In case of a major production problem wherein recovery isn't going well, we'd be willing to jettison the ephemeral DB completely and spin up a brand new one to replace it. Currently, relations number about 50:1 in favor of being in the main database, so the ephemeral DB is only used sparingly.
 
-We still have [a single-dependency stack](/fragments/single-dependency-stacks) in that Postgres is the only persistence layer we use (even if the addition of a second database complicates the equation). So in many ways the ephemeral DB will be fulfilling the role that a Redis might elsewhere [1].
+We still have [a single-dependency stack](/fragments/single-dependency-stacks) in that Postgres is the only persistence layer we use (even if the addition of a second database complicates the equation). So in many ways the ephemeral DB will be fulfilling the role that a Redis might elsewhere [^1].
 
 I'm fairly confident in saying that having had something similar would have saved us from countless operational problems that we had with Heroku's API, the vast majority of which were of the shape of "analytical/billing query runs long churning through vast volumes of data, leading to more dead tuples and WAL, and thus bleeding into everything else and causing cascading failure". Having a second database would've meant that even if we'd had the same problems, those could've been isolated, and only a small part of the total API functionality would've been degraded instead of knocking the whole thing offline.
 
-[1] With the important caveat that operationally, Postgres is much less default safe compared to Redis, so the ephemeral DB will be fulfilling some Redis functions, but _carefully_.
+[^1]: With the important caveat that operationally, Postgres is much less default safe compared to Redis, so the ephemeral DB will be fulfilling some Redis functions, but _carefully_.

@@ -31,7 +31,7 @@ When I announced it on the WaniKani community Discourse forums, crickets. My pos
 
 ## Resocializing code (#resocializing-code)
 
-Stripe is well known for its rest API and executable cURL examples in the API reference, but its real API edge are the pre-packaged API libraries built on top of it -- currently available in seven languages from Ruby to C#, and often includable in a project in just a few lines of code. Hand-building HTTP requests is slow and painful [1]. Sending them via API library is fast and easy.
+Stripe is well known for its rest API and executable cURL examples in the API reference, but its real API edge are the pre-packaged API libraries built on top of it -- currently available in seven languages from Ruby to C#, and often includable in a project in just a few lines of code. Hand-building HTTP requests is slow and painful [^1]. Sending them via API library is fast and easy.
 
 One of my first projects during my first few months at Stripe was taking those API libraries and rehabilitating them. It'd been a long time since they'd been shown any love, and had since fallen into a state of deep disrepair. Restoring them to health involved, for example:
 
@@ -175,4 +175,4 @@ I messaged a friend about it, and he responded, "Miami Vice _LIVE_, man. You're 
 
 Until next week.
 
-[1] Especially for an API like Stripe's which bundles its own mutant strain of Rack's mechanism for encoding arrays and maps, neither of which `application/x-www-form-urlencoded` was ever intended to support.
+[^1]: Especially for an API like Stripe's which bundles its own mutant strain of Rack's mechanism for encoding arrays and maps, neither of which `application/x-www-form-urlencoded` was ever intended to support.

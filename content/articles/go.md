@@ -59,14 +59,14 @@ clear way forward.
 
 Speed is absolutely critical, and not just for the runtime, but _for the
 tooling_. Being able to compile and run your entire test suite in under a
-second [1] changes the entire development experience in such a fundamental way
+second [^1] changes the entire development experience in such a fundamental way
 that it's hard to adequately describe. After working with a Go project for a
 while, going back to 10+ second iteration loops in languages like Ruby feels
 like trying to run a marathon while waist deep in a bog.
 
 This is still a key place where Go stands apart even from other modern
 languages which tend to focus on runtime speed or sophisticated features while
-ignoring the development cycle [2].
+ignoring the development cycle [^2].
 
 But Go is also fast at runtime too. It's nice to be able to write code in a
 high-level language and be able to trust that it will run quickly.
@@ -165,14 +165,14 @@ to love:
   depressing. Every critique of the language or suggestion for improvement, no
   matter how valid, is met with a barrage of either "you're doing it wrongs",
   or "only the Go core team that can have thoughts that are worth
-  consideration" [3]. Previously this level of zealotry had been reserved for
+  consideration" [^3]. Previously this level of zealotry had been reserved for
   holy crusades and text editors.
 * **Debugging:** gdb and pprof both work with Go, but with experiences that are
   rough enough around the edges that you'll find yourself often resorting to
   print-debugging just to avoid the hassle.
 * **Noisy diffs:** The downside of gofmt is the possibility of noisy diffs. If
   someone adds a new field with a long name to a large struct, all the spacing
-  changes and you end up with a huge block of red and a slow review [4].
+  changes and you end up with a huge block of red and a slow review [^4].
 * **Quirky syntax and semantics:** Go is littered with quirky language syntax
   and semantics that are fine once you know them, but are unnecessarily opaque.
   Some examples:
@@ -219,23 +219,23 @@ constraints that are strong enough to detect large classes of problems during
 compilation, but is still fluid enough to work with that it's easy to learn,
 and fast to develop.
 
-[1] Without tricks like Zeus that come with considerable gotchas and side
+[^1]: Without tricks like Zeus that come with considerable gotchas and side
     effects.
 
-[2] e.g. Rust, or, and it hurts me to say this, Haskell.
+[^2]: e.g. Rust, or, and it hurts me to say this, Haskell.
 
-[3] The best single example of this that I've found so far is [a request for a
+[^3]: The best single example of this that I've found so far is [a request for a
     non-zero exit code in Golint][golint]. The community articulates the
     problem and shows an obvious demand and willingness to help. Meanwhile the
     member of Go core can't manage to build even a single cohesive
     counterargument, but even so, the issue along with all its ideas and
     suggestions are summarily rejected.
 
-**Follow-up (2016/06/24):** Russ Cox re-opened the issue (presumably after
-seeing complaints on Twitter given that the original maintainer had locked
-discussion on it) and it was subsequently resolved.
+    **Follow-up (2016/06/24):** Russ Cox re-opened the issue (presumably after
+    seeing complaints on Twitter given that the original maintainer had locked
+    discussion on it) and it was subsequently resolved.
 
-[4] `?w=1` on GitHub to hide whitespace changes helps mitigate this problem,
+[^4]: `?w=1` on GitHub to hide whitespace changes helps mitigate this problem,
     but isn't the default, and doesn't allow comments to be added.
 
 [golint]: https://github.com/golang/lint/issues/65

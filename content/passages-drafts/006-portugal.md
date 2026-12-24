@@ -251,7 +251,7 @@ The resident bats fascinate people -- maybe a little too
 much. Visitors to the library tend to become so fixated on
 this one point of interest that after it's mentioned, it's
 hard for them to think about anything else, and the locals
-are tired of it. From a WSJ article [1] on the subject:
+are tired of it. From a WSJ article [^1] on the subject:
 
 > Catarina Freire, a Joanina guide for 16 years, said she
 > doesn’t mention bats until the end of her tours, to avoid
@@ -411,7 +411,7 @@ I got home and soaked them almost immediately. Three days
 later when I put them on, they'd shrunk to a near-perfect
 fit.
 
-[1] Wall Street Journal. The bat article is behind a
+[^1]: Wall Street Journal. The bat article is behind a
 paywall, but you can get through it by clicking through to
 it from Google. Search for: _"The Bats Help Preserve Old
 Books But They Drive Librarians, Well, Batty."_

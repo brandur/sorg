@@ -27,6 +27,6 @@ average mozjpeg compression ratio: 0.4113459253012328
 
 **Takeaway no. 1:** Optimizing JPEGs _really_ works. My _average_ result with MozJPEG was an optimized image 40% the size of the original. I compared the before and after results by eyeball and had a hard time seeing any difference, so there's really no downside as far as I'm concerned.
 
-**Takeaway no. 2:** MozJPEG's claim appears to be true. Its average compression ratio was 41% the size of the original, compared to 49% with libjpeg [1].
+**Takeaway no. 2:** MozJPEG's claim appears to be true. Its average compression ratio was 41% the size of the original, compared to 49% with libjpeg [^1].
 
-[1] I should add a brief disclaimer that this is a very broad comparison based on a single, realistic set of images, but (1) I didn't spend any time fine-tuning either implementation, preferring just to use defaults, and (2) I didn't make any effort to compare the quality of the results beyond an eyeball check that what both programs produced was sane.
+[^1]: I should add a brief disclaimer that this is a very broad comparison based on a single, realistic set of images, but (1) I didn't spend any time fine-tuning either implementation, preferring just to use defaults, and (2) I didn't make any effort to compare the quality of the results beyond an eyeball check that what both programs produced was sane.

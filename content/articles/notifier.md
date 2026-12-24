@@ -101,7 +101,7 @@ A few key details to notice:
 
 * Multiple components may want to subscribe to the same topic. Since only one connection is in use, the notifier only needs to issue one `LISTEN` per topic. Internally, it organizes subscriptions by topic, and if it notices that a topic already exists, a new subscription is added without issuing `LISTEN`.
 
-* Subscriptions provide an **established channel** that's closed when a `LISTEN` has been successfully issued and the notifier is up and listening. This isn't strictly necessary for most production uses, but it's invaluable for use in testing. If a test case issues `pg_notify` before the notifier has started listening, that notification is lost -- a problem that can lead to tortuous test intermittency [1]. Instead, a test case tells the notifier to listen, _waits for the listen to succeed_, then moves on to send `pg_notify`.
+* Subscriptions provide an **established channel** that's closed when a `LISTEN` has been successfully issued and the notifier is up and listening. This isn't strictly necessary for most production uses, but it's invaluable for use in testing. If a test case issues `pg_notify` before the notifier has started listening, that notification is lost -- a problem that can lead to tortuous test intermittency [^1]. Instead, a test case tells the notifier to listen, _waits for the listen to succeed_, then moves on to send `pg_notify`.
 
 ``` go
 // EstablishedC is a channel that's closed after the notifier's successfully
@@ -206,4 +206,4 @@ Using [PgBouncer](https://www.pgbouncer.org/features.html), `LISTEN` is only sup
 
 Use of a notifier requires an app to dedicate a single connection per program for listen/notify, but every other part of the application is free to use PgBouncer in transaction pooling or statement pooling mode, thereby maximizing the efficiency of connection use.
 
-[1] Regarding test intermittency: Trust me on this. We found out the hard way so that you don't have to.
+[^1]: Regarding test intermittency: Trust me on this. We found out the hard way so that you don't have to.

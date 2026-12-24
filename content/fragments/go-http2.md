@@ -80,7 +80,7 @@ for retry := 0; ; {
 ```
 
 The package's documentation didn't comment on whether it
-was safe to reuse an `http.Request` [1], but pre-HTTP/2, it
+was safe to reuse an `http.Request` [^1], but pre-HTTP/2, it
 was. With HTTP/2, it's now only [sometimes
 safe][bodyreuse]. When a request's body is `nil` (say for a
 `GET` request) the struct can be reused safely, but if not,
@@ -152,7 +152,7 @@ retry mechanic in Go had been added somewhat recently, and
 wasn't turned on by default, so few users were broken by
 HTTP/2 being enabled.
 
-[1] It technically does today, but it's still [somewhat
+[^1]: It technically does today, but it's still [somewhat
 difficult to find][reusedocs].
 
 [bodyreuse]: https://github.com/golang/go/issues/19653#issuecomment-341539160

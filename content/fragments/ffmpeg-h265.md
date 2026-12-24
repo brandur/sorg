@@ -74,7 +74,7 @@ speeds mean that FFmpeg finishes far more quickly.
 
 The samples above use `-c:a eac3`, which QuickTime seems to handle more easily than AAC.
 
-QuickTime will play multi-channel AAC, but it's more finnicky, and a video with even a slightly "wrong" audio configuration won't be openable. I've had luck forcing 5.1 with `channel_layout`:
+QuickTime will play multi-channel AAC, but it's more finnicky, and a video with even a slightly "wrong" audio configuration won't be openable [^1]. I've had luck forcing 5.1 with `channel_layout`:
 
 ```
 -filter_complex "channelmap=channel_layout=5.1" -c:a aac
@@ -107,7 +107,7 @@ which is purely for QuickTime's benefit. It allows this
 Very Smart Player to recognize the fact that it will be
 able to play the resulting file.
 
-[1] I don't even want to admit how long I spent trying to
+[^1]: I don't even want to admit how long I spent trying to
 figure out why QuickTime wouldn't open my encoded files. I
 combed through my video settings about a hundred times
 before realizing that it wasn't the video Apple didn't

@@ -211,7 +211,7 @@ But while it's the best API reference pipeline I've been involved with yet, noth
 
 * When reading Go code, it's not necessarily obvious which doc strings will be emitted publicly and which ones won't. Once you understand the process it's pretty apparent (any docs on an endpoint, request, or response are going to OpenAPI), but it's hard for a new contributor to know this is happening.
 
-* Go's lack of support for some higher-level language features make some things difficult. For example, Go has no concept of an enum, but we would like enums in our OpenAPI/docs. We're able to accomplish it through an introspection process that involves looking for "enum-like" types [1], and that works pretty well, but writing it wasn't exactly easy, and it's more complex than we'd like.
+* Go's lack of support for some higher-level language features make some things difficult. For example, Go has no concept of an enum, but we would like enums in our OpenAPI/docs. We're able to accomplish it through an introspection process that involves looking for "enum-like" types [^1], and that works pretty well, but writing it wasn't exactly easy, and it's more complex than we'd like.
 
 ---
 
@@ -242,4 +242,4 @@ Like sci-fi, want a TV recommendation, and still trust me after my horrible over
 
 Until next week.
 
-[1] We look for Go "pseudo-enums" using basically the same technique as the [exhaustive lint](https://github.com/nishanths/exhaustive), which is open source if you want to look at code.
+[^1]: We look for Go "pseudo-enums" using basically the same technique as the [exhaustive lint](https://github.com/nishanths/exhaustive), which is open source if you want to look at code.

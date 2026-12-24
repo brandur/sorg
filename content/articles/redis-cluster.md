@@ -26,7 +26,7 @@ many, but we were doing a lot. Every rate limiting check
 requires multiple Redis commands to run, and every API
 request passes through many rate limiters. One node was
 handling on the scale of tens to hundreds of thousands of
-operations per second [1].
+operations per second [^1].
 
 The node's total saturation was leading to us seeing an
 ambient level of failures happening around the clock. Our
@@ -38,7 +38,7 @@ Cluster][rediscluster]. Impact on performance was
 negligible, and we now have an easy knob to turn for
 horizontal scalability.
 
-The before and after error cliff [2]:
+The before and after error cliff [^2]:
 
 {{Figure "Errors subsiding after a transition to Redis Cluster." (ImgSrcAndAltAndClass "/assets/images/redis-cluster/errors.png" "Errors subsiding after a transition to Redis Cluster." "overflowing")}}
 
@@ -316,10 +316,10 @@ of the way.
 
 {{Figure "Your daily dose of tangentially related photography: Stone at the top of Massive Mountain in Alberta sharding into thin flakes." (ImgSrcAndAltAndClass "/assets/images/redis-cluster/sharding.jpg" "Your daily dose of tangentially related photography: Stone at the top of Massive Mountain in Alberta sharding into thin flakes." "overflowing")}}
 
-[1] The exact number of operations per second is left
+[^1]: The exact number of operations per second is left
     intentionally vague.
 
-[2] Notably, we're not error-free. There are enough
+[^2]: Notably, we're not error-free. There are enough
     operations in flight that some level of intermittent
     failure is unavoidable.
 

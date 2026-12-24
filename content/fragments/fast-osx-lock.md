@@ -5,7 +5,7 @@ title = "Fast OSX screen lock"
 +++
 
 The fastest way to lock your screen a modern Mac is to use the key combination
-`Ctrl` + `Shift` + `Power` [1].
+`Ctrl` + `Shift` + `Power` [^1].
 
 Using an external PC keyboard is a more tricky because it probably won't have
 either a power or eject button. To get one working, install
@@ -15,7 +15,7 @@ either a power or eject button. To get one working, install
 
 `Ctrl` + `Shift` + `Break` will now trigger the lock.
 
-[1] `Power` used to be `Eject`, but then Macs started shipping without optical
+[^1]: `Power` used to be `Eject`, but then Macs started shipping without optical
 drives.
 
 [karabiner]: https://pqrs.org/osx/karabiner/

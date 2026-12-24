@@ -27,13 +27,13 @@ The good news is that if you're used to being driven crazy by the abject madness
 
 ## Tending the garden of 500s (#500-garden)
 
-I don't have much in the way of technical content this week, so let me pose an open question: what is the correct methodology, if any, for tending exceptions/500s [1]?
+I don't have much in the way of technical content this week, so let me pose an open question: what is the correct methodology, if any, for tending exceptions/500s [^1]?
 
 Many projects will already be using an exception tracker like Sentry or Honeybadger. In a perfect world, the number of exceptions in the tracker is of course, zero. But, as anyone who's ever run any real life project can tell you, we do not live in a perfect world.
 
 <img src="/photographs/nanoglyphs/038-london/sentry-errors@2x.png" alt="" class="img_constrained" loading="lazy">
 
-At Heroku, we'd use our tracker to inspect new errors, but we gave up on ever clearing it early on. There were some exceptions in there that I worked with longer than every one of my human colleagues. One in particular -- a unique constraint violation on app releases -- was there the day I joined, and there the day I left, having occurred tens of thousands of times in the interim [2].
+At Heroku, we'd use our tracker to inspect new errors, but we gave up on ever clearing it early on. There were some exceptions in there that I worked with longer than every one of my human colleagues. One in particular -- a unique constraint violation on app releases -- was there the day I joined, and there the day I left, having occurred tens of thousands of times in the interim [^2].
 
 In five years of working at Stripe, not one person I ever met even pretended to care about exception hygiene. The trackers weren't just littered with hundreds of thousands of exceptions, they were littered with hundreds of thousands of _kinds_ of exceptions -- a veritable encyclopedia of every novel things that could possibly go wrong in the application, and there were many. They'd occupy similar shelf real estate as the _Encyclopedia Britannia_ if printed out.
 
@@ -93,6 +93,6 @@ Until next week.
 
 <img src="/photographs/nanoglyphs/038-london/london-streets-2@2x.jpg" alt="London streets, flags flying high" class="wide" loading="lazy">
 
-[1] 500 = internal server error, the bane of web application developers.
+[^1]: 500 = internal server error, the bane of web application developers.
 
-[2] Probably a unique violation resulting in two racing releases for the same app occuring nearly simultaneously. Knowing what I do now, I'm fairly certain I could've squashed this one in a day or two, but it was over our heads at the time.
+[^2]: Probably a unique violation resulting in two racing releases for the same app occuring nearly simultaneously. Knowing what I do now, I'm fairly certain I could've squashed this one in a day or two, but it was over our heads at the time.

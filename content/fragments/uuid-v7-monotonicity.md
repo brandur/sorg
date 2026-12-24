@@ -32,7 +32,7 @@ resp = make_api_request :get, "/accounts"
 expect(resp.map { _1["id"] }).to eq(test_accounts.map(&:id))
 ```
 
-With Postgres ensuring monotonicity for UUIDv7s, the five generated objects get five in-order IDs, making the test safer [1] and faster to write. Montonicity isn't guaranteed across backends, but that's okay in well written test suites. Patterns like [test transactions](/fragments/go-test-tx-using-t-cleanup) will guarantee that each test case speaks to exactly one backend.
+With Postgres ensuring monotonicity for UUIDv7s, the five generated objects get five in-order IDs, making the test safer [^1] and faster to write. Montonicity isn't guaranteed across backends, but that's okay in well written test suites. Patterns like [test transactions](/fragments/go-test-tx-using-t-cleanup) will guarantee that each test case speaks to exactly one backend.
 
 ## 12 bits more clock (#12-bits-more-clock)
 
@@ -97,4 +97,4 @@ The Postgres patch solves the problem by repurposing 12 bits of the UUID's rando
 
 UUIDv7s are going to make a great core addition to Postgres, and I can't wait to start using them. Quite unfortunately, their commit was delayed past the freeze for Postgres 17, so they won't make it into an official version until Postgres 18 is cut in late 2025. So now, we wait.
 
-[1] A common scenario is to get lucky when writing a test initially, but then having to investigate breakages later in CI as more runs reveal intermittency.
+[^1]: A common scenario is to get lucky when writing a test initially, but then having to investigate breakages later in CI as more runs reveal intermittency.

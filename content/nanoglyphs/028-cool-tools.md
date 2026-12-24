@@ -46,7 +46,7 @@ Nightly ETL jobs would dredge tracts of Mongo pages, transform them into a more 
 
 Some examples of things that a person in my position might ask the warehouse about:
 
-* Get the distribution of the major Ruby versions of users making requests with our Ruby API library and the number of unique users on each so that we could measure the fall out of dropping support for an old one [1].
+* Get the distribution of the major Ruby versions of users making requests with our Ruby API library and the number of unique users on each so that we could measure the fall out of dropping support for an old one [^1].
 
 * Get the contact email for all distinct merchants who've made a request with SSLv3 in the last six months so that we can reach out to tell them it's being phased out.
 
@@ -130,4 +130,4 @@ The world is more messed up than ever, and the very fabric of our civilization m
 
 Until next week.
 
-[1] We'd often offer tacit support for old language versions considered deprecated by core because so many users have trouble upgrading in a timely manner.
+[^1]: We'd often offer tacit support for old language versions considered deprecated by core because so many users have trouble upgrading in a timely manner.

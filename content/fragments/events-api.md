@@ -35,7 +35,7 @@ It's possible for a provider to avoid the problem by building an events API base
 
 One of the virtues of webhooks is that they parallelized quite well. If a user gets very big and needs to receive a lot of webhooks, all they need to do is scale up the endpoint that receives them, and because it's a web API, they've probably already got an easy way to do that.
 
-With events, not so much. Stripe's maximum page size is 100, and with cursors, pagination is generally not parallelizable. Each list request is not particularly fast (Stripe's probably take a few hundred milliseconds or so per request), so if you're generating on the order of 100+ events per second, you might find that it's not possible to use `/v1/events` to keep up [1].
+With events, not so much. Stripe's maximum page size is 100, and with cursors, pagination is generally not parallelizable. Each list request is not particularly fast (Stripe's probably take a few hundred milliseconds or so per request), so if you're generating on the order of 100+ events per second, you might find that it's not possible to use `/v1/events` to keep up [^1].
 
 Again, this is solvable, probably with something like `?partition=` parameter and multiple cooperating consumers, but like the horizon trimming problem, it requires significantly more upfront design, a more elaborate API, and a more complex implementation. On the provider's side, many large and frequent fetches are likely to put more pressure on the database, whereas that would be minimal with webhooks (you can often just fire payloads into a Kafka topic and scale out consumers as necessary).
 
@@ -43,4 +43,4 @@ Again, this is solvable, probably with something like `?partition=` parameter an
 
 Now, despite these considerations, the downsides of webhooks are so considerable (in my opinion), that building from the ground up today I'd still be most tempted to come up with solutions and try to make an events API work.
 
-[1] I'll caveat that there are ways to [parallelize cursor-based pagination](/fragments/offset-pagination), but it gets messy.
+[^1]: I'll caveat that there are ways to [parallelize cursor-based pagination](/fragments/offset-pagination), but it gets messy.

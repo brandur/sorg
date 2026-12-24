@@ -9,7 +9,7 @@ On December 25th 2020, Christmas Day in much of the world, Ruby 3 was released. 
 
 In [015](/nanoglyphs/015-ruby-typing#ruby-typing) I wrote about the upcoming type annotation system in Ruby 3. In short, it's great that Ruby finally has one, but between the annotations being in a separate `.rbs` file and no prescribed static checking tool, Ruby 3's is roughly the software equivalent of homeopathy, and will push standardization on a common language toolchain years into the future. Still, types (and type annotations) are good, and it's progress nonetheless.
 
-Typing aside, Ruby 3 came with some other interesting additions. Most notably is that of [Ractors](https://github.com/ruby/ruby/blob/master/doc/ractor.md) ("Ruby actors"), a new concurrency feature in the language, and what could fairly be called its first _true_ abstraction for parallelism [1]. They're still in their infancy and not yet broadly usable, but could be a major turning point in Ruby's trajectory.
+Typing aside, Ruby 3 came with some other interesting additions. Most notably is that of [Ractors](https://github.com/ruby/ruby/blob/master/doc/ractor.md) ("Ruby actors"), a new concurrency feature in the language, and what could fairly be called its first _true_ abstraction for parallelism [^1]. They're still in their infancy and not yet broadly usable, but could be a major turning point in Ruby's trajectory.
 
 ---
 
@@ -252,4 +252,4 @@ Until next time.
 
 <img src="/photographs/nanoglyphs/018-ractors/engelmann-plaque@2x.jpg" alt="Plaque on Sulphur Mountain showing an Engelmann Spruce" class="wide">
 
-[1] Technically JRuby and Rubinius have previously allowed parallel Ruby execution, but I'm speaking specifically about the [MRI](https://en.wikipedia.org/wiki/Ruby_MRI) because it's what a vast majority of users are on.
+[^1]: Technically JRuby and Rubinius have previously allowed parallel Ruby execution, but I'm speaking specifically about the [MRI](https://en.wikipedia.org/wiki/Ruby_MRI) because it's what a vast majority of users are on.

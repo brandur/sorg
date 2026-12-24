@@ -14,7 +14,7 @@ Their [hiragana guide](https://www.tofugu.com/japanese/learn-hiragana/) presents
 
 ![The Japanese ふ character and memory aid](/assets/images/fragments/beginner-japanese/ふ.jpg)
 
-It's a little ridiculous, but effective. In about two weeks, I was able to learn the entire hiragana alphabet (~45 characters plus some combinations that have special pronounciations) and about half of the katakana alphabet (all the same syllables as hiragana except with a whole new set of symbols -- thanks Japan). I'm awful at this stuff, so it's more progress than I ever expected. I follow a few people who write in Japanese on Twitter, and my jaw fell open when I was able to read some of what they wrote [1]. At this point in my life I'd internalized the assumption that all asian character sets would forever remain inscrutable hieroglyphs to me.
+It's a little ridiculous, but effective. In about two weeks, I was able to learn the entire hiragana alphabet (~45 characters plus some combinations that have special pronounciations) and about half of the katakana alphabet (all the same syllables as hiragana except with a whole new set of symbols -- thanks Japan). I'm awful at this stuff, so it's more progress than I ever expected. I follow a few people who write in Japanese on Twitter, and my jaw fell open when I was able to read some of what they wrote [^1]. At this point in my life I'd internalized the assumption that all asian character sets would forever remain inscrutable hieroglyphs to me.
 
 Of course, the effort of learning kana pales in comparison to the next step, which is to start building a kanji arsenal (over 2,000 characters to get to basic literacy, ideally a few thousand more to get to a more normal level, and each character can have multiple readings -- again, thanks Japan). I'm trying [Tofugu's spaced repetition system](https://www.wanikani.com/) for that too.
 
@@ -24,4 +24,4 @@ It's possible to swing too far the other way too. I previously tried a course th
 
 But like learning any skill, there's no substitute for motivation. The key is consistent effort over a prolonged period, and that's normally where I fall off the wagon. It's also doubly true for skills that don't see much practical use. We'll see how far down this rabbit hole I make it.
 
-[1] Albeit very slowly, and without comprehension because while I can puzzle out the sounds, I have no vocabulary.
+[^1]: Albeit very slowly, and without comprehension because while I can puzzle out the sounds, I have no vocabulary.

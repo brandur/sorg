@@ -4,7 +4,7 @@ published_at = 2022-04-25T18:11:13Z
 title = "Sorbet + 100% cov makes Ruby refactoring possible"
 +++
 
-Last week, we deployed a refactoring patch to our Ruby codebase that was big for us [1] -- 178 files changed:
+Last week, we deployed a refactoring patch to our Ruby codebase that was big for us [^1] -- 178 files changed:
 
 {{FigureSingleWithClass "Changeset." "/photographs/fragments/large-scale-ruby-refactoring/pr.png" "overflowing"}}
 
@@ -24,10 +24,10 @@ We're also doing something a little more controversial by requiring not only hav
 
 I'll tell you first hand that 100% branch coverage is pretty annoying -- you often end up contorting yourself to write tests for vanishingly unlikely branches. But you remember why you're doing it while refactoring, where it's a big comfort. It also has a compounding effect with Sorbet because along with static analysis, Sorbet also has a runtime component that checks that objects passed into methods are the type they're supposed to be. So if all code paths are covered, every method is robustly called with every object it'll be called with.
 
-By our best measurements, only one problem fell out of the refactor (some network code that relied on heavy stubbing in tests), and it had no production effect thanks to our [transactionally-driven state machines](https://www.citusdata.com/blog/2016/08/12/state-machines-to-run-databases/) [2]. Sending it out took about a day and a half, but most of that was letting it idle in staging so we could keep an eye out for problems.
+By our best measurements, only one problem fell out of the refactor (some network code that relied on heavy stubbing in tests), and it had no production effect thanks to our [transactionally-driven state machines](https://www.citusdata.com/blog/2016/08/12/state-machines-to-run-databases/) [^2]. Sending it out took about a day and a half, but most of that was letting it idle in staging so we could keep an eye out for problems.
 
 So as usual, consider not writing Ruby, but if you do, use type signatures, and maybe 100% branch coverage too, as annoying as it seems.
 
-[1] It's all relative. 178 files is small for a big codebase, but is almost every file touched in ours.
+[^1]: It's all relative. 178 files is small for a big codebase, but is almost every file touched in ours.
 
-[2] Also, we caught it in staging, but we'd generally prefer not to break that either.
+[^2]: Also, we caught it in staging, but we'd generally prefer not to break that either.

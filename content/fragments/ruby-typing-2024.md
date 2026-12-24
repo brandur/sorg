@@ -125,7 +125,7 @@ I was frankly surprised by the existence of RBS Collections because I'd intuitiv
 
 ## IDE tooling (#ide-tooling)
 
-I installed the Steep VSCode plugin. It produces error diagnostics in case of typing problems, but as far as I can tell, nothing more sophisticated than that like jump-to-definition or symbol renaming. [1]
+I installed the Steep VSCode plugin. It produces error diagnostics in case of typing problems, but as far as I can tell, nothing more sophisticated than that like jump-to-definition or symbol renaming. [^1]
 
 ## Who's using this? (#whos-using-this)
 
@@ -139,4 +139,4 @@ I'm a little afraid that RBS might fall victim to the same problem as [Ractors](
 
 A good thing is that the RBS toolchain is certainly lighter weight than Sorbet's. I expect to keep using it for smaller projects where I'd like some internal type safety (poor RSpec support is indeed a conundrum), and maximally compatible public-facing type APIs for projects that use them.
 
-[1]  Every time I come back to Ruby from Go, I find myself yelling in my head, "how do people live like this???".
+[^1]:  Every time I come back to Ruby from Go, I find myself yelling in my head, "how do people live like this???".

@@ -67,13 +67,13 @@ as engineering teams grow.
 Taming complexity is a hugely important, _hugely_ unsolved
 problem. Again, corporate software tends to be particularly
 bad, but even well-designed projects still have the
-problem, albeit to a lesser extent [1]. The solutions
+problem, albeit to a lesser extent [^1]. The solutions
 aren’t new or novel — more modularity, more encapsulation,
 smaller APIs between modules — but as a profession we need
 to develop better instincts in these areas, and better
 frameworks to force the issue.
 
-[1] e.g. Postgres: try adding a new feature to the B-tree
+[^1]: e.g. Postgres: try adding a new feature to the B-tree
 implementation, and you may be amazed by the vast amount of
 context you need to ingest before even being able to get
 started.

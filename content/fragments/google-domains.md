@@ -8,7 +8,7 @@ I just moved a few of my domains over to [Google's new Domains
 service](https://domains.google.com) to try out the new product. Until now I'd
 been using NameCheap for registration, having switched from GoDaddy a few years
 previously after my willingness to tolerate their trademark terrible UX fell
-behind by my unwillingness to pay what other registrars were asking[1].
+behind by my unwillingness to pay what other registrars were asking [^1].
 
 For a .org domain, Google's sticker price of $12 is cheaper than NameCheap if
 you account for private registration, a feature that's free with Google.
@@ -45,6 +45,6 @@ even without that I might have switched anyway just to minimize the number of
 merchants who are holding my credit card number. For the time being, they've
 got my business.
 
-[1] GoDaddy had also caught themselves up on the wrong side of the latest bout
+[^1]: GoDaddy had also caught themselves up on the wrong side of the latest bout
 of fighting of the war of net neutrality, which further accelerated my move.
 The exact details of that are lost to history though.

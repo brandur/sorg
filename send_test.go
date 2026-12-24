@@ -66,3 +66,8 @@ func TestRenderAndSend(t *testing.T) {
 			"refusing to send a draft newsletter to a live list")
 	}
 }
+
+func TestPlainTextFootnotes(t *testing.T) {
+	assert.Equal(t, "A reference [1], and another [2]:\n\n[1] One.\n\n[2] Two.\n",
+		plainTextFootnotes("A reference [^1], and another [^2]:\n\n[^1]: One.\n\n[^2]: Two.\n"))
+}

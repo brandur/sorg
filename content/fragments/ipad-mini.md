@@ -23,8 +23,8 @@ split-brain multi-tasking.
 In a disposable age of planned obsolescence, the device's longevity has also
 come a nice surprise. The high-quality build makes it feel as good as the day I
 bought it, and both the battery and screen have aged well enough that I feel no
-need to go out and buy a new generation [1].
+need to go out and buy a new generation [^1].
 
-[1] The Mini itself is a rugged device, but its smart cover isn't quite so
+[^1]: The Mini itself is a rugged device, but its smart cover isn't quite so
     resistant to the trials of time. I've had to replace it once so far after
     it started falling apart.

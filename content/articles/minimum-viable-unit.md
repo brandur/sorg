@@ -43,7 +43,7 @@ hour:  $96.15
 
 To counterbalance the $400/mo that would've been paid to Atlassian, the engineer can spend _no more_ than 4 hours a month (400 / 96) prompting features/fixes on their homegrown Jira clone, or looking after its database, or whatever, not including context switching overhead. Even with LLM help, that's completely unrealistic already, but let's be charitable and say they can get it down to 2 hours a month. It'd still take _37 months_ to break even after those initial 2 weeks of effort (number of months to make back Atlassian's $400/mo minus 2 hours/mo maintenance effort = 2 * 3846.15 / (400 - 2 * 96.15)).
 
-Don't get me wrong, I hate Jira just as much as anyone who's ever used it and have a nearly uncontrollable urge to want to rebuild it too, but the math here doesn't pencil out [1].
+Don't get me wrong, I hate Jira just as much as anyone who's ever used it and have a nearly uncontrollable urge to want to rebuild it too, but the math here doesn't pencil out [^1].
 
 ### The build threshold (#build-threshold)
 
@@ -90,4 +90,4 @@ So back to the question at the top: did I get this right? Who knows. For now I'm
 
 _A note on the photo at the top:_ This is a natural feature called "Zlatnite Mostove" ("The Golden Bridges") in the Vitosha mountains near Sofia, Bulgaria where I hiked recently after attending [Balkan Ruby](https://balkanruby.com/). The field of rocks is called a "bridge" because it covers an active river underneath it. This post is partly about River and that's a river, so I'm banking on enough of a connection to be justifiable.
 
-[1] It does, however, pencil out to use a different product instead. In this particular case, it's easy: use Linear instead of Jira.
+[^1]: It does, however, pencil out to use a different product instead. In this particular case, it's easy: use Linear instead of Jira.

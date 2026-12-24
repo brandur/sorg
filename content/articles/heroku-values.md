@@ -140,7 +140,7 @@ everything.
 The only thing better than Postgres itself was our Heroku Data team (known
 affectionately internally as the DOD, or Department of Data). This team of
 hugely talented engineers saved my skin an untold number of times as I dealt
-[with pretty messy operational problems][postgres-queues] [1]. I was told a
+[with pretty messy operational problems][postgres-queues] [^1]. I was told a
 number of times that as the operator of our largest internal database, I was
 their highest-maintenance customer, and it was true.
 
@@ -367,5 +367,5 @@ place to be an engineer while it did.
 [twelve-factor]: http://12factor.net/
 [wiggins-values]: https://gist.github.com/adamwiggins/5687294
 
-[1] Thank-you [Maciek][maciek] in particular for stepping in and helping out
+[^1]: Thank-you [Maciek][maciek] in particular for stepping in and helping out
     with my Postgres woes way more often than you should have.

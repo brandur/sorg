@@ -174,7 +174,7 @@ and great syntax highlighting in your favorite editor.
 
 `actix-web` is powered by [`tokio`][tokio], a fast event
 loop library that's the cornerstone of Rust's concurrency
-story [1]. When starting an HTTP server, `actix-web` spawns
+story [^1]. When starting an HTTP server, `actix-web` spawns
 a number of workers equal to the number of logical cores on
 the server, each in its own thread, and each with its own
 `tokio` reactor.
@@ -546,7 +546,7 @@ should at least consider it.
 
 {{Figure "Your daily dose of tangentially related photography: Rust on a beam near Pier 28 in San Francisco." (ImgSrcAndAltAndClass "/assets/images/rust-web/rust.jpg" "Your daily dose of tangentially related photography: Rust on a beam near Pier 28 in San Francisco." "overflowing")}}
 
-[1] You can think of `tokio` like the event loop core to
+[^1]: You can think of `tokio` like the event loop core to
     runtimes like Node.JS, but one which isn't limited to a
     single core, and with lower overhead.
 

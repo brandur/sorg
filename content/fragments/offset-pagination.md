@@ -4,7 +4,7 @@ published_at = 2021-01-02T08:12:26Z
 title = "What's good about offset pagination; designing parallel cursor-based web APIs"
 +++
 
-I was recently writing [a little program](https://github.com/brandur/qself) to back up the data I've put into various social platforms over the years [1]. While doing Goodreads, I was reminded that its API is a bit of an oddity because it uses offsets for pagination [2], something that's understood [to be bad practice](https://use-the-index-luke.com/sql/partial-results/fetch-next-page) by today's standards. Although convenient to use, offsets are difficult to keep performant in the backend, and have the major undesirable property that any items which are inserted or removed shift the entire result set over across all subsequent pages. Goodreads' API has been around for a long time, and presumably it uses offsets by virtue of that fact alone, as many of its contemporary APIs did.
+I was recently writing [a little program](https://github.com/brandur/qself) to back up the data I've put into various social platforms over the years [^1]. While doing Goodreads, I was reminded that its API is a bit of an oddity because it uses offsets for pagination [^2], something that's understood [to be bad practice](https://use-the-index-luke.com/sql/partial-results/fetch-next-page) by today's standards. Although convenient to use, offsets are difficult to keep performant in the backend, and have the major undesirable property that any items which are inserted or removed shift the entire result set over across all subsequent pages. Goodreads' API has been around for a long time, and presumably it uses offsets by virtue of that fact alone, as many of its contemporary APIs did.
 
 Initially, my program did what it was supposed to do, and naively iterated pages one by one. It fetched page one, then two, then three, and kept going until finding one with an empty set of results. This worked fine, but one of the Goodreads API's other quirks is that it is _slow_. API calls took so long that my program took 35 seconds to iterate just a few hundred objects.
 
@@ -72,6 +72,6 @@ It's worth noting though that using something like a `created` timestamp works f
 
 A _really friendly_ API provider could probably introduce something like a counter specific to each user and object type that increments roughly in line with new objects being created, and allow users to filter on that. Clients could then check the maximum bound, do some simple division based on number of consumers, and go to work.
 
-[1] Exporting data from Goodreads has become more important of late as they're planning to [retire API access completely](https://help.goodreads.com/s/article/Why-did-my-API-key-stop-working).
+[^1]: Exporting data from Goodreads has become more important of late as they're planning to [retire API access completely](https://help.goodreads.com/s/article/Why-did-my-API-key-stop-working).
 
-[2] More specifically, it's actually page based (`?page=1`), but on the backend is the functionally the same as being offset-based.
+[^2]: More specifically, it's actually page based (`?page=1`), but on the backend is the functionally the same as being offset-based.

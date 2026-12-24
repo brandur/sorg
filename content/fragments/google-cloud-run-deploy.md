@@ -28,7 +28,7 @@ The [`setup-gcloud` action](https://github.com/GoogleCloudPlatform/github-action
 `}}
 ```
 
-Getting that email/key is the hardest part of the whole process. It involves jumping over to Google's web console, generating a new set of credentials for a "service account" [1], downloading them as a _JSON file_ (!!), passing its contents through `base64` to encode them to a portable format, and saving the result as a GitHub Actions secret. It's not too bad once you've been through the process a couple times, but is unexpectedly heavy compared to the simple API keys provided by most developer services.
+Getting that email/key is the hardest part of the whole process. It involves jumping over to Google's web console, generating a new set of credentials for a "service account" [^1], downloading them as a _JSON file_ (!!), passing its contents through `base64` to encode them to a portable format, and saving the result as a GitHub Actions secret. It's not too bad once you've been through the process a couple times, but is unexpectedly heavy compared to the simple API keys provided by most developer services.
 
 But from there, subsequent Google Cloud commands are just invocations of `gloud`. This is _hugely_ helpful compared to some GitHub Actions modules because it means you can test any of them locally instead of deferring to slow/opaque CI loops. Here I send my project and its `Dockerfile` up to Google's cloud to be baked into a container image:
 
@@ -51,7 +51,7 @@ These two take that image and deploy it to two separate Cloud Run apps (each of 
     --platform managed --region us-central1 passages-signup
 ```
 
-It was all pleasantly fast and easy to get working. I had my manual deploy recipe converted to an automated process in less than 10 minutes including troubleshooting, which is speed that's practically unheard of when it comes to plugging exotic new things into CI [2].
+It was all pleasantly fast and easy to get working. I had my manual deploy recipe converted to an automated process in less than 10 minutes including troubleshooting, which is speed that's practically unheard of when it comes to plugging exotic new things into CI [^2].
 
 ## The dependency graph (#dependency-graph)
 
@@ -72,6 +72,6 @@ jobs:
 
 Like I said, it's minor, but ensures that deployment only happens on a valid build, and furthermore cleanly encapsulates both the run output and configuration for each step into its own section.
 
-[1] Synthetic jargon for a type of account that represents a process of some kind rather than a person.
+[^1]: Synthetic jargon for a type of account that represents a process of some kind rather than a person.
 
-[2] Getting new things up and running in CI tends to be especially slow because the development loop is: `git push`, wait 5 minutes, `git push`, wait 5 minutes, `git push`, etc. -- just about as slow as it gets.
+[^2]: Getting new things up and running in CI tends to be especially slow because the development loop is: `git push`, wait 5 minutes, `git push`, wait 5 minutes, `git push`, etc. -- just about as slow as it gets.

@@ -86,7 +86,7 @@ INSERT INTO authors (
 RETURNING *;
 ```
 
-After running `sqlc generate` (which generates Go code from your SQL definitions) [1], you're now able to run this:
+After running `sqlc generate` (which generates Go code from your SQL definitions) [^1], you're now able to run this:
 
 ``` go
 author, err = dbsqlc.New(tx).CreateAuthor(ctx, dbsqlc.CreateAuthor{
@@ -188,4 +188,4 @@ I won't go as far as to say that its the best answer across all ecosystems -- th
 
 Lastly, generics are coming to Go, possibly [in beta form by the end of the year](https://go.dev/blog/generics-proposal), and that could change the landscape. I could imagine a world where they power a new generation of Go ORMs that can do better query checking and give you even better type completion. However, it's safe to say that's a good year or two out. Until then, we're happy with sqlc.
 
-[1] There's a little configuration involved as well -- see [this quickstart](https://docs.sqlc.dev/en/stable/tutorials/getting-started-postgresql.html) in the official documentation.
+[^1]: There's a little configuration involved as well -- see [this quickstart](https://docs.sqlc.dev/en/stable/tutorials/getting-started-postgresql.html) in the official documentation.

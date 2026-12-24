@@ -4,7 +4,7 @@ published_at = 2023-10-12T11:23:22-07:00
 title = "Optimizing row storage in 8-byte chunks"
 +++
 
-When Postgres stores physical rows, it aligns fields in 8-byte chunks [1]. For 8-byte data types like a UUID or `bigserial` you don't have to think about field ordering because it doesn't matter, but when a type's size isn't a multiple of eight, space is lost to padding unless fields are tetris'ed to maximize storage efficiency.
+When Postgres stores physical rows, it aligns fields in 8-byte chunks [^1]. For 8-byte data types like a UUID or `bigserial` you don't have to think about field ordering because it doesn't matter, but when a type's size isn't a multiple of eight, space is lost to padding unless fields are tetris'ed to maximize storage efficiency.
 
 Say we have `CREATE TABLE foo (a int4, b int8, c int4)`. `int4`s are 4 bytes, so they're padded to get to 8-byte alignment:
 
@@ -50,4 +50,4 @@ You'll generally start by putting the larger 8-byte stuff at the beginning, then
 
 Another factor to consider is nullability. `NULL` values in Postgres aren't stored as a value, but rather as a flag in a ["null bitmap" located right after a heap tuple's header](https://www.postgresql.org/docs/current/storage-page-layout.html#STORAGE-TUPLE-LAYOUT). So if you're really trying to optimize for size, it'd make sense to order nullable fields whose values are often omitted after non-null fields.
 
-[1] Technically chunks that are multiples of `MAXALIGN` which is pointer-sized, but I'm simplifying a little since the year is 2023.
+[^1]: Technically chunks that are multiples of `MAXALIGN` which is pointer-sized, but I'm simplifying a little since the year is 2023.

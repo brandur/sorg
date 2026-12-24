@@ -4,7 +4,7 @@ published_at = 2016-06-08T06:55:02Z
 title = "PAX 2016 ticket royale"
 +++
 
-Some friends and decided that we wanted to get tickets to PAX West [1] this
+Some friends and decided that we wanted to get tickets to PAX West [^1] this
 year. Knowing that the last few years have sold out quickly (within an hour),
 we were sure to take a technologically-assisted approach to the problem by
 setting up alerts on the PAX Twitter account and registration site.
@@ -17,9 +17,9 @@ would be hard to get, but not so hard that I couldn't take a few minutes to get
 to the comfort of my PC (I live in SF and my gym and work are less than a block
 apart).
 
-Of course I was wrong. I entered the queue [2] at 1:06 PM (six minutes after
+Of course I was wrong. I entered the queue [^2] at 1:06 PM (six minutes after
 tickets went on sale). By the time I got to the front at 2:09 PM, over an hour
-later, Saturday passes were sold out [3].
+later, Saturday passes were sold out [^3].
 
 Luckily, I have friends more vigilant than myself who were able to buy four
 sets of four day tickets, some of which went to myself and some other less
@@ -36,12 +36,12 @@ characters.
 
 I'll write more about the event when it comes around.
 
-[1] Previously PAX Prime, but renamed in an attempt to make attending the event
+[^1]: Previously PAX Prime, but renamed in an attempt to make attending the event
     less desirable. Needless to say, the gambit failed.
 
-[2] PAX has a queueing system to help normalize the checkout process. You enter
+[^2]: PAX has a queueing system to help normalize the checkout process. You enter
     the queue based on when you visited the registration page, and have 8
     minutes to check out tickets once you hit the front of the line.
 
-[3] In yet another attempt to optimize attendance, PAX only sells passes by the
+[^3]: In yet another attempt to optimize attendance, PAX only sells passes by the
     day. This incentives buying passes for only the days that you plan to attend.

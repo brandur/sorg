@@ -42,7 +42,7 @@ Specifically, these major releases come to mind:
   [courage] previously). This one is a bit of a milestone because it's the
   first change that made me want to get out of a product lineup that I've
   always been very happy with. Others might say that the jack was dropped
-  because Apple believes that wireless earphones are ready for prime time [1].
+  because Apple believes that wireless earphones are ready for prime time [^1].
   More cynically, I think it's because they wanted to make the bottom of the
   iPhone symmetric.
 
@@ -62,4 +62,4 @@ these holes to close over time.
 
 [courage]: /fragments/courage
 
-[1] As evidenced by the continually delayed "AirPods", they're not.
+[^1]: As evidenced by the continually delayed "AirPods", they're not.

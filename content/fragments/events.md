@@ -30,13 +30,13 @@ The API docs have claimed a retention of only 30 days since the day it was put i
 
 So I'm embarrassed to admit that one of the things I've done over the last year is add our own [event log](https://docs.crunchybridge.com/api/event/).
 
-Here's how I justified it: it's a useful product feature in that it powers a user-visible audit log in our Dashboard where users can view things like their recent logins or who created a new database cluster on their team. We tried to keep it as efficient as possible by using [ULIDs](https://github.com/ulid/spec) as primary ID, meaning that insertions of new objects are [colocated and fast](/nanoglyphs/026-ids#uuids) like they would be for a serially incremented column [1]. We make use of appropriate data types keep the tuples as small as possible -- e.g. `uuid` over `text`, `jsonb` over `hstore`/`json`/`text`. Nothing emitted at high-frequency is stored.
+Here's how I justified it: it's a useful product feature in that it powers a user-visible audit log in our Dashboard where users can view things like their recent logins or who created a new database cluster on their team. We tried to keep it as efficient as possible by using [ULIDs](https://github.com/ulid/spec) as primary ID, meaning that insertions of new objects are [colocated and fast](/nanoglyphs/026-ids#uuids) like they would be for a serially incremented column [^1]. We make use of appropriate data types keep the tuples as small as possible -- e.g. `uuid` over `text`, `jsonb` over `hstore`/`json`/`text`. Nothing emitted at high-frequency is stored.
 
 Most importantly, _we delete stuff_. Events are removed automatically after 90 days, and there's a clamp on the API side that makes sure that events older than that horizon aren't returned even if the cleaner were to get behind. Making sure there's a sold cleanup story is the aspect I'd stress the most -- "we'll figure it out later" can be a costly and painful decision, whereas just doing it from the beginning takes so little time that it's practically free.
 
 ### Batch + limit (#batch-limit)
 
-There's a certain art to implementing the cleaning process. Delete in batches (as opposed to one-by-one), and without moving the event objects out of the database server -- try to avoid loading them in the cleaning process before removing them, and don't bother sending removed items back over the wire [2].
+There's a certain art to implementing the cleaning process. Delete in batches (as opposed to one-by-one), and without moving the event objects out of the database server -- try to avoid loading them in the cleaning process before removing them, and don't bother sending removed items back over the wire [^2].
 
 Limit the size of each batch of deletions, so just in case the worker dies off and there's a big backlog to work through by the time it comes back, it'll always make some incremental progress instead of timing out by trying to do too much at once. The limit also keeps individual queries shorter, avoiding long-running transactions that produce feedback in the rest of the system.
 
@@ -54,6 +54,6 @@ WHERE id IN (
 
 We're operating at smaller scale, but if we expected larger data sizes we'd use [table partitioning](https://www.postgresql.org/docs/current/ddl-partitioning.html). A `DELETE` statement could be slow on a huge dataset and a long-running query could snowball into trouble elsewhere, but running `DROP TABLE` on a partition that's no longer needed is extremely fast.
 
-[1] Although admittedly, at our scale, this isn't a huge problem yet.
+[^1]: Although admittedly, at our scale, this isn't a huge problem yet.
 
-[2] Deleting in batch and without sending anything over the wire might sound obvious, but in my industry experience, it's not.
+[^2]: Deleting in batch and without sending anything over the wire might sound obvious, but in my industry experience, it's not.

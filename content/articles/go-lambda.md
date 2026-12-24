@@ -155,7 +155,7 @@ will be able to run the new binary. Time will tell for
 sure, but unlike Node users who are still transpiling to
 get `async/await` on Lambda, Go users should be able to
 push updated programs on the release day of a new version
-of Go [1].
+of Go [^1].
 
 ## Stability as a feature (#stability)
 
@@ -176,7 +176,7 @@ addition to the Lambda platform. I'd even go so far as to
 say that you might want to consider not writing another
 serverless function in anything else.
 
-[1] This comes with the caveat that `net/rpc` package that
+[^1]: This comes with the caveat that `net/rpc` package that
 [`aws-lambda-go` uses for the entrypoint][entrypoint]
 remains stable across versions. This is reasonably likely
 though given that the package has been [frozen][frozen] for

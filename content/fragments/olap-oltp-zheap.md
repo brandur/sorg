@@ -7,7 +7,7 @@ title = "OLAP, OLTP, Zheap, and tradeoffs in Postgres MVCC"
 
 One of the most exciting developments in the world of
 Postgres right now is work on the new [Zheap storage
-engine][zheap] [1]. Recently, some sessions at a Postgres
+engine][zheap] [^1]. Recently, some sessions at a Postgres
 conference helped crystallize it and the optimizations it
 aims to make. Zheap promises to be a significant
 advancement in the operational aspects of Postgres, even if
@@ -132,7 +132,7 @@ production apps that run Postgres.
 The current plan for Zheap's implementation includes
 introducing "pluggable storage" that allows a storage
 engine to be selected at table-level granularity (`CREATE
-TABLE my_table (...) WITH zheap`) [2]. A big reason for
+TABLE my_table (...) WITH zheap`) [^2]. A big reason for
 this is because Zheap is too complex of a change to be
 introduced wholesale and will need to be eased into the
 system, but it will also give users some control over the
@@ -151,10 +151,10 @@ lazily reclaim slots in the undo log. See [the
 slides][zheapslides] from a recent talk on the new engine
 for more complete details.
 
-[1] Zheap is still under very active development and is not
+[^1]: Zheap is still under very active development and is not
 yet slated for any upcoming Postgres release.
 
-[2] Details on pluggable storage in Andres' [slides
+[^2]: Details on pluggable storage in Andres' [slides
 here][pluggable].
 
 [cte]: https://www.postgresql.org/docs/current/static/queries-with.html

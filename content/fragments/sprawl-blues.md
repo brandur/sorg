@@ -37,7 +37,7 @@ San Francisco has spoiled me in that I can live comfortably without a car and
 can reach most places I care to go on foot in a shorter period of time than
 what my friends back home can do on four wheels. If I hop on a bike or jump in
 an Uber, those times are boiled down even further, and a lot of hot spots are
-left only minutes away [1].
+left only minutes away [^1].
 
 What's concerning is just how few San Franciscos there are in North America.
 Despite [ever-climbing commute times][commute] and the [recent surge in
@@ -58,7 +58,7 @@ playgrounds of the rich and the fortunate.
 >
 > — _Arcade Fire_
 
-[1] Although to be clear this only works for inhabitants of the city itself.
+[^1]: Although to be clear this only works for inhabitants of the city itself.
 People commuting in from the suburban towns of the Bay Area face commute times
 as bad as anywhere else.
 

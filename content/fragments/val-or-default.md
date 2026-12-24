@@ -60,7 +60,7 @@ Agree or not, Go's necessary `if` conditions sure made for some ugly ladders of 
 
 ## Rescued by generics (#rescued-by-generics)
 
-Thankfully, this is an area where Go 1.18's generics really bailed the language out. Most of my projects now have a `valutil.ValOrDefault` [1], the implementation of which is trivial:
+Thankfully, this is an area where Go 1.18's generics really bailed the language out. Most of my projects now have a `valutil.ValOrDefault` [^1], the implementation of which is trivial:
 
 ``` go
 // ValOrDefault returns the given value if it's non-zero, and otherwise returns
@@ -106,4 +106,4 @@ ClientID: valutil.ValOrDefaultFunc(config.ID, func() string { return defaultClie
 
 `ValOrDefault` is a very small improvement, but one that could probably help nicen up most Go projects, at least a little. See [River's `valutil` implementation](https://github.com/riverqueue/river/tree/master/internal/util/valutil) for reference.
 
-[1] The helper's package is named `valutil` due to my [policy on util packages](/fragments/policy-on-util-packages):
+[^1]: The helper's package is named `valutil` due to my [policy on util packages](/fragments/policy-on-util-packages):

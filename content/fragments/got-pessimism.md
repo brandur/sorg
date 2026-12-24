@@ -19,7 +19,7 @@ not optimistic:
 > At this point, it wouldn't even be surprising if the book wasn't released
 > before the show ended ...
 
-There were at least a few references a long running gag in fantasy books [1]:
+There were at least a few references a long running gag in fantasy books [^1]:
 
 > Fully expecting Brandon Sanderson to have to take over.
 
@@ -56,7 +56,7 @@ April 24th.
 
 ![Season 6 teaser](/assets/images/fragments/got-pessimism/season-6-teaser.jpg)
 
-[1] Sanderson is famously productive and stepped in to wrap up _The Wheel of
+[^1]: Sanderson is famously productive and stepped in to wrap up _The Wheel of
     Time_ after Robert Jordan passed away before he could finish the series.
 
 [announcement]: http://grrm.livejournal.com/465247.html

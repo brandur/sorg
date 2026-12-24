@@ -31,7 +31,7 @@ E.B. White (_Charlotte's Web_) reminds us that it's not always clean or easy, an
 
 ## Lucky number 13 (#postgres-13)
 
-Postgres continues its annual cadence of major version pushes by giving us Postgres 13. The database is already so mature that every year I think “surely this must be the last set of major features” -- I mean, there _must_ a point where it’s so refined that all the big wins are behind it, and we’re left with just small stuff. But, like clockwork, every year I’m wrong, with a major innovation coming out of left field and reminding us why Postgres is the established leader in the database world. Like with Chrome and Firefox [1], AMD and Intel, or Python and Ruby, there was a time when Postgres could've been said to be in lockstep for features and mindshare with similar products like MySQL and Oracle, but those days are over, Postgres having pulled ahead into a comfortable lead.
+Postgres continues its annual cadence of major version pushes by giving us Postgres 13. The database is already so mature that every year I think “surely this must be the last set of major features” -- I mean, there _must_ a point where it’s so refined that all the big wins are behind it, and we’re left with just small stuff. But, like clockwork, every year I’m wrong, with a major innovation coming out of left field and reminding us why Postgres is the established leader in the database world. Like with Chrome and Firefox [^1], AMD and Intel, or Python and Ruby, there was a time when Postgres could've been said to be in lockstep for features and mindshare with similar products like MySQL and Oracle, but those days are over, Postgres having pulled ahead into a comfortable lead.
 
 I’m covering some favorite highlights, but see the [full release notes](https://www.postgresql.org/docs/release/13.0/) because I’m not even hitting all the big ones, some of which require a little too much backstory for this newsletter. As with every Postgres release there are dozens of improvements of all sizes from a 100+ contributors. Postgres demonstrates by example how an open-source product can be far better than a commercial one, as almost none of these major wins would have floated to the top of a private company’s stack ranking, let alone the smaller ones.
 
@@ -51,7 +51,7 @@ For the last six months I’ve been dealing with a problem at work involving dat
 
 Its indexes are now so enormous that they now drive product decisions -- we’ll introduce hacks of considerable proportion or skip proper fixes to avoid having to raise a new index, which takes on the order of weeks to create, and is a large figure with a lot of zeros on the end every month in infrastructure costs to maintain.
 
-We'd sure love index deduplication, but will probably never get it. Mongo delenda est [2].
+We'd sure love index deduplication, but will probably never get it. Mongo delenda est [^2].
 
 <img src="/photographs/nanoglyphs/016-postgres-13/uc-berkeley-grove@2x.jpg" alt="A grove at UC Berkeley" class="wide">
 
@@ -146,6 +146,6 @@ Until next week.
 
 ![Children of Men](/assets/images/nanoglyphs/016-postgres-13/children-of-men@2x.jpg)
 
-[1] Not that I'm happy about this one. We should probably all be getting back on Firefox before Google has de facto control over web technology.
+[^1]: Not that I'm happy about this one. We should probably all be getting back on Firefox before Google has de facto control over web technology.
 
-[2] See Cato’s [Carthago delenda est](https://en.wikipedia.org/wiki/Carthago_delenda_est).
+[^2]: See Cato’s [Carthago delenda est](https://en.wikipedia.org/wiki/Carthago_delenda_est).

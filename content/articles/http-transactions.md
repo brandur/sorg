@@ -83,7 +83,7 @@ concepts apply beyond any specific technology.
 ### Database schema (#database-schema)
 
 The service defines a simple Postgres schema containing
-tables for its users and user actions [1]:
+tables for its users and user actions [^1]:
 
 ``` sql
 CREATE TABLE users (
@@ -292,7 +292,7 @@ CREATE TABLE staged_jobs (
 ```
 
 The enqueuer selects jobs, enqueues them, and then removes
-them from the staging table [2]. Here's a rough
+them from the staging table [^2]. Here's a rough
 implementation:
 
 ``` ruby
@@ -345,13 +345,13 @@ this simpler case, our database has us covered. In part two
 of this series we'll look at how to implement [idempotency
 keys][idempotency] on top of multi-stage transactions.
 
-[1] Note that for the purposes of this simple example we
+[^1]: Note that for the purposes of this simple example we
 could probably make this SQL more succinct, but for good
 hygiene, we use length check, `NOT NULL`, and foreign key
 constraints on our fields even if it's a little more noisy
 visually.
 
-[2] Recall that like many job queues, the "enqueuer" system
+[^2]: Recall that like many job queues, the "enqueuer" system
 shown guarantees "at least once" rather than "exactly once"
 semantics, so the job themselves must be idempotent.
 

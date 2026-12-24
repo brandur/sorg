@@ -41,8 +41,8 @@ Conveniently, soft deletion acts as an easy stepping stone to do something a lit
 
 As a client, you can now reliably use either a `204` or `410` to know that the request succeeded, and that you'll get back one of these responses even in the presence of multiple attempts and intermittent network errors. A `404` tells you something unexpected happened. This is also nicely symmetrical with the convention of returning either a `201` or `200` on an idempotent create endpoint depending on whether the object already existed or not.
 
-This is also not to say that those old objects need to be saved forever so that a `410` is always returned. The value of something like this or `Idempotency-Key` is not to have a permanent archive of old requests, they're to be able to reliably make sense of recent ones, usually those that have occurred just in the last few seconds as you're engaged in a retry loop. It's fair game for that `410` to become a `404` after 24 hours [1] or so as old objects are pruned.
+This is also not to say that those old objects need to be saved forever so that a `410` is always returned. The value of something like this or `Idempotency-Key` is not to have a permanent archive of old requests, they're to be able to reliably make sense of recent ones, usually those that have occurred just in the last few seconds as you're engaged in a retry loop. It's fair game for that `410` to become a `404` after 24 hours [^1] or so as old objects are pruned.
 
 I'll be the first to acknowledge that this isn't a ground breaking new idea, and may not even be worth the effort in many cases -- for the most part, clients are mostly just concerned that objects are gone, and getting a `404` back is good enough -- but it is a small convenience on the road to a retry-friendly (and friendly in general) API.
 
-[1] 24 hours being the lifetime of an `Idempotency-Key` at Stripe before it gets pruned, although I'm sure this was chosen somewhat arbitrarily.
+[^1]: 24 hours being the lifetime of an `Idempotency-Key` at Stripe before it gets pruned, although I'm sure this was chosen somewhat arbitrarily.

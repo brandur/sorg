@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/aymerick/douceur/inliner"
@@ -183,7 +184,7 @@ func renderAndSend(ctx context.Context, c *builder.Context, source string, live,
 		HTML:    html,
 		ReplyTo: replyToAddress,
 		Subject: fmt.Sprintf(newsletterInfo.TitleFormat, issue.Number, issue.Title),
-		Text:    issue.ContentRaw,
+		Text:    plainTextFootnotes(issue.ContentRaw),
 		To:      recipient,
 	})
 	if err != nil {
@@ -192,4 +193,16 @@ func renderAndSend(ctx context.Context, c *builder.Context, source string, live,
 
 	c.Log.Infof(`Sent to: %s (response: "%s")`, recipient, resp)
 	return nil
+}
+
+var (
+	footnoteDefinitionRE = regexp.MustCompile(`(?m)^\[\^([^\]\s]+)\]:`)
+	footnoteReferenceRE  = regexp.MustCompile(`\[\^([^\]\s]+)\]`)
+)
+
+// plainTextFootnotes makes the footnotes in an issue's Markdown, which is sent
+// as the plain text version of its email, read as `[1]` instead of `[^1]`.
+func plainTextFootnotes(markdown string) string {
+	markdown = footnoteDefinitionRE.ReplaceAllString(markdown, "[$1]")
+	return footnoteReferenceRE.ReplaceAllString(markdown, "[$1]")
 }

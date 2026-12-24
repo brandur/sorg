@@ -5,7 +5,7 @@ title = "An AWS static hosting workaround"
 +++
 
 After writing a short article yesterday about [static hosting on AWS][first], a
-couple people [1] tipped me off that a workaround for the lack of index documents
+couple people [^1] tipped me off that a workaround for the lack of index documents
 is instead generate "pretty URIs" by creating extensionless files and forcing
 their content type to `text/html` when uploading them to S3.
 
@@ -28,7 +28,7 @@ This works because S3 remembers the content type of an object that's uploaded
 to it, and will serve the file with that same type on subsequent requests. It
 may not be a perfectly ideal design, but it works.
 
-[1] Thanks Mark McGranaghan and Ryan Smith.
+[^1]: Thanks Mark McGranaghan and Ryan Smith.
 
 [awscli]: https://aws.amazon.com/cli/
 [first]: /fragments/aws-static-hosting

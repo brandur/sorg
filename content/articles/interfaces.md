@@ -57,7 +57,7 @@ the lion's share of new software for the web. This was
 largely for pragmatic reasons: the infrastructure to talk
 to a remote server became possible for the first time, good
 cross platform UI frameworks had always been elusive beasts
-[1], and desktop development frameworks were intimidating
+[^1], and desktop development frameworks were intimidating
 compared to more approachable languages like Perl and PHP.
 
 The other reason was cosmetic: HTML and CSS gave developers
@@ -340,7 +340,7 @@ everything from filing a bug to paying off your credit card
 fast and efficient, but the path that we're on today isn't
 it.
 
-[1] Fans of Qt (and maybe others) will vehemently disagree
+[^1]: Fans of Qt (and maybe others) will vehemently disagree
     that there's never been a good cross platform UI
     library. I'd argue that SDKs like Qt were never quite
     accessible enough and never produced good enough

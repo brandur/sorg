@@ -7,7 +7,7 @@ title = "Sheltering, Twin Peaks; Asynchronous I/O, in Circles"
 
 Well, the world's changed since the last time we spoke. How many times in life can a person legitimately say that?
 
-The windows are dark in San Francisco's museums, bars, and bookstores -- everywhere minus a few exceptions like grocery stores and restaurants with a take out business. Paradoxically, despite an ambient, pervasive feeling of malaise, the city feels nicer than than ever (we're still allowed out for exercise) -- traffic is lighter and more calm, the streets are quieter, the air is fresher [1].
+The windows are dark in San Francisco's museums, bars, and bookstores -- everywhere minus a few exceptions like grocery stores and restaurants with a take out business. Paradoxically, despite an ambient, pervasive feeling of malaise, the city feels nicer than than ever (we're still allowed out for exercise) -- traffic is lighter and more calm, the streets are quieter, the air is fresher [^1].
 
 Before the city's shelter in place order went out, Stripe's offices formally closed to all personnel. Before the office closure order went out, we'd been encouraged to work from home. That makes this my third week working out of my apartment, where before present circumstances I'd never spent even a fraction of this much contiguous time.
 
@@ -41,7 +41,7 @@ In theory anyway. So far I've been watching _The Sopranos_ and playing video gam
 
 ## I/O classic (#io-classic)
 
-Let's talk about asynchronous I/O in the Linux kernel. All the well-known disk syscalls in Linux like `read()`, `write()`, or `fsync()` are blocking -- the invoking program is paused while they do their work. They're all quite fast, made faster by the incredible high throughput disk technology we have these days, and made _even faster_ once the OS page cache is warm, so for most programs it doesn't matter. Callers also have the option of optimizing with [`posix_fadvise()`](http://man7.org/linux/man-pages/man2/posix_fadvise.2.html), which suggests to the kernel the sort of file data access they're going to engage in, and (probably [2]) have it warm up that page cache in advance.
+Let's talk about asynchronous I/O in the Linux kernel. All the well-known disk syscalls in Linux like `read()`, `write()`, or `fsync()` are blocking -- the invoking program is paused while they do their work. They're all quite fast, made faster by the incredible high throughput disk technology we have these days, and made _even faster_ once the OS page cache is warm, so for most programs it doesn't matter. Callers also have the option of optimizing with [`posix_fadvise()`](http://man7.org/linux/man-pages/man2/posix_fadvise.2.html), which suggests to the kernel the sort of file data access they're going to engage in, and (probably [^2]) have it warm up that page cache in advance.
 
 There are however, classes of programs that see big benefits in performance by moving beyond synchronous I/O -- think something like a high throughput database, or web proxy that caches to disk. I find it easiest to think about with something like Node's event reactor, which is massively asynchronous, but running user code in only one place at any given time. If it were based naively on traditional file I/O functions, then any function calling `read()` would block everything else in the reactor until the operation completed. I/O-heavy Node apps would block constantly and have minimal practical concurrency.
 
@@ -149,15 +149,15 @@ I'm overhauling my day-to-day by starting small. _Really_ small.
 <img src="/photographs/nanoglyphs/011-shelter/tea@2x.jpg" alt="Tea set -- made in Calgary and Japan" class="wide">
 
 * **Daily scheduling/routine:** With fewer commitments to be in certain places at certain times, my schedule's been on a collision course with its destiny as an unstructured, amorphous blob. It's not working. Go back to having a routine, even if not strictly as necessary.
-* **Healthy meals:** I like carbs way too much. To do: eat food, not too much, mostly plants [3].
+* **Healthy meals:** I like carbs way too much. To do: eat food, not too much, mostly plants [^3].
 * **Technical reading:** Unlike fiction, technical reading requires time and concentration. And unlike fiction, it also makes you learn something. Do some every day.
 
 If the small things go well, I'll work my way up to rehabilitating my derelict French later.
 
 Take care.
 
-[1] Air particulates in SF are reportedly down ~40% year over year.
+[^1]: Air particulates in SF are reportedly down ~40% year over year.
 
-[2] `posix_fadvise()`'s documentation is very careful to spell out that no requests made to it are binding. It sets an expectation on behalf of a program, which the kernel may or may not respect.
+[^2]: `posix_fadvise()`'s documentation is very careful to spell out that no requests made to it are binding. It sets an expectation on behalf of a program, which the kernel may or may not respect.
 
-[3] See _Food Rules_ by Michael Pollan.
+[^3]: See _Food Rules_ by Michael Pollan.

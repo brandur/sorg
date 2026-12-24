@@ -26,7 +26,7 @@ writing/drawing a chapter a week of [One Piece][onepiece]
 (a manga about pirates; currently 900+ issues long and
 showing no signs of stopping) since 1997 and only missed a
 few dozen weeks since. He didn't miss a week until year
-four, and even then, only one [1].
+four, and even then, only one [^1].
 
 That immaculate track record is an impossibility for me,
 but we'll see how it goes. I'm not sending the first five
@@ -89,7 +89,7 @@ really showed was a lack of MySQL expertise on the GitLab
 team. But reason [won out in the end][mysqlcomment] as
 people _with_ MySQL expertise cited a history of
 underdesign that still dogs it today. It's finally possible
-to drop columns in production [2] and finally possible to
+to drop columns in production [^2] and finally possible to
 get [real unicode support][mysqlunicode] (just make sure to
 use `utf8mb4` instead of `utf8`), but even today, [triggers
 don't necessarily fire][mysqltriggers] (a bug open so long
@@ -175,12 +175,12 @@ every corner of the room, it's not easy.
 
 See you next week!
 
-[1] Someone on Reddit made [a chart of One Piece chapters
+[^1]: Someone on Reddit made [a chart of One Piece chapters
 by week][onepiecechart] over 20+ years. I can't even claim
 to brush my teeth with that level of consistency. Just
 incredible.
 
-[2] For a long time it wasn't possible to drop a column
+[^2]: For a long time it wasn't possible to drop a column
 without taking an exclusive lock on the table for the
 duration of the rewrite. Our DBA-approved solution for this
 limitation at iStock was to never drop columns.

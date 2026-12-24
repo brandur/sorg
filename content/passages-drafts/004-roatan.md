@@ -15,7 +15,7 @@ Otherwise, here we go. In this edition I’ll say a few words about a recent tri
 
 ## Roatan (#roatan)
 
-I had a bit of a _Grand Budapest Hotel_ experience [1], which up until then, was something that I didn’t think happened in real life. It was low season thanks to an upcoming rainy season, and aside from me, the hotel and grounds were almost empty.
+I had a bit of a _Grand Budapest Hotel_ experience [^1], which up until then, was something that I didn’t think happened in real life. It was low season thanks to an upcoming rainy season, and aside from me, the hotel and grounds were almost empty.
 
 I’d show up in the morning for dive expeditions, and be the sole passenger on the sole boat that went out for the day (of a fleet of ~nine). It was a great recipe for seeing marine life (divemasters have little else to do except keep an eye out), and a little weird — with no one else to pay attention to, our boat's deck hand would assemble every piece of my equipment up to and including defogging my goggles, proceed to mount that equipment _onto me_, and lead me over the side of the boat like a show pony. Highly convenient, but in the way that being a doted on five year old is highly convenient.
 
@@ -61,7 +61,7 @@ Apple has introduced a new 0.5x wide angle lens to make the phone's visual array
 
 Night mode works well too. The Halide people wrote an interesting [piece on the iPhone 11 camera][halide] that chalks the improvements up to the factors you'd expect: faster lenses, improved ISO range (33% improved on the "main" lens), and smarter software that composes better final results.
 
-I like the camera so much that when I was carrying just my phone, I didn't get my normal FOMO of not having a real camera system with me. People say that with every new iPhone release, but it really is more true with every one. We’ve long since passed the point where most people’s phone is their camera, but hobbyist photographers who tend to invest in more traditional camera equipment are going to be attriting to just smartphones too. That will likely eventually include yours truly -- notably, every photo in this edition was taken on an iPhone [2].
+I like the camera so much that when I was carrying just my phone, I didn't get my normal FOMO of not having a real camera system with me. People say that with every new iPhone release, but it really is more true with every one. We’ve long since passed the point where most people’s phone is their camera, but hobbyist photographers who tend to invest in more traditional camera equipment are going to be attriting to just smartphones too. That will likely eventually include yours truly -- notably, every photo in this edition was taken on an iPhone [^2].
 
 ## Postgres 12 (#postgres-12)
 
@@ -93,9 +93,9 @@ Well, that’s it for now. I’ve got some ideas for another couule of these que
 
 Until next time.
 
-[1] “What few guests we were had quickly come to recognize each other by sight as the only living souls residing in the vast establishment. We were a very reserved group it seemed, and without exception, solitary.” -- _The Grand Budapest Hotel_
+[^1]: “What few guests we were had quickly come to recognize each other by sight as the only living souls residing in the vast establishment. We were a very reserved group it seemed, and without exception, solitary.” -- _The Grand Budapest Hotel_
 
-[2] Except that of the lionfish, although let's hope that iPhone waterproofing continues its admirable trend towards allowing that one day.
+[^2]: Except that of the lionfish, although let's hope that iPhone waterproofing continues its admirable trend towards allowing that one day.
 
 [cte]: https://www.postgresql.org/docs/current/queries-with.html
 [gardeneel]: https://en.wikipedia.org/wiki/Heterocongrinae

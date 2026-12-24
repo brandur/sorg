@@ -17,7 +17,7 @@ thread][mega-thread] on the subject, but it'll take some reading to gather
 context.~~
 
 ~~So for your convenience: Postgres 9.5 is supported, but only for non-container
-builds [1]. Here are the `.travis.yml` incantations necessary to get it
+builds [^1]. Here are the `.travis.yml` incantations necessary to get it
 running:~~
 
 ``` yaml
@@ -33,7 +33,7 @@ and there doesn't seem to have been any progress yet.~~
 
 ~~I'll try to keep this post up-to-date as I'm made aware of new developments.~~
 
-[1] Meaning that you'll have to trade some build speed to get 9.5 support.
+[^1]: Meaning that you'll have to trade some build speed to get 9.5 support.
 
 [mega-thread]: https://github.com/travis-ci/travis-ci/issues/4264
 [travis-update]: https://github.com/travis-ci/travis-ci/issues/4264#issuecomment-263550556

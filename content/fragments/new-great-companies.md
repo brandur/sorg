@@ -21,19 +21,19 @@ impossible to make a splash? Are we all so jaded by broken promises in tech
 that we're unwilling to commit to ideas stemming from a new brand? Maybe the
 bar to making an impression has just been fundamentally raised. (And then
 there's the other possibility of this being explainable by my own biased
-misconceptions [1].)
+misconceptions [^1].)
 
 All I can say is that there's been nothing in recent memory that's inspired me
 as much as `git push heroku master`, Stripe's API docs, the [12-factor
-App][12-factor], or even GitHub's unconventional "no manager" policy [2]. In an
+App][12-factor], or even GitHub's unconventional "no manager" policy [^2]. In an
 industry that depends on a feedback loop of current players inspiring the next
 generation to in turn do their own great things, this is a problem.
 
-[1] I expect that anyone who cared to refute this could list a hundred counter
+[^1]: I expect that anyone who cared to refute this could list a hundred counter
     examples, but I'd argue that with only maybe a few exceptions, none have
     achieved the widespread dispersion of ideas compared to those of even a few
     years ago.
 
-[2] GitHub has since retracted this idea, and now looks like any other company.
+[^2]: GitHub has since retracted this idea, and now looks like any other company.
 
 [12-factor]: http://12factor.net/

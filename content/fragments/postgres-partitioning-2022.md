@@ -70,6 +70,6 @@ Partitioned tables also can't support `UNIQUE` indexes, which reduces the range 
 
 Still, this leaves things in a very good place. I remember looking at a partitioning scheme that a colleague had implemented back around 2015, which was entirely manual because there was practically nothing built into Postgres to help at the time. It involved hundreds of lines of gnarly SQL functions and triggers just to get the basics working, and didn't cover schema or index management at all. It was well above my level of comfort for something I'd want to put into prod.
 
-These days I wouldn't hesitate [1]. Partitioning massively improves Postgres' viability for storing high volume data, and it's getting better every year.
+These days I wouldn't hesitate [^1]. Partitioning massively improves Postgres' viability for storing high volume data, and it's getting better every year.
 
-[1] Although remember, most tables probably don't need to be partitioned. Don't use this feature for no reason.
+[^1]: Although remember, most tables probably don't need to be partitioned. Don't use this feature for no reason.

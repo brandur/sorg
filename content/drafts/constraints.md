@@ -127,7 +127,7 @@ Foreign keys ensure referential integrity.
 
 If some code accidentally deletes an article without first
 doing something about the tags that reference it, the
-database will block the action [1]:
+database will block the action [^1]:
 
 ``` sql
 ERROR:  update or delete on table "article" violates foreign
@@ -179,7 +179,7 @@ although one table referenced values in another, there
 wasn't a formal contract between the two in the form of a
 foreign key. Having one would have saved us *a lot* of
 trouble as the deletion would have been blocked
-automatically [2].
+automatically [^2].
 
 ## Domain integrity (#domain-integrity)
 
@@ -234,7 +234,7 @@ their values. For example, a `varchar` specified as
 Like with `NOT NULL`, it's almost always a good idea to put
 these constraints in place. They save a lot of potentially
 bad user input, and it's easy to relax them later but
-difficult to tighten them up [3].
+difficult to tighten them up [^3].
 
 #### Boundless strings (#boundless-strings)
 
@@ -367,15 +367,15 @@ and `NOT NULL` to build detailed schemas with strong
 constraints, and the result will be safer, more correct,
 more reliable software.
 
-[1] A foreign key without an explicit `ON DELETE`
+[^1]: A foreign key without an explicit `ON DELETE`
 instruction will default to `ON DELETE NO ACTION` which
 raises an error when a referenced row is deleted.
 
-[2] This is also a good reason to prefer `ON DELETE NO
+[^2]: This is also a good reason to prefer `ON DELETE NO
 ACTION` or `ON DELETE RESTRICT` in production systems (as
 opposed to `CASCADE`, `SET DEFAULT`, `SET NULL`).
 
-[3] When adding a new constraint to an existing table,
+[^3]: When adding a new constraint to an existing table,
 databases like Postgres must lock while existing values
 are checked to be within the new allowed bounds. This can
 have a profound impact on production operations.

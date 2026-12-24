@@ -55,7 +55,7 @@ setup := func(t *testing.T) (*testBundle, context.Context) {
 }
 ```
 
-Along with a test bundle, the function also returns a context [1], which is useful for seeding context with a context logger that makes sure all [logging output is collated with the test](/t-parallel#logging) being run instead of `stdout` where its output would be interleaved with that of other tests running parallel. Tests that don't need a context omit the second return value.
+Along with a test bundle, the function also returns a context [^1], which is useful for seeding context with a context logger that makes sure all [logging output is collated with the test](/t-parallel#logging) being run instead of `stdout` where its output would be interleaved with that of other tests running parallel. Tests that don't need a context omit the second return value.
 
 ## Subtest invocations (#subtests)
 
@@ -147,4 +147,4 @@ func TestPlaygroundTutorialServiceCreate(t *testing.T) {
 
 See also the [`PartialEqual` helper](/fragments/partial-equal) which I wasn't completely sure about when I first put it in, but am now fully bought into now because it's shown itself to be so effective at keeping many consecutive assertions very tidy.
 
-[1] The context could plausibly be added to the test bundle structure as well, and that's what I started with, but embedding contexts on structs is generally frowned upon and felt weird, so it became a return value instead.
+[^1]: The context could plausibly be added to the test bundle structure as well, and that's what I started with, but embedding contexts on structs is generally frowned upon and felt weird, so it became a return value instead.

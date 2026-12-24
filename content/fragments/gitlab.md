@@ -15,7 +15,7 @@ possibility of an end-to-end development to production
 pipeline. They obviously host Git already, but have also
 gone so far as to provide CI services for repositories, and
 then went even further by providing [review
-apps][review-apps] [1] that are deployed automatically
+apps][review-apps] [^1] that are deployed automatically
 based on Git branches that are pushed to GitLab's servers.
 
 What if they took it one step beyond by hosting production
@@ -64,7 +64,7 @@ knack for moving quickly on new features despite having a
 very mature codebase. Hopefully, it'll keep them in the
 game.
 
-[1] Identical to the Heroku feature of the same name.
+[^1]: Identical to the Heroku feature of the same name.
 
 [review-apps]: https://docs.gitlab.com/ce/ci/review_apps/
 [strategy]: https://about.gitlab.com/strategy/

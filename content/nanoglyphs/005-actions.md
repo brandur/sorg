@@ -128,10 +128,10 @@ It’s not easy to see how GitHub would go about solving this one, but doing so 
 
 ---
 
-While technology is moving so quickly that we get new products and services around the clock, it's not that often that we see one that's novel and useful to a hugely broad audience [1]. GitHub Actions is both, and to a greater degree than we've seen from anything else in years.
+While technology is moving so quickly that we get new products and services around the clock, it's not that often that we see one that's novel and useful to a hugely broad audience [^1]. GitHub Actions is both, and to a greater degree than we've seen from anything else in years.
 
 As usual, you can [sign up here](https://nanoglyph-signup.herokuapp.com) to get next week's edition send to your mailbox. And feel free to hit the reply button to tell me whether this deep dive (medium dive?) did anything for you.
 
 Until next week.
 
-[1] The absolute ascendancy of GitHub in the developer community means that this product will likely be used by the majority of developers over the coming years.
+[^1]: The absolute ascendancy of GitHub in the developer community means that this product will likely be used by the majority of developers over the coming years.

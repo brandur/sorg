@@ -53,7 +53,7 @@ now quite widespread, but it's worth considering that the
 paradigm's actual advantages in APIs for developers are
 fairly unremarkable. Practically speaking, REST's strongest
 points are its widespread interoperability (every language
-has an HTTP client) and its **conventions** [1]. URLs are
+has an HTTP client) and its **conventions** [^1]. URLs are
 usually resources. Resources often have standard CRUD
 operations that are mapped to HTTP verbs like `PATCH` and
 `DELETE`. Status codes usually convey information. Commonly
@@ -275,7 +275,7 @@ flies, and which allow developers to use their own tooling
 to auto-complete (in the sense of VS IntelliSense or Vim's
 YouCompleteMe) to success.
 
-[1] I realize that REST is designed to provide much greater
+[^1]: I realize that REST is designed to provide much greater
     facilities in the form of discovery and content
     negotiation, but in practice these just don't see a lot
     of use, which is why I normally say that convention is

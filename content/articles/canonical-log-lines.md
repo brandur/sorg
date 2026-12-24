@@ -47,7 +47,7 @@ help bridge that gap:
 
 The concept is simple: a canonical line is a big log line
 (probably in [logfmt](/logfmt)\) that gets emitted at the
-end of a request [1]. It's filled with fields for all of
+end of a request [^1]. It's filled with fields for all of
 that request's key information.
 
 {{Figure "Canonical log lines being emitted (and ingested) for each request." (ImgSrcAndAltAndClass "/assets/images/canonical-log-lines/canonical-log-lines.svg" "Canonical log lines being emitted (and ingested) for each request." "overflowing")}}
@@ -108,7 +108,7 @@ total capacity being eaten up by the reams of raw
 information being pushed into the system. It's not an
 unusual sight to see our operations teams at Stripe trying
 to prune the traces of our highest traffic systems to keep
-Splunk running under quota [2].
+Splunk running under quota [^2].
 
 ### Into a data warehouse (like Redshift) (#redshift)
 
@@ -132,7 +132,7 @@ Some advantages of a data warehouse:
    sources.
 
 We import data by emitting lines over a fast queueing
-system (buffered Kafka [3]), archiving batches of it to S3,
+system (buffered Kafka [^3]), archiving batches of it to S3,
 and then periodically running a `COPY` pointing to the
 bucket from Redshift.
 
@@ -200,7 +200,7 @@ tabulates or draws a plot of the results.
 
 The same thing is also possible from Redshift. Here's a
 query to ask for any users that have made requests to our
-API services using pre-1.2 versions of TLS in the last week [4]:
+API services using pre-1.2 versions of TLS in the last week [^4]:
 
 ``` sql
 SELECT distinct(user_id)
@@ -302,25 +302,25 @@ information is a lot more convenient. Because they're
 emitted as a simple log line, they're easy to integrate
 into any tech stack you happen to be using.
 
-[1] I refer to canonical lines being tied to "requests"
+[^1]: I refer to canonical lines being tied to "requests"
     because web services are a ubiquitous type of app that
     many of us are working on these days, but they can just
     as easily be applied to other uses as well. For
     example, producing one after a background job runs or
     after completing a map/reduce operation.
 
-[2] At 1000 requests per second, emitting one extra 200
+[^2]: At 1000 requests per second, emitting one extra 200
     byte line per request will account for 15-20 GB of
     additional data over a 24 hour period. With Splunk
     quotas often only in the TBs, that'll easily start
     eating into them.
 
-[3] A daemon local to each node buffers messages and sends
+[^3]: A daemon local to each node buffers messages and sends
     them off to Kafka in batches (some lossiness can be
     tolerated here). We previously used NSQ for the same
     purpose.
 
-[4] Note that I'm using a string comparison trick here when
+[^4]: Note that I'm using a string comparison trick here when
     comparing TLS versions in that the versions `TLSv1`,
     `TLSv1.1`, and `TLSv1.2` happen to sort lexically
     according to their relative age.

@@ -23,7 +23,7 @@ but it's still very much custom.
 This effect has a name, the [Galápagos syndrome][galapagos]; originally coined
 to refer to the isolated branch of development that is the Japanese mobile
 phone industry. Each organization's tooling is its own branch of evolutionary
-development, and like the disappearing mobile phones of Japan [1], probably a
+development, and like the disappearing mobile phones of Japan [^1], probably a
 dead end of development at that.
 
 The problem with internal tooling is that it invariably sucks. Usually
@@ -58,7 +58,7 @@ no worse than what we already do for AWS.
 backing its finances and notoriety, is my favorite candidate so far, but it's
 still too early to tell whether it's going to be a clear winner.
 
-[1] While maintaining a rich domestic phone culture for a long time, almost the
+[^1]: While maintaining a rich domestic phone culture for a long time, almost the
     entirety of Japan's population [is now on iOS and Android devices][share].
 
 [galapagos]: https://en.wikipedia.org/wiki/Galápagos_syndrome

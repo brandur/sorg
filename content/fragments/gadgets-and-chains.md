@@ -11,7 +11,7 @@ breaches in history.
 
 The problem was reported to be in [Apache Struts][struts],
 a Rails-esque MVC framework for the Java ecosystem. A
-likely candidate [1] is [CVE-2017-9805][strutsvuln], which
+likely candidate [^1] is [CVE-2017-9805][strutsvuln], which
 allowed an attacker to send a malicious XML payload that
 would be hydrated by XStream (an XML serialization library)
 to an arbitrary object.
@@ -100,7 +100,7 @@ they'll use the same mechanic.
 
 These types of bugs are _hopefully_ going to become less
 common over time as language-agnostic serialization formats
-like JSON that aren't as prone to this type of problem [2]
+like JSON that aren't as prone to this type of problem [^2]
 continue to gain in popularity, but that still leaves a lot
 of existing software out there today.
 
@@ -120,11 +120,11 @@ fair share of exploitations. This is quite reminiscent of
 allowed arbitrary code execution _through YAML embedded in
 XML_ input.
 
-[1] The full details of the breach are not yet known, and
+[^1]: The full details of the breach are not yet known, and
 I'm speculating based on [this communiqué][apacheresp] from
 the Apache Struts Project Management Committee.
 
-[2] I should add the caveat that you could build a flawed
+[^2]: I should add the caveat that you could build a flawed
 JSON decoder that's prone to the same problem, but normally
 these objects don't store anything like a class name, and
 certainly won't by default.

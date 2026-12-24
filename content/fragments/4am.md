@@ -5,7 +5,7 @@ title = "4 A.M."
 +++
 
 The Wall Street Journal ran an opinion article yesterday called "Why 4 a.m. Is
-the Most Productive Hour" [1] in which they made the case through various
+the Most Productive Hour" [^1] in which they made the case through various
 personal testaments from executives, entrepreneurs, and executives that 4 A.M.
 is the best time of day for creativity, work, and exercise.
 
@@ -26,5 +26,5 @@ P.M.
 Getting down to 4 A.M. is going to be a work in progress. Today I managed to do
 5:30 (with some difficulty). I'll see if I can walk it back from there.
 
-[1] It's behind a paywall so I won't link it, but Googling the title will get
+[^1]: It's behind a paywall so I won't link it, but Googling the title will get
     you there.

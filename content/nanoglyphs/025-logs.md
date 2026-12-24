@@ -21,7 +21,7 @@ We practiced what we preached, with separate systems for routing, dyno lifecycle
 
 I worked on a team called "API" which managed a component called `api` which acted as, you guessed it, an API, specifically the HTTP interface used by Heroku's dashboard and CLI. A command line invocation of `heroku create myapp` translated into a `curl -H "Accept: application/vnd.heroku+json; version=3" -X POST https://api.heroku.com/apps` as it left your terminal.
 
-Some of our closest collaborators were the DoD (not the real one [1]), who ran a component called "Shogun", powering Heroku Postgres, and later Heroku Redis and Kafka. Shogun could be thought of as a state machine with an HTTP API, designed to create databases and manage their lifecycles through provisioning, maintenance, failover, recredentialing, and eventual retirement. Just like a 3rd party addon provider, when a database needed provisioning, the API would reach out to Shogun, ask for a new resource, and inject the connection string it responded with into the environment of an app. It probably seems like Shogun would have been managing _big_ state even if not _enormous_ state, and that probably would've been the case if not for Heroku's generous free tier, which along with free dynos, gave a free database to anyone asked for one. A few years into the Cedar stack's lifespan, free tier databases were as plentiful as distant stars in the night sky, winking in and out of existence every second of every day, and guaranteeing Shogun permanent job security.
+Some of our closest collaborators were the DoD (not the real one [^1]), who ran a component called "Shogun", powering Heroku Postgres, and later Heroku Redis and Kafka. Shogun could be thought of as a state machine with an HTTP API, designed to create databases and manage their lifecycles through provisioning, maintenance, failover, recredentialing, and eventual retirement. Just like a 3rd party addon provider, when a database needed provisioning, the API would reach out to Shogun, ask for a new resource, and inject the connection string it responded with into the environment of an app. It probably seems like Shogun would have been managing _big_ state even if not _enormous_ state, and that probably would've been the case if not for Heroku's generous free tier, which along with free dynos, gave a free database to anyone asked for one. A few years into the Cedar stack's lifespan, free tier databases were as plentiful as distant stars in the night sky, winking in and out of existence every second of every day, and guaranteeing Shogun permanent job security.
 
 <img src="/photographs/nanoglyphs/025-logs/heroku-sign@2x.jpg" alt="Heroku sign at 650 7th" class="wide" loading="lazy">
 
@@ -125,7 +125,7 @@ This isn't a scene that I ever actually experienced, and yet it still hits me st
 
 Until next time.
 
-[1] DoD = Department of Data.
+[^1]: DoD = Department of Data.
 
 <img src="/photographs/nanoglyphs/025-logs/03_93_27_04_BillyJohn@2x.jpg" alt="03_93_27_04_BillyJohn" class="wide" loading="lazy">
 

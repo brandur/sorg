@@ -6,7 +6,7 @@ title = "Honest health checks that hit the database"
 
 In web services, a common pattern is a health check, often used for something like a reverse proxy (e.g. [ELB](https://aws.amazon.com/elasticloadbalancing/)) to know whether a node is online. Our API's health check is used as a target [for our status page](https://status.crunchybridge.com/s/crunchy/963934) to show uptime.
 
-We're running an HA-ready `premium-0` database on Heroku [1], and a few weeks ago it has some brief downtime as its leader was lost and HA standby rotated into place. The downtime wasn't well represented on our status page, and although more green might make us look better short term, it's not honest to people who might be experiencing the outage and trying to confirm it.
+We're running an HA-ready `premium-0` database on Heroku [^1], and a few weeks ago it has some brief downtime as its leader was lost and HA standby rotated into place. The downtime wasn't well represented on our status page, and although more green might make us look better short term, it's not honest to people who might be experiencing the outage and trying to confirm it.
 
 Downtime wasn't represented because the health check endpoint was a no-op HTTP handler that ran perfectly fine even when the database was down. I followed up by adding a separate health check at `GET /health-checks/complete` which makes an extra effort to exercise the stack more thoroughly by opening connections to both our databases (the second being our [ephemeral DB](/fragments/ephemeral-db)) and running a `SELECT 1` to make sure they work:
 
@@ -47,4 +47,4 @@ It's mounted as a separate health check from the more basic one in case we want 
 
 It's not strictly necessary to run the two database checks in parallel, but like in many other circumstances, Go's [`errgroup`](https://pkg.go.dev/golang.org/x/sync/errgroup) makes this so easy and problem-free that I do it anyway.
 
-[1] We'd originally put this on Heroku to avoid any bootstrapping problem, but given our present day architecture in which the API isn't a dependency for database uptime (only the backend state manager below it), we'll dogfood this by moving to one of our own databases soon.
+[^1]: We'd originally put this on Heroku to avoid any bootstrapping problem, but given our present day architecture in which the API isn't a dependency for database uptime (only the backend state manager below it), we'll dogfood this by moving to one of our own databases soon.

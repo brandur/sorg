@@ -4,7 +4,7 @@ published_at = 2019-11-22T17:42:57Z
 title = "Slack, and the case for bar-raising (instead of lowering)"
 +++
 
-A few weeks ago Slack replaced the input text box which previously exclusively allowed formatting to be done in Markdown with a WYSIWYG [1] version.
+A few weeks ago Slack replaced the input text box which previously exclusively allowed formatting to be done in Markdown with a WYSIWYG [^1] version.
 
 The change may have been benign had it been backward compatible, but that wasn’t the case — along with the new tiny buttons were a number of regressions that compromised the original Markdown features. Users would find themselves unable to close a code element they’d started, or unable to create two formatting blocks side by side.
 
@@ -32,4 +32,4 @@ But we did it — a huge portion of the world can type in one form or another, a
 
 Instead of lowering the bar by forcing the world to WYSIWYG, we can raise it by teaching. Markdown is a great place to start.
 
-[1] WYSIWYG means "What You See Is What You Get", a long-time computing term describing an editor that shows you a fully formatted result as you edit.
+[^1]: WYSIWYG means "What You See Is What You Get", a long-time computing term describing an editor that shows you a fully formatted result as you edit.

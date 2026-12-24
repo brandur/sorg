@@ -6,7 +6,7 @@ title = "Go wishlist (2022)"
 
 [Go 1.19 was released last week](https://tip.golang.org/doc/go1.19), and although it's mostly made up of smaller incremental improvements, there were a couple nice surprises like that Go doc comments now support Markdown-esque links, lists, and headings which will help prettify documentation across the whole ecosystem.
 
-Especially with the releases of Go modules in 1.11 and generics in Go 1.18, Go's made some huge steps forward that've _obliterated_ the worst aspects of working with the language [1], and as a daily user, I don't have much left to complain about.
+Especially with the releases of Go modules in 1.11 and generics in Go 1.18, Go's made some huge steps forward that've _obliterated_ the worst aspects of working with the language [^1], and as a daily user, I don't have much left to complain about.
 
 That said, it's kind of what I do, so here's my 2022 wishlist of major features Go needs the most:
 
@@ -29,4 +29,4 @@ That said, it's kind of what I do, so here's my 2022 wishlist of major features 
 
 * **Error handling:** The best for last. Go's `if err != nil {}` boilerplate that's needed after practically every statement is infamous far and wide across the programming world, with its champions citing how it does wonders for readability, but the rest of us finding that it makes code noisy and unnecessarily slow to write. Back when Rust introduced its `try!` macro (later becoming the `?` operator) proponents of endless extraneous conditional expressions screamed that the sky was falling. Actually, nothing bad happened, and code became easier to read and faster to write with no downsides to speak of.
 
-[1] Package management and generics being the big ones, but also `go:embed`, built-in error wrapping with `%w`, `strings.Cut`, `T.Setenv`, etc.
+[^1]: Package management and generics being the big ones, but also `go:embed`, built-in error wrapping with `%w`, `strings.Cut`, `T.Setenv`, etc.

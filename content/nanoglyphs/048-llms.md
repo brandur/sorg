@@ -177,15 +177,15 @@ The dive industry on Ambon isn't gigantic, but it's known for its exceptional mu
 
 <img src="/photographs/nanoglyphs/048-llms/ambon-spice-divers@2x.jpg" alt="Ambon Spice Divers" class="wide" loading="lazy">
 
-There's a couple really rare fish found in Ambon and nowhere else. One is the Ambon scorpionfish, which we did get to see a couple times. Even for local guides, they're hard to find. On one dive we spent a full hour canvassing the same ~2500 sqft of sand over and over again. At about minute 55 our guide let out an underwater cheer and beckoned excitedly for us to come over, and there it was. I swear I'd passed that exact spot five times already. [1]
+There's a couple really rare fish found in Ambon and nowhere else. One is the Ambon scorpionfish, which we did get to see a couple times. Even for local guides, they're hard to find. On one dive we spent a full hour canvassing the same ~2500 sqft of sand over and over again. At about minute 55 our guide let out an underwater cheer and beckoned excitedly for us to come over, and there it was. I swear I'd passed that exact spot five times already. [^1]
 
 <img src="/photographs/nanoglyphs/048-llms/ambon-scorpionfish@2x.jpg" alt="Ambon Scorpionfish" class="img_constrained" loading="lazy">
 
-The camouflage on these creatures is just amazing. Here's a photo of me and a rhinopias (a kind of scorpionfish) [3]. Can you see it? (Answer key at the bottom.)
+The camouflage on these creatures is just amazing. Here's a photo of me and a rhinopias (a kind of scorpionfish) [^3]. Can you see it? (Answer key at the bottom.)
 
 <img src="/photographs/nanoglyphs/048-llms/ambon-brandur-rhinopias@2x.jpg" alt="Brandur and rhinopias" class="img_constrained" loading="lazy">
 
-The _really_ rare spotting would've been a psychedelic frogfish, endemic to only this one place in the entire world. Its face is so distinctive that even non-divers might recognize it from the covers of books or nature TV. Alas, they're somewhat seasonal and hard to find at the best of times. Even having done dozens of dives we never came across one. Maybe next time. [2]
+The _really_ rare spotting would've been a psychedelic frogfish, endemic to only this one place in the entire world. Its face is so distinctive that even non-divers might recognize it from the covers of books or nature TV. Alas, they're somewhat seasonal and hard to find at the best of times. Even having done dozens of dives we never came across one. Maybe next time. [^2]
 
 <img src="/photographs/nanoglyphs/048-llms/psychedelic-frogfish@2x.jpg" alt="Psychedelic Frogfish" class="img_constrained" loading="lazy">
 
@@ -213,7 +213,7 @@ Until next week.
 
 ## Rhinopias answer key (#rhinopias-answer-key)
 
-Continued from above, here's that photo of me and the rhinopias again, then the same shot highlighted for easier viewing, then a clearer photo of a rhinopias [4] so you can see what you're supposed to be looking for.
+Continued from above, here's that photo of me and the rhinopias again, then the same shot highlighted for easier viewing, then a clearer photo of a rhinopias [^4] so you can see what you're supposed to be looking for.
 
 <img src="/photographs/nanoglyphs/048-llms/ambon-brandur-rhinopias-labeled@2x.jpg" alt="Brandur and rhinopias" class="img_constrained" loading="lazy">
 
@@ -221,10 +221,10 @@ Continued from above, here's that photo of me and the rhinopias again, then the 
 
 <img src="/photographs/nanoglyphs/048-llms/ambon-rhinopias@2x.jpg" alt="Rhinopias highlighted" class="img_constrained" loading="lazy">
 
-[1] Ambon Scorpionfish photo credit [Etienne Gosse](https://www.flickr.com/photos/steve\_childs/233842439/).
+[^1]: Ambon Scorpionfish photo credit [Etienne Gosse](https://www.flickr.com/photos/steve\_childs/233842439/).
 
-[2] Psychedelic Frogfish photo credit [Spice Island Diver's](https://www.instagram.com/p/Cka8p1LLskJ/).
+[^2]: Psychedelic Frogfish photo credit [Spice Island Diver's](https://www.instagram.com/p/Cka8p1LLskJ/).
 
-[3] Brandur and rhinopias photo credit Dad.
+[^3]: Brandur and rhinopias photo credit Dad.
 
-[4] Rhinopias photo credit [Jason Marks](https://en.wikipedia.org/wiki/Rhinopias_eschmeyeri#/media/File:Rhinopias_eschmeyeri_JRM.jpg).
+[^4]: Rhinopias photo credit [Jason Marks](https://en.wikipedia.org/wiki/Rhinopias_eschmeyeri#/media/File:Rhinopias_eschmeyeri_JRM.jpg).

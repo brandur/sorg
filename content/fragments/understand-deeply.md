@@ -6,7 +6,7 @@ title = "Understand deeply"
 
 One of the most notable parts about technology workers in
 Silicon Valley is the depth which they're willing to go to
-understand the technology they work with [1]. Most of the
+understand the technology they work with [^1]. Most of the
 world is happy to know just enough to be useful, and would
 never think to venture deeper.
 
@@ -54,7 +54,7 @@ Aim to be an engineer and not just a user. Start with the
 manual, and endeavor not just to understand, but to
 understand deeply.
 
-[1] In retrospect, this turned out to be an especially
+[^1]: In retrospect, this turned out to be an especially
     prevalent trait among early Heroku engineers, but I use
     it to describe the Valley because in my experience,
     you'll find more people with it here than elsewhere.

@@ -35,11 +35,11 @@ ticket it a few drivers blocking intersections or doing 50% over the speed
 limit on a busy urban street, but you're more likely to be struck by lightning
 than be caught by one of these operations. The rational actor should break the
 rules all the time to move a little bit faster, and just pay those occasional
-dues when they come in [1].
+dues when they come in [^1].
 
 The real question is how much further it'll go. Drivers will eventually realize
 that if they can run a red during rush hour, then they can safely run a red at
-any other time too [2]. Stop signs and uncontrolled crosswalks are already
+any other time too [^2]. Stop signs and uncontrolled crosswalks are already
 ignored with wild abandon. Any resident of one of the SOMA alleys can tell you
 that it's already not unusual to see people taking shortcuts _the wrong
 direction_ down these one-way streets.
@@ -60,11 +60,11 @@ campaigns all over city streets. Under his tenure, we will continue trading
 lives for convenience, a practice which has become the hallmark of North
 America's urban design.
 
-[1] Even if a malevolent driver happens to push it a little too far and kill a
+[^1]: Even if a malevolent driver happens to push it a little too far and kill a
     pedestrian by accident, the paperwork might be heavy, but the sentence will
     be [light or non-existent][light-sentence].
 
-[2] Even the precious few red light cameras in operation can be beaten with
+[^2]: Even the precious few red light cameras in operation can be beaten with
     some basic knowledge of SF's street geography, and if that doesn't work
     out, relatively easily in court.
 

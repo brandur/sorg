@@ -49,7 +49,7 @@ And while awful build times are one bad factor, can you even imagine the cost of
 
 The more data I collect from the industry, the more it's cemented for me that these anecdotes aren't aberrations, but rather the "gold" standard, even amongst the most sophisticated tech companies.
 
-Even with the advent of CPUs with the compute output equivalent to entire countries from a few decades ago, high bandwidth chipsets, and NVMe drives, combined with the labor of the smartest, best compensated engineers money can buy, iteration times are measured in hours at best, and just as often days. A typical engineer making a half million in total compensation will come to work, push some code in the morning, go to eat free lunch down at the cafeteria, fix some tests flagged from their morning commit, push once more in the afternoon, then go home. The company's "staff" engineers will then attend conferences to brag about the lean, refined efficiency of their development process, taking exquisite care to omit all the bad parts [1].
+Even with the advent of CPUs with the compute output equivalent to entire countries from a few decades ago, high bandwidth chipsets, and NVMe drives, combined with the labor of the smartest, best compensated engineers money can buy, iteration times are measured in hours at best, and just as often days. A typical engineer making a half million in total compensation will come to work, push some code in the morning, go to eat free lunch down at the cafeteria, fix some tests flagged from their morning commit, push once more in the afternoon, then go home. The company's "staff" engineers will then attend conferences to brag about the lean, refined efficiency of their development process, taking exquisite care to omit all the bad parts [^1].
 
 ### The neglected power of commodity hardware (#commodity-hardware)
 
@@ -91,7 +91,7 @@ Broadly, there are three stages in the long ark of a company's CI trajectory:
 2. CI is set up. Test suite is runnable both locally or in CI.
 3. Test suite gets too big, or too custom, or has too many dependencies. Test suite is runnable _only_ in CI.
 
-I've never actually been at a company where they transition from 2 → 3. I was pretty early at Stripe, but it still happened before I got there. I can't say _exactly_ how senior engineers rationalize the change, but I can imagine how the conversation goes. Something along the lines of, "We're just too smart/too sophisticated/have too many special requirements to be running things on laptops now. We are web scale. We _have_ to use the cloud." [2]
+I've never actually been at a company where they transition from 2 → 3. I was pretty early at Stripe, but it still happened before I got there. I can't say _exactly_ how senior engineers rationalize the change, but I can imagine how the conversation goes. Something along the lines of, "We're just too smart/too sophisticated/have too many special requirements to be running things on laptops now. We are web scale. We _have_ to use the cloud." [^2]
 
 After the transition to stage 3 there's a brief moment where things are still theoretically recoverable, like if a small team of dedicated engineers worked day and night for a few weeks they could walk things back from the brink, maybe. But generally speaking, you're caught in the gravity well. After crossing the event horizon, there's no going back. The overwhelming default will be to descend further into the black hole. The build continues to get more custom and requires more configuration and leverages more cloud constructs. There's ~0 performance feedback now, so engineers don't even notice half the time when they write slow tests, further degrading the morass.
 
@@ -115,7 +115,7 @@ Next up, a waiting area to fill out documentation. You take a form, furrow your 
 
 You advance, and after finishing with another person, a lady at a desk in the center of the room calls out, "NEXT! Come on now, I don't have all day."
 
-You walk up and surrender your paperwork. "Okay, let's see what we have here. Number of stars in the universe? You put 2,342,952,459,236,419 [3]. Okay, very precise. Counted them all did you. Best smell in the world? Sharpie. Okay, I might've said baking bread, but I can accept that answer. You said on here the last time you cuddled with a kitten was ten years ago? That seems like an awfully long time. What about this, when was the last time you cuddled a _cat_? i.e. "Kittie" rather than "kitten". A few weeks ago. Okay, we can work with that."
+You walk up and surrender your paperwork. "Okay, let's see what we have here. Number of stars in the universe? You put 2,342,952,459,236,419 [^3]. Okay, very precise. Counted them all did you. Best smell in the world? Sharpie. Okay, I might've said baking bread, but I can accept that answer. You said on here the last time you cuddled with a kitten was ten years ago? That seems like an awfully long time. What about this, when was the last time you cuddled a _cat_? i.e. "Kittie" rather than "kitten". A few weeks ago. Okay, we can work with that."
 
 <img src="/photographs/nanoglyphs/043-rails-world-2025/embassy-2@2x.jpg" alt="Ruby embassy 1" class="wide_portrait" loading="lazy">
 
@@ -141,8 +141,8 @@ Until next week.
 
 <img src="/photographs/nanoglyphs/043-rails-world-2025/wine-list@2x.jpg" alt="The wine list" class="wide" loading="lazy">
 
-[1] The less generous amongst us would call this sort of aggressive fact filtering "lying", but an inordinate number of thought leaders in the engineering space pull it off with a bald face, presumably having had their conscience cleansed by checking the balance of their brokerage account.
+[^1]: The less generous amongst us would call this sort of aggressive fact filtering "lying", but an inordinate number of thought leaders in the engineering space pull it off with a bald face, presumably having had their conscience cleansed by checking the balance of their brokerage account.
 
-[2] There are probably a few instances where this is actually true, like if you're building Google Chrome, but like "big data", for every one org that has it, there are a thousand that think they do.
+[^2]: There are probably a few instances where this is actually true, like if you're building Google Chrome, but like "big data", for every one org that has it, there are a thousand that think they do.
 
-[3] I looked this one up later and despite jamming as many numbers into the box as I could fit, I was still off by about ten orders of magnitude. Actual estimated number is more like 200 sextillion stars (200,000,000,000,000,000,000,000).
+[^3]: I looked this one up later and despite jamming as many numbers into the box as I could fit, I was still off by about ten orders of magnitude. Actual estimated number is more like 200 sextillion stars (200,000,000,000,000,000,000,000).

@@ -8,7 +8,7 @@ title = "Doubling the Sorting Speed of Postgres Network Types with Abbreviated K
 
 A few months ago, I wrote about [how SortSupport works in
 Postgres](/sortsupport) to vastly speed up sorting on
-large data types [1] like `numeric` or `text`, and
+large data types [^1] like `numeric` or `text`, and
 `varchar`. It works by generating **abbreviated keys** for
 values that are representative of them for purposes of
 sorting, but which fit nicely into the pointer-sized value
@@ -214,7 +214,7 @@ network (32 bits) -- are equal. That leaves us with 31
 bits (64 - 33) left to work with, and lets us move onto
 the next comparison rule -- netmask size. The largest
 possible netmask size for an IPv4 address is 32, which
-conveniently fits into only 6 bits (`32 = 10 0000`) [2].
+conveniently fits into only 6 bits (`32 = 10 0000`) [^2].
 
 After adding netmask size to the datum we're left with 25
 bits (31 - 6), which we can use for the next sorting rule
@@ -227,7 +227,7 @@ entirety of the subnet into the datum.
 
 With subnet covered, we've used up all the available key
 bits, but also managed to cover every sorting rule -- with
-most [3] real-world data, Postgres should be able to sort
+most [^3] real-world data, Postgres should be able to sort
 almost entirely with abbreviated keys without falling back
 to authoritative comparison. The final key design looks
 like this:
@@ -479,17 +479,17 @@ Thanks to Peter Geoghegan for seeding the idea for this
 patch, as well as for advice and very thorough
 testing/review, and Edmund Horner for review.
 
-[1] Technically, pass-by-reference types. Generally those
+[^1]: Technically, pass-by-reference types. Generally those
     that can't fit their entire value in a datum.
 
-[2] I originally thought that by subtracting one from 32 I
+[^2]: I originally thought that by subtracting one from 32 I
     could fit netmask size into only 5 bits (31 = `1
     1111`), but that's not possible because 0-bit netmasks
     are allowed and we therefore need to be able to
     represent the entire range of 0 to 32. For example,
     `1.2.3.4/0` is a legal value in Postgres.
 
-[3] Authoritative comparison will still be needed in the
+[^3]: Authoritative comparison will still be needed in the
     case of equal network values and values with short
     networks (`/6` or less) that share many leading bits.
 

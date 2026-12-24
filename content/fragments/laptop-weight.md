@@ -4,7 +4,7 @@ published_at = 2022-03-19T19:39:36Z
 title = "Does laptop weight matter?"
 +++
 
-Perusing /r/digitalnomad this morning [1], someone asked the question: does laptop weight matter?
+Perusing /r/digitalnomad this morning [^1], someone asked the question: does laptop weight matter?
 
 It's a question that your reaction to might be kneejerk depending on the first thing that comes to mind. On on end, laptops are portable computers, _of course_ weight matters. On the other, a lot of people are mainly just carrying them around the office or around their house, in which case weight really doesn't matter.
 
@@ -44,4 +44,4 @@ I like this form factor so much that I reformatted mine last year to use it as a
 
 In my opinion, mostly no -- bring the computer that gets the job done, especially if you're in an industry like mine where your laptop is far and away your one and only most important tool. That said, if we can get back to a good performance level at below the 2 lb / 1 kg threshold -- so light that you don't even have to think about whether you have the space to bring it along -- I'm in.
 
-[1] Not overall recommended as a good use of time, but turns up the occasional interesting morsel.
+[^1]: Not overall recommended as a good use of time, but turns up the occasional interesting morsel.

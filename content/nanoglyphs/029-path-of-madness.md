@@ -87,7 +87,7 @@ Meanwhile, test overhead has grown enough that even individual test files are qu
 
 Your programming language's lack of a rigid type system makes coding mistakes common -- a feature that doesn't pair well with slow iteration loops. The company sets out to build an in-house type annotation system and static analysis tool for a language whose creators want neither. The project proves successful -- with the static analysis tool usually able to run faster for the whole codebase than even a single test case -- but its development and maintenance are now a permanent carrying cost, with no hope of making it back to core, and it will never work as well as the built-in equivalents of any sister language.
 
-This trajectory continues unabated, made possible by a combination of brute forcing infrastructure costs and human sweat. The organization is now well passed the point of no return, and no real alternative is possible. It's healthy in every non-technical sense so it may be able to tread water forever, but without any real hope of rescue. [1]
+This trajectory continues unabated, made possible by a combination of brute forcing infrastructure costs and human sweat. The organization is now well passed the point of no return, and no real alternative is possible. It's healthy in every non-technical sense so it may be able to tread water forever, but without any real hope of rescue. [^1]
 
 ---
 
@@ -276,4 +276,4 @@ Happy Thanksgiving! Until next week.
 
 ---
 
-[1] Actually, the rescue is probably a rewrite in Java.
+[^1]: Actually, the rescue is probably a rewrite in Java.

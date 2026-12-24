@@ -19,7 +19,7 @@ iPhone 6, but even so, using it had become comically slow.
 Splashing screens lasting ten seconds or longer weren't
 uncommon. Simple actions like scrolling down a page became
 stuttering and tedious. The new OS brought some minor
-quality of life improvements [1], but with a crushing cost.
+quality of life improvements [^1], but with a crushing cost.
 
 {{Figure "A signature feature of iOS 11: a customizable (and more useful) Control Center." (ImgSrcAndAltAndClass "/assets/images/accidental-obsolescence/ios11.png" "A signature feature of iOS 11: a customizable (and more useful) Control Center." "overflowing")}}
 
@@ -161,7 +161,7 @@ necessary.
 
 JavaScript and Electron.
 
-[1] TODO: quality of life iOS 11.
+[^1]: TODO: quality of life iOS 11.
 
 [djb]: https://ed25519.cr.yp.to/
 [leansoftware]: http://doi.ieeecomputersociety.org/10.1109/2.348001

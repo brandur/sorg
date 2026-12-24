@@ -112,7 +112,7 @@ gymnastics to help protect against edge failures. What
 we're seeing here is a Vim concept called a "backup file"
 that exists to protect against the possibility that writing
 a change to a file fails midway and leaves a user with lost
-data [1]. Here's Vim's full procedure in saving a file:
+data [^1]. Here's Vim's full procedure in saving a file:
 
 1. Test to see if the editor is allowed to create files in
    the target directory by creating a file named `4913`.
@@ -443,7 +443,7 @@ boxes** that expose a minimal API and whose walls are
 opaque -- they can be expected to "just" work, so there's
 no need to think too hard about what's inside them.
 
-[1] Vim's behavior with respect to backup files can be
+[^1]: Vim's behavior with respect to backup files can be
 tweaked with various settings like `backup` and
 `writebackup`.
 

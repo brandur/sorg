@@ -4,7 +4,7 @@ published_at = 2021-02-15T16:43:53Z
 title = "Predictions for San Francisco over two years"
 +++
 
-As San Francisco's Covid degeneration and enthusiastic government mismanagement [1] continues, things are looking increasingly bad for the city. At this point we know the damage to its business and cultural landscape has been huge, and its [out-migration substantial](https://www.publiccommentsf.com/post/u-s-postal-service-data-suggests-significant-population-decline-in-san-francisco), but no one will be able to say quite how bad it all is until the smoke's started to clear.
+As San Francisco's Covid degeneration and enthusiastic government mismanagement [^1] continues, things are looking increasingly bad for the city. At this point we know the damage to its business and cultural landscape has been huge, and its [out-migration substantial](https://www.publiccommentsf.com/post/u-s-postal-service-data-suggests-significant-population-decline-in-san-francisco), but no one will be able to say quite how bad it all is until the smoke's started to clear.
 
 It's cathartic to put predictions to paper, so here goes. These to be revisited in early 2022 and 2023.
 
@@ -18,7 +18,7 @@ It's cathartic to put predictions to paper, so here goes. These to be revisited 
 
 * Public transit reductions (initially claimed to be a Covid safety measure) are permanent. Naturally, there is no proportional reduction in operating budget.
 
-* ["Slow streets"](https://www.sfmta.com/projects/slow-streets-program) are entirely reverted, or so dramatically reduced as to effectively be (e.g. the SFMTA's post-Covid plans for Twin Peaks). They're popular with the community and an excellent safety improvement, but the SFMTA bows to pressure from the car/fire [2] lobby, which finds them very inconvenient.
+* ["Slow streets"](https://www.sfmta.com/projects/slow-streets-program) are entirely reverted, or so dramatically reduced as to effectively be (e.g. the SFMTA's post-Covid plans for Twin Peaks). They're popular with the community and an excellent safety improvement, but the SFMTA bows to pressure from the car/fire [^2] lobby, which finds them very inconvenient.
 
 * SF's Covid-sanctioned tent cities are still around, having lasted so long as to be politically fraught to unwind, and been informally made semi-permanent. They may eventually be shut down on a case by case basis if the land under them gets to the point where it's _right_ on the eve of active development (e.g. McDonald's Haight, eventually).
 
@@ -58,6 +58,6 @@ Although a lot of this sounds bad, against intuition, it's actually a happy outc
 
 They'll finally get their wish as SF achieves its final, inevitable form as a bedroom community suitable only for the retired rich and the very poor.
 
-[1] Just in the last few weeks, see the SFUSD prioritizing renaming schools over education, and the SF government having to sue its own school board to get a reopening plan even started.
+[^1]: Just in the last few weeks, see the SFUSD prioritizing renaming schools over education, and the SF government having to sue its own school board to get a reopening plan even started.
 
-[2] San Francisco's fire department has a history of being one of the greatest opponents to road safety improvements, and has predictably been [working hard to oppose slow streets](https://sf.streetsblog.org/2020/05/07/sffd-vetoes-slow-street-on-holloway/).
+[^2]: San Francisco's fire department has a history of being one of the greatest opponents to road safety improvements, and has predictably been [working hard to oppose slow streets](https://sf.streetsblog.org/2020/05/07/sffd-vetoes-slow-street-on-holloway/).

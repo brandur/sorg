@@ -20,7 +20,7 @@ you're handling significant traffic and emitting a proportional volume of logs,
 they're not enough.
 
 The incremental cost to Splunk for additional data is $0 -- we run all the
-infrastructure [1] and are already paying more for that as our volume of data
+infrastructure [^1] and are already paying more for that as our volume of data
 grows. The only model I can think to compare it to are the "old world"
 databases like Oracle that have schemes like [per-core
 pricing][oracle-pricing].
@@ -37,6 +37,6 @@ difficult bug. And while some logging hygiene is certainly laudable, I'm not
 sure that in this day and age terabytes should be treated as if they were
 scarce pearls painstakingly collected from the bottom of the Pacific.
 
-[1] Which currently sit at a considerable ~80 nodes worth of AWS instances.
+[^1]: Which currently sit at a considerable ~80 nodes worth of AWS instances.
 
 [oracle-pricing]: https://en.wikipedia.org/wiki/Oracle_Database#Pricing

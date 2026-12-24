@@ -65,7 +65,7 @@ If most upgrades are safe for most users, then it stands to
 reason that we could potentially upgrade people
 automatically so that they wouldn't have to do it
 themselves. It would also make retiring older API versions
-possible, which is desirable, but not currently done [1].
+possible, which is desirable, but not currently done [^1].
 
 In at least some cases automatic upgrades would be
 possible. We have good information around which users call
@@ -126,7 +126,7 @@ result.
 [hypermedia]: https://en.wikipedia.org/wiki/HATEOAS
 [upgrades]: https://stripe.com/docs/upgrades
 
-[1] Given the choice, most people won't be very proactive
+[^1]: Given the choice, most people won't be very proactive
     about upgrading (and really, why should they be?), so
     in practice old versions tend to have at least some
     usage forever.

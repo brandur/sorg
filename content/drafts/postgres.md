@@ -19,7 +19,7 @@ about them:
 1. If you run out of runway on a 32-bit `SERIAL`, you'll need to resize it.
    This is not a cheap operation.
 2. On a 64-bit machine (which are pretty much ubiquitous these days, a 32-bit
-   type isn't actually going to save you any space [1].
+   type isn't actually going to save you any space [^1].
 
 Save yourself some pain and always use `BIGINT` and `BIGSERIAL` instead.
 
@@ -286,7 +286,7 @@ SELECT now() - '1 month'::interval;
 
 Names subselects
 
-PVH: You can actually share a SQL query with another human being [2].
+PVH: You can actually share a SQL query with another human being [^2].
 
 ``` sql
 WITH ()
@@ -298,10 +298,10 @@ WITH ()
 OVER PARTITION BY
 ```
 
-[1] This is true in the general case, but if a 32-bit type is compounded with
+[^1]: This is true in the general case, but if a 32-bit type is compounded with
 another 32-bit type in an index, there is _some_ potential for space saving.
 
-[2] See [Postgres: The Bits You Haven’t Found](https://vimeo.com/61044807)
+[^2]: See [Postgres: The Bits You Haven’t Found](https://vimeo.com/61044807)
 (2013).
 
 [text]: https://www.postgresql.org/docs/current/static/datatype-character.html

@@ -90,7 +90,7 @@ the paperwork.
 We walked down long echoing hallways to our room, off a
 wing of the temple that overlooked its immaculate garden.
 Accommodation in Japan can often be quite small -- just a
-few tatami mats in size [1], and that constraint forces a
+few tatami mats in size [^1], and that constraint forces a
 certain creativity in the use of the space. Rooms are
 silently transformed while you're out in the evening, from
 a mostly empty space for sitting, to one with an unfurled
@@ -133,7 +133,7 @@ powder on the mountain's temple roofs and courtyards -- the
 first snowfall of the season. I ran from Daimon Gate up
 nearby Mount Bentendake, trying to be mindful not to slip
 on the newly slick paths and throw myself into the
-underbrush [2]. I found that an old shrine had been built
+underbrush [^2]. I found that an old shrine had been built
 on its peak.
 
 ![First snow at Mount Kōya](/assets/images/passages/003-koya/first-snow@2x.jpg)
@@ -367,7 +367,7 @@ try not to wait another half year before writing again, but
 as usual, you can hear from me sooner by replying to this
 message.
 
-[1] In Japan, it's common even today to measure the size of
+[^1]: In Japan, it's common even today to measure the size of
 a room by the number of tatami mats that fit in it. A
 standard Nagoya-sized tatami is about 1.653 square meters,
 but the size differs region to region. In Kyoto, mats are
@@ -376,7 +376,7 @@ Tokyo, they're 0.88m by 1.76m and called _Edoma_ tatami.
 Shops were traditionally designed to be 5 1/2 mats in size,
 and tea rooms 4 1/2 mats.
 
-[2] As life would have it, I successfully managed to stay
+[^2]: As life would have it, I successfully managed to stay
 on the path while running the treacherously slick slopes of
 Mount Bentendake, but a few months later somehow managed to
 eject myself on a trail run in bone-dry California. I was

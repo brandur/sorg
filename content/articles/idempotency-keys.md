@@ -175,7 +175,7 @@ The reason that the local vs. foreign distinction matters
 is that unlike a local set of operations where we can
 leverage an ACID store to roll back a result that we didn't
 like, once we make our first foreign state mutation, we're
-committed one way or another [1]. **We've pushed data into a
+committed one way or another [^1]. **We've pushed data into a
 system beyond our own boundaries and we shouldn't lose
 track of it.**
 
@@ -988,7 +988,7 @@ understood to be possible, but are expected, and enough
 thought has been applied to the system's design that we
 know it'll tolerate failure cleanly no matter what happens.
 
-[1] There is one caveat that it may be possible to
+[^1]: There is one caveat that it may be possible to
 implement [two-phase commit][2pc] between a system and all
 other systems where it performs foreign state mutations.
 This would allow distributed rollbacks, but is complex and

@@ -14,7 +14,7 @@ storing all my photo archives as plain on disk folders instead of in the
 database of any particular photography software. However, there was a time
 before that when I was so enthralled with Apple products that I trusted my
 canonical copies to an Aperture vault. In retrospect, we know how good an idea
-that was [1], and for me the experience imparted a larger lesson about trusting
+that was [^1], and for me the experience imparted a larger lesson about trusting
 Apple products with my data.
 
 Luckily, I'd been uploading everything to Flickr the whole time, and have
@@ -41,6 +41,6 @@ now, and has proven remarkably resilient to the sorts of product defacements
 that tend to occur when you're acquired by a much bigger and more bureaucratic
 company. I'll probably still be uploading photos until its dying day.
 
-[1] Apple discontinued Aperture in 2015.
+[^1]: Apple discontinued Aperture in 2015.
 
 [rclone]: http://rclone.org/

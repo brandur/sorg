@@ -15,7 +15,7 @@ An excerpt from Michael Crichton's [Congo (1980)](https://en.wikipedia.org/wiki/
 
 Crichton was a gear guy. The story's protagonists took high tech satellite uplinks into the field, allowing transmission back to HQ, but due to the extreme expense of satellite bandwidth, having to read messages in shorthand like, "REVUWD ORGNL TAPE HUSTN NU FINDNG".
 
-I always found it ridiculous. Although these words have had their vowels removed, they're still uniquely intelligible in the English language. It'd be trivial to write a short algorithm that'd use a dictionary to expand the message back to uncompressed English on the receiving end. Or better yet, stop with the vowel thing and use a standard compression algorithm [1]. You'd get better results.
+I always found it ridiculous. Although these words have had their vowels removed, they're still uniquely intelligible in the English language. It'd be trivial to write a short algorithm that'd use a dictionary to expand the message back to uncompressed English on the receiving end. Or better yet, stop with the vowel thing and use a standard compression algorithm [^1]. You'd get better results.
 
 ---
 
@@ -31,4 +31,4 @@ After:
 
 Crichton would've loved it. 45 years later we've come full circle, are back to speaking like cavemen again, and as an at-least-somewhat legitimate technical workaround. I don't know what I thought I knew anymore.
 
-[1] Although Zip and Gzip wouldn't be invented for another decade, earlier precursors [LZ77/LZ78](https://en.wikipedia.org/wiki/LZ77_and_LZ78) were around at the time.
+[^1]: Although Zip and Gzip wouldn't be invented for another decade, earlier precursors [LZ77/LZ78](https://en.wikipedia.org/wiki/LZ77_and_LZ78) were around at the time.

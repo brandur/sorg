@@ -26,7 +26,7 @@ But beyond those big three, other big providers are
 somewhat harder to find. [This repository][graphqllist]
 keeps a list of publicly available GraphQL APIs, and most
 well-known API providers are notably absent, including
-Facebook themselves [1].
+Facebook themselves [^1].
 
 Most publicly proffered APIs are still "REST-ish" -- with
 resources and actions offered over HTTP -- including those
@@ -293,7 +293,7 @@ REST's momentum may appear unstoppable, but underdesign and
 loose conventions leave a lot to be desired. We'd be doing
 ourselves a favor by keeping our gaze on the horizon.
 
-[1] Common wisdom is that GraphQL at Facebook is
+[^1]: Common wisdom is that GraphQL at Facebook is
 sequestered to internal APIs only, although the public API
 they do offer is graph-like and could fairly be called
 proto-GraphQL.

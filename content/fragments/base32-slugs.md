@@ -14,7 +14,7 @@ On Bridge we've been making heavy use of public [16-byte identifiers similar to 
 
 > The characters "0" and "O" are easily confused, as are "1", "l", and "I".  In the base32 alphabet below, where 0 (zero) and 1 (one) are not present, a decoder may interpret 0 as O, and 1 as I or L depending on case. (However, by default it should not; see previous section.)
 
-I took a base32 approach for Atom slugs, converting a timestamp to a unix time integer, then encoding its bytes to base32 by way of `math.Big` [1]:
+I took a base32 approach for Atom slugs, converting a timestamp to a unix time integer, then encoding its bytes to base32 by way of `math.Big` [^1]:
 
 ``` go
 func atomSlug(publishedAt time.Time) string {
@@ -31,7 +31,7 @@ I also added in one more user convenience trick. RFC 4648 dictates that the numb
 
 Numbers at the end would generally go unnoticed, but the one problem with it is that in standard lexicographic (alphabetic) sorting numbers are sorted before other characters, and therefore sortable values won't necessarily sort the same after being base32 encoded. It's not the end of the world, but if I'm generating a series of atom slugs from timestamps that'll land as S3 objects for my site like `gioee22`, `giofrfk`, `giooep2`, ..., they're not always sorted chronologically when I list them. (They're _mostly_ chronologically sorted, but with some swapped when two share a prefix and a number comes into play.)
 
-The problem is minor, but so is the remedy. I modified the base32 character set so that numbers encoded first like `234567abcdefghijklmnopqrstuvwxyz` [2]:
+The problem is minor, but so is the remedy. I modified the base32 character set so that numbers encoded first like `234567abcdefghijklmnopqrstuvwxyz` [^2]:
 
 ``` go
 // Very similar to RFC 4648 base32 except that numbers come first instead of
@@ -54,6 +54,6 @@ This post inspired a few language-specific packages:
 - A [Rust crate](https://crates.io/crates/lexicoid) by Luciano Mammino.
 - A [Ruby gem](https://rubygems.org/gems/lexicoid) by Michael Herold.
 
-[1] `math/big`'s integer `Bytes()` produces bytes in big-endian order (most significant byte first).
+[^1]: `math/big`'s integer `Bytes()` produces bytes in big-endian order (most significant byte first).
 
-[2] Character set is also downcased. Characters are easier to distinguish and it looks better.
+[^2]: Character set is also downcased. Characters are easier to distinguish and it looks better.

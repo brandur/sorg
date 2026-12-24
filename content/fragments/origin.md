@@ -15,7 +15,7 @@ hard or impossible.
 
 I've been running what is probably the world's [most
 infrequently-sent newsletter](/newsletter) for about a year
-now [1], and to get perfect control over email layout
+now [^1], and to get perfect control over email layout
 decided (against all of my own advice to avoid NIH
 software) to build it on [a tech stack of my own
 design](/newsletters). Receiving new signups and adding
@@ -90,7 +90,7 @@ I also "solved" (with a hammer) the app unidle wait by
 having the static newsletter page try to load a tiny image
 from the dynamic app that it submits its form to, giving
 the app a chance to spin up while the user is entering an
-email address [2].
+email address [^2].
 
 More generally, in practically every case you'd be wise to
 just use whatever CSRF protection the framework you're
@@ -116,10 +116,10 @@ configure your protection middleware to allow an empty
 spoof that). However, as noted by OWASP, token-based
 protection will provide the best possible compatibility.
 
-[1] And with a new issue on the way, now is a great time to
+[^1]: And with a new issue on the way, now is a great time to
 [sign up](https://brandur.org/newsletter).
 
-[2] At the cost of some false positives for users who land
+[^2]: At the cost of some false positives for users who land
 on the page and decide not to sign up. Luckily, unidling a
 7 MB Go slug is not an overly expensive operation.
 

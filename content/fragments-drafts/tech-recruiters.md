@@ -24,7 +24,7 @@ worked at ${lastCompany} and are interested in ${topic}
 ups would have a noticeable schedule that could be timed to
 the minute (second email three days later, third email at
 one week, fourth at two weeks). Just like the spam that was
-ubiquitous before Gmail [1], there was never an opt in,
+ubiquitous before Gmail [^1], there was never an opt in,
 never a disclaimer as to the automated nature of the
 message, and never an unsubscribe link.
 
@@ -68,5 +68,5 @@ pixels. I find this all a little unfortunate because it's
 likely that the occasional high quality (and human-written)
 opportunity falls through the cracks.
 
-[1] Gmail, but also possibly some tighter legislation like
+[^1]: Gmail, but also possibly some tighter legislation like
 CAN-SPAM.

@@ -30,7 +30,7 @@ useful, but with inner workings that are a mystery.
 
 This article looks into how Postgres keeps the books on its
 transactions, how they're committed atomically, and some
-concepts that are key to understanding it all [1].
+concepts that are key to understanding it all [^1].
 
 ## Managing concurrent access (#mvcc)
 
@@ -174,7 +174,7 @@ in the tuple's case it's recorded to represent the first
 transaction where the tuple becomes visible (i.e. the one
 that created it). It also tracks `xmax` to be the _last_
 transaction where the tuple is visible (i.e. the one that
-deleted it) [2].
+deleted it) [^2].
 
 {{Figure "A heap tuple's lifetime being tracked with xmin and xmax." (ImgSrcAndAltAndClass "/assets/images/postgres-atomicity/heap-tuple-visibility.svg" "A heap tuple's lifetime being tracked with xmin and xmax." "overflowing")}}
 
@@ -803,7 +803,7 @@ committed is used to help determine the tuple's visibility.
 
 The key here is that for purposes of consistency, the
 commit log is considered the canonical source for commit
-status (and by extension, visibility) [3]. The same
+status (and by extension, visibility) [^3]. The same
 information will be returned regardless of whether Postgres
 successfully committed a transaction hours ago, or seconds
 before a crash that the server is just now recovering from.
@@ -853,18 +853,18 @@ answering all my amateur questions about Postgres
 transactions and snapshots, and giving me some pointers for
 finding relevant code.
 
-[1] A few words of warning: the Postgres source code is
+[^1]: A few words of warning: the Postgres source code is
 pretty overwhelming, so I've glossed over a few details to
 make this reading more digestible. It's also under active
 development, so the passage of time will likely render some
 of these code samples quite obsolete.
 
-[2] Readers may notice that while `xmin` and `xmax` are
+[^2]: Readers may notice that while `xmin` and `xmax` are
 fine for tracking a tuple's creation and deletion, they
 aren't to enough to handle updates. For brevity's sake, I'm
 glossing over how updates work for now.
 
-[3] Note that the commit log will eventually be truncated,
+[^3]: Note that the commit log will eventually be truncated,
 but only beyond the a snapshot's `xmin` horizon, and
 therefore for the visibility check short circuits before
 having to make a check in WAL.

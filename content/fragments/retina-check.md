@@ -26,7 +26,7 @@ epic hack to work around the limitation:
 bad_images=$(echo "${allowed_exceptions[@]} ${bad_images[@]}" | tr ' ' '\n' | sort | uniq -u)
 ```
 
-Which produces the `A - B` set operation that I wanted [1]. It works by
+Which produces the `A - B` set operation that I wanted [^1]. It works by
 printing both sets, changing the item delimiter to a new line, sorting the
 result, and using `uniq` with the unusual `-u` operation to produce the result.
 `-u` is the secret sauce: it changes `uniq`'s standard behavior to only
@@ -39,7 +39,7 @@ If they can write a script without Google's help that doesn't fall back on a
 `O(n^2)` operation involving nested loops, then you're dealing with a truly
 fearful programmer indeed.
 
-[1] Actually, `A ⊕ B`, but that still works out nicely here.
+[^1]: Actually, `A ⊕ B`, but that still works out nicely here.
 
 [check-retina]: https://github.com/brandur/sorg/blob/master/scripts/check_retina.sh
 [retina-js]: https://imulus.github.io/retinajs/

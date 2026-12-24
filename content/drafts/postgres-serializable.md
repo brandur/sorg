@@ -43,7 +43,7 @@ entries for the same person instead of one, and indeed if
 you try, you'll be able to produce this anomaly.
 
 But the results change if we set the transaction's
-isolation level to `SERIALIZABLE` [1]:
+isolation level to `SERIALIZABLE` [^1]:
 
 ``` sql
 BEGIN;
@@ -233,7 +233,7 @@ data after `tx1` has read it.
 
 ## Implementation in Postgres (#postgres)
 
-[1] Postgres provides stronger guarantees on its isolation
+[^1]: Postgres provides stronger guarantees on its isolation
     levels than necessary, so in practice both the
     `SERIALIZABLE` _and_ `REPEATABLE READ` levels will
     prevent this anomaly.

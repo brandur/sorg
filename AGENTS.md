@@ -30,6 +30,18 @@ Images are cropped to 3:2 (or 2:3 if they're portrait) like photos. For a screen
 
 An image is only made when its files don't already exist, so changing an existing image's crop or width means deleting its old files first.
 
+## Footnotes
+
+Footnotes use Goldmark's footnote syntax, with a space before each reference:
+
+```markdown
+This is a reference [^1] to a footnote.
+
+[^1]: The footnote. A second paragraph in it is indented four spaces.
+```
+
+They're rendered by `modules/markdown/footnotes.go` as superscript numbers linking to a `<div class="footnotes">` at the end of the page. Footnotes keep the numbers they're written with and are listed in the order they're defined, so put them in order. A footnote that's never referenced or is defined twice fails the build. A reference to a footnote that doesn't exist isn't caught, and shows as literal text. Plain-text newsletter emails show them as `[1]`.
+
 ## Photos in newsletter issues
 
 Nanoglyph and Passages issues (`content/nanoglyphs/`, `content/passages/`, and their `-drafts` directories) can embed photos by the URL of their original, with no entry in `content/photographs/_other_meta.toml`:

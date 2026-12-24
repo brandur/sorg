@@ -211,7 +211,7 @@ still keeping availability that's incredibly good. Like
 _five or more 9s of good_. This result is so optimal that
 modern databases seem to be converging on it. Every
 database on the list above is _CP_ with varying levels of
-_A_ (with some caveats [1]).
+_A_ (with some caveats [^1]).
 
 ### Time-based consistency (#time-consistency)
 
@@ -256,7 +256,7 @@ table.
 This storage-based scaling has the disadvantage that
 compute and memory resources (for writes or consistent
 reads) are limited to a single vertically scaled node
-[2], but it also has significant advantages as well: data
+[^2], but it also has significant advantages as well: data
 is always colocated so query latency is very low. It also
 means that you can't make a mistake choosing a partition
 scheme and end up with a few hot shards that need to be
@@ -427,11 +427,11 @@ recommendations with a grain of salt. There's almost
 certainly hidden caveats to any of them that will only be
 uncovered with a lot of hands on experience.
 
-[1] The _CAP_ properties of Cosmos and MongoDB are
+[^1]: The _CAP_ properties of Cosmos and MongoDB are
 configurable as they can both be made to be eventually
 consistent.
 
-[2] Aurora nodes are currently scalable to 32 vCPUs and 244
+[^2]: Aurora nodes are currently scalable to 32 vCPUs and 244
 GB of memory. Although that is "only" one node, it's
 nothing to scoff at and should provide enough runway for
 the vast majority of use cases.

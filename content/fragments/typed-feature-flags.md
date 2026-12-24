@@ -208,6 +208,6 @@ Found 1 error in src/app/routes/__authenticated/teams/$teamId/dashboard.tsx:171
 
 At first glance this pipeline might seem quite elaborate, but I'd put forward that it's nowhere near as bad as it looks. By far the most complicated piece of the whole thing is generating TypeScript from OpenAPI, and we didn't have to write any of that (openapi-generator is open source). Everything else -- basic flag system, Go API framework, OpenAPI reflection, TypeScript utilities -- takes some time, but not inordinate quantities of it, and they're all components that most projects will eventually want to have anyway.
 
-We're a small company, and for many of our peers a feature-complete flags system probably seems like a luxury that's not worth investment right now, but they're one of those things that's not as hard as it sounds. A world class flags system [1] is within reach.
+We're a small company, and for many of our peers a feature-complete flags system probably seems like a luxury that's not worth investment right now, but they're one of those things that's not as hard as it sounds. A world class flags system [^1] is within reach.
 
-[1] With the exception of a GUI, which will take a little longer depending on where you're at with internal-only interfaces. This is our big missing piece right now.
+[^1]: With the exception of a GUI, which will take a little longer depending on where you're at with internal-only interfaces. This is our big missing piece right now.

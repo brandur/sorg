@@ -4,7 +4,7 @@ published_at = 2021-01-09T18:54:21Z
 title = "Homebrew on M1 is a go"
 +++
 
-As you've already heard from everyone on the internet, including me, Apple's new M1 computers are amazing. It's freeing being able to unplug your computer in the morning, carry it around with you all day, and just not worry about about battery life, ever. And while the lower power usage is the best part, they're also fast and quiet [1].
+As you've already heard from everyone on the internet, including me, Apple's new M1 computers are amazing. It's freeing being able to unplug your computer in the morning, carry it around with you all day, and just not worry about about battery life, ever. And while the lower power usage is the best part, they're also fast and quiet [^1].
 
 Despite all the gains, I was reluctant to recommend them because of the Intel to Apple Silicon switching pains. As with PowerPC to Intel a decade ago, Rosetta works practically flawlessly, but there was still one major catastrophe in progress: Homebrew.
 
@@ -16,4 +16,4 @@ Today, I removed my Intel installation completely, successfully reinstalling eve
 
 So I'm pulling out the stopper on M1 Macs, and recommending them unconditionally. They're new enough that I'd expect more problems to still exist, but with Homebrew in a good place, there's none even worth mentioning anymore. Go get one.
 
-[1] Also: if you're upgrading from the last few years of MacBook Pro, butterfly keys are gone, and so is the Touch Bar if you go with the Air.
+[^1]: Also: if you're upgrading from the last few years of MacBook Pro, butterfly keys are gone, and so is the Touch Bar if you go with the Air.

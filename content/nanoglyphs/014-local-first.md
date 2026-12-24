@@ -6,7 +6,7 @@ published_at = 2020-10-07T15:22:50Z
 title = "Local First"
 +++
 
-Last year, my family went on a dive trip to Indonesia. It was magnificent. Picture perfect beauty in any direction you care to look, and doubly so underwater. At a rate of two to three dives per day (I'm the group slacker by usually doing only two, while everyone else opted to triple down), we'd see at least a few of the more exotic sights like octopus, cuttlefish, or mantis shrimp every day. One of the highlights of the trip was when a pod of dolphins swam up alongside our moving dive boat, playing in its wake for long minutes before breaking off -- the kind of thing of that's only supposed to happen in movies [1].
+Last year, my family went on a dive trip to Indonesia. It was magnificent. Picture perfect beauty in any direction you care to look, and doubly so underwater. At a rate of two to three dives per day (I'm the group slacker by usually doing only two, while everyone else opted to triple down), we'd see at least a few of the more exotic sights like octopus, cuttlefish, or mantis shrimp every day. One of the highlights of the trip was when a pod of dolphins swam up alongside our moving dive boat, playing in its wake for long minutes before breaking off -- the kind of thing of that's only supposed to happen in movies [^1].
 
 (You're reading Nanoglyph, a newsletter on software and local first principles. If you don't want to get it anymore, [unsubscribe right here](%unsubscribe_url%) to banish it forever.)
 
@@ -81,4 +81,4 @@ The idea for a re-read was sparked after listening to Audible's [original 2020 p
 
 See you around.
 
-[1] Our dolphin encounter might have been particularly good luck as even the dive masters and boat crew, who have taken tourists on literally thousands of expeditions, were into it.
+[^1]: Our dolphin encounter might have been particularly good luck as even the dive masters and boat crew, who have taken tourists on literally thousands of expeditions, were into it.

@@ -20,7 +20,7 @@ The implementation largely follows what's it in the IETF draft, which itself is 
 
 And some changes this time around:
 
-* We require that keys are UUIDs, whereas Stripe accepts any kind of arbitrary input. This means that storage is more efficient (a tight 16 bytes in the DB) and index lookup is marginally faster thanks to abbreviated keys [1].
+* We require that keys are UUIDs, whereas Stripe accepts any kind of arbitrary input. This means that storage is more efficient (a tight 16 bytes in the DB) and index lookup is marginally faster thanks to abbreviated keys [^1].
 
     There are some cases where a client might want to send a custom key based on some other non-UUID value they have on their end, which is a little less convenient with UUIDs, but still possible with one extra step -- hash the value and truncate it down to 16 bytes. e.g. SHA3-224 which produces 28 bytes, and keeping the first 16.
 
@@ -30,7 +30,7 @@ And some changes this time around:
 
     Notably at Stripe, because we didn't know whether a failed operation could be safely retried, a 500'ed request would be saved to an idempotency key's result and could not be reprocessed. In our transaction-based implementation, we assume that a 500 can be retried (even if it might fail again), and treat one as a transitory error instead.
 
-* Our deletion mechanism is much more efficient -- deleting in batches via CTE, and with nothing but a count coming back over the wire (see SQL below). At Stripe, we had to delete keys one-by-one for years thanks to limitations in Mongo and our homegrown ORM, with the predictable result that the key cleaner would constantly fall behind. We eventually moved to [TTL indexes](/fragments/ttl-indexes), which fixed that problem but created others [2].
+* Our deletion mechanism is much more efficient -- deleting in batches via CTE, and with nothing but a count coming back over the wire (see SQL below). At Stripe, we had to delete keys one-by-one for years thanks to limitations in Mongo and our homegrown ORM, with the predictable result that the key cleaner would constantly fall behind. We eventually moved to [TTL indexes](/fragments/ttl-indexes), which fixed that problem but created others [^2].
 
 ``` sql
 -- name: IdempotencyKeyDeleteBeyondHorizon :one
@@ -47,6 +47,6 @@ SELECT count(*)
 FROM deleted;
 ```
 
-[1] Okay, lookup is probably similar as long as you made sure to use the "C" locale in Postgres, but very few people would know to do that.
+[^1]: Okay, lookup is probably similar as long as you made sure to use the "C" locale in Postgres, but very few people would know to do that.
 
-[2] Namely, that there's no way to throttle a TTL index, so the Storage teams didn't have a knob to turn down when a cluster was in major trouble. A story for another day.
+[^2]: Namely, that there's no way to throttle a TTL index, so the Storage teams didn't have a knob to turn down when a cluster was in major trouble. A story for another day.

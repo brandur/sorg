@@ -18,11 +18,11 @@ product.
 One somewhat ingenious cultural invention from Heroku is the _burn party_. Its
 purpose is to celebrate the work involved in removing things, and thus maintain
 a more streamlined company. The mechanics are simple: light up a fire pit or
-brazier [1]. Symbolic effigees are prepared to represent dead products. One by
+brazier [^1]. Symbolic effigees are prepared to represent dead products. One by
 one, each product owner approaches the open fire and explains the sordid
 history behind what's being retired and provides a graphic description of the
 effort that's gone into its removal.
 
 The effigy is then sacrificed to the open flame.
 
-[1] A bonfire is ideal, but after all, you're probably in San Francisco.
+[^1]: A bonfire is ideal, but after all, you're probably in San Francisco.

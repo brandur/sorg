@@ -27,7 +27,7 @@ But enough about that. Thanks for reading Nanoglyph. This week: Fargate, the end
 
 Stainless: all of us being very familiar with the AWS stack, we've been deploying everything so far to Amazon.
 
-AWS is the most dominant cloud there is, but use it long enough and it's hard not to develop some misgivings about it. The sheer complexity of its product surface is the 8th wonder of the world. Billions [1] of human hours sunk into building a catalog so expansive that you need to use the console's search feature to find the service you're looking for.
+AWS is the most dominant cloud there is, but use it long enough and it's hard not to develop some misgivings about it. The sheer complexity of its product surface is the 8th wonder of the world. Billions [^1] of human hours sunk into building a catalog so expansive that you need to use the console's search feature to find the service you're looking for.
 
 A few weeks ago I spent an hour figuring out how to give one part of my account (Athena) access to another part of my account (S3 Tables). I had five separate docs pages pulled up. Not one accurately explained the process, even from a 30,000 foot level. Not even Claude could figure it out! I eventually got it by using docs to triangulate to within a few football fields of the right place and closed the last mile with trial and error. These sorts of sharp edges are a semi-regular occurrence.
 
@@ -153,7 +153,7 @@ I was walking back along the dock one time, looked down, and to my surprise, the
 
 Mantis shrimp build form-fitting circular holes for themselves, and back into them so they're looking out face first, framing big eyes, feelers, and praying mantis-like forearms. They're already strange looking creatures, and when the rest of their body is hidden away leaving only their face visible, seeing them is a little jolting, like seeing a facehugger from _Alien_ out of the corner of your eye.
 
-You can often find mantis shrimp on dives in the area, but it was very lucky to see one through only a few feet of water like this. I wish I'd gotten a photo of this guy, but by the time I got back with a camera he'd evacuated the area, his hole already collapsed. Here's someone else's photo instead [2].
+You can often find mantis shrimp on dives in the area, but it was very lucky to see one through only a few feet of water like this. I wish I'd gotten a photo of this guy, but by the time I got back with a camera he'd evacuated the area, his hole already collapsed. Here's someone else's photo instead [^2].
 
 <img src="/photographs/nanoglyphs/049-paradise/mantis-shrimp@2x.jpg" alt="Mantis shrimp (credit Cédric Péneau)" class="wide" loading="lazy">
 
@@ -161,6 +161,6 @@ This Indonesia travel log is almost at the end, and about time too given this wa
 
 Until next week.
 
-[1] ChatGPT estimates that 1.4 billion human hours have been spent developing AWS.
+[^1]: ChatGPT estimates that 1.4 billion human hours have been spent developing AWS.
 
-[2] Mantis shrimp photo credit [Cédric Péneau](https://en.wikipedia.org/wiki/Odontodactylus_scyllarus#/media/File:Odontodactylus_scyllarus_R%C3%A9union.jpg).
+[^2]: Mantis shrimp photo credit [Cédric Péneau](https://en.wikipedia.org/wiki/Odontodactylus_scyllarus#/media/File:Odontodactylus_scyllarus_R%C3%A9union.jpg).

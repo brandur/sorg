@@ -18,7 +18,7 @@ All our object keys [are UUIDs](/fragments/k-sorted-ids), which have the benefit
 
 * When creating a new object in owl, Platform generates an ID and pushes it down.
 
-	* If the object doesn't already exist, Owl creates the new object and sends it back with a 201 [1].
+	* If the object doesn't already exist, Owl creates the new object and sends it back with a 201 [^1].
 
 	* If the object did exist, Owl sends it back with a 200.
 
@@ -54,4 +54,4 @@ But given Owl's internal nature and robust protection against ID reuse in Platfo
 
 The ID injection is used only on `POST`/create endpoints. Owl's `GET`s and `PUT`s are implemented to be idempotent as their HTTP semantics suggest. `DELETE`s are idempotent as well, and we [return `410`s as a usability nicety](/fragments/idempotent-delete) so that retries don't manifest as `404`.
 
-[1] The 201 versus 200 status codes are an aesthetic embellishment and not really important to how the system works.
+[^1]: The 201 versus 200 status codes are an aesthetic embellishment and not really important to how the system works.

@@ -22,7 +22,7 @@ need the next time your visit the store, and make subsequent visits when you
 invariably forget things, with Prime you'd just hit the order button and it be
 on your door step soon enough.
 
-The addition of add-on items [1] changed the dynamic. Although unquestionably
+The addition of add-on items [^1] changed the dynamic. Although unquestionably
 better for the environment (and Amazon's bottom line), they changed the
 consumer experience so that shopping cart management was back en vogue; the old
 convenience of "just hit buy" disappeared into history. Luckily for Amazon, by
@@ -49,6 +49,6 @@ wait until I hit $49 in cart, or occasionally ordering from an alternative
 retailer to save the $99/year fee is probably a compromise that I can live
 with.
 
-[1] Lower cost Prime inventory became "add-on items" that were no longer free
+[^1]: Lower cost Prime inventory became "add-on items" that were no longer free
     to ship unless they were attached to a higher cost Prime item, or in
     aggregate reached a certain cost threshold.
