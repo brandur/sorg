@@ -22,7 +22,6 @@ func TestDependencyRegistryParseGoTemplate(t *testing.T) {
 			"views/_dark_mode_js.tmpl.html",
 			"views/_search.tmpl.html",
 			"views/_analytics_js.tmpl.html",
-			"views/_shiki_js.tmpl.html",
 		}, dependencies)
 	}
 
@@ -37,7 +36,6 @@ func TestDependencyRegistryParseGoTemplate(t *testing.T) {
 			"views/_dark_mode_js.tmpl.html",
 			"views/_search.tmpl.html",
 			"views/_analytics_js.tmpl.html",
-			"views/_shiki_js.tmpl.html",
 		}, dependencies)
 	}
 
@@ -53,7 +51,6 @@ func TestDependencyRegistryParseGoTemplate(t *testing.T) {
 			"views/_dark_mode_js.tmpl.html",
 			"views/_search.tmpl.html",
 			"views/_analytics_js.tmpl.html",
-			"views/_shiki_js.tmpl.html",
 		}, dependencies)
 	}
 }

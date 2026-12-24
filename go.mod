@@ -3,6 +3,7 @@ module github.com/brandur/sorg
 go 1.27.5
 
 require (
+	github.com/alecthomas/chroma/v3 v3.1.1
 	github.com/aws/aws-lambda-go v1.55.1
 	github.com/aymerick/douceur v0.2.0
 	github.com/fsnotify/fsnotify v1.10.1
@@ -17,6 +18,7 @@ require (
 require (
 	github.com/PuerkitoBio/goquery v1.14.0 // indirect
 	github.com/andybalholm/cascadia v1.3.5 // indirect
+	github.com/dlclark/regexp2/v2 v2.10.1 // indirect
 	github.com/gorilla/css v1.0.1 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect

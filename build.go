@@ -1231,9 +1231,10 @@ func loadAtoms(c *builder.Context, atomsChanged *bool) (bool, error) {
 		atom.Slug = atomSlug(atom.PublishedAt)
 		atom.changed = true
 
-		if len(atom.DescriptionHTML) > maxAtomBytes && !atom.LengthExempted {
+		// Syntax highlighting's markup doesn't count toward an atom's length.
+		if length := markdown.UnhighlightedLength(atom.Description); length > maxAtomBytes && !atom.LengthExempted {
 			return true, fmt.Errorf("atom's length is greater than %d bytes (was %d): %q",
-				maxAtomBytes, len(atom.DescriptionHTML), truncateString(atom.Description, 100))
+				maxAtomBytes, length, truncateString(atom.Description, 100))
 		}
 	}
 

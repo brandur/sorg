@@ -68,6 +68,18 @@ func RenderPlain(source string) string {
 	return s
 }
 
+// UnhighlightedLength returns the length of RenderPlain's HTML for source
+// without the markup that syntax highlighting adds, for length limits that it
+// shouldn't count against.
+func UnhighlightedLength(source string) int {
+	s, err := renderGoldmarkWith(goldmarkRendererUnhighlighted, source)
+	if err != nil {
+		// Goldmark only errors when writing fails, which a buffer never does.
+		panic(err)
+	}
+	return len(s)
+}
+
 // Render a Markdown string to HTML while applying all custom project-specific
 // filters including footnotes and stable header links.
 func Render(s string, options *RenderOptions) (string, error) {
@@ -146,13 +158,17 @@ var goldmarkParser = parser.New(parser.WithExtensions(
 
 // goldmarkRenderer renders what goldmarkParser parses. Raw HTML is passed
 // through, because content is full of it.
-var goldmarkRenderer = html.New(goldmarkRendererOptions(&footnoteRenderer{})...)
+var goldmarkRenderer = html.New(goldmarkRendererOptions(&footnoteRenderer{}, &syntaxRenderer{})...)
 
 // goldmarkRendererNoFootnoteLinks is goldmarkRenderer without links between
 // footnotes and their references, for email.
-var goldmarkRendererNoFootnoteLinks = html.New(goldmarkRendererOptions(&footnoteRenderer{noLinks: true})...)
+var goldmarkRendererNoFootnoteLinks = html.New(goldmarkRendererOptions(&footnoteRenderer{noLinks: true}, &syntaxRenderer{})...)
 
-func goldmarkRendererOptions(footnotes *footnoteRenderer) []html.Option {
+// goldmarkRendererUnhighlighted is goldmarkRenderer without syntax
+// highlighting, for UnhighlightedLength.
+var goldmarkRendererUnhighlighted = html.New(goldmarkRendererOptions(&footnoteRenderer{})...)
+
+func goldmarkRendererOptions(extensions ...html.Extension) []html.Option {
 	return []html.Option{
 		html.WithUnsafe(),
 		html.WithXHTML(),
@@ -160,8 +176,8 @@ func goldmarkRendererOptions(footnotes *footnoteRenderer) []html.Option {
 			extension.NewTableHTMLRenderer(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)),
 			extension.NewStrikethroughHTMLRenderer(),
 			extension.NewDefinitionListHTMLRenderer(),
-			footnotes,
 		),
+		html.WithExtensions(extensions...),
 	}
 }
 

@@ -42,6 +42,10 @@ This is a reference [^1] to a footnote.
 
 They're rendered by `modules/markdown/footnotes.go` as superscript numbers linking to a `<div class="footnotes">` at the end of the page. Footnotes keep the numbers they're written with and are listed in the order they're defined, so put them in order. A footnote that's never referenced or is defined twice fails the build. A reference to a footnote that doesn't exist isn't caught, and shows as literal text. Plain-text newsletter emails show them as `[1]`.
 
+## Syntax highlighting
+
+Code blocks that name a language are highlighted when the site is built, by Chroma in `modules/markdown/syntax.go`, so pages need no JavaScript for it. Its colors are in `content/stylesheets/syntax.css`, which is generated: after changing the themes or upgrading Chroma, update it with `UPDATE_SYNTAX_CSS=true go test ./modules/markdown/` (a test fails while it's out of date).
+
 ## Photos in newsletter issues
 
 Nanoglyph and Passages issues (`content/nanoglyphs/`, `content/passages/`, and their `-drafts` directories) can embed photos by the URL of their original, with no entry in `content/photographs/_other_meta.toml`:
