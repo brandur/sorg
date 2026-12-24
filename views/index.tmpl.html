@@ -19,7 +19,7 @@
     <div class="border-b py-12 dark:border-slate-700 md:py-20">
         <div class="max-w-[1200px] mx-auto">
             <a href="/sequences/{{.Sequence.Slug}}">
-                <img src="/photographs/sequences/{{(index .Sequence.Photos 0).Slug}}_large{{(index .Sequence.Photos 0).TargetExt}}" srcset="/photographs/sequences/{{(index .Sequence.Photos 0).Slug}}_large@2x{{(index .Sequence.Photos 0).TargetExt}} 2x, /photographs/sequences/{{(index .Sequence.Photos 0).Slug}}_large{{(index .Sequence.Photos 0).TargetExt}} 1x" class="xl:rounded-lg w-full">
+                <img src="/photographs/sequences/{{(index .Sequence.Photos 0).Slug}}_large{{(index .Sequence.Photos 0).TargetExt}}" srcset="/photographs/sequences/{{(index .Sequence.Photos 0).Slug}}_large@2x{{(index .Sequence.Photos 0).TargetExt}} 2x, /photographs/sequences/{{(index .Sequence.Photos 0).Slug}}_large{{(index .Sequence.Photos 0).TargetExt}} 1x" class="xl:rounded-lg w-full" fetchpriority="high">
             </a>
         </div>
     </div>
