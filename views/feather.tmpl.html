@@ -26,6 +26,7 @@ nav{margin-bottom:3em}
 .atoms{max-width:60ch;margin:0 auto}
 form,#r{max-width:60ch;margin-left:auto;margin-right:auto}
 .d{display:block}
+.d a{text-decoration:none}
 .atoms li{margin-bottom:2.5em}
 ul{list-style:none;padding:0}
 li{margin:0 0 1.75em}
@@ -92,7 +93,7 @@ mark{background:#ead977;color:inherit}
 =====</h2>
 <ul>
 {{- range .RecentAtoms}}
-<li><i class="d">{{.PublishedAt.Format "2006-01-02"}}</i>{{if .Title}}<a href="/atoms/{{.Slug}}">{{.Title}}</a><br>{{end}}{{.Excerpt}} <a href="/atoms/{{.Slug}}">[&gt;]</a></li>
+<li><i class="d"><a href="/atoms/{{.Slug}}">{{.PublishedAt.Format "2006-01-02"}}</a></i>{{if .Title}}<a href="/atoms/{{.Slug}}">{{.Title}}</a><br>{{end}}{{.Excerpt}} <a href="/atoms/{{.Slug}}">[&gt;]</a></li>
 {{- end}}
 </ul>
 </section>
