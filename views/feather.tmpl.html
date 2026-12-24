@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>brandur.org (feather)</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="A plain version of brandur.org's home page, with no external assets.">
+<style>
+:root{color-scheme:light dark}
+body{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;max-width:76ch;margin:2em auto 6em;padding:0 1ch;background:#f6f5e9;color:#222}
+a{color:inherit}
+h1,h2,p,ul,form,nav{margin:0 0 1.5em;font-size:1em}
+h1,h2{font-weight:bold;white-space:pre}
+h2{margin-top:3.5em}
+.nfo{font-weight:normal;line-height:1}
+.nfo a{text-decoration:none}
+.nfo pre{margin:0;font:inherit}
+/* The feather goes above the logo on smaller screens, and both shrink to fit
+   the logo across the screen. On larger ones, it's beside it. */
+.art{display:flex;flex-direction:column;align-items:center;gap:1em;font-size:min(1em,calc((100vw - 30px) / 38.6))}
+.ed{margin:1em 0 3em;text-align:center}
+@media(min-width:56em){body{max-width:94ch}.art{flex-direction:row;justify-content:center;gap:3ch}}
+nav,.writing,.atoms{text-align:center}
+nav{margin-bottom:3em}
+.atoms{max-width:60ch;margin:0 auto}
+.d{display:block}
+ul{list-style:none;padding:0}
+li{margin:0 0 1.75em}
+i{color:#777;font-style:normal}
+input{font:inherit;width:100%;box-sizing:border-box;padding:.2em .5ch;border:1px dashed currentColor;background:none;color:inherit}
+mark{background:#ead977;color:inherit}
+#r li{margin:0 0 .5em}
+@media(prefers-color-scheme:dark){body{background:#1a1b26;color:#cfd3e1}i{color:#9196ac}mark{background:#4c4523}}
+</style>
+</head>
+<body>
+<header>
+<nav><a href="/articles">articles</a> / <a href="/atoms">atoms</a> / <a href="/fragments">fragments</a> / <a href="/nanoglyphs">nanoglyphs</a> / <a href="/now">now</a> / <a href="/about">about</a></nav>
+<h1 class="nfo"><a href="/" aria-label="brandur.org"><div class="art" aria-hidden="true"><pre>
+                     ▄▄▄
+               ▄▄▄ ███▀▄█░
+             ▄████▄█▀▄██░░
+          ▄█░█████▀▄███░░
+         ███░███▀▄████░░
+        ██████▀▄██▄▄░░░
+       ▄████▀▄█████▀░
+       ███▀▄████▀▀░░
+       ▀▀▄███▀▀░░
+      ▄▀░ ░░░░
+    ▄▀░░
+  ▄▀░░
+▄▀░░
+</pre><pre>
+█                           █
+█░                          █░
+████  █ ██   ███  ████   ████░█   █ █ ██      ███  █ ██   ████
+█░░░█ ██ ░█   ░░█ █░░░█ █ ░░█░█░  █░██ ░█    █ ░░█ ██ ░█ █ ░░█░
+█░  █░█░░  ░ ████░█░  █░█░  █░█░  █░█░░  ░   █░  █░█░░  ░█░  █░
+█░  █░█░    █ ░░█░█░  █░█░  █░█░  █░█░    ██ █░  █░█░    █░  █░
+████ ░█░     ████░█░  █░ ████░ ████░█░    ██░ ███ ░█░     ████░
+ ░░░░  ░      ░░░░ ░   ░  ░░░░  ░░░░ ░     ░░  ░░░  ░      ░░█░
+                                                          ███ ░
+                                                           ░░░
+</pre></div></a></h1>
+</header>
+
+<p class="ed">[ featherweight edition :: FEATHER_SIZE_KB kB :: FEATHER_BROTLI_KB kB compressed ]</p>
+
+
+<form action="/search" method="get" role="search">
+<input type="search" name="q" id="q" placeholder="> search_" autocomplete="off" aria-label="Search" data-api="{{.SearchAPIURL}}">
+</form>
+<ul id="r" aria-live="polite"></ul>
+
+
+<section class="writing">
+<h2>WRITING
+=======</h2>
+<ul>
+{{- range .RecentWritings}}
+<li><i>{{.PublishedAt.Format "2006-01-02"}} {{.Kind}}</i><br><a href="{{.URL}}">{{.Title}}</a></li>
+{{- end}}
+</ul>
+
+</section>
+
+<section class="atoms">
+<h2>ATOMS
+=====</h2>
+<ul>
+{{- range .RecentAtoms}}
+<li><i class="d">{{.PublishedAt.Format "2006-01-02"}}</i>{{if .Title}}<a href="/atoms/{{.Slug}}">{{.Title}}</a><br>{{end}}{{.Excerpt}} <a href="/atoms/{{.Slug}}">[&gt;]</a></li>
+{{- end}}
+</ul>
+</section>
+
+
+<script>
+(function(){
+var q=document.getElementById('q'),r=document.getElementById('r'),api=q.dataset.api,t,c,warm;
+function el(n,s){var e=document.createElement(n);if(s)e.textContent=s;return e}
+function snip(s){
+var p=el('span'),x=s.text,at=0;
+(s.match_ranges||[]).forEach(function(m){if(m[0]<at)return;p.append(x.slice(at,m[0]),el('mark',x.slice(m[0],m[1])));at=m[1]});
+p.append(x.slice(at));return p}
+function go(){
+var v=q.value.trim();if(c)c.abort();
+if(!v){r.textContent='';return}
+c=new AbortController();
+fetch(api+'/search?q='+encodeURIComponent(v),{signal:c.signal}).then(function(x){return x.json()}).then(function(d){
+r.textContent='';
+var res=(d.results||[]).slice(0,8);
+if(!res.length)r.append(el('li','(no results)'));
+res.forEach(function(x){
+var li=el('li'),a=el('a',x.title||(x.published_at||'').slice(0,10)||x.url);a.href=x.url;
+li.append(el('i',x.type+' '),a);
+if(x.snippet){li.append(el('br'),snip(x.snippet))}
+r.append(li)});
+}).catch(function(){})}
+q.addEventListener('focus',function(){if(!warm){warm=1;fetch(api+'/warm').catch(function(){})}});
+q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(go,120)});
+q.closest('form').addEventListener('submit',function(e){if(r.firstChild&&r.querySelector('a')){e.preventDefault();location=r.querySelector('a').href}});
+})();
+</script>
+</body>
+</html>

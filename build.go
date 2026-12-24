@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"encoding/base32"
 	"encoding/json"
@@ -16,6 +17,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -54,6 +56,12 @@ const (
 	// Number of recent atoms and pieces of writing shown on the home page.
 	homeNumAtoms    = 3
 	homeNumWritings = 3
+
+	// Number of recent atoms and pieces of writing shown on /feather, the
+	// plain version of the home page, and how long its atom excerpts can be.
+	featherExcerptLength = 200
+	featherNumAtoms      = 5
+	featherNumWritings   = 10
 
 	// Maximum length of an atom's rendered description, as specified by
 	// Spring '83, even though they're also posted off Spring '83. Atoms with
@@ -1143,6 +1151,43 @@ type newsletterKind struct {
 
 // recentWriting is an entry in the home page's list of recent writing, which
 // can be an article, fragment, or Nanoglyph issue.
+// featherAtom is an atom on /feather, the plain version of the home page,
+// which shows a short plain text excerpt instead of its HTML.
+type featherAtom struct {
+	Excerpt     string
+	PublishedAt time.Time
+	Slug        string
+	Title       string
+}
+
+// htmlBlockTagRE and htmlTagRE match block tags and all HTML tags, to strip
+// tags from HTML this build rendered itself. They're not good enough for
+// arbitrary HTML. Block tags are replaced with a space so that text in
+// separate paragraphs doesn't run together.
+var (
+	htmlBlockTagRE = regexp.MustCompile(`(?i)</?(blockquote|br|div|h[1-6]|li|ol|p|pre|td|th|tr|ul)\b[^>]*>`)
+	htmlTagRE      = regexp.MustCompile(`<[^>]*>`)
+)
+
+// featherExcerpt returns the start of an atom's rendered description as
+// plain text, cut at a word to at most maxLen characters.
+func featherExcerpt(descriptionHTML template.HTML, maxLen int) string {
+	text := htmlBlockTagRE.ReplaceAllString(string(descriptionHTML), " ")
+	text = html.UnescapeString(htmlTagRE.ReplaceAllString(text, ""))
+	text = strings.Join(strings.Fields(text), " ")
+
+	runes := []rune(text)
+	if len(runes) <= maxLen {
+		return text
+	}
+
+	cut := string(runes[:maxLen])
+	if i := strings.LastIndex(cut, " "); i > 0 {
+		cut = cut[:i]
+	}
+	return strings.TrimRight(cut, " ,.;:-") + "…"
+}
+
 type recentWriting struct {
 	Hook        template.HTML
 	Kind        string // "article", "fragment", or "nanoglyph"
@@ -1696,9 +1741,12 @@ func renderHome(ctx context.Context, c *builder.Context,
 	articles []*Article, atoms []*Atom, fragments []*Fragment, nanoglyphs []*newsletter.Issue, sequences []*SequenceEntry,
 	articlesChanged, atomsChanged, fragmentsChanged, nanoglyphsChanged, photosChanged, sequencesChanged bool,
 ) (bool, error) {
-	sourceTmpl := common.ViewsDir + "/index.tmpl.html"
+	var (
+		sourceTmpl        = common.ViewsDir + "/index.tmpl.html"
+		featherSourceTmpl = common.ViewsDir + "/feather.tmpl.html"
+	)
 
-	viewsChanged := viewChanged(c, sourceTmpl)
+	viewsChanged := viewChanged(c, sourceTmpl) || viewChanged(c, featherSourceTmpl)
 	if !articlesChanged && !atomsChanged && !fragmentsChanged && !nanoglyphsChanged && !photosChanged &&
 		!sequencesChanged && !viewsChanged {
 		return false, nil
@@ -1760,8 +1808,108 @@ func renderHome(ctx context.Context, c *builder.Context,
 		"Sequence":       sequence,
 	})
 
-	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
-		path.Join(c.TargetDir, "index.html"), locals)
+	if err := dependencies.renderGoTemplate(ctx, c, sourceTmpl,
+		path.Join(c.TargetDir, "index.html"), locals); err != nil {
+		return true, err
+	}
+
+	// /feather is a plain version of the home page, with no external assets.
+	featherAtoms := make([]featherAtom, 0, featherNumAtoms)
+	for _, a := range atoms[:min(len(atoms), featherNumAtoms)] {
+		fa := featherAtom{
+			Excerpt:     featherExcerpt(a.DescriptionHTML, featherExcerptLength),
+			PublishedAt: a.PublishedAt,
+			Slug:        a.Slug,
+		}
+		if a.Title != nil {
+			fa.Title = *a.Title
+		}
+		featherAtoms = append(featherAtoms, fa)
+	}
+
+	featherLocals := getLocals(map[string]any{
+		"RecentAtoms":    featherAtoms,
+		"RecentWritings": writings[:min(len(writings), featherNumWritings)],
+	})
+
+	featherTarget := path.Join(c.TargetDir, "feather")
+	if err := dependencies.renderGoTemplate(ctx, c, featherSourceTmpl,
+		featherTarget, featherLocals); err != nil {
+		return true, err
+	}
+
+	return true, fillFeatherSize(featherTarget)
+}
+
+// featherSizePlaceholder and featherBrotliPlaceholder are replaced in
+// /feather with the page's own size in kB, uncompressed and compressed with
+// Brotli (estimated), which can only be known once it's been rendered.
+const (
+	featherBrotliPlaceholder = "FEATHER_BROTLI_KB"
+	featherSizePlaceholder   = "FEATHER_SIZE_KB"
+)
+
+// fillFeatherSize replaces the size placeholders in the rendered /feather
+// page with its sizes. The sizes are part of the page they measure, so
+// they're filled in again until they stop changing, which takes a pass or
+// two.
+func fillFeatherSize(target string) error {
+	info, err := os.Stat(target)
+	if err != nil {
+		return fmt.Errorf("error reading /feather: %w", err)
+	}
+
+	tmpl, err := os.ReadFile(target)
+	if err != nil {
+		return fmt.Errorf("error reading /feather: %w", err)
+	}
+
+	for _, placeholder := range []string{featherBrotliPlaceholder, featherSizePlaceholder} {
+		if !bytes.Contains(tmpl, []byte(placeholder)) {
+			return fmt.Errorf("/feather is missing its size placeholder %q", placeholder)
+		}
+	}
+
+	var (
+		data             = tmpl
+		brotliKB, sizeKB string
+	)
+	for range 5 {
+		newBrotliKB, newSizeKB := formatKB(brotliSize(data)), formatKB(len(data))
+		if newBrotliKB == brotliKB && newSizeKB == sizeKB {
+			break
+		}
+		brotliKB, sizeKB = newBrotliKB, newSizeKB
+
+		data = bytes.ReplaceAll(tmpl, []byte(featherBrotliPlaceholder), []byte(brotliKB))
+		data = bytes.ReplaceAll(data, []byte(featherSizePlaceholder), []byte(sizeKB))
+	}
+
+	if err := os.WriteFile(target, data, info.Mode().Perm()); err != nil { //nolint:gosec // the page this build just rendered
+		return fmt.Errorf("error writing /feather: %w", err)
+	}
+	return nil
+}
+
+// brotliRatio is about how much smaller Brotli makes /feather than gzip does,
+// measured with the brotli and gzip command line tools at their best levels.
+const brotliRatio = 0.78
+
+// brotliSize estimates the size of data compressed with Brotli, which is
+// about what a browser downloads, since pages are compressed when they're
+// served. Go has no Brotli in its standard library, so it's estimated from
+// gzip's size instead. It doesn't need to be exact.
+func brotliSize(data []byte) int {
+	var buf bytes.Buffer
+	w, _ := gzip.NewWriterLevel(&buf, gzip.BestCompression) // only fails on a bad level
+	_, _ = w.Write(data)                                    // writes to a bytes.Buffer don't fail
+	_ = w.Close()
+	return int(float64(buf.Len()) * brotliRatio)
+}
+
+// formatKB formats a size in bytes as kB with one decimal, like "7.6".
+func formatKB(size int) string {
+	return strconv.FormatFloat(float64(size)/1000, 'f', 1, 64)
 }
 
 // renderNewsletterFeed renders an Atom feed for a newsletter's issues. The

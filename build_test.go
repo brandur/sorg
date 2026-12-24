@@ -82,3 +82,11 @@ func TestWrapTables(t *testing.T) {
 
 	require.Equal(t, "<p>no tables</p>", wrapTables("<p>no tables</p>"))
 }
+
+func TestFeatherExcerpt(t *testing.T) {
+	t.Parallel()
+
+	require.Equal(t, "See iDRex, Doom. Next paragraph & more.",
+		featherExcerpt(`<p>See <a href="/x">iDRex</a>, Doom.</p><p>Next paragraph &amp; more.</p>`, 200))
+	require.Equal(t, "one two…", featherExcerpt("<p>one two, three four</p>", 12))
+}
