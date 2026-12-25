@@ -548,6 +548,15 @@ func build(c *builder.Context) []error {
 	})
 
 	//
+	// Stats
+	//
+
+	c.AddJob("stats", func() (bool, error) {
+		return renderStats(ctx, c, articles, fragments, nanoglyphs, passages,
+			articlesChanged || fragmentsChanged || nanoglyphsChanged || passagesChanged)
+	})
+
+	//
 	// Nanoglyphs
 	//
 

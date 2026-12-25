@@ -70,3 +70,13 @@ How it works (implemented in `modules/newsletter/newsletter.go`, with download j
 * **Email:** the HTML version gets absolute image URLs as before. The plain-text version is the raw Markdown, so it contains the original links.
 
 Older issues still use entries in `_other_meta.toml`, which keep working.
+
+## Stats
+
+`/stats` shows who visits the site, from CloudFront's standard logs (in `s3://logs-brandur/brandur.org/`, deleted after a year). It's built from daily summaries of them, which aren't in the repo. See `docs/stats.md` for the full picture:
+
+* **Summaries:** `YYYY-MM-DD.json`, one per UTC day, made by `modules/stats`, in the private, versioned `s3://brandur.org-stats/` bucket. They hold only totals, site paths, and short names (bots, browsers, referring hostnames, edge locations), including things `/stats` doesn't show yet, since they can't be added once logs expire. A visitor is an IP address and user agent on one day, which is only held in memory while summarizing. Summaries are the only record once a day's logs expire, so the bucket has no expiry.
+* **Local copy:** builds read summaries from `STATS_DIR` (default `./tmp/stats`) and never touch the network. `make stats-sync` copies them from S3, fetching only new ones. Without them, `/stats` says there are no stats yet.
+* **Updating:** sorg CI runs daily at 04:10 UTC as well as on pushes. Its production job runs `make stats-update`, which syncs summaries, downloads logs only for days in the last week that have none, summarizes them, and uploads the new ones before building. A day is summarized 4 hours after it ends so that late logs have arrived (`statsLogDelay`), and a summary is never redone, so delete one (in S3 and locally) to redo it. `STATS_DAYS=365 make stats-update` backfills.
+* **Kinds of visitor:** humans are deliberately undercounted. A browser only counts as human if it viewed a page, loaded an asset or used search, used HTTP/2 or HTTP/3, and viewed no more than 50 pages. Other browser user agents are "suspicious" (`unverified` in summaries) and shown as bots. Feed readers must say so in their user agent. The rules are in `visitor.kind` and tested in `modules/stats/stats_test.go`.
+* **Rendering:** `renderStats` in `site_stats.go` reads every summary and renders `views/stats/index.tmpl.html`, with charts drawn as SVG at build time. Each chart is a 100 by 100 viewBox stretched to the page's width, with HTML axis labels, and carries its daily values in `data-values` for the tooltip script at the end of the page. The top six pieces in each "most read writing" table get a small chart, marked with when they were published. The series colors were checked for color blindness and contrast against the page's light and dark backgrounds, so change them together.

@@ -1,0 +1,638 @@
+{{- template "layouts/atoms.tmpl.html" . -}}
+
+{{- define "title" -}}Stats{{.TitleSuffix}}{{- end -}}
+
+{{- define "stats_tables_class" -}}
+stats-code stats-tables container max-w-[800px] mx-auto px-4
+prose dark:prose-invert
+prose-a:border-b-[1px] prose-a:border-slate-500 prose-a:no-underline
+prose-a:hover:border-slate-200
+prose-h2:text-sm prose-h2:uppercase prose-h2:tracking-wider
+prose-td:tabular-nums prose-th:font-semibold
+{{- end -}}
+
+{{- /* A chart's plot, drawn in a 100 by 100 viewBox that's stretched to fit,
+   with its axis labels in HTML so that they aren't stretched with it. Its
+   values are kept for the tooltip script below. */ -}}
+{{- define "stats_plot" -}}
+<div class="viz-chart{{if or .Path .Suffix}} viz-small{{end}}{{if .Suffix}} viz-units{{end}} font-sans tabular-nums text-slate-500 text-xs dark:text-night-400"
+        {{with .Group}}data-group="{{.}}" {{end}}data-max="{{.Max}}" data-start="{{.Start}}" data-suffix="{{.Suffix}}" data-values="{{.Values}}">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="chart_svg" role="img" aria-label="{{.Label}}, {{.Unit}}">
+        {{- range .YTicks}}
+        <line x1="0" x2="100" y1="{{.Pos}}" y2="{{.Pos}}" class="stroke-slate-300 dark:stroke-night-600" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        {{- end}}
+        <rect class="viz-band" y="0" height="100" visibility="hidden"/>
+        {{- with .Marker}}
+        <line x1="{{.Pos}}" x2="{{.Pos}}" y1="0" y2="100" class="stroke-slate-500 dark:stroke-night-400" stroke-dasharray="3 3" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        {{- end}}
+        <path d="{{.Area}}" style="fill: var(--viz)" fill-opacity="0.12"/>
+        <path d="{{.Line}}" style="stroke: var(--viz)" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    </svg>
+    {{- range .YTicks}}
+    <span class="viz-y" style="top: {{.Pos}}%">{{.Label}}</span>
+    {{- end}}
+    <div>
+        {{- range .XTicks}}<span class="viz-x" style="left: {{.Pos}}%">{{.Label}}</span>{{end}}
+    </div>
+    {{- with .Marker}}
+    <span class="viz-marker{{if .Flip}} viz-marker-flip{{end}}" style="left: {{.Pos}}%">{{.Label}}</span>
+    {{- end}}
+    {{- range .Spikes}}
+    <span class="viz-spike" style="left: {{.X}}%; top: {{.Y}}%">{{.Number}}</span>
+    {{- end}}
+    <div class="viz-dot" hidden></div>
+    <div class="viz-tip" hidden></div>
+</div>
+{{- end -}}
+
+{{- define "atoms_content" -}}
+
+{{- /* Series colors, validated together for color blindness and contrast on
+   this page's light and dark backgrounds. All page views are in a neutral
+   gray, since they're no one kind of visitor. */ -}}
+<style>
+.viz-all { --viz: #64748b; }
+.viz-human { --viz: #257de0; }
+.viz-feed { --viz: #f47230; }
+.viz-bot { --viz: #00b894; }
+.dark .viz-all { --viz: #9196ac; }
+.dark .viz-human { --viz: #338ced; }
+.dark .viz-feed { --viz: #e76624; }
+.dark .viz-bot { --viz: #00a888; }
+
+/* A chart's plot, with room to its left and below for axis labels. */
+.viz-chart { height: 160px; margin: 0 0 1.75rem 3.25rem; position: relative; }
+@media (min-width: 768px) { .viz-chart { height: 200px; } }
+.viz-chart svg { display: block; height: 100%; overflow: visible; width: 100%; }
+.viz-chart .viz-y { position: absolute; right: calc(100% + 6px); transform: translateY(-50%); white-space: nowrap; }
+.viz-chart .viz-x { position: absolute; top: calc(100% + 4px); transform: translateX(-50%); white-space: nowrap; }
+@media (max-width: 639px) { .viz-chart .viz-x:nth-child(even) { display: none; } }
+.viz-small { height: 90px; margin-bottom: 1.5rem; }
+.viz-chart.viz-small .viz-x:nth-child(even) { display: none; }
+.viz-units { margin-left: 4.25rem; }
+.viz-band { fill: rgb(100 116 139 / 0.15); }
+.viz-marker { position: absolute; top: 0; transform: translateX(4px); white-space: nowrap; }
+.viz-marker-flip { transform: translateX(calc(-100% - 4px)); }
+.viz-dot {
+    background: var(--viz); border: 2px solid #f6f5e9; border-radius: 50%; height: 10px;
+    pointer-events: none; position: absolute; transform: translate(-50%, -50%); width: 10px;
+}
+.viz-tip {
+    z-index: 1;
+    background: #f6f5e9; border: 1px solid rgb(100 116 139 / 0.4); border-radius: 4px; color: #1e293b;
+    padding: 4px 8px; pointer-events: none; position: absolute; transform: translate(-50%, calc(-100% - 10px));
+    white-space: nowrap;
+}
+.dark .viz-dot { border-color: #1a1b26; }
+.dark .viz-tip { background: #1a1b26; color: #e2e8f0; }
+.viz-tip b { font-weight: 600; }
+
+/* What each link at the top of the page goes to. */
+.stats-nav a { position: relative; }
+.stats-nav-tip {
+    font-size: 12px; font-weight: 400; left: 50%; letter-spacing: normal; text-transform: none; top: 0;
+    visibility: hidden;
+}
+.stats-nav a:hover .stats-nav-tip, .stats-nav a:focus-visible .stats-nav-tip { visibility: visible; }
+@media (hover: none) { .stats-nav-tip { display: none; } }
+
+/* Numbers on the busiest days, which are explained below the chart. */
+.viz-spike {
+    background: var(--viz); border-radius: 50%; color: #fff; font-size: 11px; font-weight: 600; height: 18px;
+    line-height: 18px; pointer-events: none; position: absolute; text-align: center;
+    transform: translate(-50%, calc(-100% - 5px)); width: 18px;
+}
+.viz-key .viz-spike { display: inline-block; flex: none; position: static; transform: none; }
+
+/* Code in titles, without the backticks that prose adds. */
+.stats-code code { font-size: 0.9em; }
+.stats-code code::before, .stats-code code::after { content: none !important; }
+
+/* The map of edge locations. */
+.viz-map { position: relative; }
+.viz-map svg { display: block; height: auto; overflow: visible; width: 100%; }
+.viz-map circle { fill: var(--viz); fill-opacity: 0.45; stroke: var(--viz); stroke-width: 1; }
+.viz-map circle.viz-on { fill-opacity: 0.9; }
+
+/* Bars of what makes up a total. Each is behind its label. */
+.viz-bar { padding: 3px 8px; position: relative; }
+.viz-bar::before {
+    background: var(--viz); border-radius: 0 4px 4px 0; bottom: 0; content: ""; left: 0; opacity: 0.22;
+    position: absolute; top: 0; width: var(--width);
+}
+
+/* Notes under tables, like fragments' figure captions. */
+p.stats-caption, .stats-tables p.stats-caption {
+    color: #64748b; font-family: var(--font-serif); font-size: 0.875rem; font-style: italic;
+    line-height: 1.5; margin-top: 0.75rem; padding: 0 1rem; text-align: center; text-wrap: balance;
+}
+.dark p.stats-caption, .dark .stats-tables p.stats-caption { color: #9196ac; }
+.stats-tables h2 { margin-top: 6rem; }
+.stats-tables h2#visitors { margin-top: 0; }
+</style>
+
+<div class="mb-12 mt-0 md:mb-24 md:mt-16 px-4">
+    <h1 class="font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
+        Stats
+    </h1>
+
+    <div class="container max-w-[625px] mx-auto
+            prose prose-lg dark:prose-invert
+            prose-a:border-b-[1px] prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
+            prose-a:hover:border-slate-200
+            prose-p:text-center prose-p:italic
+            ">
+        <p>
+            Who visits this site, counted from its CDN's logs and updated daily.
+            {{- if .Stats.NumDays}} Covers {{FormatTime .Stats.FirstDate "Jan 2, 2006"}} to
+            {{FormatTime .Stats.LastDate "Jan 2, 2006"}} (UTC).{{end}}
+            Humans are counted conservatively, so the real number is higher.
+            See <a href="#method">how it's counted</a>.
+        </p>
+    </div>
+
+    {{- if .Stats.NumDays}}
+    <nav aria-label="Sections" class="stats-nav border-slate-300 border-y-[1px] flex flex-wrap font-sans font-semibold gap-x-5 gap-y-2 justify-center max-w-[768px] mt-12 mx-auto py-3 text-[11px] tracking-wider uppercase dark:border-night-600 md:justify-between">
+        {{- range .Stats.Sections}}
+        <a href="#{{.ID}}" class="text-slate-500 dark:text-night-400 hover:text-proseLinks dark:hover:text-proseInvertLinks" aria-describedby="about-{{.ID}}">{{.Title}}<span class="stats-nav-tip viz-tip" id="about-{{.ID}}" role="tooltip">{{.Description}}</span></a>
+        {{- end}}
+    </nav>
+    {{- end}}
+</div>
+
+{{- if not .Stats.NumDays}}
+<p class="text-center">No stats yet.</p>
+{{- else}}
+
+
+<div class="{{template "stats_tables_class"}}">
+    <h2 id="visitors">Unique visitors</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th></th>
+                <th class="text-right">{{FormatTime .Stats.LastDate "Jan 2"}}</th>
+                <th class="text-right">7-day avg.</th>
+                <th class="text-right">30-day avg.</th>
+                <th class="text-right">365-day avg.</th>
+                <th class="text-right" title="Average a day over the last 30 days">Page views / day</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{- range .Stats.Summary}}
+            <tr>
+                <td>{{.Label}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .LastDay}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Avg7}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Avg30}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Avg365}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .PageViews}}</td>
+            </tr>
+            {{- end}}
+        </tbody>
+    </table>
+
+    <p class="stats-caption">
+        Suspicious browsers say they're a browser but didn't act like one.
+        Most are scrapers in disguise. Page views are a day's average over the
+        last 30 days. Each chart below has its own scale.
+    </p>
+</div>
+
+{{- range .Stats.Charts}}
+<figure class="my-14 px-4 md:my-16 md:px-10 {{.Color}}">
+    <figcaption class="font-sans font-semibold mb-4 text-proseLinks text-sm dark:text-proseInvertLinks">
+        <span class="inline-block h-[3px] mb-1 mr-2 rounded-full w-4 align-middle" style="background: var(--viz)"></span>{{.Label}}
+        <span class="font-normal text-slate-500 dark:text-night-400">· {{.Unit}}</span>
+    </figcaption>
+    {{template "stats_plot" .}}
+    {{- with .Spikes}}
+    <ol class="font-sans gap-x-10 gap-y-2 grid mt-12 stats-code text-sm text-slate-500 viz-key dark:text-night-400 md:grid-cols-2 xl:grid-cols-3">
+        {{- range .}}
+        <li class="flex gap-2 min-w-0">
+            <span class="viz-spike">{{.Number}}</span>
+            <span class="min-w-0"><a href="{{.Page.Path}}" class="font-semibold text-proseLinks dark:text-proseInvertLinks">{{if .Page.Title}}{{.Page.TitleHTML}}{{else}}{{.Page.Path}}{{end}}</a>{{with .Source}} via {{.}}{{end}}, {{FormatTime .Date "Jan 2"}}</span>
+        </li>
+        {{- end}}
+    </ol>
+    {{- end}}
+</figure>
+{{- end}}
+
+{{- range .Stats.Writing}}
+<div class="{{template "stats_tables_class"}}">
+    <h2 id="{{.ID}}">{{.Title}}</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th></th>
+                <th class="text-right">Visitors</th>
+                <th class="text-right">Views</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{- range .Rows}}
+            <tr>
+                <td><a href="{{.Path}}">{{.TitleHTML}}</a><span class="ml-2 text-slate-500 text-xs dark:text-night-400">{{.Kind}}</span></td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Visitors}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Views}}</td>
+            </tr>
+            {{- end}}
+        </tbody>
+    </table>
+
+    {{- if eq .ID "writing-all"}}
+
+    <p class="stats-caption">
+        All time starts on {{FormatTime $.Stats.FirstDate "January 2, 2006"}},
+        the earliest day that summaries go back to (i.e. the beginning of raw log retention when <code>/stats</code> was created). This site is much older
+        than that, so older writing's best days aren't counted.
+    </p>
+    {{- end}}
+</div>
+
+{{- $range := .ChartsRange}}
+{{- with .Charts}}
+<div class="gap-x-10 gap-y-10 grid mb-6 mt-20 px-4 md:grid-cols-2 md:mt-24 md:px-10 xl:grid-cols-3">
+    {{- range .}}
+    <figure class="min-w-0 {{.Color}}">
+        <figcaption class="font-sans font-semibold mb-3 stats-code text-sm truncate">
+            <a href="{{.Path}}" class="text-proseLinks dark:text-proseInvertLinks">{{.LabelHTML}}</a>
+        </figcaption>
+        {{template "stats_plot" .}}
+    </figure>
+    {{- end}}
+</div>
+<p class="max-w-[800px] mb-10 mx-auto stats-caption md:mb-16">
+    Unique human visitors a day to each of the top {{len .}} over the last
+    {{$range}}. A dashed line marks when a piece was published.
+</p>
+{{- end}}
+{{- end}}
+
+<div class="{{template "stats_tables_class"}}">
+
+    {{- if .Stats.Referrers}}
+
+    <h2 id="referrers">Where readers come from, last 30 days</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Site</th>
+                <th class="text-right">Visitors</th>
+                <th class="text-right">Views</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{- range .Stats.Referrers}}
+            <tr>
+                <td>{{.Name}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Visitors}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Views}}</td>
+            </tr>
+            {{- end}}
+        </tbody>
+    </table>
+
+    <p class="stats-caption">
+        Many visits don't say where they came from, like those from apps,
+        email, and typed addresses, so they aren't included.
+    </p>
+    {{- end}}
+
+    {{- if .Stats.Assistants}}
+
+    <h2 id="assistants">What AI assistants read, last 30 days</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Page</th>
+                <th class="text-right">Fetches</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{- range .Stats.Assistants}}
+            <tr>
+                <td><a href="{{.Path}}">{{if .Title}}{{.TitleHTML}}{{else}}{{.Path}}{{end}}</a>{{with .Kind}}<span class="ml-2 text-slate-500 text-xs dark:text-night-400">{{.}}</span>{{end}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Views}}</td>
+            </tr>
+            {{- end}}
+        </tbody>
+    </table>
+
+    <p class="stats-caption">
+        Pages that assistants like ChatGPT and Claude fetched to answer
+        someone, which doesn't include crawling for training or search.
+    </p>
+    {{- end}}
+
+    <h2 id="feeds">Feed subscribers</h2>
+
+    <p>
+        On {{FormatTime .Stats.LastDate "January 2"}}. Aggregators like Feedly
+        report how many subscribers they fetch a feed for. Every other feed
+        reader counts as one.
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Feed</th>
+                <th class="text-right">Via aggregators</th>
+                <th class="text-right">Other readers</th>
+                <th class="text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{- range .Stats.Feeds}}
+            <tr>
+                <td><a href="{{.Path}}">{{.Path}}</a></td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Aggregators}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Readers}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Total}}</td>
+            </tr>
+            {{- end}}
+            <tr class="font-semibold">
+                <td>All feeds</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Stats.FeedsTotal.Aggregators}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Stats.FeedsTotal.Readers}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Stats.FeedsTotal.Total}}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p class="stats-caption">
+        Someone subscribed to more than one feed is counted once for each.
+    </p>
+
+    <h2 id="pages">Top pages besides writing, last 30 days</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Page</th>
+                <th class="text-right">Visitors</th>
+                <th class="text-right">Views</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{- range .Stats.Pages}}
+            <tr>
+                <td><a href="{{.Path}}">{{.Path}}</a></td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Visitors}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Views}}</td>
+            </tr>
+            {{- end}}
+        </tbody>
+    </table>
+
+    <h2 id="bots">Top bots, last 30 days</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Bot</th>
+                <th class="text-right">Requests</th>
+                <th class="text-right">Share</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{- range .Stats.Bots}}
+            <tr>
+                <td>{{.Name}}{{with .Kind}}<span class="ml-2 text-slate-500 text-xs dark:text-night-400">{{.}}</span>{{end}}</td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Requests}}</td>
+                <td class="text-right">{{.Percent}}</td>
+            </tr>
+            {{- end}}
+        </tbody>
+    </table>
+
+    <p class="stats-caption">
+        Share is of requests by bots that say they're bots, which doesn't
+        include suspicious browsers.
+    </p>
+
+    {{- if .Stats.Locations}}
+
+    <h2 id="locations">Where humans connect, last 30 days</h2>
+    {{- end}}
+</div>
+
+{{- if .Stats.Locations}}
+<figure class="max-w-[1200px] mb-10 mt-6 mx-auto px-4 md:px-10 viz-human">
+    <div class="font-sans tabular-nums text-xs viz-map">
+        <svg viewBox="0 0 1000 440" class="chart_svg" role="img" aria-label="Map of the CloudFront edge locations that humans connected to">
+            <path class="fill-slate-300 dark:fill-night-600" d="{{template "views/stats/_land.tmpl.html"}}"/>
+            {{- range .Stats.Locations}}{{if .OnMap}}
+            <circle cx="{{.X}}" cy="{{.Y}}" r="{{.R}}" data-city="{{.City}}" data-visitors="{{NumberWithDelimiter ',' .Visitors}}"/>
+            {{- end}}{{end}}
+        </svg>
+        <div class="viz-tip" hidden></div>
+    </div>
+</figure>
+
+<div class="{{template "stats_tables_class"}}">
+    <table>
+        <thead>
+            <tr>
+                <th>CloudFront edge location</th>
+                <th class="text-right">Visitors</th>
+                <th class="text-right">Share</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{- range .Stats.TopLocations}}
+            <tr>
+                <td>{{.City}}<span class="ml-2 text-slate-500 text-xs dark:text-night-400">{{.Code}}</span></td>
+                <td class="text-right">{{NumberWithDelimiter ',' .Visitors}}</td>
+                <td class="text-right">{{.Percent}}</td>
+            </tr>
+            {{- end}}
+        </tbody>
+    </table>
+
+    <p class="stats-caption">
+        The CDN location that served each human, which is usually near them
+        but isn't always in the same country. The map shows all
+        {{len .Stats.Locations}}.
+    </p>
+</div>
+{{- end}}
+
+{{- with .Stats.Delivery}}
+<div class="{{template "stats_tables_class"}}">
+    <h2 id="delivery">How the site is served, last 30 days</h2>
+</div>
+<div class="gap-x-10 gap-y-16 grid mb-6 mt-8 px-4 md:px-10 lg:grid-cols-3">
+    {{- range .}}
+    <figure class="flex flex-col min-w-0 {{.Chart.Color}}">
+        <figcaption class="font-sans font-semibold mb-3 text-proseLinks text-sm dark:text-proseInvertLinks">{{.Title}}</figcaption>
+        <div class="font-sans mb-10 space-y-1 tabular-nums text-slate-700 text-xs dark:text-slate-300">
+            {{- range .Bars}}
+            <div class="flex justify-between viz-bar" style="--width: {{.Width}}%">
+                <span class="relative">{{.Label}}</span>
+                <span class="relative">{{.Value}}<span class="inline-block text-right text-slate-500 w-10 dark:text-night-400">{{.Percent}}</span></span>
+            </div>
+            {{- end}}
+        </div>
+        <div class="font-sans font-semibold mb-3 mt-auto text-proseLinks text-xs dark:text-proseInvertLinks">
+            {{.Chart.Label}} <span class="font-normal text-slate-500 dark:text-night-400">· {{.Chart.Unit}}, last year</span>
+        </div>
+        {{template "stats_plot" .Chart}}
+    </figure>
+    {{- end}}
+</div>
+<p class="max-w-[800px] mb-10 mx-auto stats-caption md:mb-16">
+    Requests by every kind of visitor, bots included. Time to first byte is
+    measured at the edge location, so it doesn't include the trip to it.
+</p>
+{{- end}}
+
+{{- /* Room at the bottom of the page, like /about's. */}}
+<div class="mb-12 md:mb-24">
+<div class="container hyphens-auto max-w-[800px] mx-auto mb-8 mt-24 px-4
+        prose prose-lg dark:prose-invert
+        prose-a:border-b-[1px] prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
+        prose-a:hover:border-b-slate-200
+        prose-h2:text-sm prose-h2:mb-1
+        prose-p:font-serif
+        prose-strong:font-sans
+        prose-ul:font-serif
+        ">
+    <h2 id="method">How it's counted</h2>
+
+    <p>
+        Every request to the site goes through CloudFront, which logs it. Once a
+        day, the logs are boiled down into a summary of totals, and the logs
+        themselves are deleted after a year.
+    </p>
+
+    <p>
+        Previously, this site used Google Analytics and GoatCounter, but due to
+        the proliferation of ad blockers, especially among the type of person
+        who reads this site, their numbers are off by more than a factor of 10.
+        This page is a POC that shows that through the use of LLMs, we can make
+        dashboards of similar or better quality, and with much higher fidelity
+        source data.
+    </p>
+
+    <p>
+        A <strong>visitor</strong> is one IP address and user agent on one UTC
+        day. Someone who visits on three days counts three times, and someone
+        who switches networks during a day can count twice. Visitors are sorted
+        into kinds by their whole day of requests:
+    </p>
+
+    <ul>
+        <li>
+            <strong>Humans</strong> sent a browser's user agent, viewed a page,
+            loaded something a page uses (like a stylesheet, an image, or
+            search), connected over HTTP/2 or HTTP/3 like every current browser
+            does, and read no more than 50 pages. Scrapers pretending to be
+            browsers rarely do all of that, but neither does someone whose
+            browser already has the site's assets cached, so humans are
+            undercounted.
+        </li>
+        <li>
+            <strong>Feed readers</strong> say they're a feed reader in their
+            user agent. Scripts polling a feed with a generic HTTP library are
+            counted as bots.
+        </li>
+        <li>
+            <strong>Bots</strong> say they aren't a browser, like search
+            crawlers, AI scrapers, link previewers, and curl.
+        </li>
+        <li>
+            <strong>Suspicious browsers</strong> sent a browser's user agent but
+            didn't behave like a human's browser.
+        </li>
+    </ul>
+
+    <p>
+        Writing and pages are ranked by human visitors, summed across days.
+    </p>
+</div>
+</div>
+
+{{- /* Tooltips: pointing at a chart shows that day's number. This comes
+   after every chart on the page so that it finds them all. */}}
+<script>
+const groups = {};
+for (const chart of document.querySelectorAll(".viz-chart")) {
+    const svg = chart.querySelector("svg"), band = chart.querySelector(".viz-band"),
+        dot = chart.querySelector(".viz-dot"), tip = chart.querySelector(".viz-tip");
+    const values = chart.dataset.values.split(",").map(Number), max = +chart.dataset.max,
+        start = Date.parse(chart.dataset.start), n = values.length, step = 100 / Math.max(n - 1, 1);
+    const dateFormat = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", timeZone: "UTC", year: "numeric" });
+
+    // Charts in a group cover the same days, and all show the same one.
+    const group = chart.dataset.group ? groups[chart.dataset.group] ??= [] : [];
+    group.push({
+        show(i) {
+            const x = n == 1 ? 50 : i * step, width = svg.getBoundingClientRect().width;
+            band.setAttribute("x", x - step / 2);
+            band.setAttribute("width", step);
+            band.setAttribute("visibility", "visible");
+            tip.replaceChildren(dateFormat.format(start + i * 86400000) + " ",
+                Object.assign(document.createElement("b"), { textContent: values[i].toLocaleString("en-US") + chart.dataset.suffix }));
+            dot.hidden = tip.hidden = false;
+            dot.style.left = x + "%";
+            dot.style.top = tip.style.top = 100 - values[i] / max * 100 + "%";
+            const half = tip.offsetWidth / 2;
+            tip.style.left = Math.min(Math.max(x / 100 * width, half), width - half) + "px";
+        },
+        hide() {
+            band.setAttribute("visibility", "hidden");
+            dot.hidden = tip.hidden = true;
+        },
+    });
+    const show = (e) => {
+        const box = svg.getBoundingClientRect();
+        const i = Math.min(Math.max(Math.round((e.clientX - box.left) / box.width * (n - 1)), 0), n - 1);
+        group.forEach((member) => member.show(i));
+    };
+    svg.addEventListener("pointerdown", show);
+    svg.addEventListener("pointermove", show);
+    svg.addEventListener("pointerleave", () => group.forEach((member) => member.hide()));
+}
+
+// The map's tooltip is for the dot nearest the pointer, since many are tiny.
+for (const map of document.querySelectorAll(".viz-map")) {
+    const svg = map.querySelector("svg"), tip = map.querySelector(".viz-tip"), dots = [...svg.querySelectorAll("circle")];
+    const show = (e) => {
+        const box = svg.getBoundingClientRect(), scale = box.width / 1000;
+        let nearest, nearestDistance = 16;
+        for (const dot of dots) {
+            dot.classList.remove("viz-on");
+            const distance = Math.hypot(e.clientX - box.left - dot.getAttribute("cx") * scale,
+                e.clientY - box.top - dot.getAttribute("cy") * scale) - (dot.getAttribute("r") * scale) / 2;
+            if (distance < nearestDistance) [nearest, nearestDistance] = [dot, distance];
+        }
+        tip.hidden = !nearest;
+        if (!nearest) return;
+        nearest.classList.add("viz-on");
+        tip.replaceChildren(nearest.dataset.city + " ",
+            Object.assign(document.createElement("b"), { textContent: nearest.dataset.visitors }));
+        const half = tip.offsetWidth / 2;
+        tip.style.left = Math.min(Math.max(nearest.getAttribute("cx") * scale, half), box.width - half) + "px";
+        tip.style.top = (nearest.getAttribute("cy") - nearest.getAttribute("r")) * scale + "px";
+    };
+    svg.addEventListener("pointerdown", show);
+    svg.addEventListener("pointermove", show);
+    svg.addEventListener("pointerleave", () => {
+        dots.forEach((dot) => dot.classList.remove("viz-on"));
+        tip.hidden = true;
+    });
+}
+</script>
+
+{{template "views/stats/_christmas.tmpl.html" .}}
+
+{{- end}}
+
+{{- end -}}
+

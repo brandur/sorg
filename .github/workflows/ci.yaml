@@ -25,8 +25,11 @@ on:
     branches:
       - master
   schedule:
-    # Once a week on Tuesday.
-    - cron: "0 0 * * TUE"
+    # Daily, so that /stats picks up the previous UTC day once all of its
+    # logs should have arrived (see statsLogDelay in site_stats.go). Not on the
+    # hour, when GitHub is busiest and most likely to start late.
+    - cron: "10 4 * * *"
+  workflow_dispatch:
 
 jobs:
   check_and_test:
@@ -187,6 +190,10 @@ jobs:
       - name: "List published assets"
         run: make assets-list-published
 
+      # Summaries for /stats. Production is what adds new ones.
+      - name: "Stats: Sync"
+        run: make stats-sync
+
       - name: "Build: Development"
         run: make build
         env:
@@ -248,6 +255,10 @@ jobs:
       # build only fetches new ones. See docs/photographs.md.
       - name: "List published assets"
         run: make assets-list-published
+
+      # Summarizes CloudFront logs for days /stats doesn't have yet.
+      - name: "Stats: Update"
+        run: make stats-update
 
       - name: "Build: Production"
         run: make build

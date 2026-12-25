@@ -1,0 +1,167 @@
+{{- /* Snow that settles on the charts, and a string of lights, shown every
+   year from December 20 through January 1 in the visitor's time zone. Add
+   #xmas to the page's URL to see it at any other time. */ -}}
+<style>
+.xmas-snow { height: 100%; inset: 0; pointer-events: none; position: fixed; width: 100%; z-index: 40; }
+.xmas-lights { height: 60px; left: 0; overflow: hidden; pointer-events: none; position: absolute; right: 0; top: 0; z-index: 30; }
+.xmas-lights svg { display: block; }
+.xmas-lights path { fill: none; stroke: #3f6b4f; stroke-width: 1.5; }
+.xmas-bulb { animation: xmas-twinkle 2.8s ease-in-out infinite; filter: drop-shadow(0 0 5px currentColor); fill: currentColor; }
+@keyframes xmas-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .xmas-bulb { animation: none; } }
+</style>
+<script>
+(() => {
+    const now = new Date(), month = now.getMonth() + 1, day = now.getDate();
+    const isChristmas = (month == 12 && day >= 20) || (month == 1 && day == 1);
+    if (!isChristmas && location.hash != "#xmas") return;
+
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Lights, on a wire that droops between where it's hung.
+    const lights = document.createElement("div");
+    lights.className = "xmas-lights";
+    lights.setAttribute("aria-hidden", "true");
+    document.body.append(lights);
+    const hang = () => {
+        const width = document.documentElement.clientWidth, spans = Math.max(2, Math.round(width / 260)), span = width / spans;
+        const colors = ["#e5484d", "#f5b83d", "#30a46c", "#3b9eff", "#e879c6"], perSpan = 6;
+        let wire = "M0 2", bulbs = "";
+        for (let i = 0; i < spans; i++) {
+            wire += ` Q${(i + 0.5) * span} 24 ${(i + 1) * span} 2`;
+            for (let j = 0; j < perSpan; j++) {
+                const t = (j + 0.5) / perSpan, x = (i + t) * span, y = 2 + 44 * t * (1 - t), n = i * perSpan + j;
+                bulbs += `<ellipse class="xmas-bulb" cx="${x}" cy="${y + 6}" rx="3.2" ry="5" style="color: ${colors[n % 5]}; animation-delay: -${(n * 0.77) % 2.8}s"/>`;
+            }
+        }
+        lights.innerHTML = `<svg class="chart_svg" width="${width}" height="60"><path d="${wire}"/>${bulbs}</svg>`;
+    };
+    hang();
+
+    const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+    canvas.className = "xmas-snow";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.append(canvas);
+
+    // Snow on each chart, as a depth in pixels for every few pixels across.
+    const cell = 4, deepest = 15;
+    const charts = [...document.querySelectorAll(".viz-chart")].map((el) => ({
+        depth: [], max: +el.dataset.max, svg: el.querySelector("svg"), values: el.dataset.values.split(",").map(Number),
+    }));
+    const measure = (chart) => {
+        const box = chart.svg.getBoundingClientRect(), n = Math.floor(box.width / cell) + 1, last = chart.values.length - 1;
+        if (chart.depth.length != n || chart.height != box.height) {
+            chart.height = box.height;
+            chart.ground = Array.from({ length: n }, (_, i) => {
+                const at = Math.min(i * cell / box.width, 1) * last, day = Math.floor(at), next = Math.min(day + 1, last);
+                const value = chart.values[day] + (chart.values[next] - chart.values[day]) * (at - day);
+                return box.height * (1 - value / chart.max);
+            });
+            // Less snow stays where the line's steep, and drifts are uneven.
+            const phase = Math.random() * 6.3;
+            chart.limit = chart.ground.map((y, i) => {
+                const slope = Math.abs((chart.ground[i + 4] ?? y) - (chart.ground[i - 4] ?? y)) / (8 * cell);
+                const lumps = 0.7 + 0.18 * Math.sin(i * 0.31 + phase) + 0.12 * Math.sin(i * 0.83 + phase * 2);
+                return deepest * lumps / (1 + 1.5 * slope);
+            });
+            chart.depth = chart.limit.map((limit) => still ? limit * 0.7 : 0);
+        }
+        chart.box = box;
+    };
+    const settle = (chart, i, amount) => {
+        for (let j = -3; j <= 3; j++) {
+            if (chart.depth[i + j] === undefined) continue;
+            chart.depth[i + j] = Math.min(chart.limit[i + j], chart.depth[i + j] + amount * Math.exp(-j * j / 4));
+        }
+    };
+
+    let width, height;
+    const flakes = [];
+    const drop = (flake, anywhere) => Object.assign(flake, {
+        drift: Math.random() * 6.3, lane: Math.random(), r: 1 + Math.random() ** 2 * 2.6, x: Math.random() * width,
+        y: anywhere ? Math.random() * height : -6,
+    });
+    const resize = () => {
+        const ratio = devicePixelRatio || 1;
+        width = document.documentElement.clientWidth;
+        height = innerHeight;
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        const count = still ? 0 : Math.min(220, Math.round(width * height / 5500));
+        while (flakes.length < count) flakes.push(drop({}, true));
+        flakes.length = count;
+    };
+
+    const draw = (elapsed) => {
+        const dark = document.documentElement.classList.contains("dark");
+        ctx.clearRect(0, 0, width, height);
+
+        const visible = charts.filter((chart) => {
+            measure(chart);
+            return chart.box.bottom > 0 && chart.box.top < height;
+        });
+        // White doesn't show up on the light background, so snow there is a
+        // pale blue with an edge.
+        ctx.fillStyle = dark ? "#eef3fb" : "#ffffff";
+        ctx.strokeStyle = dark ? "transparent" : "#9fb4cc";
+        ctx.lineWidth = 1;
+        for (const chart of visible) {
+            const { box, depth, ground } = chart;
+            const x = (i) => box.left + i * cell, top = (i) => box.top + ground[i] - depth[i];
+            // Each stretch that has snow, with its top rounded off.
+            for (let from = 0; from < depth.length; from++) {
+                if (depth[from] < 0.3) continue;
+                let to = from;
+                while (depth[to + 1] >= 0.3) to++;
+                if (to > from) {
+                    ctx.beginPath();
+                    ctx.moveTo(x(from), box.top + ground[from]);
+                    for (let i = from; i < to; i++) ctx.quadraticCurveTo(x(i), top(i), (x(i) + x(i + 1)) / 2, (top(i) + top(i + 1)) / 2);
+                    ctx.lineTo(x(to), box.top + ground[to]);
+                    ctx.stroke();
+                    for (let i = to; i >= from; i--) ctx.lineTo(x(i), box.top + ground[i]);
+                    ctx.fill();
+                }
+                from = to;
+            }
+        }
+
+        ctx.fillStyle = dark ? "rgb(238 243 251 / 0.85)" : "rgb(148 172 202 / 0.75)";
+        for (const flake of flakes) {
+            flake.drift += elapsed;
+            flake.y += (18 + flake.r * 16) * elapsed;
+            flake.x += Math.sin(flake.drift) * 12 * elapsed;
+            // Each flake is headed for one of the charts on screen, and falls
+            // past the others. Otherwise the top one would catch them all.
+            const chart = visible[Math.floor(flake.lane * visible.length)];
+            const i = chart ? Math.round((flake.x - chart.box.left) / cell) : -1;
+            if (chart?.depth[i] !== undefined) {
+                const surface = chart.box.top + chart.ground[i] - chart.depth[i];
+                if (flake.y >= surface && flake.y < surface + 8) {
+                    settle(chart, i, flake.r * 1.5);
+                    drop(flake);
+                }
+            }
+            if (flake.y > height + 6) drop(flake);
+            ctx.beginPath();
+            ctx.arc(flake.x, flake.y, flake.r, 0, 6.3);
+            ctx.fill();
+        }
+    };
+
+    addEventListener("resize", () => { resize(); hang(); });
+    resize();
+    let before = 0;
+    const frame = (now) => {
+        draw(Math.min((now - before) / 1000, 0.05));
+        before = now;
+        if (!still) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    if (still) {
+        addEventListener("resize", () => draw(0));
+        addEventListener("scroll", () => draw(0), { passive: true });
+    }
+})();
+</script>

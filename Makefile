@@ -165,6 +165,18 @@ SEARCH_LAMBDA_BUILD_DIR := tmp/search-lambda
 search-index:
 	go run . search-index
 
+# Copies the daily summaries that /stats is built from out of S3 into
+# STATS_DIR (default ./tmp/stats), downloading only new ones.
+.PHONY: stats-sync
+stats-sync:
+	scripts/stats_update.sh sync
+
+# Syncs summaries, then summarizes CloudFront logs for recent days that have
+# none and uploads them. Set STATS_DAYS to look further back than a week.
+.PHONY: stats-update
+stats-update:
+	scripts/stats_update.sh update
+
 # Serves the search API locally on port 5003. Run the site with
 # SEARCH_API_URL=http://localhost:5003/api to use it.
 .PHONY: search-serve

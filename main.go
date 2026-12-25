@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -137,6 +138,52 @@ TURBOPUFFER_READ_API_KEY, or falls back to TURBOPUFFER_API_KEY.`),
 	searchServeCommand.Flags().IntVar(&searchPort, "port", 5003, "Port to listen on")
 	rootCmd.AddCommand(searchServeCommand)
 
+	var (
+		statsDays        int
+		statsLogPatterns bool
+	)
+	statsMissingCommand := &cobra.Command{
+		Use:   "stats-missing",
+		Short: "Print days whose stats need summarizing",
+		Long: strings.TrimSpace(`
+Prints each day in the last --days whose logs should all have arrived
+but that has no summary in STATS_DIR yet, one per line. With
+--log-patterns, prints patterns matching the names of the logs those
+days need instead, so that only they're downloaded.`),
+		Run: func(_ *cobra.Command, _ []string) {
+			dates := statsMissingDays(conf.StatsDir, time.Now(), statsDays)
+			if statsLogPatterns {
+				dates = statsLogFilePatterns(dates)
+			}
+			for _, line := range dates {
+				fmt.Println(line)
+			}
+		},
+	}
+	statsMissingCommand.Flags().IntVar(&statsDays, "days", 7, "How many days back to look")
+	statsMissingCommand.Flags().BoolVar(&statsLogPatterns, "log-patterns", false,
+		"Print patterns matching the logs to download instead of days")
+	rootCmd.AddCommand(statsMissingCommand)
+
+	var statsLogsDir string
+	statsSummarizeCommand := &cobra.Command{
+		Use:   "stats-summarize",
+		Short: "Summarize CloudFront logs into STATS_DIR",
+		Long: strings.TrimSpace(`
+Summarizes the CloudFront standard logs in --logs-dir into a file in
+STATS_DIR for each day that stats-missing prints. Days without logs
+are skipped. Summaries are never rewritten, so delete one to redo it.`),
+		Run: func(_ *cobra.Command, _ []string) {
+			if err := statsSummarize(getLog(), conf.StatsDir, statsLogsDir, statsMissingDays(conf.StatsDir, time.Now(), statsDays)); err != nil {
+				fmt.Fprintf(os.Stderr, "Error summarizing stats: %v\n", err)
+				os.Exit(1)
+			}
+		},
+	}
+	statsSummarizeCommand.Flags().IntVar(&statsDays, "days", 7, "How many days back to look")
+	statsSummarizeCommand.Flags().StringVar(&statsLogsDir, "logs-dir", "./tmp/logs", "Directory of downloaded logs")
+	rootCmd.AddCommand(statsSummarizeCommand)
+
 	if err := decodeEnv(&conf); err != nil {
 		fmt.Fprintf(os.Stderr, "Error decoding conf from env: %v", err)
 		os.Exit(1)
@@ -253,6 +300,12 @@ type Conf struct {
 	// SearchDocumentsDir is where the build writes search-documents.json for
 	// `sorg search-index` to send to Turbopuffer.
 	SearchDocumentsDir string `env:"SEARCH_DOCUMENTS_DIR,default=./tmp"`
+
+	// StatsDir is a local copy of the daily summaries of CloudFront logs
+	// that /stats is built from, one file per UTC day. They're kept in S3
+	// and copied here by `make stats-sync` or `make stats-update`. Without
+	// them, /stats says there are no stats yet.
+	StatsDir string `env:"STATS_DIR,default=./tmp/stats"`
 
 	// SearchIndexOnBuild makes `sorg loop` index search documents into
 	// TURBOPUFFER_NAMESPACE after each build that changes them, so local
