@@ -154,6 +154,7 @@ func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 	for _, src := range searchSources(c.SourceDir, articles, atoms, fragments, nanoglyphs, passages, sequences) {
 		docs = append(docs, chunk(src)...)
 	}
+	docs = append(docs, chunk(featherSearchSource())...)
 	for _, src := range pageSources {
 		pageDocs := chunk(src)
 
@@ -174,6 +175,18 @@ func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 	c.Log.Debugf("Wrote %d search document(s) to %s", len(docs), target)
 	triggerSearchIndex()
 	return true, nil
+}
+
+// featherSearchSource is /feather, the plain version of the home page. It's
+// not in pages because it's rendered with the home page.
+func featherSearchSource() *search.Source {
+	return &search.Source{
+		Type:  search.TypePage,
+		Slug:  "feather",
+		Title: "Feather edition",
+		URL:   "/feather",
+		Text:  featherDescription,
+	}
 }
 
 // searchImageURL picks the best image for a search result thumbnail from an
