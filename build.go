@@ -59,7 +59,7 @@ const (
 
 	// Number of recent atoms and pieces of writing shown on /feather, the
 	// plain version of the home page, and how long its atom excerpts can be.
-	featherExcerptLength = 200
+	featherExcerptLength = 160
 	featherNumAtoms      = 5
 	featherNumWritings   = 10
 
