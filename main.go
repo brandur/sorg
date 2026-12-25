@@ -240,12 +240,6 @@ type Conf struct {
 	// that drafts aren't inadvertently accessed by web crawlers.
 	Drafts bool `env:"DRAFTS,default=false"`
 
-	// EnableGoatCounter enables Goat Counter analytics, which is a less
-	// invasive version of Google Analytics that collects less information,
-	// does less user tracking, and is not an ad company. Currently I'm
-	// experimenting with it as a possibility of a full alternative.
-	EnableGoatCounter bool `env:"ENABLE_GOAT_COUNTER,default=false"`
-
 	// LocalFonts starts using locally downloaded versions of Google Fonts.
 	// This is not ideal for real deployment because you won't be able to
 	// leverage Google's CDN and the caching that goes with it, and may not get
