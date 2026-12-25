@@ -95,6 +95,9 @@ func TestBuildStatsPage(t *testing.T) {
 				"/":                 {Views: 2, Visitors: 1},
 				"/<script>":         {Views: 9, Visitors: 9},
 				"/atoms/gmnlkrk":    {Views: 1, Visitors: 1},
+				"/now":              {Views: 1, Visitors: 1},
+				"/now/2024-07-08":   {Views: 1, Visitors: 1},
+				"/sequences/112":    {Views: 1, Visitors: 1},
 			},
 		}
 	}
@@ -114,7 +117,7 @@ func TestBuildStatsPage(t *testing.T) {
 	require.Equal(t, []statsFeedRow{{Aggregators: 10, Path: "/articles.atom", Readers: 2, Total: 12}}, page.Feeds)
 
 	// Paths that don't look like a page are never shown.
-	require.Equal(t, []statsPageRow{{Path: "/", Views: 4, Visitors: 2}}, page.Pages)
+	require.Equal(t, []statsPageRow{{Path: "/", Views: 4, Visitors: 2}, {Path: "/now", Views: 2, Visitors: 2}}, page.Pages)
 	require.Equal(t, []statsPageRow{
 		{Kind: "article", Path: "/idempotency-keys", Title: "Idempotency Keys", Views: 6, Visitors: 4},
 	}, page.Writing[0].Rows)

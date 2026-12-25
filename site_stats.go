@@ -484,10 +484,12 @@ func buildStatsPage(days []*stats.Day, titles map[string]statsTitle) *statsPage 
 	slices.SortStableFunc(page.Feeds, func(a, b statsFeedRow) int { return cmp.Compare(b.Total, a.Total) })
 
 	pages30 := statsPageRows(last30, titles)
-	// Atoms are writing too, but have no title to be listed by. Their index is
-	// kept, like other indexes are.
+	// Atoms, sequences, and past now pages are writing too, but have no title to
+	// be listed by. Their indexes are kept, like other indexes are.
 	other := slices.DeleteFunc(slices.Clone(pages30), func(row statsPageRow) bool {
-		return row.Title != "" || strings.HasPrefix(row.Path, "/atoms/")
+		return row.Title != "" || slices.ContainsFunc([]string{"/atoms/", "/now/", "/sequences/"}, func(prefix string) bool {
+			return strings.HasPrefix(row.Path, prefix)
+		})
 	})
 	page.Pages = other[:min(len(other), statsNumPages)]
 	// Recent writing's charts are shorter so that its launch has room.
