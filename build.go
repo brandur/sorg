@@ -1568,6 +1568,7 @@ func renderAtomArchive(ctx context.Context, c *builder.Context, atoms []*Atom,
 	locals := getLocals(map[string]any{
 		"Atoms":            atoms,
 		"ContributionGrid": buildContributionGrid(atoms, time.Now()),
+		"NumAtoms":         len(atoms),
 	})
 
 	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
@@ -1630,6 +1631,7 @@ func renderAtomIndex(ctx context.Context, c *builder.Context, atoms []*Atom,
 		"Atoms":            atoms[:min(len(atoms), maxAtomsIndex)],
 		"ContributionGrid": buildContributionGrid(atoms, time.Now()),
 		"IndexMax":         maxAtomsIndex,
+		"NumAtoms":         len(atoms),
 	})
 
 	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
