@@ -18,4 +18,5 @@
 /tags
 
 *.csv
+!/modules/stats/airports.csv
 *.af~lock~
