@@ -148,7 +148,7 @@ const (
 
 	statsNumBots      = 15
 	statsNumLocations = 15
-	statsNumPages     = 15
+	statsNumPages     = 10
 	statsNumReferrers = 15
 	statsNumWriting   = 15
 
