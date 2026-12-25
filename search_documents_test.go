@@ -64,21 +64,21 @@ func TestRenderSearchDocumentsCache(t *testing.T) {
 	searchChunks = nil
 	conf.SearchDocumentsDir = t.TempDir()
 
-	// /feather is always indexed by its description.
-	require.Equal(t, []string{"First article.", "Second article.", featherDescription}, bodies(render()))
-	require.Len(t, searchChunks, 3)
+	// /feather and /stats are always indexed by their descriptions.
+	require.Equal(t, []string{"First article.", "Second article.", featherDescription, statsDescription}, bodies(render()))
+	require.Len(t, searchChunks, 4)
 
 	// An edited article is chunked again, like it would be by a fresh build.
 	// The build replaces an edited article rather than changing it.
 	articles[1] = article("second", "<p>Second article, edited.</p>")
 	cached := render()
-	require.Equal(t, []string{"First article.", "Second article, edited.", featherDescription}, bodies(cached))
+	require.Equal(t, []string{"First article.", "Second article, edited.", featherDescription, statsDescription}, bodies(cached))
 
 	searchChunks = nil
 	require.Equal(t, cached, render())
 
 	// Only the last build's sources are kept, so the cache doesn't grow.
 	articles = articles[:1]
-	require.Equal(t, []string{"First article.", featherDescription}, bodies(render()))
-	require.Len(t, searchChunks, 2)
+	require.Equal(t, []string{"First article.", featherDescription, statsDescription}, bodies(render()))
+	require.Len(t, searchChunks, 3)
 }

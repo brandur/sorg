@@ -28,6 +28,13 @@ import (
 // 2026 took two and a half, and a summary is never redone once it's written.
 const statsLogDelay = 4 * time.Hour
 
+// statsDescription describes /stats in search, where it's indexed by this alone
+// because the rest of the page is mostly numbers that change every day, which
+// would have to be indexed again each time.
+const statsDescription = "Who visits this site: humans, feed readers, bots, and AI crawlers. " +
+	"Analytics with page views, unique visitors, most read writing, referrers, feed subscribers, " +
+	"and a map of where readers connect from. Counted from CloudFront logs, with no tracking scripts."
+
 // statsMissingDays returns the days in the last numDays, oldest first, whose
 // logs should all have arrived by now but that have no summary in dir yet.
 func statsMissingDays(dir string, now time.Time, numDays int) []string {

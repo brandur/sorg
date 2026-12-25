@@ -155,6 +155,7 @@ func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 		docs = append(docs, chunk(src)...)
 	}
 	docs = append(docs, chunk(featherSearchSource())...)
+	docs = append(docs, chunk(statsSearchSource())...)
 	for _, src := range pageSources {
 		pageDocs := chunk(src)
 
@@ -186,6 +187,18 @@ func featherSearchSource() *search.Source {
 		Title: "Featherweight edition",
 		URL:   "/feather",
 		Text:  featherDescription,
+	}
+}
+
+// statsSearchSource is /stats. It's not in pages because it's rendered from
+// daily summaries of logs.
+func statsSearchSource() *search.Source {
+	return &search.Source{
+		Type:  search.TypePage,
+		Slug:  "stats",
+		Title: "Stats",
+		URL:   "/stats",
+		Text:  statsDescription,
 	}
 }
 
