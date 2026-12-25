@@ -166,6 +166,10 @@ const (
 
 // statsPage is everything shown on /stats.
 type statsPage struct {
+	// BotRatio is about how many bots visit for each human, over the last 30
+	// days. It's zero if there isn't more than one.
+	BotRatio int
+
 	Assistants []statsPageRow // pages by how many times AI assistants fetched them
 	Bots       []statsBotRow
 	Charts     []*statsChart
@@ -441,6 +445,8 @@ func buildStatsPage(days []*stats.Day, titles map[string]statsTitle) *statsPage 
 			Requests:  statsAverage(last30, func(d *stats.Day) int { return statsKind(d, kind).Requests }),
 		})
 	}
+
+	page.BotRatio = statsBotRatio(last30)
 
 	chartDays := days[max(0, len(days)-statsChartDays):]
 	const visitorsUnit = "unique visitors a day"
@@ -880,6 +886,25 @@ func statsKind(day *stats.Day, kind string) *stats.KindTotals {
 		return totals
 	}
 	return &stats.KindTotals{}
+}
+
+// statsBotRatio returns about how many bots, including suspicious browsers,
+// visited for each human. Feed readers aren't on either side because they fetch
+// for humans. It returns zero if there wasn't more than one.
+func statsBotRatio(days []*stats.Day) int {
+	var bots, humans int
+	for _, day := range days {
+		bots += statsKind(day, stats.KindBot).Visitors + statsKind(day, stats.KindUnverified).Visitors
+		humans += statsKind(day, stats.KindHuman).Visitors
+	}
+	if humans == 0 {
+		return 0
+	}
+	ratio := int(math.Round(float64(bots) / float64(humans)))
+	if ratio < 2 {
+		return 0
+	}
+	return ratio
 }
 
 func statsAverage(days []*stats.Day, value func(*stats.Day) int) int {

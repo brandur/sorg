@@ -168,6 +168,12 @@ p.stats-caption, .stats-tables p.stats-caption {
 <div class="{{template "stats_tables_class"}}">
     <h2 id="visitors">Unique visitors</h2>
 
+    {{- with .Stats.BotRatio}}
+    <p>
+        Bots outnumber humans <strong>~{{NumberWithDelimiter ',' .}} to 1</strong>.
+    </p>
+    {{- end}}
+
     <table>
         <thead>
             <tr>
@@ -195,8 +201,9 @@ p.stats-caption, .stats-tables p.stats-caption {
 
     <p class="stats-caption">
         Suspicious browsers say they're a browser but didn't act like one.
-        Most are scrapers in disguise. Page views are a day's average over the
-        last 30 days. Each chart below has its own scale.
+        Most are scrapers in disguise, so they count as bots in the ratio. The
+        ratio and page views cover the last 30 days. Each chart below has its
+        own scale.
     </p>
 </div>
 

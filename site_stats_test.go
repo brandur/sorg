@@ -321,3 +321,22 @@ func TestStatsTitleHTML(t *testing.T) {
 
 	require.Equal(t, "Go&#39;s <code>t.Parallel()</code> &lt;b&gt;", string(statsTitleHTML("Go's `t.Parallel()` <b>")))
 }
+
+func TestStatsBotRatio(t *testing.T) {
+	t.Parallel()
+
+	newDay := func(bots, unverified, humans int) *stats.Day {
+		return &stats.Day{Kinds: map[string]*stats.KindTotals{
+			stats.KindBot:        {Visitors: bots},
+			stats.KindFeed:       {Visitors: 1000},
+			stats.KindHuman:      {Visitors: humans},
+			stats.KindUnverified: {Visitors: unverified},
+		}}
+	}
+
+	// It's of all the days together, not an average of each day's ratio.
+	require.Equal(t, 5, statsBotRatio([]*stats.Day{newDay(60, 40, 10), newDay(20, 30, 20)}))
+	require.Equal(t, 0, statsBotRatio([]*stats.Day{newDay(10, 0, 10)}))
+	require.Equal(t, 0, statsBotRatio([]*stats.Day{newDay(10, 0, 0)}))
+	require.Equal(t, 0, statsBotRatio(nil))
+}
