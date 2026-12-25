@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>brandur.org (featherweight edition)</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪶</text></svg>">
-<meta name="description" content="{{.FeatherDescription}}">
 <style>
 :root{color-scheme:light dark}
 body{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;max-width:76ch;margin:2em auto 6em;padding:0 1ch;background:#f6f5e9;color:#222}
@@ -86,36 +85,31 @@ mark{background:#ead977;color:inherit}
 =====</h2>
 <ul>
 {{- range .RecentAtoms}}
-<li><i><a href="/atoms/{{.Slug}}">{{.PublishedAt.Format "2006-01-02"}}</a></i>{{if .Title}}<a href="/atoms/{{.Slug}}">{{.Title}}</a><br>{{end}}{{.Excerpt}} <a href="/atoms/{{.Slug}}">[&gt;]</a></li>
+<li><i><a href="/atoms/{{.Slug}}">{{.PublishedAt.Format "2006-01-02"}}</a></i>{{if .Title}}<a href="/atoms/{{.Slug}}">{{.Title}}</a><br>{{end}}{{.Excerpt}}</li>
 {{- end}}
 </ul>
 </section>
 <script>
-(function(){
-var q=document.getElementById('q'),r=document.getElementById('r'),api=q.dataset.api,t,c,warm;
-function el(n,s){var e=document.createElement(n);if(s)e.textContent=s;return e}
-function snip(s){
-var p=el('span'),x=s.text,at=0;
-(s.match_ranges||[]).forEach(function(m){if(m[0]<at)return;p.append(x.slice(at,m[0]),el('mark',x.slice(m[0],m[1])));at=m[1]});
-p.append(x.slice(at));return p}
-function go(){
-var v=q.value.trim();if(c)c.abort();
-if(!v){r.textContent='';return}
+{let q=document.querySelector('#q'),r=document.querySelector('#r'),api=q.dataset.api,t,c,
+el=(n,...s)=>{let e=document.createElement(n);e.append(...s);return e},
+snip=s=>{
+let p=el('span'),x=s.text,at=0;
+for(let[a,b]of s.match_ranges||[])if(a>=at){p.append(x.slice(at,a),el('mark',x.slice(a,b)));at=b}
+p.append(x.slice(at));return p},
+go=async()=>{
+let v=q.value.trim();c?.abort();
+if(!v)return r.replaceChildren();
 c=new AbortController();
-fetch(api+'/search?q='+encodeURIComponent(v),{signal:c.signal}).then(function(x){return x.json()}).then(function(d){
-r.textContent='';
-var res=(d.results||[]).slice(0,8);
-if(!res.length)r.append(el('li','(no results)'));
-res.forEach(function(x){
-var li=el('li'),a=el('a',x.title||(x.published_at||'').slice(0,10)||x.url);a.href=x.url;
-li.append(el('i',x.type+' '),a);
-if(x.snippet){li.append(el('br'),snip(x.snippet))}
-r.append(li)});
-}).catch(function(){})}
-q.addEventListener('focus',function(){if(!warm){warm=1;fetch(api+'/warm').catch(function(){})}});
-q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(go,120)});
-q.closest('form').addEventListener('submit',function(e){var a=r.querySelector('a');if(a){e.preventDefault();location=a.href}});
-})();
+try{
+let d=await(await fetch(api+'/search?q='+encodeURIComponent(v),c)).json(),
+l=(d.results||[]).slice(0,8).map(x=>{
+let a=el('a',x.title||(x.published_at||'').slice(0,10)||x.url);a.href=x.url;
+return el('li',el('i',x.type+' '),a,...x.snippet?[el('br'),snip(x.snippet)]:[])});
+r.replaceChildren(...l.length?l:[el('li','(no results)')])
+}catch{}};
+q.addEventListener('focus',()=>fetch(api+'/warm').catch(()=>{}),{once:true});
+q.oninput=()=>{clearTimeout(t);t=setTimeout(go,120)};
+q.form.onsubmit=e=>{let a=r.querySelector('a');if(a){e.preventDefault();location=a.href}}}
 </script>
 </body>
 </html>

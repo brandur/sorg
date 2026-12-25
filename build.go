@@ -63,9 +63,9 @@ const (
 	featherNumAtoms      = 5
 	featherNumWritings   = 10
 
-	// featherDescription describes /feather in its meta description and in
-	// search, where it's indexed by this alone because the rest of the page is
-	// content that's already searchable on its own.
+	// featherDescription describes /feather in search, where it's indexed by
+	// this alone because the rest of the page is content that's already
+	// searchable on its own.
 	featherDescription = "Featherweight version of brandur.org. Single HTML page. No external assets."
 
 	// Maximum length of an atom's rendered description, as specified by
@@ -1835,9 +1835,8 @@ func renderHome(ctx context.Context, c *builder.Context,
 	}
 
 	featherLocals := getLocals(map[string]any{
-		"FeatherDescription": featherDescription,
-		"RecentAtoms":        featherAtoms,
-		"RecentWritings":     writings[:min(len(writings), featherNumWritings)],
+		"RecentAtoms":    featherAtoms,
+		"RecentWritings": writings[:min(len(writings), featherNumWritings)],
 	})
 
 	featherTarget := path.Join(c.TargetDir, "feather")

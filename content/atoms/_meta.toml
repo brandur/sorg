@@ -17,7 +17,7 @@ After some cajoling on X by our CEO, I put together a featherweight version of t
 
 [brandur.org/feather](/feather)
 
-7.8 kB. 2.4 kB Brotli-compressed. One HTML page. Zero assets. And live search still works!
+7.2 kB. 2.3 kB Brotli-compressed. One HTML page. Zero assets. And live search still works!
 
 And yes, that's cheating a bit, but the rest of the site also got some substantial optimizations:
 
