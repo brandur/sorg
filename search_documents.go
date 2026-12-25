@@ -183,7 +183,7 @@ func featherSearchSource() *search.Source {
 	return &search.Source{
 		Type:  search.TypePage,
 		Slug:  "feather",
-		Title: "Feather edition",
+		Title: "Featherweight edition",
 		URL:   "/feather",
 		Text:  featherDescription,
 	}
