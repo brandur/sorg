@@ -37,7 +37,7 @@ A few high level impressions below. None of this will new to anyone who uses Kub
 
 But my main, overarching finding is that [Argo CD](https://github.com/argoproj/argo-cd) is something that exists now, and it's amazing.
 
-<img src="https://argo-cd.readthedocs.io/en/stable/assets/argocd-ui.gif" alt="Argo CI" class="wide" loading="lazy">
+<img src="/assets/images/nanoglyphs/046-yaml/argo-cd.webp" alt="Argo CI" class="wide" loading="lazy">
 
 Argo CD provides a gorgeous front end for Kubernetes, with an interactive UI showing a clear topology for what a namespace looks like and all the deployments therein, status of each pod, and best of all, a way to zoom in and get log traces for each grouped by container. Ours is set up to spring open at the touch of a button in any deployment and namespace with `snowkube open argocd <DEPLOY> <NS>`.
 
