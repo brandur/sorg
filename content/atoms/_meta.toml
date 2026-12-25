@@ -11,6 +11,31 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-24T22:56:03-06:00
+  description = """\
+After some cajoling on X by our CEO, I put together a featherweight version of this site's homepage:
+
+[brandur.org/feather](/feather)
+
+7.8 kB. 2.4 kB Brotli-compressed. One HTML page. Zero assets. And live search still works!
+
+And yes, that's cheating a bit, but the rest of the site also got some substantial optimizations:
+
+* Code is rendered by Chroma (in the static build) rather than [Shiki](/fragments/shiki) (applied by JS after page load):
+  * Pages without code cut 16 requests + 67 kB.
+  * Pages with code cut 22 requests and 480 kB, which is more than everything else the page loads put together.
+* Search JS is loaded dynamically only when it's first used. Drops 80 kB (21 kB compressed).
+"""
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/s4ohwp882i7bpxmdag9cv/feather-light.png?rlkey=xc9g106gbe2zukh6fctntpff6&dl=1"
+    no_crop = true
+    slug = "feather-light"
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/qug1kdd6myw91sp3vjnqe/feather-dark.png?rlkey=2utljwm2vb68gwg2yjju9bazc&dl=1"
+    no_crop = true
+    slug = "feather-dark"
+
+[[atoms]]
   published_at = 2026-12-23T17:13:14-06:00
   description = """\
 See [iDRex](https://github.com/WhatMayBe/iDRex), Doom running in [Rex](https://www.superlogical.com/rex).
