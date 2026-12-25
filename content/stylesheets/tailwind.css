@@ -3673,14 +3673,14 @@
     text-decoration-line: none;
   }
   @media (hover: hover) {
-    .hover\:prose-a\:border-b-0:hover :is(:where(a):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
+    .prose-a\:hover\:border-b-0 :is(:where(a):not(:where([class~="not-prose"], [class~="not-prose"] *))):hover {
       border-bottom-style: var(--tw-border-style);
       border-bottom-width: 0px;
     }
-    .hover\:prose-a\:border-slate-200:hover :is(:where(a):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
+    .prose-a\:hover\:border-slate-200 :is(:where(a):not(:where([class~="not-prose"], [class~="not-prose"] *))):hover {
       border-color: var(--color-slate-200);
     }
-    .hover\:prose-a\:border-b-slate-200:hover :is(:where(a):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
+    .prose-a\:hover\:border-b-slate-200 :is(:where(a):not(:where([class~="not-prose"], [class~="not-prose"] *))):hover {
       border-bottom-color: var(--color-slate-200);
     }
   }
