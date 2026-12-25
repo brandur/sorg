@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>brandur.org (feather edition)</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪶</text></svg>">
-<meta name="description" content="Featherweight verison of brandur.org. Single HTML page. No external assets.">
+<meta name="description" content="Featherweight version of brandur.org. Single HTML page. No external assets.">
 <style>
 :root{color-scheme:light dark}
 body{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;max-width:76ch;margin:2em auto 6em;padding:0 1ch;background:#f6f5e9;color:#222}
 a{color:inherit}
 h1,h2,p,ul,form,nav{margin:0 0 1.5em;font-size:1em}
-h1,h2{font-weight:bold;white-space:pre}
+h1,h2{white-space:pre}
 h2{margin-top:3.5em}
 .nfo{font-weight:normal;line-height:1}
 .nfo a{text-decoration:none}
@@ -25,8 +25,8 @@ nav,.writing,.atoms{text-align:center}
 nav{margin-bottom:3em}
 .atoms{max-width:60ch;margin:0 auto}
 form,#r{max-width:60ch;margin-left:auto;margin-right:auto}
-.d{display:block}
-.d a{text-decoration:none}
+.atoms i{display:block}
+.atoms i a{text-decoration:none}
 .atoms li{margin-bottom:2.5em}
 ul{list-style:none;padding:0}
 li{margin:0 0 1.75em}
@@ -67,16 +67,11 @@ mark{background:#ead977;color:inherit}
                                                            ░░░
 </pre></div></a></h1>
 </header>
-
 <p class="ed">[&nbsp;featherweight&nbsp;edition :: FEATHER_SIZE_KB&nbsp;kB :: FEATHER_BROTLI_KB&nbsp;kB&nbsp;compressed&nbsp;]</p>
-
-
-<form action="/search" method="get" role="search">
+<form action="/search" role="search">
 <input type="search" name="q" id="q" placeholder="> search_" autocomplete="off" aria-label="Search" data-api="{{.SearchAPIURL}}">
 </form>
 <ul id="r" aria-live="polite"></ul>
-
-
 <section class="writing">
 <h2>WRITING
 =======</h2>
@@ -85,20 +80,16 @@ mark{background:#ead977;color:inherit}
 <li><i>{{.PublishedAt.Format "2006-01-02"}} {{.Kind}}</i><br><a href="{{.URL}}">{{.Title}}</a></li>
 {{- end}}
 </ul>
-
 </section>
-
 <section class="atoms">
 <h2>ATOMS
 =====</h2>
 <ul>
 {{- range .RecentAtoms}}
-<li><i class="d"><a href="/atoms/{{.Slug}}">{{.PublishedAt.Format "2006-01-02"}}</a></i>{{if .Title}}<a href="/atoms/{{.Slug}}">{{.Title}}</a><br>{{end}}{{.Excerpt}} <a href="/atoms/{{.Slug}}">[&gt;]</a></li>
+<li><i><a href="/atoms/{{.Slug}}">{{.PublishedAt.Format "2006-01-02"}}</a></i>{{if .Title}}<a href="/atoms/{{.Slug}}">{{.Title}}</a><br>{{end}}{{.Excerpt}} <a href="/atoms/{{.Slug}}">[&gt;]</a></li>
 {{- end}}
 </ul>
 </section>
-
-
 <script>
 (function(){
 var q=document.getElementById('q'),r=document.getElementById('r'),api=q.dataset.api,t,c,warm;
@@ -123,7 +114,7 @@ r.append(li)});
 }).catch(function(){})}
 q.addEventListener('focus',function(){if(!warm){warm=1;fetch(api+'/warm').catch(function(){})}});
 q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(go,120)});
-q.closest('form').addEventListener('submit',function(e){if(r.firstChild&&r.querySelector('a')){e.preventDefault();location=r.querySelector('a').href}});
+q.closest('form').addEventListener('submit',function(e){var a=r.querySelector('a');if(a){e.preventDefault();location=a.href}});
 })();
 </script>
 </body>
