@@ -43,6 +43,14 @@ when they're detected. A webserver is started on PORT (default
 			requireImageToolsInCI()
 			initAssetsPublished()
 			builder.Build(builderConfig(), build)
+
+			// Not part of the build itself because it reads every page, which
+			// the development loop shouldn't do after each change.
+			if err := checkThirdParty(conf.TargetDir); err != nil {
+				fmt.Fprintf(os.Stderr, "Pages must not load anything from other domains:\n\n%v\n\n"+
+					"Serve it from this site instead. If a page above no longer exists, run `make clean`.\n", err)
+				os.Exit(1)
+			}
 		},
 	}
 	rootCmd.AddCommand(buildCommand)

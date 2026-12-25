@@ -59,10 +59,10 @@ Nanoglyph and Passages issues (`content/nanoglyphs/`, `content/passages/`, and t
 How it works (implemented in `modules/newsletter/newsletter.go`, with download jobs registered in `build.go`):
 
 * **What's converted:** any Markdown image with an `http://` or `https://` source **on a line of its own**, from **any host, not just Dropbox**. The build downloads it, resizes it, and replaces it with `<img src="/photographs/..." class="wide">` (or `wide_portrait`), the same HTML that older issues write by hand. A non-Dropbox image on its own line is therefore served from the site, not hotlinked.
-* **What's left alone:** images with local paths (like `/assets/images/...`), images inside a paragraph, and raw `<img>` tags. To hotlink a remote image, write it as a raw `<img>` tag.
+* **What's left alone:** images with local paths (like `/assets/images/...`), images inside a paragraph, and raw `<img>` tags. Any of these that are remote fail the build (see "Third parties").
 * **Sizes:** 1200 wide, or 900 wide with the `"portrait"` title (any case), plus `@2x` versions. These match the conventions in `_other_meta.toml`.
-* **Mistakes the build catches:** any other title (like a misspelled `"portrait"`), a Dropbox image that's left unconverted (not on a line of its own, indented, or two on one line, which would otherwise show as a broken image), two different photos with the same caption, a URL with no file extension, and a photo that fails to download. Plain Dropbox *links* in text are fine.
-* **Mistakes it doesn't catch:** marking a landscape photo `"portrait"` or forgetting it on a portrait one (just the wrong size), and a non-Dropbox remote image that isn't converted (it's simply hotlinked).
+* **Mistakes the build catches:** any other title (like a misspelled `"portrait"`), a Dropbox image that's left unconverted (not on a line of its own, indented, or two on one line, which would otherwise show as a broken image), two different photos with the same caption, a URL with no file extension, a photo that fails to download, and any other remote image that isn't converted (only `make build` catches that one, not the development loop). Plain Dropbox *links* in text are fine.
+* **Mistakes it doesn't catch:** marking a landscape photo `"portrait"` or forgetting it on a portrait one (just the wrong size).
 * **Header photo:** an issue's `image_url` front matter can also be a remote URL. It's 900 wide when `image_orientation = "portrait"`.
 * **Naming:** photos are stored as `content/photographs/<newsletter>/<issue slug>/<name>`. The name comes from the caption (alt text, or `image_alt` for the header photo), slugified with accents dropped and cut to 60 characters at a word, falling back to the original's file name when there's no caption. Two different photos with the same caption in one issue fail the build.
 * **Replacing a photo:** a photo is only downloaded when its files don't already exist under its name. Swapping in a different photo with the same caption keeps the old one, so change the caption or delete the old files.
@@ -70,6 +70,10 @@ How it works (implemented in `modules/newsletter/newsletter.go`, with download j
 * **Email:** the HTML version gets absolute image URLs as before. The plain-text version is the raw Markdown, so it contains the original links.
 
 Older issues still use entries in `_other_meta.toml`, which keep working.
+
+## Third parties
+
+Pages don't load anything from other domains: no scripts, stylesheets, fonts, images, or embeds. `make build` fails if one does, naming the page and URL, so CI can't deploy it (`checkThirdParty` in `third_party.go`). `brandur.org` and its subdomains are allowed, and so are ordinary links. The development loop doesn't check. A URL that a script puts together as it runs isn't caught, and neither are feeds or emails, which aren't checked.
 
 ## Stats
 
