@@ -469,6 +469,10 @@ Published fragment [The time for a moonshot is now](/fragments/moonshot).
   description = """\
 Published fragment [Consider the fugu (joining Turbopuffer)](/fragments/consider-the-fugu), on what to look for in a company.
 """
+  [[atoms.photos]]
+    link_url = "/fragments/consider-the-fugu"
+    original_image_url = "https://brandur.org/assets/images/fragments/consider-the-fugu/vista@2x.jpg"
+    slug = "consider-the-fugu"
 
 [[atoms]]
   published_at = 2026-11-29T06:36:05-06:00
