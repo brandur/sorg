@@ -65,6 +65,26 @@ func fetchAndResizeImage(c *builder.Context,
 	gravity imageresize.Gravity, sizes []imageresize.Size,
 ) (bool, error) {
 	targetNoExt := filepath.Join(targetDir, targetSlug)
+
+	suffixes := make([]string, len(sizes))
+	for i, size := range sizes {
+		suffixes[i] = size.Suffix + targetExt
+	}
+
+	return makePhoto(context.Background(), c, targetNoExt, suffixes, func(ctx context.Context) error {
+		original, err := downloadTemp(ctx, u)
+		if err != nil {
+			return fmt.Errorf("error fetching original: %w", err)
+		}
+		defer os.Remove(original)
+
+		return imageresize.Resize(ctx, original, targetNoExt, targetExt, gravity, sizes)
+	})
+}
+
+// makePhoto calls makeFiles to make the files of a photo, which are targetNoExt
+// plus each of suffixes, unless they already exist locally or are published.
+func makePhoto(ctx context.Context, c *builder.Context, targetNoExt string, suffixes []string, makeFiles func(ctx context.Context) error) (bool, error) {
 	if _, ok := photosComplete.Load(targetNoExt); ok {
 		return false, nil
 	}
@@ -75,10 +95,10 @@ func fetchAndResizeImage(c *builder.Context,
 		return false, fmt.Errorf("photo '%s' isn't in the photographs directory", targetNoExt)
 	}
 
-	files := make([]string, len(sizes))
+	var files []string
 	complete := true
-	for i, size := range sizes {
-		files[i] = slug + size.Suffix + targetExt
+	for i, suffix := range suffixes {
+		files = append(files, slug+suffix)
 		if complete && !fileutil.Exists(filepath.Join(photosDir, files[i])) {
 			complete = false
 		}
@@ -88,7 +108,7 @@ func fetchAndResizeImage(c *builder.Context,
 		return false, nil
 	}
 
-	switch photoPublished.status(context.Background(), files) {
+	switch photoPublished.status(ctx, files) {
 	case assetStatusPublished:
 		photoBackfill.add(slug, files)
 		return false, nil
@@ -106,14 +126,8 @@ func fetchAndResizeImage(c *builder.Context,
 		return true, fmt.Errorf("can't make photo '%s': %w", slug, err)
 	}
 
-	original, err := downloadTemp(context.Background(), u)
-	if err != nil {
-		return true, fmt.Errorf("error fetching photo '%s': %w", slug, err)
-	}
-	defer os.Remove(original)
-
-	if err := imageresize.Resize(context.Background(), original, targetNoExt, targetExt, gravity, sizes); err != nil {
-		return true, err
+	if err := makeFiles(ctx); err != nil {
+		return true, fmt.Errorf("error making photo '%s': %w", slug, err)
 	}
 
 	photosComplete.Store(targetNoExt, struct{}{})

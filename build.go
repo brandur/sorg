@@ -1453,6 +1453,12 @@ func renderArticle(ctx context.Context, c *builder.Context, source string,
 		Description: htmlToPlainText(string(article.Hook)),
 		ImageURL:    findImage(c.SourceDir, article.Slug, "twitter@2x"),
 	}
+	if card.ImageURL == "" && !article.Draft {
+		card.ImageURL, err = makeWritingCard(ctx, c, article.Slug, "Article", article.Title, article.Content)
+		if err != nil {
+			return true, err
+		}
+	}
 
 	locals := getLocals(map[string]any{
 		"Article":        article,
@@ -1543,13 +1549,18 @@ func renderAtom(ctx context.Context, c *builder.Context, atom *Atom, atomIndex i
 
 	card := &twitterCard{
 		Description: truncateString(htmlToPlainText(string(atom.DescriptionHTML)), 200),
-		ImageURL:    "", // empty defaults to site favicon
 		Title:       atom.title(),
 	}
 	if len(atom.Photos) > 0 {
 		photo := atom.Photos[0]
 		card.ImageURL = fmt.Sprintf("/photographs/atoms/%s/%s_large@2x%s",
 			atom.Slug, photo.Slug, photo.TargetExt())
+	} else {
+		var err error
+		card.ImageURL, err = makeAtomCard(ctx, c, atom)
+		if err != nil {
+			return true, err
+		}
 	}
 
 	locals := getLocals(map[string]any{
@@ -1685,6 +1696,12 @@ func renderFragment(ctx context.Context, c *builder.Context, source string,
 		Title:       fragment.Title,
 		Description: htmlToPlainText(string(fragment.Hook)),
 		ImageURL:    findImage(c.SourceDir, "fragments/"+fragment.Slug, "twitter@2x"),
+	}
+	if card.ImageURL == "" && !fragment.Draft {
+		card.ImageURL, err = makeWritingCard(ctx, c, "fragments/"+fragment.Slug, "Fragment", fragment.Title, fragment.Content)
+		if err != nil {
+			return true, err
+		}
 	}
 
 	locals := getLocals(map[string]any{

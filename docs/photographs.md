@@ -105,6 +105,30 @@ deploy`.
 
 [video-list]: https://brandur.org/videos/_published.txt
 
+## Social cards
+
+Articles, fragments, and atoms that have no image of their
+own get one drawn for them, for when they're shared on
+Twitter and the like (see `modules/socialcard`). They're
+kept in `content/photographs/cards` and published like
+photos, so a build only draws ones that production doesn't
+have.
+
+* An article or fragment gets its title next to a minimap of
+  its text, with code in the colors of its highlighting. An
+  atom gets its own words.
+* A `twitter@2x` image in a piece's `content/images`
+  directory, or an atom's first photo, is used instead of a
+  drawn card. Drafts don't get cards.
+* A card's name ends in a hash of what it looks like, so
+  changing a piece or the design of cards draws new ones at
+  new URLs. That gets around Twitter caching images. Old
+  cards are left in the bucket.
+* `sorg loop` doesn't draw them. To see them, run `make
+  build`, which draws any that are new.
+* One whose title has characters that Cardo doesn't, like
+  Japanese, falls back to the site's icon.
+
 ## Recovering from a lost bucket
 
 CI won't build if production has no photographs at all,

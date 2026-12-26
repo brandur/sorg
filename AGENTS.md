@@ -30,6 +30,10 @@ Images are cropped to 3:2 (or 2:3 if they're portrait) like photos. For a screen
 
 An image is only made when its files don't already exist, so changing an existing image's crop or width means deleting its old files first.
 
+## Social cards
+
+Articles, fragments, and atoms with no image of their own get a banner for Twitter and other sites drawn at build time (`modules/socialcard`, hooked up in `social_card.go`): a title and a minimap of the text, or an atom's own words. A `twitter@2x.jpg` in `content/images/<slug>/` (or `content/images/fragments/<slug>/`), or an atom's first photo, takes its place. They're drawn by `make build` but not `make dev`, and published like photographs. See "Social cards" in `docs/photographs.md`.
+
 ## Photo descriptions
 
 Every photo on an atom has a `description` in `content/atoms/_meta.toml`:
