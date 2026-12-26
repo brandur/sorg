@@ -35,8 +35,10 @@ allowed_exceptions=(
     "./content/images/sequences-project/sample-huge.png"
 )
 
+# Social cards are left out because they're only shown by other sites, at one
+# size. They're drawn by a build, so they aren't there when CI runs this.
 find_images() {
-    find ./content -type f \( \
+    find ./content -type f -not -path "./content/photographs/cards/*" \( \
         \( \
             -not \( \
                 -iname "*@2x.*" \
