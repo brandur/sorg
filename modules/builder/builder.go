@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"slices"
 	"syscall"
 	"time"
 
@@ -163,12 +164,16 @@ func build(c *Context, f func(*Context) []error,
 
 		errors := f(c)
 
-		var lastRoundErrors []error
-
-		// Do one wait round as the build loop might not have waited on its
-		// last phase, but only bother if it looks like any jobs were enqueued.
-		if len(c.Pool.Jobs) > 0 {
-			lastRoundErrors = c.Wait()
+		// Always wait on the last round, since the build function might not
+		// have. Whether its jobs are still queued says nothing about whether
+		// there were any, because workers may have picked them all up already.
+		//
+		// Wait returns errors from every round, so leave out any that the
+		// build function already returned.
+		for _, err := range c.Wait() {
+			if !slices.Contains(errors, err) {
+				errors = append(errors, err)
+			}
 		}
 
 		// Context's Wait restarts the pool, so wait on that one more time to
@@ -176,10 +181,6 @@ func build(c *Context, f func(*Context) []error,
 		c.Pool.Wait()
 
 		buildDuration := time.Since(c.Stats.Start)
-
-		if lastRoundErrors != nil {
-			errors = append(errors, lastRoundErrors...)
-		}
 
 		c.Pool.logErrors(errors)
 		c.Pool.logSlowest(c.Stats.JobsExecuted)
