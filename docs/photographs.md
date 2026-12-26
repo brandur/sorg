@@ -107,19 +107,23 @@ deploy`.
 
 ## Social cards
 
-Articles, fragments, and atoms that have no image of their
-own get one drawn for them, for when they're shared on
-Twitter and the like (see `internal/socialcard`). They're
+Articles, fragments, newsletter issues, and atoms get an
+image drawn for them, for when they're shared on Twitter and
+the like (see `internal/socialcard`). They're
 kept in `content/photographs/cards` and published like
 photos, so a build only draws ones that production doesn't
 have.
 
-* An article or fragment gets its title over a photo of
-  waves that sinks into a minimap of its text, with code in
-  the colors of its highlighting. An atom gets its own words.
-* If the piece has an `image` at the top of its page that's in
-  `content/images`, that takes the place of the waves, in its
-  own colors. Its middle is what shows.
+* An article, fragment, or issue gets its title over a photo
+  of waves that sinks into a minimap of its text, with code
+  in the colors of its highlighting. An atom gets its own words.
+* If the piece has an image at the top of its page (`image` or
+  `image_url`), that takes the place of the waves, in its own
+  colors. Its middle is what shows.
+* That image may be a downloaded photo that a build doesn't
+  have. The card's name only depends on the photo's name, and
+  the card is drawn at the end of the build, from the local
+  photo or else a temporary copy of the published one.
 * The photo of waves is
   `internal/socialcard/background.jpg`, made by
   `scripts/make_social_card_background.sh` from the whole

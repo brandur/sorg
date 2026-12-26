@@ -2,9 +2,9 @@
 // its own is shared somewhere like Twitter.
 //
 // A piece of writing gets its title over a photo, which is of waves unless it
-// has one of its own, and sinks into a minimap: a tiny drawing of the piece itself with a bar for each word, like
-// the one in a code editor. An atom, which usually has no title, gets its own
-// words in large type.
+// has one of its own, and sinks into a minimap: a tiny drawing of the piece
+// itself with a bar for each word, like the one in a code editor. An atom,
+// which usually has no title, gets its own words in large type.
 //
 // Cards are described in MVG, ImageMagick's drawing language, so that drawing
 // one takes a single quick run of `magick` and no other dependencies.
@@ -72,6 +72,11 @@ const backgroundFile = "background.jpg"
 //go:embed background.jpg
 var backgroundData []byte
 
+// Products are converted with float64 before they're added to something, which
+// looks redundant, but keeps ARM processors from doing both at once with
+// different rounding. Otherwise a card's hash, and so its name, could be
+// different on a Mac than in CI.
+
 const nonBreakingSpace = "\u00a0"
 
 var shortParensRE = regexp.MustCompile(`\([^()]{1,12}\)`)
@@ -84,16 +89,28 @@ var ErrUndrawable = errors.New("title has characters that can't be drawn")
 type Card struct {
 	mvg string
 
-	// background is what's behind a card that has a photo: the contents of
-	// backgroundFile, or of the photo at photoPath if it's set.
+	// background identifies what's behind a card that isn't plain: the
+	// contents of backgroundFile or photo, or photo's name.
 	background []byte
-	photoPath  string
+	photo      *Photo
+}
+
+// Photo is a photo to put behind a card.
+type Photo struct {
+	// Name identifies a photo that may not be on disk until its card is
+	// drawn, and is what the card's hash is made from instead of its contents.
+	// It's for photos that never change under the same name.
+	Name string
+
+	// Path is the path of the photo's file. If Name is set, Path only needs to
+	// be by the time that the card is drawn.
+	Path string
 }
 
 // NewWriting returns the card for a piece of writing, like an article. Label
-// is what kind it is, and content is its rendered HTML. photoPath is the path
-// of a photo to put behind it, or empty for the usual one.
-func NewWriting(label, title, content, photoPath string) (*Card, error) {
+// is what kind it is, and content is its rendered HTML. photo is
+// what to put behind it, or nil for the usual one.
+func NewWriting(label, title, content string, photo *Photo) (*Card, error) {
 	font, err := loadFont()
 	if err != nil {
 		return nil, err
@@ -142,16 +159,20 @@ func NewWriting(label, title, content, photoPath string) (*Card, error) {
 	drawMinimap(d, blocks)
 	d.text(margin, labelBaseline, labelSize, colorLabelPhoto, label)
 	for i, line := range lines {
-		d.text(margin, titleTop+size*(0.85+float64(i)*lineHeight), size, colorText, line)
+		d.text(margin, titleTop+float64(size*(0.85+float64(float64(i)*lineHeight))), size, colorText, line)
 	}
 
 	background := backgroundData
-	if photoPath != "" {
-		if background, err = os.ReadFile(photoPath); err != nil {
+	switch {
+	case photo == nil:
+	case photo.Name != "":
+		background = []byte(photo.Name)
+	default:
+		if background, err = os.ReadFile(photo.Path); err != nil {
 			return nil, fmt.Errorf("error reading photo: %w", err)
 		}
 	}
-	return &Card{mvg: d.String(), background: background, photoPath: photoPath}, nil
+	return &Card{mvg: d.String(), background: background, photo: photo}, nil
 }
 
 // NewQuote returns the card for something that's best represented by its own
@@ -214,7 +235,7 @@ func NewQuote(label, content string) (*Card, error) {
 		lines, y = nil, textTop
 		for i, b := range blocks {
 			if i > 0 {
-				y += size * blockGap
+				y += float64(size * blockGap)
 			}
 			width := float64(Width - 2*margin)
 			if b.quoted {
@@ -222,7 +243,7 @@ func NewQuote(label, content string) (*Card, error) {
 			}
 			for _, text := range font.wrap(b.text, size, width) {
 				lines = append(lines, line{quoted: b.quoted, text: text, y: y})
-				y += size * lineHeight
+				y += float64(size * lineHeight)
 			}
 		}
 		if y <= textBottom || size <= minSize {
@@ -259,7 +280,7 @@ func (c *Card) Hash() string {
 	hash := sha256.New()
 	hash.Write([]byte(c.mvg))
 	hash.Write(c.background)
-	if c.photoPath != "" {
+	if c.photo != nil {
 		hash.Write([]byte(strings.Join(photoArgs(), " ")))
 	}
 	return hex.EncodeToString(hash.Sum(nil))[:12]
@@ -303,8 +324,8 @@ func (c *Card) Draw(ctx context.Context, magickBin, packageDir, target string) e
 	}
 	if c.background != nil {
 		args = []string{filepath.Join(packageDir, backgroundFile)}
-		if c.photoPath != "" {
-			args = append([]string{c.photoPath}, photoArgs()...)
+		if c.photo != nil {
+			args = append([]string{c.photo.Path}, photoArgs()...)
 		}
 
 		// Color is kept at full resolution so that it doesn't bleed out of the
@@ -400,7 +421,7 @@ func drawMinimap(d *drawing, blocks []block) {
 			// Pages of a longer piece run off the bottom of the card.
 			c = c.mix(colorBackground, (y-Height*0.68)/(Height*0.31))
 		}
-		d.rect(left+float64(bar.column)*(columnWidth+columnGap)+bar.x, y, bar.width, bar.height, c)
+		d.rect(left+float64(float64(bar.column)*(columnWidth+columnGap))+bar.x, y, bar.width, bar.height, c)
 	}
 }
 
@@ -466,10 +487,10 @@ func layoutMinimap(blocks []block, columnWidth, scale float64) ([]minimapBar, in
 							continue
 						}
 						bar(chars, indent, c)
-						x += float64(chars) * charWidth
+						x += float64(float64(chars) * charWidth)
 						chars = 0
 						if r == '\t' {
-							x += tabWidth * charWidth
+							x += float64(tabWidth * charWidth)
 						} else {
 							x += charWidth
 						}
@@ -496,11 +517,11 @@ func layoutMinimap(blocks []block, columnWidth, scale float64) ([]minimapBar, in
 			}
 			for word := range strings.FieldsSeq(b.text) {
 				chars := len([]rune(word))
-				if x > 0 && indent+x+float64(chars)*charWidth > columnWidth {
+				if x > 0 && indent+x+float64(float64(chars)*charWidth) > columnWidth {
 					newLine()
 				}
 				bar(chars, indent, c)
-				x += float64(chars+1) * charWidth
+				x += float64(float64(chars+1) * charWidth)
 			}
 		}
 		newLine()
@@ -565,7 +586,7 @@ func (c color) String() string { return fmt.Sprintf("#%02x%02x%02x", c.r, c.g, c
 func (c color) mix(other color, amount float64) color {
 	amount = min(max(amount, 0), 1)
 	channel := func(a, b uint8) uint8 {
-		return uint8(math.Round(float64(a) + (float64(b)-float64(a))*amount))
+		return uint8(math.Round(float64(a) + float64((float64(b)-float64(a))*amount)))
 	}
 	return color{channel(c.r, other.r), channel(c.g, other.g), channel(c.b, other.b)}
 }

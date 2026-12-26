@@ -87,31 +87,38 @@ func TestWrap(t *testing.T) {
 func TestNewWriting(t *testing.T) {
 	t.Parallel()
 
-	card, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some text.</p>", "")
+	card, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some text.</p>", nil)
 	require.NoError(t, err)
 	require.Contains(t, card.mvg, "'Fragment'")
 	require.Contains(t, card.mvg, `isn\'t`)
 	require.Contains(t, card.mvg, "(OSC\u00a07577)")
 	require.NotContains(t, card.mvg, "`")
 
-	same, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some text.</p>", "")
+	same, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some text.</p>", nil)
 	require.NoError(t, err)
 	require.Equal(t, card.Hash(), same.Hash())
 
-	changed, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some other text.</p>", "")
+	changed, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some other text.</p>", nil)
 	require.NoError(t, err)
 	require.NotEqual(t, card.Hash(), changed.Hash())
 
 	// Its own photo in place of the usual one.
-	photo, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some text.</p>", "../imageresize/testdata/landscape.jpg")
+	photo, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some text.</p>", &Photo{Path: "../imageresize/testdata/landscape.jpg"})
 	require.NoError(t, err)
 	require.Equal(t, ".jpg", photo.Ext())
 	require.NotEqual(t, card.Hash(), photo.Hash())
 
-	_, err = NewWriting("Fragment", "Title", "", "missing.jpg")
+	// One with a name doesn't need to be there yet.
+	named, err := NewWriting("Fragment", "Title", "", &Photo{Name: "a.jpg"})
+	require.NoError(t, err)
+	otherNamed, err := NewWriting("Fragment", "Title", "", &Photo{Name: "b.jpg"})
+	require.NoError(t, err)
+	require.NotEqual(t, named.Hash(), otherNamed.Hash())
+
+	_, err = NewWriting("Fragment", "Title", "", &Photo{Path: "missing.jpg"})
 	require.ErrorContains(t, err, "error reading photo")
 
-	_, err = NewWriting("Fragment", "The は particle", "", "")
+	_, err = NewWriting("Fragment", "The は particle", "", nil)
 	require.ErrorIs(t, err, ErrUndrawable)
 }
 
@@ -166,7 +173,7 @@ func TestDraw(t *testing.T) {
 	}
 
 	// Characters that mean something to ImageMagick or in MVG.
-	card, err := NewWriting("Article", `100% 'of' "it" \n @x %w`, "<p>Some text.</p>", "")
+	card, err := NewWriting("Article", `100% 'of' "it" \n @x %w`, "<p>Some text.</p>", nil)
 	require.NoError(t, err)
 
 	target := filepath.Join(t.TempDir(), "cards", "card"+card.Ext())
@@ -202,7 +209,7 @@ func TestDraw(t *testing.T) {
 	photoPath := filepath.Join(t.TempDir(), "photo.png")
 	cmd := exec.CommandContext(t.Context(), magick, "-size", "300x100", "xc:red", photoPath) //nolint:gosec // from the environment
 	require.NoError(t, cmd.Run())
-	card, err = NewWriting("Article", "Title", "<p>Some text.</p>", photoPath)
+	card, err = NewWriting("Article", "Title", "<p>Some text.</p>", &Photo{Path: photoPath})
 	require.NoError(t, err)
 	require.NoError(t, card.Draw(t.Context(), magick, ".", target))
 

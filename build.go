@@ -121,7 +121,7 @@ var universalSources []string
 
 // The newsletters, which build the same way except for their names.
 var (
-	newsletterNanoglyphs = &newsletterKind{dir: "nanoglyphs", title: "Nanoglyph", twitterCard: true}
+	newsletterNanoglyphs = &newsletterKind{dir: "nanoglyphs", title: "Nanoglyph"}
 	newsletterPassages   = &newsletterKind{dir: "passages", title: "Passages & Glass"}
 )
 
@@ -709,6 +709,19 @@ func build(c *builder.Context) []error {
 		}
 	}
 
+	//
+	// PHASE 3: Social cards that use photos made in phase 2
+	//
+
+	if errors := c.Wait(); errors != nil {
+		c.Log.Errorf("Cancelling next phase due to build errors")
+		return errors
+	}
+
+	for _, card := range takeDeferredCards() {
+		c.AddJob("social card: "+card.pagePath, card.draw)
+	}
+
 	return nil
 }
 
@@ -1158,9 +1171,6 @@ type newsletterKind struct {
 
 	// title is the newsletter's name, like "Nanoglyph".
 	title string
-
-	// twitterCard is whether issues get a Twitter card for their header image.
-	twitterCard bool
 }
 
 // recentWriting is an entry in the home page's list of recent writing, which
@@ -1698,7 +1708,11 @@ func renderFragment(ctx context.Context, c *builder.Context, source string,
 		ImageURL:    findImage(c.SourceDir, "fragments/"+fragment.Slug, "twitter@2x"),
 	}
 	if card.ImageURL == "" && !fragment.Draft {
-		card.ImageURL, err = makeWritingCard(ctx, c, "fragments/"+fragment.Slug, "Fragment", fragment.Title, fragment.Content, fragment.Image)
+		image := fragment.Image
+		if fragment.ImageURL != "" {
+			image = "/photographs/fragments/" + fragment.Slug + "/vista" + imageresize.TargetExt(fragment.ImageURL)
+		}
+		card.ImageURL, err = makeWritingCard(ctx, c, "fragments/"+fragment.Slug, "Fragment", fragment.Title, fragment.Content, image)
 		if err != nil {
 			return true, err
 		}
@@ -2020,12 +2034,16 @@ func renderNewsletterIssue(ctx context.Context, c *builder.Context, kind *newsle
 
 	issue.HookImageURL = findImage(c.SourceDir, kind.dir+"/"+issue.Slug, "hook")
 
-	var card *twitterCard
-	if kind.twitterCard && issue.ImageURL != "" {
-		card = &twitterCard{
-			Title:       fmt.Sprintf("%s %s — %s", kind.title, issue.Number, issue.Title),
-			Description: htmlToPlainText(string(issue.Hook)),
-			ImageURL:    issue.ImageURL,
+	card := &twitterCard{
+		Title:       fmt.Sprintf("%s %s — %s", kind.title, issue.Number, issue.Title),
+		Description: htmlToPlainText(string(issue.Hook)),
+		ImageURL:    findImage(c.SourceDir, kind.dir+"/"+issue.Slug, "twitter@2x"),
+	}
+	if card.ImageURL == "" && !issue.Draft {
+		card.ImageURL, err = makeWritingCard(ctx, c, kind.dir+"/"+issue.Slug, kind.title+" "+issue.Number,
+			issue.Title, issue.Content, issue.ImageURL)
+		if err != nil {
+			return true, err
 		}
 	}
 
