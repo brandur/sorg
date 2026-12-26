@@ -11,7 +11,7 @@ import (
 )
 
 func init() {
-	// This file is `modules/testutil/testutil.go`, so the root is two
+	// This file is `internal/testutil/testutil.go`, so the root is two
 	// directories up from it.
 	_, filename, _, ok := runtime.Caller(0)
 	if !ok {

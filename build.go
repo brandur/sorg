@@ -24,16 +24,16 @@ import (
 
 	xhtml "golang.org/x/net/html"
 
-	"github.com/brandur/sorg/modules/atomfeed"
-	"github.com/brandur/sorg/modules/builder"
-	"github.com/brandur/sorg/modules/common"
-	"github.com/brandur/sorg/modules/fileutil"
-	"github.com/brandur/sorg/modules/imageresize"
-	"github.com/brandur/sorg/modules/markdown"
-	"github.com/brandur/sorg/modules/newsletter"
-	"github.com/brandur/sorg/modules/quantified"
-	"github.com/brandur/sorg/modules/templatefuncs"
-	"github.com/brandur/sorg/modules/toc"
+	"github.com/brandur/sorg/internal/atomfeed"
+	"github.com/brandur/sorg/internal/builder"
+	"github.com/brandur/sorg/internal/common"
+	"github.com/brandur/sorg/internal/fileutil"
+	"github.com/brandur/sorg/internal/imageresize"
+	"github.com/brandur/sorg/internal/markdown"
+	"github.com/brandur/sorg/internal/newsletter"
+	"github.com/brandur/sorg/internal/quantified"
+	"github.com/brandur/sorg/internal/templatefuncs"
+	"github.com/brandur/sorg/internal/toc"
 )
 
 //////////////////////////////////////////////////////////////////////////////

@@ -39,5 +39,5 @@ func TestSyntaxCSS(t *testing.T) {
 	existing, err := os.ReadFile(path)
 	assert.NoError(t, err)
 	assert.Equal(t, string(existing), css,
-		"syntax.css is out of date; update it with `UPDATE_SYNTAX_CSS=true go test ./modules/markdown/`")
+		"syntax.css is out of date; update it with `UPDATE_SYNTAX_CSS=true go test ./internal/markdown/`")
 }

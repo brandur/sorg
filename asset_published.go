@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/brandur/sorg/modules/builder"
+	"github.com/brandur/sorg/internal/builder"
 )
 
 const (

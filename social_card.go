@@ -8,13 +8,13 @@ import (
 	"path"
 	"path/filepath"
 
-	"github.com/brandur/sorg/modules/builder"
-	"github.com/brandur/sorg/modules/imageresize"
-	"github.com/brandur/sorg/modules/socialcard"
+	"github.com/brandur/sorg/internal/builder"
+	"github.com/brandur/sorg/internal/imageresize"
+	"github.com/brandur/sorg/internal/socialcard"
 )
 
 // Banners for pages that don't have an image of their own to show when they're
-// shared, like on Twitter. See modules/socialcard.
+// shared, like on Twitter. See internal/socialcard.
 
 // makeWritingCard makes the card for an article or fragment, and returns its
 // URL. The URL is empty if it can't be drawn, in which case the page's Twitter
@@ -61,7 +61,7 @@ func makeSocialCard(ctx context.Context, c *builder.Context,
 		targetNoExt := filepath.Join(c.SourceDir, "content", assetKindPhotos.dir, slug)
 		if _, err := makePhoto(ctx, c, targetNoExt, []string{card.Ext()}, func(ctx context.Context) error {
 			return card.Draw(ctx, imageresize.MagickBin,
-				filepath.Join(c.SourceDir, "modules", "socialcard"), targetNoExt+card.Ext())
+				filepath.Join(c.SourceDir, "internal", "socialcard"), targetNoExt+card.Ext())
 		}); err != nil {
 			return "", err
 		}

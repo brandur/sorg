@@ -8,8 +8,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/brandur/sorg/modules/builder"
-	"github.com/brandur/sorg/modules/search"
+	"github.com/brandur/sorg/internal/builder"
+	"github.com/brandur/sorg/internal/search"
 )
 
 // Not parallel because it uses the build's globals, like `articles`.

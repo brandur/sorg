@@ -399,7 +399,7 @@ html.dark .fragment_content figcaption {
 
 /*
  * Code blocks, highlighted when the site is built (see
- * modules/markdown/syntax.go, and content/stylesheets/syntax.css for their
+ * internal/markdown/syntax.go, and content/stylesheets/syntax.css for their
  * colors). This applies to articles, fragments, and atoms (`.prose`), and to
  * newsletter issues on the web. A hairline border sets them off from the page.
  */

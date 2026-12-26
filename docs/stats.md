@@ -94,7 +94,7 @@ referrer needs two visitors to be listed.
 
 ## What a summary holds
 
-`modules/stats` turns a day of logs into a `stats.Day`, written as compact
+`internal/stats` turns a day of logs into a `stats.Day`, written as compact
 JSON. It holds more than `/stats` shows, since it's all that's left after a
 day's logs expire. The original fields are:
 
@@ -157,7 +157,7 @@ is anything rendered from a summary, so keep it that way.
 ## Kinds of visitor
 
 Each visitor's whole day of requests decides its kind (`visitor.kind` in
-`modules/stats/stats.go`). Only responses with status 200, 206, or 304 count.
+`internal/stats/stats.go`). Only responses with status 200, 206, or 304 count.
 A request is a **feed** if its path ends in `.atom`, a **page** if it has no
 extension or ends in `.html` and isn't under `/api/`, and an **asset**
 otherwise (search API calls included). In order:
@@ -173,7 +173,7 @@ otherwise (search API calls included). In order:
    that didn't act like a human's browser. These are mostly disguised
    scrapers, and charts show them with bots.
 
-The rules and their edge cases are tested in `modules/stats/stats_test.go`.
+The rules and their edge cases are tested in `internal/stats/stats_test.go`.
 When changing them, check them against a real day of logs, and expect to redo
 summaries.
 
@@ -204,7 +204,7 @@ In incremental builds it only re-renders when a summary, the template, or the wr
   browser checks the date, so it needs no build. `/stats#xmas` shows it at any
   time.
 * **Map:** a dot for each edge location, whose area is its share of humans.
-  Positions come from `modules/stats/airports.csv` (OurAirports, public
+  Positions come from `internal/stats/airports.csv` (OurAirports, public
   domain). The outline in `views/stats/_land.tmpl.html` is Natural Earth's
   1:110m land (public domain), simplified and rounded, in an Equal Earth
   projection that has to match `Airport.MapPosition`. A location that isn't in

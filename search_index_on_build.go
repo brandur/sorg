@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/brandur/sorg/modules/search"
+	"github.com/brandur/sorg/internal/search"
 )
 
 // Indexing on build keeps a development namespace in sync with local content

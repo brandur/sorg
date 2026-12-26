@@ -8,8 +8,8 @@ import (
 	"slices"
 	texttemplate "text/template"
 
-	"github.com/brandur/sorg/modules/imageresize"
-	"github.com/brandur/sorg/modules/markdown"
+	"github.com/brandur/sorg/internal/imageresize"
+	"github.com/brandur/sorg/internal/markdown"
 )
 
 // downloadedImage is an image that content asks for with `DownloadedImage`,

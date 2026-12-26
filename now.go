@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/brandur/sorg/modules/builder"
-	"github.com/brandur/sorg/modules/common"
-	"github.com/brandur/sorg/modules/fileutil"
+	"github.com/brandur/sorg/internal/builder"
+	"github.com/brandur/sorg/internal/common"
+	"github.com/brandur/sorg/internal/fileutil"
 )
 
 // nowDir holds now page entries, one Markdown file per entry named for its

@@ -19,7 +19,7 @@ import (
 	"github.com/aws/aws-lambda-go/events"
 	"github.com/aws/aws-lambda-go/lambda"
 
-	"github.com/brandur/sorg/modules/search"
+	"github.com/brandur/sorg/internal/search"
 )
 
 func main() {

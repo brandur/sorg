@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/brandur/sorg/modules/builder"
-	"github.com/brandur/sorg/modules/fileutil"
-	"github.com/brandur/sorg/modules/markdown"
+	"github.com/brandur/sorg/internal/builder"
+	"github.com/brandur/sorg/internal/fileutil"
+	"github.com/brandur/sorg/internal/markdown"
 )
 
 //////////////////////////////////////////////////////////////////////////////

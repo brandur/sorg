@@ -109,7 +109,7 @@ deploy`.
 
 Articles, fragments, and atoms that have no image of their
 own get one drawn for them, for when they're shared on
-Twitter and the like (see `modules/socialcard`). They're
+Twitter and the like (see `internal/socialcard`). They're
 kept in `content/photographs/cards` and published like
 photos, so a build only draws ones that production doesn't
 have.
@@ -117,7 +117,7 @@ have.
 * An article or fragment gets its title over a photo of
   waves that sinks into a minimap of its text, with code in
   the colors of its highlighting. An atom gets its own words.
-* The photo is `modules/socialcard/background.jpg`, made by
+* The photo is `internal/socialcard/background.jpg`, made by
   `scripts/make_social_card_background.sh` from the whole
   photo in `background_original.jpg`.
 * A `twitter@2x` image in a piece's `content/images`

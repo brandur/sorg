@@ -14,7 +14,7 @@ import (
 	"github.com/yuin/goldmark/v2/parser"
 	"github.com/yuin/goldmark/v2/renderer/html"
 
-	"github.com/brandur/sorg/modules/templatefuncs"
+	"github.com/brandur/sorg/internal/templatefuncs"
 )
 
 //////////////////////////////////////////////////////////////////////////////

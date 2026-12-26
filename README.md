@@ -59,12 +59,12 @@ make test
 Run a single package's test suite or single test:
 
 ``` sh
-go test ./modules/markdown
-go test ./modules/markdown -run TestRenderFootnotes
+go test ./internal/markdown
+go test ./internal/markdown -run TestRenderFootnotes
 ```
 
 Get more verbose output while running tests:
 
 ``` sh
-go test -v ./modules/markdown
+go test -v ./internal/markdown
 ```

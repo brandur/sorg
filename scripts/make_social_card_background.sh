@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Makes the background of articles' and fragments' social cards from
-# modules/socialcard/background_original.jpg, a photo optimized for the web:
+# internal/socialcard/background_original.jpg, a photo optimized for the web:
 # a crop of rocks and surf without the horizon, tinted to match the site's dark
 # mode, and darkened behind the title on the left and the minimap at the bottom.
 #
@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-dir="$(dirname "$0")/../modules/socialcard"
+dir="$(dirname "$0")/../internal/socialcard"
 photo="$dir/background_original.jpg"
 target="$dir/background.jpg"
 

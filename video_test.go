@@ -10,7 +10,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/brandur/sorg/modules/builder"
+	"github.com/brandur/sorg/internal/builder"
 )
 
 func TestFetchVideo(t *testing.T) {

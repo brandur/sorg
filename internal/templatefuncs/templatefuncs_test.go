@@ -8,7 +8,7 @@ import (
 
 	assert "github.com/stretchr/testify/require"
 
-	_ "github.com/brandur/sorg/modules/testutil"
+	_ "github.com/brandur/sorg/internal/testutil"
 )
 
 var testTime = time.Date(2016, 7, 3, 12, 34, 0, 0, time.UTC)

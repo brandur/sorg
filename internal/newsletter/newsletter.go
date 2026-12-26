@@ -16,11 +16,11 @@ import (
 
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/brandur/sorg/modules/common"
-	"github.com/brandur/sorg/modules/fileutil"
-	"github.com/brandur/sorg/modules/imageresize"
-	"github.com/brandur/sorg/modules/markdown"
-	"github.com/brandur/sorg/modules/templatefuncs"
+	"github.com/brandur/sorg/internal/common"
+	"github.com/brandur/sorg/internal/fileutil"
+	"github.com/brandur/sorg/internal/imageresize"
+	"github.com/brandur/sorg/internal/markdown"
+	"github.com/brandur/sorg/internal/templatefuncs"
 )
 
 // Possible orientations for a newsletter's main image.

@@ -9,7 +9,7 @@
 @source "../javascripts/search.js";
 @source "../markdown/**/*.md";
 @source "../../layouts/**/*.{html,js}";
-@source "../../modules/templatefuncs/work_history.go";
+@source "../../internal/templatefuncs/work_history.go";
 @source "../../now.go";
 @source "../../pages/**/*.{html,js}";
 @source "../../views/_*.ace";

@@ -9,7 +9,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/brandur/sorg/modules/search"
+	"github.com/brandur/sorg/internal/search"
 )
 
 // turbopufferClient returns a client using the write key, for indexing.

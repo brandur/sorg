@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/brandur/sorg/modules/search"
+	"github.com/brandur/sorg/internal/search"
 )
 
 func TestCheckSearchIndexOnBuild(t *testing.T) {

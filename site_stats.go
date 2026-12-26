@@ -17,10 +17,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/brandur/sorg/modules/builder"
-	"github.com/brandur/sorg/modules/common"
-	"github.com/brandur/sorg/modules/newsletter"
-	"github.com/brandur/sorg/modules/stats"
+	"github.com/brandur/sorg/internal/builder"
+	"github.com/brandur/sorg/internal/common"
+	"github.com/brandur/sorg/internal/newsletter"
+	"github.com/brandur/sorg/internal/stats"
 )
 
 // statsLogDelay is how long after a day ends its logs are assumed to have

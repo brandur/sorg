@@ -9,10 +9,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brandur/sorg/modules/builder"
-	"github.com/brandur/sorg/modules/common"
-	"github.com/brandur/sorg/modules/newsletter"
-	"github.com/brandur/sorg/modules/search"
+	"github.com/brandur/sorg/internal/builder"
+	"github.com/brandur/sorg/internal/common"
+	"github.com/brandur/sorg/internal/newsletter"
+	"github.com/brandur/sorg/internal/search"
 )
 
 // searchDocumentsPath is where the build writes documents for search

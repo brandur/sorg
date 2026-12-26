@@ -12,11 +12,11 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/brandur/sorg/modules/builder"
-	"github.com/brandur/sorg/modules/common"
-	"github.com/brandur/sorg/modules/fileutil"
-	"github.com/brandur/sorg/modules/imageresize"
-	"github.com/brandur/sorg/modules/quantified"
+	"github.com/brandur/sorg/internal/builder"
+	"github.com/brandur/sorg/internal/common"
+	"github.com/brandur/sorg/internal/fileutil"
+	"github.com/brandur/sorg/internal/imageresize"
+	"github.com/brandur/sorg/internal/quantified"
 )
 
 // Fetching assets from their originals: photos, which are resized, and videos.

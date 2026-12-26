@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/brandur/sorg/modules/stats"
+	"github.com/brandur/sorg/internal/stats"
 )
 
 const (

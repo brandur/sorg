@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/brandur/sorg/modules/stats"
+	"github.com/brandur/sorg/internal/stats"
 )
 
 func TestStatsMissingDays(t *testing.T) {

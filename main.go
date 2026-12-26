@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/brandur/sorg/modules/builder"
-	"github.com/brandur/sorg/modules/imageresize"
+	"github.com/brandur/sorg/internal/builder"
+	"github.com/brandur/sorg/internal/imageresize"
 )
 
 //////////////////////////////////////////////////////////////////////////////

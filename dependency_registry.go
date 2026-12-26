@@ -10,8 +10,8 @@ import (
 	"regexp"
 	"sync"
 
-	"github.com/brandur/sorg/modules/builder"
-	"github.com/brandur/sorg/modules/templatefuncs"
+	"github.com/brandur/sorg/internal/builder"
+	"github.com/brandur/sorg/internal/templatefuncs"
 )
 
 // DependencyRegistry maps Go template sources to other Go template sources that

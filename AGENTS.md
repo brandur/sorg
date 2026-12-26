@@ -32,7 +32,7 @@ An image is only made when its files don't already exist, so changing an existin
 
 ## Social cards
 
-Articles, fragments, and atoms with no image of their own get a banner for Twitter and other sites drawn at build time (`modules/socialcard`, hooked up in `social_card.go`): a title over a photo of waves with a minimap of the text, or an atom's own words. A `twitter@2x.jpg` in `content/images/<slug>/` (or `content/images/fragments/<slug>/`), or an atom's first photo, takes its place. They're drawn by `make build` but not `make dev`, and published like photographs. See "Social cards" in `docs/photographs.md`.
+Articles, fragments, and atoms with no image of their own get a banner for Twitter and other sites drawn at build time (`internal/socialcard`, hooked up in `social_card.go`): a title over a photo of waves with a minimap of the text, or an atom's own words. A `twitter@2x.jpg` in `content/images/<slug>/` (or `content/images/fragments/<slug>/`), or an atom's first photo, takes its place. They're drawn by `make build` but not `make dev`, and published like photographs. See "Social cards" in `docs/photographs.md`.
 
 ## Photo descriptions
 
@@ -55,11 +55,11 @@ This is a reference [^1] to a footnote.
 [^1]: The footnote. A second paragraph in it is indented four spaces.
 ```
 
-They're rendered by `modules/markdown/footnotes.go` as superscript numbers linking to a `<div class="footnotes">` at the end of the page. Footnotes keep the numbers they're written with and are listed in the order they're defined, so put them in order. A footnote that's never referenced or is defined twice fails the build. A reference to a footnote that doesn't exist isn't caught, and shows as literal text. Plain-text newsletter emails show them as `[1]`.
+They're rendered by `internal/markdown/footnotes.go` as superscript numbers linking to a `<div class="footnotes">` at the end of the page. Footnotes keep the numbers they're written with and are listed in the order they're defined, so put them in order. A footnote that's never referenced or is defined twice fails the build. A reference to a footnote that doesn't exist isn't caught, and shows as literal text. Plain-text newsletter emails show them as `[1]`.
 
 ## Syntax highlighting
 
-Code blocks that name a language are highlighted when the site is built, by Chroma in `modules/markdown/syntax.go`, so pages need no JavaScript for it. Its colors are in `content/stylesheets/syntax.css`, which is generated: after changing the themes or upgrading Chroma, update it with `UPDATE_SYNTAX_CSS=true go test ./modules/markdown/` (a test fails while it's out of date). Their layout (spacing, borders, and full-width blocks on phones) is in `content/stylesheets/tailwind_custom.css`.
+Code blocks that name a language are highlighted when the site is built, by Chroma in `internal/markdown/syntax.go`, so pages need no JavaScript for it. Its colors are in `content/stylesheets/syntax.css`, which is generated: after changing the themes or upgrading Chroma, update it with `UPDATE_SYNTAX_CSS=true go test ./internal/markdown/` (a test fails while it's out of date). Their layout (spacing, borders, and full-width blocks on phones) is in `content/stylesheets/tailwind_custom.css`.
 
 ## Photos in newsletter issues
 
@@ -71,7 +71,7 @@ Nanoglyph and Passages issues (`content/nanoglyphs/`, `content/passages/`, and t
 ![Gondola](https://www.dropbox.com/scl/fi/.../2W4A9097.JPG?rlkey=...&dl=0 "portrait")
 ```
 
-How it works (implemented in `modules/newsletter/newsletter.go`, with download jobs registered in `build.go`):
+How it works (implemented in `internal/newsletter/newsletter.go`, with download jobs registered in `build.go`):
 
 * **What's converted:** any Markdown image with an `http://` or `https://` source **on a line of its own**, from **any host, not just Dropbox**. The build downloads it, resizes it, and replaces it with `<img src="/photographs/..." class="wide">` (or `wide_portrait`), the same HTML that older issues write by hand. A non-Dropbox image on its own line is therefore served from the site, not hotlinked.
 * **What's left alone:** images with local paths (like `/assets/images/...`), images inside a paragraph, and raw `<img>` tags. Any of these that are remote fail the build (see "Third parties").
@@ -94,9 +94,9 @@ Pages don't load anything from other domains: no scripts, stylesheets, fonts, im
 
 `/stats` shows who visits the site, from CloudFront's standard logs (in `s3://logs-brandur/brandur.org/`, deleted after a year). It's built from daily summaries of them, which aren't in the repo. See `docs/stats.md` for the full picture:
 
-* **Summaries:** `YYYY-MM-DD.json`, one per UTC day, made by `modules/stats`, in the private, versioned `s3://brandur.org-stats/` bucket. They hold only totals, site paths, and short names (bots, browsers, referring hostnames, edge locations), including things `/stats` doesn't show yet, since they can't be added once logs expire. A visitor is an IP address and user agent on one day, which is only held in memory while summarizing. Summaries are the only record once a day's logs expire, so the bucket has no expiry.
+* **Summaries:** `YYYY-MM-DD.json`, one per UTC day, made by `internal/stats`, in the private, versioned `s3://brandur.org-stats/` bucket. They hold only totals, site paths, and short names (bots, browsers, referring hostnames, edge locations), including things `/stats` doesn't show yet, since they can't be added once logs expire. A visitor is an IP address and user agent on one day, which is only held in memory while summarizing. Summaries are the only record once a day's logs expire, so the bucket has no expiry.
 * **Local copy:** builds read summaries from `STATS_DIR` (default `./tmp/stats`) and never touch the network. `make stats-sync` copies them from S3, fetching only new ones. Without them, `/stats` says there are no stats yet.
 * **Updating:** sorg CI runs daily at 04:10 UTC as well as on pushes. Its production job runs `make stats-update`, which syncs summaries, downloads logs only for days in the last week that have none, summarizes them, and uploads the new ones before building. A day is summarized 4 hours after it ends so that late logs have arrived (`statsLogDelay`), and a summary is never redone, so delete one (in S3 and locally) to redo it. `STATS_DAYS=365 make stats-update` backfills.
 * **Right now:** `make stats-now` prints traffic over the last 6 hours (`STATS_HOURS` for up to 24) in the terminal, straight from the logs, compared to the same hours yesterday and a week ago (`site_stats_now.go`).
-* **Kinds of visitor:** humans are deliberately undercounted. A browser only counts as human if it viewed a page, loaded an asset or used search, used HTTP/2 or HTTP/3, and viewed no more than 50 pages. Other browser user agents are "suspicious" (`unverified` in summaries) and shown as bots. Feed readers must say so in their user agent. The rules are in `visitor.kind` and tested in `modules/stats/stats_test.go`.
+* **Kinds of visitor:** humans are deliberately undercounted. A browser only counts as human if it viewed a page, loaded an asset or used search, used HTTP/2 or HTTP/3, and viewed no more than 50 pages. Other browser user agents are "suspicious" (`unverified` in summaries) and shown as bots. Feed readers must say so in their user agent. The rules are in `visitor.kind` and tested in `internal/stats/stats_test.go`.
 * **Rendering:** `renderStats` in `site_stats.go` reads every summary and renders `views/stats/index.tmpl.html`, with charts drawn as SVG at build time. Each chart is a 100 by 100 viewBox stretched to the page's width, with HTML axis labels, and carries its daily values in `data-values` for the tooltip script at the end of the page. The top six pieces in each "most read writing" table get a small chart, marked with when they were published. The series colors were checked for color blindness and contrast against the page's light and dark backgrounds, so change them together.
