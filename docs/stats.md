@@ -202,7 +202,8 @@ In incremental builds it only re-renders when a summary, the template, or the wr
 * **Christmas:** `views/stats/_christmas.tmpl.html` adds lights, and snow that
   settles on the charts, from December 20 through January 1 every year. The
   browser checks the date, so it needs no build. `/stats#xmas` shows it at any
-  time.
+  time. Settled snow is on a canvas in each chart, so that it scrolls with it
+  on phones, and falling snow is on one fixed over the page.
 * **Map:** a dot for each edge location, whose area is its share of humans.
   Positions come from `internal/stats/airports.csv` (OurAirports, public
   domain). The outline in `views/stats/_land.tmpl.html` is Natural Earth's
