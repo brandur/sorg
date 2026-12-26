@@ -277,14 +277,6 @@ dev:
 # A specialized S3 bucket used only for caching resized photographs.
 PHOTOGRAPHS_S3_BUCKET := "brandur.org-photographs"
 
-.PHONY: photographs-download
-photographs-download:
-ifdef AWS_ACCESS_KEY_ID
-	aws s3 sync s3://$(PHOTOGRAPHS_S3_BUCKET)/ content/photographs/
-else
-	# No AWS access key. Skipping photographs-download.
-endif
-
 # The bucket that photographs and videos are served from. A list of each
 # kind's files is published alongside them. See docs/photographs.md.
 ASSETS_PUBLISHED_BUCKET := brandur.org
