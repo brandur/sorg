@@ -24,6 +24,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Kinds of visitor. Every visitor on a day is exactly one of these.
@@ -315,6 +316,8 @@ func WriteDay(path string, day *Day) error {
 type Summarizer struct {
 	cache    map[string]*CacheTotals
 	date     string
+	start    time.Time   // zero to summarize all of date
+	end      time.Time   // exclusive
 	ttfb     map[int]int // requests by time to first byte in milliseconds
 	types    map[string]*TypeTotals
 	visitors map[visitorKey]*visitor
@@ -331,6 +334,19 @@ func NewSummarizer(date string) *Summarizer {
 		types:    make(map[string]*TypeTotals),
 		visitors: make(map[visitorKey]*visitor),
 	}
+}
+
+// NewPeriodSummarizer returns a Summarizer for the lines from start up to but
+// not including end, which can be at most 24 hours later. Its Day has the
+// date of start, and its hourly totals are for each hour since start rather
+// than hours of the day.
+//
+// Visitors are classified by what they did in the period alone, so a few are
+// classified differently than they would be over a whole day.
+func NewPeriodSummarizer(start, end time.Time) *Summarizer {
+	s := NewSummarizer(start.UTC().Format(time.DateOnly))
+	s.start, s.end = start, end
+	return s
 }
 
 type visitorKey struct {
@@ -415,7 +431,17 @@ func (s *Summarizer) AddLog(r io.Reader) error {
 		}
 
 		values := strings.Split(line, "\t")
-		if len(values) <= maxField || values[fields["date"]] != s.date {
+		if len(values) <= maxField {
+			continue
+		}
+		optional := func(name string) string {
+			if i := optionalFields[name]; i >= 0 && i < len(values) {
+				return values[i]
+			}
+			return ""
+		}
+		hour, ok := s.hour(values[fields["date"]], optional("time"))
+		if !ok {
 			continue
 		}
 
@@ -424,12 +450,6 @@ func (s *Summarizer) AddLog(r io.Reader) error {
 			key      = visitorKey{ip: values[fields["c-ip"]], userAgent: values[fields["cs(User-Agent)"]]}
 			reqPath  = values[fields["cs-uri-stem"]]
 			status   = values[fields["sc-status"]]
-			optional = func(name string) string {
-				if i := optionalFields[name]; i >= 0 && i < len(values) {
-					return values[i]
-				}
-				return ""
-			}
 		)
 
 		v, ok := s.visitors[key]
@@ -449,9 +469,7 @@ func (s *Summarizer) AddLog(r io.Reader) error {
 		if location := edgeLocationRE.FindString(optional("x-edge-location")); location != "" {
 			increment(&v.locations, location)
 		}
-		hour, hourErr := strconv.Atoi(strings.SplitN(optional("time"), ":", 2)[0])
-		hasHour := hourErr == nil && hour >= 0 && hour < 24
-		if hasHour {
+		if hour >= 0 {
 			v.hours[hour].requests++
 		}
 		s.addDelivery(optional("x-edge-result-type"), optional("time-to-first-byte"), bytes)
@@ -479,7 +497,7 @@ func (s *Summarizer) AddLog(r io.Reader) error {
 			if referrer := referrerName(optional("cs(Referer)")); referrer != "" {
 				increment(&v.referrers, pageReferrer{page: page, referrer: referrer})
 			}
-			if hasHour {
+			if hour >= 0 {
 				v.hours[hour].pageViews++
 			}
 		default:
@@ -604,6 +622,28 @@ func (s *Summarizer) Day() *Day {
 
 	day.trim()
 	return day
+}
+
+// hour returns which of the summary's hours a log line is in, or -1 if its
+// time can't be read, and whether the line is in the summary at all.
+func (s *Summarizer) hour(date, clock string) (int, bool) {
+	if s.start.IsZero() {
+		hour, err := strconv.Atoi(strings.SplitN(clock, ":", 2)[0])
+		if err != nil || hour < 0 || hour >= 24 {
+			hour = -1
+		}
+		return hour, date == s.date
+	}
+
+	t, err := time.Parse(time.DateTime, date+" "+clock)
+	if err != nil || t.Before(s.start) || !t.Before(s.end) {
+		return -1, false
+	}
+	hour := int(t.Sub(s.start) / time.Hour)
+	if hour >= 24 {
+		return -1, false
+	}
+	return hour, true
 }
 
 // addDelivery counts how CloudFront served a request.

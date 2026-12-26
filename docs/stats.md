@@ -69,6 +69,29 @@ stats yet. Run AWS commands through direnv so that they pick up credentials:
 still has logs. A full year is about 1.9 GB of logs and took about 20 minutes.
 Delete `./tmp/logs` afterwards.
 
+## Traffic right now
+
+```sh
+direnv exec . make stats-now                  # the last 6 hours
+direnv exec . make stats-now STATS_HOURS=12   # up to 24
+```
+
+`/stats` only has whole days, so this prints humans and page views over the
+last few hours, next to the same hours yesterday and a week ago, plus top
+pages and referrers. `scripts/stats_now.sh` downloads only the logs for those
+hours into a temporary directory, which it deletes when it's done, and
+`sorg stats-now` (`site_stats_now.go`) reads them. Nothing is saved or
+uploaded.
+
+It ends 10 minutes ago (`statsNowLogDelay`), since logs take a few minutes to
+arrive: checked in December 2026, a new file came every 5 minutes and every
+line was in S3 within about 6. If CloudFront is running late, the latest hour
+looks too low.
+
+It uses the same rules as `/stats`, but only sees what a visitor did during
+the period, so numbers don't quite add up to a day's. As in summaries, a
+referrer needs two visitors to be listed.
+
 ## What a summary holds
 
 `modules/stats` turns a day of logs into a `stats.Day`, written as compact

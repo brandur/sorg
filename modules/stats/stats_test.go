@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 )
@@ -134,6 +135,29 @@ func TestSummarizerKinds(t *testing.T) {
 		"/articles.atom": {Fetches: 5, Readers: 1, Subscribers: map[string]int{"Feedly": 805}},
 	}, day.Feeds)
 	require.Equal(t, 806, day.Feeds["/articles.atom"].EstimatedSubscribers())
+}
+
+func TestPeriodSummarizer(t *testing.T) {
+	t.Parallel()
+
+	start := time.Date(2026, 12, 23, 22, 30, 0, 0, time.UTC)
+	s := NewPeriodSummarizer(start, start.Add(3*time.Hour))
+	require.NoError(t, s.AddLog(strings.NewReader(testLog(
+		testRequest{time: "22:29:59", path: "/before"},
+		testRequest{time: "22:30:00", path: "/first"},
+		testRequest{time: "23:29:59", path: "/first"},
+		testRequest{time: "23:30:00", path: "/assets/tailwind.min.css"},
+		testRequest{date: "2026-12-24", time: "01:29:59", path: "/last"},
+		testRequest{date: "2026-12-24", time: "01:30:00", path: "/after"},
+		testRequest{time: "-", path: "/no-time"},
+	))))
+
+	day := s.Day()
+	require.Equal(t, testDate, day.Date)
+	require.Equal(t, 1, day.Kinds[KindHuman].Visitors)
+	require.Equal(t, 3, day.Kinds[KindHuman].PageViews)
+	require.Equal(t, []int{2, 0, 1, 0}, day.Kinds[KindHuman].HourlyPageViews[:4])
+	require.Equal(t, []int{1, 1, 1, 0}, day.Kinds[KindHuman].HourlyVisitors[:4])
 }
 
 func TestSummarizerCrawlingBrowserIsUnverified(t *testing.T) {

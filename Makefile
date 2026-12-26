@@ -177,6 +177,12 @@ stats-sync:
 stats-update:
 	scripts/stats_update.sh update
 
+# Prints traffic over the last few hours, straight from CloudFront logs. Set
+# STATS_HOURS to change how many, like `make stats-now STATS_HOURS=12`.
+.PHONY: stats-now
+stats-now:
+	@scripts/stats_now.sh
+
 # Serves the search API locally on port 5003. Run the site with
 # SEARCH_API_URL=http://localhost:5003/api to use it.
 .PHONY: search-serve

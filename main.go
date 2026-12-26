@@ -192,6 +192,50 @@ are skipped. Summaries are never rewritten, so delete one to redo it.`),
 	statsSummarizeCommand.Flags().StringVar(&statsLogsDir, "logs-dir", "./tmp/logs", "Directory of downloaded logs")
 	rootCmd.AddCommand(statsSummarizeCommand)
 
+	var (
+		statsNowHours    int
+		statsNowLogHours bool
+		statsNowLogsDir  string
+		statsNowTime     string
+	)
+	statsNowCommand := &cobra.Command{
+		Use:   "stats-now",
+		Short: "Print traffic over the last few hours",
+		Long: strings.TrimSpace(`
+Prints humans and their page views over the last --hours, compared to
+the same hours yesterday and a week ago, from the CloudFront standard
+logs in --logs-dir. With --log-hours, prints the hours whose logs that
+needs instead, as they're written in logs' names. Usually run through
+"make stats-now", which downloads the logs.`),
+		Run: func(_ *cobra.Command, _ []string) {
+			if err := func() error {
+				now, err := time.Parse(time.RFC3339, statsNowTime)
+				if err != nil {
+					return fmt.Errorf("error parsing --now: %w", err)
+				}
+				periods, err := statsNowPeriods(now, statsNowHours)
+				if err != nil {
+					return err
+				}
+				if statsNowLogHours {
+					for _, hour := range statsPeriodLogHours(periods) {
+						fmt.Println(hour)
+					}
+					return nil
+				}
+				return printStatsNow(os.Stdout, statsNowLogsDir, periods, time.Local) //nolint:gosmopolitan // only for the terminal it's run in
+			}(); err != nil {
+				fmt.Fprintf(os.Stderr, "Error getting current stats: %v\n", err)
+				os.Exit(1)
+			}
+		},
+	}
+	statsNowCommand.Flags().IntVar(&statsNowHours, "hours", 6, "How many hours back to look, up to 24")
+	statsNowCommand.Flags().BoolVar(&statsNowLogHours, "log-hours", false, "Print the hours to download logs for instead of stats")
+	statsNowCommand.Flags().StringVar(&statsNowLogsDir, "logs-dir", "./tmp/logs", "Directory of downloaded logs")
+	statsNowCommand.Flags().StringVar(&statsNowTime, "now", time.Now().Format(time.RFC3339), "Time to look back from")
+	rootCmd.AddCommand(statsNowCommand)
+
 	if err := decodeEnv(&conf); err != nil {
 		fmt.Fprintf(os.Stderr, "Error decoding conf from env: %v", err)
 		os.Exit(1)
