@@ -82,3 +82,20 @@ func TestRenderSearchDocumentsCache(t *testing.T) {
 	require.Equal(t, []string{"First article.", featherDescription, statsDescription}, bodies(render()))
 	require.Len(t, searchChunks, 3)
 }
+
+func TestAtomSearchHTML(t *testing.T) {
+	t.Parallel()
+
+	require.Equal(t, "<p>Text.</p>\n", atomSearchHTML(&Atom{
+		DescriptionHTML: "<p>Text.</p>\n",
+		Photos:          []*Photo{{Slug: "undescribed"}},
+	}))
+
+	require.Equal(t, "<p>Text.</p>\n<p>Photo: A &lt;b&gt; hat.</p>", atomSearchHTML(&Atom{
+		DescriptionHTML: "<p>Text.</p>\n",
+		Photos: []*Photo{
+			{Slug: "undescribed"},
+			{Description: "A <b> hat.", Slug: "described"},
+		},
+	}))
+}

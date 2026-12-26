@@ -60,7 +60,7 @@
                     <div class="mb-2 mr-2">
                         <a
                             href="{{if $photo.LinkURL}}{{$photo.LinkURL}}{{else}}{{printf "/photographs/atoms/%s/%s_large@2x%s" $.Atom.Slug $photo.Slug $photo.TargetExt}}{{end}}">
-                            <img class="md:rounded-lg w-full" loading="lazy"
+                            <img class="md:rounded-lg w-full" loading="lazy"{{if $photo.Description}} alt="{{$photo.Description}}"{{end}}
                                 src="{{printf "/photographs/atoms/%s/%s_large%s" $.Atom.Slug $photo.Slug $photo.TargetExt}}"
                                 srcset="{{printf "/photographs/atoms/%s/%s_large@2x%s" $.Atom.Slug $photo.Slug $photo.TargetExt}} 2x,
                                 {{printf "/photographs/atoms/%s/%s_large%s" $.Atom.Slug $photo.Slug $photo.TargetExt}} 1x">

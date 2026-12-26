@@ -30,6 +30,17 @@ Images are cropped to 3:2 (or 2:3 if they're portrait) like photos. For a screen
 
 An image is only made when its files don't already exist, so changing an existing image's crop or width means deleting its old files first.
 
+## Photo descriptions
+
+Every photo on an atom has a `description` in `content/atoms/_meta.toml`:
+
+```toml
+[[atoms.photos]]
+  description = "Front of the hat, with 'WAL STREET.' in orange letters like a newspaper's masthead."
+```
+
+It's the photo's alt text, on the site and in the feed, and is indexed with the atom's text so that search finds the atom by what's in its photos (`atomSearchHTML` in `search_documents.go`). When adding a photo to an atom, look at it and write one: a sentence or two on what it shows, including the place or thing the atom says it is. Copy any prominent text in it exactly, misspellings included, and check small text by zooming in. Nothing fails if it's missing, but the photo has no alt text and can't be searched.
+
 ## Footnotes
 
 Footnotes use Goldmark's footnote syntax, with a space before each reference:

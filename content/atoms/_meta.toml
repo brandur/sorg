@@ -31,10 +31,12 @@ I removed GA/GoatCounter and can veritably claim that the site doesn't load a si
 I tried not to touch my computer on Christmas, but had this idea after getting home last night and couldn't help it. To make up for it, I added snow accumulation on the graphs (see screenshots below).
 """
   [[atoms.photos]]
+    description = "Light mode screenshot of brandur.org's Stats page, with a table of unique visitors and charts of page views, humans, and feed readers. Snow falls under a string of Christmas lights."
     original_image_url = "https://www.dropbox.com/scl/fi/b9t1c9f1crizrtjqu6v76/brandur-stats-light.png?rlkey=jls565dltez2bdq93hkyirjfc&dl=1"
     no_crop = true
     slug = "stats-light"
   [[atoms.photos]]
+    description = "Dark mode screenshot of the Stats page, with snow piled up on the lines of its charts."
     original_image_url = "https://www.dropbox.com/scl/fi/fm71wewvzqa5cf9piqutp/brandur-stats-dark.png?rlkey=whdlj9f0c5arlk97iv4emy4lx&dl=1"
     no_crop = true
     slug = "stats-dark"
@@ -56,10 +58,12 @@ And yes, that's cheating a bit, but the rest of the site also got some substanti
 * Search JS is loaded dynamically only when it's first used. Drops 80 kB (21 kB compressed).
 """
   [[atoms.photos]]
+    description = "Light mode screenshot of the featherweight homepage, with a feather and 'brandur.org' drawn in block characters over a plain list of links in a monospace font."
     original_image_url = "https://www.dropbox.com/scl/fi/s4ohwp882i7bpxmdag9cv/feather-light.png?rlkey=xc9g106gbe2zukh6fctntpff6&dl=1"
     no_crop = true
     slug = "feather-light"
   [[atoms.photos]]
+    description = "Dark mode screenshot of the featherweight homepage, with its block character feather logo, search box, and list of writing."
     original_image_url = "https://www.dropbox.com/scl/fi/qug1kdd6myw91sp3vjnqe/feather-dark.png?rlkey=2utljwm2vb68gwg2yjju9bazc&dl=1"
     no_crop = true
     slug = "feather-dark"
@@ -94,6 +98,7 @@ Published fragment [Ten years of tech debt before noon](/fragments/ten-years-bef
 Total dep reduction in this site's generator: 41 → 16.
 """
   [[atoms.photos]]
+    description = "Side by side diff of a go.mod file. 'Start of day' has 56 modules, many crossed out in red, and 'Now' has 29."
     original_image_url = "https://www.dropbox.com/scl/fi/9l5ftgmyhg8mwa4gvlh7d/sorg-go-mod-start-of-day.png?rlkey=gizfb280f7vutr2w7qlrtnn82&dl=1"
     no_crop = true
     slug = "ten-years-before-noon-go-mod"
@@ -153,6 +158,7 @@ Notably, most of these Filipino resorts don't have a dock. The bottom was rock r
 Sogod's best feature is that it had a marine park just offshore (right below the boat in the picture) with gorgeous coral carefully cultivated by the resort's owner, and not a shred of trash in the water. With diving done for the day you could hop in the water and get an amazing snorkeling session in right as the sun was setting.
 """
   [[atoms.photos]]
+    description = "Small covered dive boat at anchor on calm water at sunset, framed by dark leaves."
     link_url = "/sequences/113"
     original_image_url = "https://www.dropbox.com/scl/fi/pnl939wn8jyusa5tpr4w4/2W4A9340.jpg?rlkey=zvl17rervsh1hvd8qpht7ekw7&dl=1"
     slug = "sogod-dive-boat"
@@ -201,12 +207,15 @@ Inside you've got one big screen and a "Hey Grok" voice interface. Other than th
 Fast. Cheap. Safe. Delightful. I'd ride in another in a second. I don't expect the $4 rides to last, but while they do you can't afford _not_ to take them.
 """
   [[atoms.photos]]
+    description = "Side of a gold two-seater Tesla Cybercab, with 'cybercab' scrawled like graffiti on its door and gold wheel covers."
     original_image_url = "https://www.dropbox.com/scl/fi/3685q4pkcuvhu9dyn4e6b/2W4A9878.jpg?rlkey=dtdcvucosga0spvl9vzbcsof0&dl=1"
     slug = "cybercab-side"
   [[atoms.photos]]
+    description = "Cybercab's center touchscreen on a downtown street, showing '4:27 arrival', a map, and the cars it sees around it. There's no steering wheel in view."
     original_image_url = "https://www.dropbox.com/scl/fi/uc91kr6vjbxsr1h6m2yo4/IMG_2612-crop.jpg?rlkey=ehiorrg8x8he9r9a8znbz45ul&dl=1"
     slug = "cybercab-interior"
   [[atoms.photos]]
+    description = "Front of a gold Cybercab with a thin light bar and a Texas license plate, parked in a lot."
     original_image_url = "https://www.dropbox.com/scl/fi/ie1xw4w74en6dicg5qags/2W4A9879-crop.jpg?rlkey=xacd4ehtkov08au72w6ptw4ez&dl=1"
     slug = "cybercab-front"
 
@@ -256,6 +265,7 @@ mbx[cache]: 0 hits, 0 misses, 187 bypassed; 0 B downloaded, 0 B uploaded, 0 B st
 Updated [now](/now/2026-12-19), on a month diving in the Philippines, joining Turbopuffer, a company Christmas party in Wakefield, and better database rankings.
 """
   [[atoms.photos]]
+    description = "Old mill of brick, stone, and weathered wood with green metal roofs, standing over a rushing river in winter."
     link_url = "/now/2026-12-19"
     original_image_url = "https://www.dropbox.com/scl/fi/xflh5dzartm6f97ro3ukm/2W4A9837-crop2.jpg?rlkey=g1tv4hyfi6u9kxyuxyfv8c3y3&dl=1"
     slug = "the-mill-wakefield"
@@ -285,10 +295,12 @@ I copied our CEO's idea in putting in a per-search waterfall trace. It looks rea
 Dogfooding own product found 3x clear bugs and 9x possible improvements, most non-trivial around perf and/or ergonomics (e.g. no IPv6?!?).
 """
   [[atoms.photos]]
+    description = "Light mode screenshot of a search for 'kyoto japan', with a waterfall trace of the time spent in the network, Lambda, Turbopuffer, and browser."
     original_image_url = "https://www.dropbox.com/scl/fi/mc04x732k0xwryw49niny/search_kyoto_trace_light-2x.webp?rlkey=d8rslvbgg707jtes7rk9lx99f&dl=1"
     no_crop = true
     slug = "search-kyoto-trace-light"
   [[atoms.photos]]
+    description = "Dark mode screenshot of the same 'kyoto japan' search and its waterfall trace."
     original_image_url = "https://www.dropbox.com/scl/fi/usz4htq06yxb2gp91rui9/search_kyoto_trace_dark-2x.webp?rlkey=xbhwi9lofzz63alsaaklzarsj&dl=1"
     no_crop = true
     slug = "search-kyoto-trace-dark"
@@ -299,12 +311,15 @@ Dogfooding own product found 3x clear bugs and 9x possible improvements, most no
 Legitimately the funniest / most understated DB merch I've ever encountered. [turbopuffer](https://turbopuffer.com) × [infra.nyc](https://infra.nyc) collab.
 """
   [[atoms.photos]]
+    description = "Navy blue baseball cap at an angle on a wooden table, embroidered in orange with 'WAL STREET.'"
     original_image_url = "https://www.dropbox.com/scl/fi/gjamk9gdm36m1rnlhbsw8/L1000359.JPG?rlkey=ehn2kvwu6sq3x8qm009usrq2z&dl=1"
     slug = "turbopuffer-infra-nyc-merch-2"
   [[atoms.photos]]
+    description = "Back of the cap, embroidered in orange with 'turbopuffer' over 'infra.nyc', next to its adjustable strap."
     original_image_url = "https://www.dropbox.com/scl/fi/h5n3d4o871fv778in7u3v/L1000360.JPG?rlkey=qzqx95ef1mtaibf4tuzfz8vcw&dl=1"
     slug = "turbopuffer-infra-nyc-merch-3"
   [[atoms.photos]]
+    description = "Front of the hat, with 'WAL STREET.' in orange letters like a newspaper's masthead."
     original_image_url = "https://www.dropbox.com/scl/fi/k134zbyknmj20fltba86u/L1000362.JPG?rlkey=6fm8eocwaxk884ka1znrchcvn&dl=1"
     slug = "turbopuffer-infra-nyc-merch-1"
 
@@ -336,18 +351,22 @@ An old boss used to say, "If building something is too hard right now, just wait
 Full write-up to come!
 """
   [[atoms.photos]]
+    description = "Light mode screenshot of the Search page with results for 'tokyo', timing boxes, and a glossary of search terms."
     original_image_url = "https://www.dropbox.com/scl/fi/oio5pdyhqivj52rotautl/search_tokyo_light-2x.webp?rlkey=tndra3e2vpegx7jiznlwnn57m&dl=1"
     no_crop = true
     slug = "search-tokyo-light"
   [[atoms.photos]]
+    description = "Dark mode screenshot of the Search page with results for 'tokyo'."
     original_image_url = "https://www.dropbox.com/scl/fi/2pujf9zge2nd36s4fnbfb/search_tokyo_dark-2x.webp?rlkey=0dizcjbccce42u4afyhybt6j0&dl=1"
     no_crop = true
     slug = "search-tokyo-dark"
   [[atoms.photos]]
+    description = "Light mode screenshot of the search popup with results for 'postgres', each with its BM25, vector, and fuzzy rank."
     original_image_url = "https://www.dropbox.com/scl/fi/t6fbnigdbnxspknnorxf4/search_modal_postgres_light-2x.webp?rlkey=7q2asryg00avq8eglkje5yn6d&dl=1"
     no_crop = true
     slug = "search-modal-postgres-light"
   [[atoms.photos]]
+    description = "Dark mode screenshot of the search popup with results for 'postgres'."
     original_image_url = "https://www.dropbox.com/scl/fi/6v9pew7ydwav894y30zm0/search_modal_postgres_dark-2x.webp?rlkey=kjffbd9axnjtfhz0zbf3hy2e2&dl=1"
     no_crop = true
     slug = "search-modal-postgres-dark"
@@ -417,9 +436,11 @@ Reply from [Kuba](https://x.com/rogutkuba):
 > BM25 stands for Brandur Merges 25 PRs his first week 👀
 """
   [[atoms.photos]]
+    description = "Turbopuffer swag on a wood floor: a white 'I ❤️ B2B' t-shirt, a black t-shirt with a small pufferfish, a navy hat that says 'puff', and a holographic sticker."
     original_image_url = "https://www.dropbox.com/scl/fi/46if6syp3ikrmwjmxjkpw/2W4A9790.JPG?rlkey=ts0s5fntczzan6rins0il4fic&dl=1"
     slug = "first-day-at-turbopuffer-1"
   [[atoms.photos]]
+    description = "Close-up of a small pixelated pufferfish logo embroidered on a black t-shirt."
     original_image_url = "https://www.dropbox.com/scl/fi/fdotstzv9njrn2dky7l0u/2W4A9792.JPG?rlkey=phtaokw2l1p8d749dfmuvqsnz&dl=1"
     slug = "first-day-at-turbopuffer-2"
 
@@ -441,6 +462,7 @@ Meanwhile, not a single person I interact with down here's life has changed appr
 The world's going to keep bifurcating. Life in most places will stay simpler—certainly attractive from a certain standpoint—but the peak cohorts in the US (and select other parts of the West, possibly China) who are elbows deep in it will develop wealth and capabilities beyond imagining.
 """
   [[atoms.photos]]
+    description = "Waves breaking white over jagged black rock on the coast of Roatán, with a white hotel with arched balconies behind."
     original_image_url = "https://www.dropbox.com/scl/fi/987pdwbt7azg4c4wq10c3/Photo-Dec-03-2026-6-18-40-AM.jpg?rlkey=2nemwevzy8d6tq86c6cpinji6&dl=1"
     slug = "roatan-shipping"
 
@@ -454,6 +476,7 @@ Blogged [The time for a moonshot is now](/fragments/moonshot) from beautiful Roa
 Post number four composed exclusively from iPhone. Going to miss the tropical rain. Not the iPhone.
 """
   [[atoms.photos]]
+    description = "Seagrape trees and green hedges in front of the ocean, seen from a porch with swim shorts drying on its railing."
     link_url = "/sequences/112"
     original_image_url = "https://www.dropbox.com/scl/fi/u05j83g2i0nbgipm2qrlb/Photo-Dec-02-2026-6-06-21-AM.jpg?rlkey=f26gdi3c9hml3dizh51ianoop&dl=1"
     slug = "tropical-rain-roatan"
@@ -470,6 +493,7 @@ Published fragment [The time for a moonshot is now](/fragments/moonshot).
 Published fragment [Consider the fugu (joining Turbopuffer)](/fragments/consider-the-fugu), on what to look for in a company.
 """
   [[atoms.photos]]
+    description = "Illustration of a spiky blue and gray pufferfish (fugu) with purple eyes, on a dark background."
     link_url = "/fragments/consider-the-fugu"
     original_image_url = "https://brandur.org/assets/images/fragments/consider-the-fugu/vista@2x.jpg"
     slug = "consider-the-fugu"
@@ -571,6 +595,7 @@ Published [sequence 111](/sequences/111), Ladyslipper.
 Bunches of ladyslippers in the Wagner Natural Area near St. Albert/Edmonton. Here we show a few of the hundreds just a few feet off trail. The flowers were nice but they'd better be -- _thousands_ of mosquitoes feasted on us as we made the walk. My kill count was in the hundreds and I still took dozens of bites by the end.
 """
   [[atoms.photos]]
+    description = "Close-up of a yellow lady's slipper orchid with twisted purple-brown petals, with more blurred behind it."
     link_url = "/sequences/111"
     original_image_url = "https://www.dropbox.com/scl/fi/awyhq2yxs63ctmzf8t4if/L1000110.JPG?rlkey=tr072xlubrvrz3l0yom6zeimq&dl=1"
     slug = "ladyslipper"
@@ -583,6 +608,7 @@ Published [sequence 110](/sequences/110), Bull Creek Hills.
 A mountain meadow along a hike up into Bull Creek Hills via Marston Creek, in Kananaskis Country, Alberta. Walked this one with my parents' hiking groups, The Ramblers, and experienced a catastrophic failure of my 25-year-old hiking boots midway through.
 """
   [[atoms.photos]]
+    description = "Green mountain meadow dotted with wildflowers and small conifers, looking out over a forested valley to rocky peaks."
     link_url = "/sequences/110"
     original_image_url = "https://www.dropbox.com/scl/fi/7kg1zgus4np1y5szulzvx/L1000086.JPG?rlkey=z5klquo9o6if3up12ortaiis2&dl=1"
     slug = "bull-creek-hills"
@@ -595,6 +621,7 @@ Published [sequence 109](/sequences/109), Monolith.
 This building is called the "Marie-Elisabeth-Lüders-Haus", near the Bundestag. I've never been inside, but its website says it provides "scientific services", and houses the parliamentary library and archives. It's one of my favorite buildings in Berlin -- an enormous, imposing monolith towering up and over the Spree. Very Berlin.
 """
   [[atoms.photos]]
+    description = "Black and white night photo of the glass and concrete Marie-Elisabeth-Lüders-Haus towering over the river Spree in Berlin."
     link_url = "/sequences/109"
     original_image_url = "https://www.dropbox.com/scl/fi/rckagdpatbta433zbls8b/L1000029-b-w.jpg?rlkey=8rbz91ma4qur3cxpiwh0yh6qj&dl=1"
     slug = "monolith"
@@ -607,6 +634,7 @@ Published [sequence 108](/sequences/108), Canals.
 Walking Berlin in the spring is one of the best urban experiences on Earth. I got in the habit of doing evening walks down into Kreuzberg and circling around along the [Landwehr Canal](https://en.wikipedia.org/wiki/Landwehr_Canal), taking in sunset and walking the rest of the way back in the early night. This photo is the last rays of the sun near Lohmühlenbrücke, where two canals intersect.
 """
   [[atoms.photos]]
+    description = "Two people in silhouette sitting by a railing on the Landwehr Canal at sunset, with orange sky reflected in the water."
     link_url = "/sequences/108"
     original_image_url = "https://www.dropbox.com/scl/fi/nmuwbexki1ev0y9kfatcs/L1010566-crop.jpg?rlkey=v588vu2yyp2l6lf9n67hpb272&dl=1"
     slug = "canals"
@@ -621,6 +649,7 @@ A fountain near [Sanssouci](https://en.wikipedia.org/wiki/Sanssouci) and looking
 Taken on a walk through Potsdam, something that's become somewhat of an annual tradition when I go visit Berlin. Potsdam is a superior version of Versailles (less castle, more greenspace), and both Sanssouci Park and the surrounding town are some of the best places to explore anywhere on Earth.
 """
   [[atoms.photos]]
+    description = "Tiered stone fountain with a lion's head spout, and the ruins on Ruinenberg in the distance through a gap in the trees."
     link_url = "/sequences/107"
     original_image_url = "https://www.dropbox.com/scl/fi/wzv1ykqcvjt2bjkvyhifk/2W4A9156-adjusted.jpg?rlkey=iwtq4hr81udmfanx8pepf7tse&dl=1"
     slug = "fountain-and-ruinenberg"
@@ -669,6 +698,7 @@ We shipped an [insert-only TypeScript package for River](https://riverqueue.com/
 [_Nanoglyph 052_](/nanoglyphs/052-adrift) is published, on life after acquisition, the minimum viable unit of saleable software and whether River can qualify, Balkan Ruby in Sofia, and hiking in the Vitosha mountains.
 """
   [[atoms.photos]]
+    description = "Dense forest of tall, thin trees with new spring leaves in the Vitosha mountains, Bulgaria."
     link_url = "/nanoglyphs/052-adrift"
     original_image_url = "https://www.dropbox.com/scl/fi/ou909xmb8639g0qkhcwa0/2W4A9088-nice2.JPG?rlkey=9wygat7a1ujb6ofmhe0td6ll2&dl=1"
     slug = "marker"
@@ -687,6 +717,7 @@ I don't own a MacBook Neo, but I like that it's an option. This is Apple at its 
 Published [_The Minimum Viable Unit of Saleable Software_](/minimum-viable-unit), on buy vs. build in the LLM age and the pricing zone where small software businesses can still survive.
 """
   [[atoms.photos]]
+    description = "River of huge, rounded, lichen-covered boulders running through a green forest at Zlatnite Mostove (the Golden Bridges), Bulgaria."
     link_url = "/minimum-viable-unit"
     original_image_url = "https://www.dropbox.com/scl/fi/fxymh0l9py82i7hug85v5/2W4A9139.JPG?rlkey=8a6wwui8m9otaddws9wvf3xby&dl=1"
     slug = "marker"
@@ -703,6 +734,7 @@ Codex TUI for [light-colored terminals is fixed](https://github.com/openai/codex
 [_Nanoglyph 051_](/nanoglyphs/051-that-was-fast) is published, on being acquired for the second time in a year, and walking the perimeter of Manhattan.
 """
   [[atoms.photos]]
+    description = "Looking up at a stone tower and the cables of the Brooklyn Bridge from below, with trees in front and blue sky."
     link_url = "/nanoglyphs/051-that-was-fast"
     original_image_url = "https://www.dropbox.com/scl/fi/6g7cjco1rm5j48kp960kb/2W4A7156.JPG?rlkey=efmoityeg5ujs6ucby8chazra&dl=1"
     portrait = true
@@ -764,10 +796,12 @@ This is the story again and again when it comes to modern Apple, which operates 
 Ironically, despite our technology today being superior in every way, UI design was better understood back in the 90s.
 """
   [[atoms.photos]]
+    description = "TextEdit's File menu in two versions of macOS: Sequoia's is plain text, and Tahoe's has an icon next to every item."
     original_image_url = "https://www.dropbox.com/scl/fi/10bqisngklc3wgeatkxqd/sequoia_tahoe_textedit-2x.webp?rlkey=ak9ukfqu3ngitnbfsg7jxlpaz&dl=1"
     no_crop = true
     slug = "sequoia-tahoe-textedit"
   [[atoms.photos]]
+    description = "Tahoe's File menu next to a cleaned up version where only New, Open, Save, Share, and Print keep their icons."
     original_image_url = "https://www.dropbox.com/scl/fi/vj5e5opoziawfu0dv57te/menu_cleanup-2x.webp?rlkey=n6glume12kz9s7h0h2cahwfvd&dl=1"
     no_crop = true
     slug = "menu-cleanup"
@@ -778,6 +812,7 @@ Ironically, despite our technology today being superior in every way, UI design 
 [_Nanoglyph 050_](/nanoglyphs/050-api-spring) is published, on the second wave of the API-first economy, and a few last photos from Piaynemo Geosite in Raja Ampat.
 """
   [[atoms.photos]]
+    description = "Mushroom-shaped limestone islets covered in jungle in clear turquoise water at Piaynemo, Raja Ampat, seen from above."
     link_url = "/nanoglyphs/050-api-spring"
     original_image_url = "https://www.dropbox.com/scl/fi/ck0zvnuuf6e7ji0y41wyx/2W4A8382.JPG?rlkey=x1j9j8lz5izs0ogavgubel6da&dl=1"
     slug = "marker"
@@ -824,6 +859,7 @@ Published a post on the River blog: [The evolution of background job frameworks 
  [_Nanoglyph 049_](/nanoglyphs/049-paradise) is published, on the end of Heroku (?), things we could've done to stave off its untimely demise, and a brief trip report from paradise in Raja Ampat.
 """
   [[atoms.photos]]
+    description = "Lone stick marker standing in clear, shallow water just off a tropical beach in Raja Ampat, under a cloudy sky."
     link_url = "/nanoglyphs/049-paradise"
     original_image_url = "https://www.dropbox.com/scl/fi/pywe1eye85tnqdyobsie2/2W4A8417-optimized.jpg?rlkey=jdaasdrdumhpmy7w1d1etphy7&dl=1"
     slug = "marker"
@@ -834,6 +870,7 @@ Published a post on the River blog: [The evolution of background job frameworks 
  [_Nanoglyph 048_](/nanoglyphs/048-llms) is published, with mixed thoughts on LLMs, the past, present, and future of programming, Ambon, and psychedelic frogfish.
 """
   [[atoms.photos]]
+    description = "Rows of tall windows with ornate iron balconies on a pale stone building in Lyon, France."
     link_url = "/nanoglyphs/048-llms"
     original_image_url = "https://www.dropbox.com/scl/fi/c3nmmx5vtd9hc1q6d5b59/2W4A6352-windows.JPG?rlkey=uqgl6uwq0cysct03cdvm6erxi&dl=1"
     slug = "lyon-windows"
@@ -844,6 +881,7 @@ Published a post on the River blog: [The evolution of background job frameworks 
  [_Nanoglyph 047_](/nanoglyphs/047-stainless) is published, on joining Stainless, six months at Snowflake, and going to view Komodo dragons on Rinca Island.
 """
   [[atoms.photos]]
+    description = "Snow-covered backyard and trees in Brooklyn, with a bulb hanging from a snowy string of lights."
     link_url = "/nanoglyphs/047-stainless"
     original_image_url = "https://www.dropbox.com/scl/fi/h6gkge2ml1f9nc0gixygm/L1010033-yard.JPG?rlkey=3vhc2twdj2z1kfz5bz74l06na&dl=1"
     slug = "stainless-yard"
@@ -872,6 +910,7 @@ Strong recommendation for [Mars Express](https://www.imdb.com/title/tt26915336/)
 Mars Express is a breath of fresh air. No politics, no California identitarianism, just cool technology concepts, good plot in a tight runtime (it says more in a mere 90 minutes than Hollywood's able to express with three hours), and great art/animation.
 """
   [[atoms.photos]]
+    description = "Still from the animated film Mars Express, with an android and a woman in a yellow jacket at a bar in front of glowing shelves of bottles."
     no_crop = true
     original_image_url = "https://www.dropbox.com/scl/fi/75p4ugprnikq60k8xbr7u/mars-express-2.png?rlkey=fej6lm6uqir0z6sd218939jmu&dl=1"
     slug = "mars-express"
@@ -882,6 +921,7 @@ Mars Express is a breath of fresh air. No politics, no California identitarianis
  [_Nanoglyph 045_](/nanoglyphs/045-postgres-18) is published, on a few features from Postgres 18 and a note on upcoming travel to Indonesia.
 """
   [[atoms.photos]]
+    description = "Shoppers by a stall of bright dahlias at Pike Place Market in Seattle, under a neon sign for 'Loback Meat Co. Quality Always'."
     link_url = "/nanoglyphs/045-postgres-18"
     original_image_url = "https://www.dropbox.com/scl/fi/nt9rmjikc669ao1d2c0ms/2W4A7763-crop.jpg?rlkey=4kxfjc01zp7zm0c0exokmypdd&dl=1"
     slug = "pike-place-loback"
@@ -900,6 +940,7 @@ Postgres 18 was released today. Most of us know about async I/O and UUIDv7 by no
  [_Nanoglyph 044_](/nanoglyphs/044-straat) is published, on a visit to the STRAAT museum in Amsterdam Noord and thoughts on the iPhone Air.
 """
   [[atoms.photos]]
+    description = "Huge street art canvases hanging in the dark warehouse of the STRAAT museum in Amsterdam, over a crowd of people."
     link_url = "/nanoglyphs/044-straat"
     original_image_url = "https://www.dropbox.com/scl/fi/joruya9dzwrsf22vi3l6e/2W4A7593-hanging-crane.JPG?rlkey=7esri8g9oo9gvllh4ev2h4rvy&dl=1"
     slug = "straat"
@@ -910,6 +951,7 @@ Postgres 18 was released today. Most of us know about async I/O and UUIDv7 by no
  [_Nanoglyph 043_](/nanoglyphs/043-rails-world-2025) is published, on a visit to Amsterdam for Rails World 2025, CI loops measured in days + why to make sure that CI can run locally, and a visit to the Ruby Embassy at Beurs van Berlage.
 """
   [[atoms.photos]]
+    description = "Crowd around a giant red and white globe under a 'Rails World 2025' sign, in the brick hall of Beurs van Berlage in Amsterdam."
     link_url = "/nanoglyphs/043-rails-world-2025"
     original_image_url = "https://www.dropbox.com/scl/fi/sljyor4dapmb9cnlankmd/2W4A7333-rails-world-globe.JPG?rlkey=4wyrofhfwjw184dnir0x4dzrf&dl=1"
     slug = "rails-world-globe"
@@ -1036,6 +1078,7 @@ Published [sequence 094](/sequences/094), sky blue.
 A random shot of the high towers of the Financial District in downtown San Francisco. Used as the poster image for my latest [now](/now/2025-04-04) update, which touches lightly on journaling, OpenTelemetry, and transaction anomalies.
 """
   [[atoms.photos]]
+    description = "Looking up at glass skyscrapers in San Francisco's Financial District, one with a checkerboard pattern of windows, against blue sky."
     link_url = "/sequences/094"
     original_image_url = "https://www.dropbox.com/scl/fi/t8clk35k7peh3jo49255c/L1000718.heic?rlkey=jdbez5jzln6ju6jl5ukfbhoop&dl=1"
     slug = "sky-blue"
@@ -1105,6 +1148,7 @@ Published [sequence 093](/sequences/093), Eighty-Eight.
 I've been hearing about Eighty-Eight for years, but didn't visit until yesterday. Named for the year '88 when Calgary hosted the Olympic winter games, it's two levels of taprooms with the brewery on site right next door. An 80s vibe pervades the space, complete with tube TVs (bunny ears open wide), boombox, and retro console. The special holiday theme is Home Alone. See the infamous Wet Bandit duo on screen here, but also with themed menu, Kevin McCallister traps visible around the room, and flying fox line soaring above the brewery's enormous stainless steel vats.
 """
   [[atoms.photos]]
+    description = "Bar at Eighty-Eight in Calgary, with shelves of old tube TVs, boomboxes, and Christmas presents under a pink neon 'Eighty-Eight' sign, and a row of beer taps."
     link_url = "/sequences/093"
     original_image_url = "https://www.dropbox.com/scl/fi/52ponck1inoyy9baw9jmp/L1000548-crop2.jpg?rlkey=ortm0ddb315jkz7m9qrc7z6xg&dl=1"
     slug = "eighty-eight"
@@ -1213,6 +1257,7 @@ Published [sequence 092](/sequences/092), Tori Bar.
 This one was new for me, Tori Bar in Calgary's Inglewood, a tiny place serving Japanese yakitori off a single grill, the skewers cooked right in front of your eyes. We ended up ordering roughly 3/4 of the menu, I can heartily recommend the tako wasabi (octopus) starter, skin-on-thigh yakitori, pork belly, and shishamo (smelt, a tiny fish served well done).
 """
   [[atoms.photos]]
+    description = "People sitting around the counter of a small, dark yakitori bar, watching a cook at the grill."
     link_url = "/sequences/092"
     original_image_url = "https://www.dropbox.com/scl/fi/i8ffagxsazyeao3u677ro/L1000511-tori-bar-crop.jpg?rlkey=9l8fvs83lu8zo1g6gzc0fi9ec&dl=1"
     slug = "tori-bar"
@@ -1225,6 +1270,7 @@ Published [sequence 091](/sequences/091), Fair's Fair.
 I dropped by Fair's Fair in Inglewood (Calgary) yesterday. It's a large, rustic bookstore with bare-bones furnishing, some real vintage items (in the sense of old rather expensive), and a big sci-fi/fantasy section. I've been coming to this place since I was a kid (when used book prices were measured in cents rather than dollars), and was glad that it's the same Fair's Fair in spirit as it was all the way back then.
 """
   [[atoms.photos]]
+    description = "Aisles of white shelves packed with used books at Fair's Fair, a bookstore in Calgary."
     link_url = "/sequences/091"
     original_image_url = "https://www.dropbox.com/scl/fi/w8t2ievna1y58s7dg2k3p/L1000508-fairs-fair-crop.jpg?rlkey=okhy8r5tuxeppr898knsybnli&dl=1"
     slug = "fairs-fair"
@@ -1253,15 +1299,19 @@ While lenses in this vein don't compare favorably with modern optics on any obje
 So far I've managed to restrain myself and have never bought an L-mount camera, but I'm tempted every time I see this sort of thing.
 """
   [[atoms.photos]]
+    description = "Frosted glass lamp in sharp focus against dreamy, swirling blue and gold bokeh."
     original_image_url = "https://www.dropbox.com/scl/fi/k1m2o4ckvvsetxutf6crk/canon-f095-dream-lens-1.jpg?rlkey=q6bzad8d1ok2h6svjxecut5ps&dl=1"
     slug = "canon-f095-dream-lens-1"
   [[atoms.photos]]
+    description = "Woman in a pale pink cape looking down at the medium format camera in her hands, with the leafy park behind her blurred."
     original_image_url = "https://www.dropbox.com/scl/fi/fb6rkgacxrdk5wz7ppcpd/canon-f095-dream-lens-4.jpg?rlkey=xba3igzl89va9b6tzh78zk5jq&dl=1"
     slug = "canon-f095-dream-lens-4"
   [[atoms.photos]]
+    description = "Black and white photo of a couple at a small cafe table outside, both looking at their phones."
     original_image_url = "https://www.dropbox.com/scl/fi/gvch15btu9a46nsu58mfj/canon-f095-dream-lens-2.jpg?rlkey=ciq349xbw46hmiavhall0mzuc&dl=1"
     slug = "canon-f095-dream-lens-2"
   [[atoms.photos]]
+    description = "Black and white street photo of two men with backpacks and a smiling woman in a beret outside the State Theatre."
     original_image_url = "https://www.dropbox.com/scl/fi/kts8rofn5cowj37odiikg/canon-f095-dream-lens-3.jpg?rlkey=v8q56yb7ldwl2aucgrsxq7ldf&dl=1"
     slug = "canon-f095-dream-lens-3"
 
@@ -1377,6 +1427,7 @@ mise Run with --verbose or MISE_VERBOSE=1 for more information
 Published fragment [Rails World 2024](/fragments/rails-world-2024), with a few reflections on this year's event.
 """
   [[atoms.photos]]
+    description = "Crowd of conference attendees in the open-air brick and steel hall of Evergreen Brick Works in Toronto, next to an indoor garden."
     link_url = "/fragments/rails-world-2024"
     original_image_url = "https://www.dropbox.com/scl/fi/4cquusdmhqxg6zef7e0jp/L1000080.JPG?rlkey=77n8qrbsbzeea212rrv83kzu2&dl=1"
     slug = "rails-world-2024"
@@ -1393,6 +1444,7 @@ This is one of the few artifacts I photographed because I liked it so much. It's
 At the time I knew almost nothing about Assyria, but a friend sent over the excellent episode ["Empire of Iron"](https://podcasts.apple.com/us/podcast/13-the-assyrians-empire-of-iron/id1449884495?i=1000525464222) from Paul Cooper's _Fall of Civilizations_ podcast (also on [YouTube](https://www.youtube.com/watch?v=jpAphcaVJIs)). It starts describing how the Greek general Xenophon came across the ruins of two colossal cities as he was returning from a battle in 401 BC. We know now that these were the Assyrian cities Kalhu and Nineveh, but by then (about 200 years post-collapse) locals knew nothing about them, despite their far greater scope and sophistication than anything they could build at the time. It would've been like living amongst ancient ruins built by giants.
 """
   [[atoms.photos]]
+    description = "Assyrian stone relief of a king in a chariot spearing a lion, from the royal lion hunt at the British Museum."
     link_url = "/sequences/088"
     original_image_url = "https://www.dropbox.com/scl/fi/0abljt579ftqmle3odzyg/2W4A3026-the-royal-lion-hunt-assyrian-645-bc-cropped.jpg?rlkey=dgg6cx66ggtuj8z3wpg2t1quo&dl=1"
     slug = "royal-lion-hunt"
@@ -1403,6 +1455,7 @@ At the time I knew almost nothing about Assyria, but a friend sent over the exce
 Published [sequence 087](/sequences/087), Transamerica.
 """
   [[atoms.photos]]
+    description = "Transamerica Pyramid in San Francisco, seen between two buildings with redwoods at its base."
     link_url = "/sequences/087"
     original_image_url = "https://www.dropbox.com/scl/fi/2bboi38r0txcf48c2ajkg/2W4A6184-adjusted.jpg?rlkey=h2yp5e7wyl8u007m6kskg38ho&dl=1"
     slug = "transamerica"
@@ -1449,6 +1502,7 @@ As long as you make heavy use of eager loading (which every serious application 
 Published [sequence 086](/sequences/086), County Highway.
 """
   [[atoms.photos]]
+    description = "Issue of the newspaper County Highway lying on concrete, with an illustrated masthead and headlines like 'Beyond Dead Pool' and 'The Greatest Show on Earth'."
     link_url = "/sequences/086"
     original_image_url = "https://www.dropbox.com/scl/fi/op2sucf5gtc246jqma00p/L1000055-adjusted.jpg?rlkey=j26r4uxb9n8jytfqbn2kqsedm&dl=1"
     slug = "county-highway"
@@ -1489,6 +1543,7 @@ I'm at the point now that I'm pretending no Star Wars past the original trilogy 
 Oh, and mercifully, Han shoots first.
 """
   [[atoms.photos]]
+    description = "Film still of Han Solo in the cantina in Star Wars, leaning back with his boot up on the table."
     original_image_url = "https://www.dropbox.com/scl/fi/qs4vz9vwx0bqj2j6oxhig/han.jpg?rlkey=04o8vd57uneikog4ne9ciw6po&dl=1"
     no_crop = true
     slug = "han"
@@ -1669,6 +1724,7 @@ Published fragment [Go: Don't name packages common nouns](/fragments/go-no-commo
 Published [sequence 085](/sequences/085), BER.
 """
   [[atoms.photos]]
+    description = "Tangled red art installation hanging from the ceiling of Berlin Brandenburg airport (BER), over an escalator to Terminal 1 and a board of airline logos."
     link_url = "/sequences/085"
     original_image_url = "https://www.dropbox.com/scl/fi/ugcq7eschejtb2fgleh7o/2W4A6022-adjusted.jpg?rlkey=95mmskczplvfrxy0cbz623b5b&st=nt1sday8&dl=1"
     slug = "ber"
@@ -1679,6 +1735,7 @@ Published [sequence 085](/sequences/085), BER.
 Published [sequence 084](/sequences/084), spherical aberration.
 """
   [[atoms.photos]]
+    description = "Large mirrored sphere on a snowy plaza in Calgary, reflecting the street, apartment towers, and the photographer."
     link_url = "/sequences/084"
     original_image_url = "https://www.dropbox.com/scl/fi/bniknhs997knjlusl7pd0/2W4A4775-sphere.JPG?rlkey=8h0byd75962daqkd3r9abk9hy&st=zcr5240x&dl=1"
     slug = "spherical-abberation"
@@ -1689,6 +1746,7 @@ Published [sequence 084](/sequences/084), spherical aberration.
 Published [_Eradicating N+1s: The Two-phase Data Load and Render Pattern_](/two-phase-render), on using a two-phase data load and render pattern to prevent N+1 queries in a generalized way. Especially useful in Go, but applicable in any language.
 """
   [[atoms.photos]]
+    description = "Two white apartment towers with staggered, brick-like balconies in Bridgeland, Calgary, on a snowy day."
     link_url = "/two-phase-render"
     original_image_url = "https://www.dropbox.com/scl/fi/4qn2crp0k38ht7srdwmvd/2W4A4776-towers.JPG?rlkey=imoivca38izilvwzzmymttz4d&dl=1"
     slug = "bridgeland"
@@ -1699,6 +1757,7 @@ Published [_Eradicating N+1s: The Two-phase Data Load and Render Pattern_](/two-
 Published fragment [The romance of Europe](/fragments/romance-of-europe), on a concert in Berlin, correcting for tourist bias, and how smartphones own the planet.
 """
   [[atoms.photos]]
+    description = "Graffiti-covered walls and door in a Berlin entryway at night, with a parked bike and signs saying 'Hier ist kein Müllplatz' (this is not a garbage dump)."
     link_url = "/fragments/romance-of-europe"
     original_image_url = "https://www.dropbox.com/scl/fi/c9iol1mb44i4sofl1262j/IMG_0468-adjusted.jpg?rlkey=avan98vvnubie715jfzi7wb12&st=uo2lyhf5&dl=1"
     slug = "berlin-graffiti"
@@ -1709,6 +1768,7 @@ Published fragment [The romance of Europe](/fragments/romance-of-europe), on a c
 Published [sequence 082](/sequences/082), north of Warschauer.
 """
   [[atoms.photos]]
+    description = "Black and white night photo of people outside old factories in Friedrichshain, Berlin, with string lights, murals, and planters made from barrels."
     link_url = "/sequences/082"
     original_image_url = "https://www.dropbox.com/scl/fi/z7tviay4ll1qqtpuxw31k/2W4A5357.JPG?rlkey=us5mo7r2wbyv1u2194rswwxhu&st=fl0phk4v&dl=1"
     slug = "north-of-warschauer"
@@ -1719,6 +1779,7 @@ Published [sequence 082](/sequences/082), north of Warschauer.
 Published [sequence 081](/sequences/081), Zschochersche.
 """
   [[atoms.photos]]
+    description = "Two people crossing the street toward a red brick corner building in Leipzig, its ground floor covered in graffiti."
     link_url = "/sequences/081"
     original_image_url = "https://www.dropbox.com/scl/fi/ixykq28prxxvkhe3m6qyf/2W4A5402.jpg?rlkey=i7erd8necsm3ga7g536y9s1d2&st=45fgepu7&dl=1"
     slug = "zschochersche"
@@ -1731,9 +1792,11 @@ A [good post from Observable](https://observablehq.observablehq.cloud/framework-
 This particular article isn't instructional on how to repeat this for your own service, but it's a good idea. I'm going to try and render something like it for our API at some point -- we have all the data we need via [canonical log lines](http://localhost:5002/nanoglyphs/025-logs#canonical-log-lines-2), so it's just a matter of wiring up an adapter between data and frontend.
 """
   [[atoms.photos]]
+    description = "Heatmap of web request latency over time on a log scale, with each route in its own color making horizontal bands. One is labeled 'route /avatar/{hash}'."
     original_image_url = "https://www.dropbox.com/scl/fi/gg2wxyqkj0t7ygp02jbum/response-latency-colors.png?rlkey=okktg044gd1xeme6w2john5ax&st=5xl0vj1v&dl=1"
     slug = "response-latency-colors"
   [[atoms.photos]]
+    description = "Histogram of response latency stacked by route in bright colors, with its tallest peak around 30 ms and a smaller one labeled 'route /documents/@{login}'."
     original_image_url = "https://www.dropbox.com/scl/fi/51xfrvwmhs38geeyboc21/response-latency-histogram.png?rlkey=j937hgtmiwcpvi645qci1oqxb&st=8w9gfv9w&dl=1"
     slug = "response-latency-histogram"
 
@@ -1749,6 +1812,7 @@ Published fragment [ICQ](/fragments/icq), on the end of the universe, coming Jun
 Published [sequence 080](/sequences/080), renewal.
 """
   [[atoms.photos]]
+    description = "Blue corner cafe in Leipzig glowing orange through its windows at dusk, with bikes parked outside."
     link_url = "/sequences/080"
     original_image_url = "https://www.dropbox.com/scl/fi/fmtb5q8gov67f5g2xp4fk/2W4A5428-adjusted.jpg?rlkey=bfvj2s3hewf8n1xvv04ei4jwl&st=7m2xi9el&dl=1"
     slug = "renewal"
@@ -1785,9 +1849,11 @@ Japan seems to be one of the last places left where a market for weird consumer 
 If you're at a typical WeWork nowadays, there's no easy way to tell that you didn't accidentally walk into an Apple Store instead. The technology is beautiful -- perfect geometry, flawless glass, and polished aluminum -- but sterile. I'm glad there's somewhere out there where weird, novel devices are still going strong.
 """
   [[atoms.photos]]
+    description = "Tiny, wide Sony Vaio P laptop, open to show its screen and keyboard, with a closed black one behind it."
     original_image_url = "https://www.dropbox.com/scl/fi/8halw3pp85ofelmytbu8a/vaio1.jpg?rlkey=laf0u6r99eb9bssta42s6u6tf&st=v1jr55nu&dl=1"
     slug = "vaio1"
   [[atoms.photos]]
+    description = "Sony ad with a red Vaio P laptop sticking out of the back pocket of someone's jeans."
     original_image_url = "https://www.dropbox.com/scl/fi/zaim0h42whv3mycecsoq2/vaio2.jpg?rlkey=d8umis6l841r0rg6cv3w4bhfg&st=lvsnco5s&dl=1"
     slug = "vaio2"
 
@@ -1807,6 +1873,7 @@ This site is a constant WIP and I'm sure I'll be making some tweaks over the com
 Published [sequence 079](/sequences/079), spring in Leipzig.
 """
   [[atoms.photos]]
+    description = "Crowd eating and drinking under a long tent in Leipzig's market square at dusk, in front of ornate old buildings."
     link_url = "/sequences/079"
     original_image_url = "https://www.dropbox.com/scl/fi/uf139vs9ftjoiiyl2arns/2W4A5465.jpg?rlkey=m41hm69jx6jvmoh7v92tqt87q&st=r04ehgpn&dl=1"
     slug = "spring-in-leipzig"
@@ -1927,6 +1994,7 @@ Published fragment [Activating cached feature flags instantly with notify trigge
 Published [sequence 078](/sequences/078), lights over Friedrichshain.
 """
   [[atoms.photos]]
+    description = "Black and white photo of glowing Japanese paper lanterns hanging outside a restaurant at night in Friedrichshain, Berlin."
     link_url = "/sequences/078"
     original_image_url = "https://www.dropbox.com/scl/fi/x80l0w81rmzmk4gqyfzq1/2W4A5322.JPG?rlkey=bnykplkxms6xxp20ngskv7clu&st=u1qddgbj&dl=1"
     slug = "lights-over-friedrichshain"
@@ -1955,6 +2023,7 @@ We published a post to the River blog: [Uniqueness with Postgres advisory locks 
 Published [sequence 077](/sequences/077), cubes inside cubes.
 """
   [[atoms.photos]]
+    description = "Large, dark, rough stone cube in the courtyard of a red brick building in Berlin, half in shadow."
     link_url = "/sequences/077"
     original_image_url = "https://www.dropbox.com/scl/fi/m4yeuupam3yif8eb04vz4/2W4A5307-cube-adjusted.jpg?rlkey=jhmh652qdztg9t4mbyv37li5i&st=w38n6i6v&dl=1"
     slug = "cubes-inside-cubes"
@@ -1977,6 +2046,7 @@ Published [_The Notifier Pattern for Applications That Use Postgres_](/notifier)
 Published [sequence 076](/sequences/074), Five Elephants.
 """
   [[atoms.photos]]
+    description = "View out the front window of the Five Elephant cafe in Berlin, with hanging plants, string lights, stools, and tables on a leafy street."
     link_url = "/sequences/076"
     original_image_url = "https://www.dropbox.com/scl/fi/28ly0nemv3mqr3904ikbx/2W4A5297.JPG?rlkey=vuuuwna1pinmh4w4385mz0rgv&st=g5nz1qor&dl=1"
     slug = "light-roast"
@@ -1987,6 +2057,7 @@ Published [sequence 076](/sequences/074), Five Elephants.
 Updated [now](/now/2024-05-05), and published the same photo as [sequence 075](/sequences/075).
 """
   [[atoms.photos]]
+    description = "Wooden table with a closed MacBook and a bottle of mate, by a window with a big plant and a glowing red letter 'S'."
     link_url = "/now/2024-05-05"
     original_image_url = "https://www.dropbox.com/scl/fi/p91ixntk6udt4tk71bx5b/2W4A5289-stayery-table-crop.jpg?rlkey=npwlad9mjjtaahx1li1tlyjiu&st=ceo92vl1&dl=1"
     slug = "stayery-berlin"
@@ -2012,6 +2083,7 @@ We only carry light roast.
 Perfect.
 """
   [[atoms.photos]]
+    description = "Bag of coffee beans from The Barn, Coffee Roasters Berlin, labeled 'Himalaya Anniversary', from Apaneca, El Salvador."
     original_image_url = "https://www.dropbox.com/scl/fi/8jpbc1wvgg3888q6m3x0s/2W4A5286-barn-crop.jpg?rlkey=50ir8xg3cynz3mfw8wlcm0yfw&st=7786vgap&dl=1"
     slug = "the-barn"
 
@@ -2021,6 +2093,7 @@ Perfect.
 Published [sequence 074](/sequences/074), light roast.
 """
   [[atoms.photos]]
+    description = "Person in a striped shirt at the window counter of a Berlin coffee shop, with street musicians playing outside."
     link_url = "/sequences/074"
     original_image_url = "https://www.dropbox.com/scl/fi/39de130sy75aubwnu02kk/2W4A5276-crop.jpg?rlkey=6pnb991l1pwi3bbulo3qqgfgo&st=jj87lh6f&dl=1"
     slug = "light-roast"
@@ -2041,6 +2114,7 @@ Recently, I've been failing to get out for one more often than not. Today, I mad
 Published [sequence 073](/sequences/073), glass and steel.
 """
   [[atoms.photos]]
+    description = "Looking up at 535 Mission St in San Francisco, a tapered blue glass skyscraper that reflects the buildings around it."
     link_url = "/sequences/073"
     original_image_url = "https://www.dropbox.com/scl/fi/xrs1watfzdglagmk10m7e/2W4A4613-glass.JPG?rlkey=42mxn34mz8s8mv05mji7zava8&st=1mwkj0j3&dl=1"
     slug = "glass-and-steel"
@@ -2113,9 +2187,11 @@ Ironically, many of the most internet famous engineers I've worked with fit squa
 Below, a photo and a screenshot of his hacker workstation from [a 2009 interview](https://web.archive.org/web/20170215121054/http://www.norwescon.org/archives/norwescon33/vingeinterview.htm). Linux, Emacs, and Org Mode (or something close to it). How can you not love it.
 """
   [[atoms.photos]]
+    description = "Vernor Vinge's messy desk, with a monitor full of text in Emacs, a white keyboard, papers, and issues of Science and Nature."
     original_image_url = "https://www.dropbox.com/scl/fi/dwj3ewacgnrxaj4lofh0y/vinge_workspace.jpg?rlkey=n0gog3zdmjg1gci3pu8vhe2hi&dl=1"
     slug = "vinge-workspace"
   [[atoms.photos]]
+    description = "Screenshot of an Emacs buffer with a draft of a Vernor Vinge novel about Ravna Bergsndot and Pham Nuwen, with his notes to himself in the margin."
     original_image_url = "https://www.dropbox.com/scl/fi/supmxf18pyi7jkqf3i7we/vinge_screenshot.png?rlkey=etdgjgqj4rdhzpepedvuhgvns&dl=1"
     slug = "vinge-screenshot"
 
@@ -2273,6 +2349,7 @@ Takeaways for 2024: Habit streaks work, early is better than late, and without n
 Published [sequence 072](/sequences/072), Prairie ridgeline.
 """
   [[atoms.photos]]
+    description = "Snowy, rocky ridge falling away steeply to dark forest on Prairie Mountain, with the Rocky Mountains on the horizon."
     link_url = "/sequences/072"
     original_image_url = "https://www.dropbox.com/scl/fi/u57lhvv2owz50gs5r6eza/2W4A4732.JPG?rlkey=bjqhc04vvan2zwgywrsyb81dj&dl=1"
     slug = "prairie-ridgeline"
@@ -2299,6 +2376,7 @@ Published fragment [Discovering histograms, kicking off metric rollups](/fragmen
 Published [sequence 071](/sequences/071), still water.
 """
   [[atoms.photos]]
+    description = "Frozen Bow River in Calgary on a gray day, lined with trees white with hoarfrost and with downtown towers faint in the fog."
     link_url = "/sequences/071"
     original_image_url = "https://www.dropbox.com/scl/fi/k2mnuz1902dfy5j1j33r0/2W4A4772.JPG?rlkey=70ubbrvg0lvctszq2lz8whbym&dl=1"
     slug = "still-water"
@@ -2317,6 +2395,7 @@ Goodhart's law:
 Published [sequence 070](/sequences/070), bulbs at 101.
 """
   [[atoms.photos]]
+    description = "Giant red Christmas ornaments stacked on a rain-soaked plaza at 101 California St in San Francisco, bigger than the man walking past."
     link_url = "/sequences/070"
     original_image_url = "https://www.dropbox.com/scl/fi/hgvsifjd6vcroxkoqdfyn/2W4A4671.JPG?rlkey=j75pwxhik134dffwgl4fe6hvl&dl=1"
     slug = "bulbs"
@@ -2327,6 +2406,7 @@ Published [sequence 070](/sequences/070), bulbs at 101.
 The Christmas tree this year. Mom and Dad have been using a real tree for four decades, but with the help of an attractive sale from Costco, this is finally the year they switched to artificial. There's nothing quite like the smell of an honest-to-God tree on Christmas morning, but these days the fake ones are gorgeous, and win hands down practicality wise with no cleanup and built-in lights.
 """
   [[atoms.photos]]
+    description = "Lit Christmas tree with red ribbon and a snowman on top, surrounded by wrapped presents next to a brick fireplace."
     original_image_url = "https://www.dropbox.com/scl/fi/dqheiydmmii0j5qxjyap5/2W4A4707.jpg?rlkey=t6mt3ppthhrs5kq92z36ah797&dl=1"
     portrait = true
     slug = "xmas-tree"
@@ -2411,6 +2491,7 @@ var err2 *UnknownJobKindError
 Published [sequence 069](/sequences/069), limited visibility.
 """
   [[atoms.photos]]
+    description = "Paraglider over a foggy beach near Fort Funston in San Francisco, with old wooden posts sticking out of the sand."
     link_url = "/sequences/069"
     original_image_url = "https://www.dropbox.com/scl/fi/86p5des1n19bmjea2jih3/2W4A0887.JPG?rlkey=mgjtgofy6m9ataeez2b4lofli&dl=1"
     slug = "limited-visibility"
@@ -2421,6 +2502,7 @@ Published [sequence 069](/sequences/069), limited visibility.
 Published [sequence 068](/sequences/068), orbs.
 """
   [[atoms.photos]]
+    description = "Colorful paper lanterns and a red Chinese dragon hanging from the ceiling of Chelsea Market in New York, with people walking below."
     link_url = "/sequences/068"
     original_image_url = "https://www.dropbox.com/scl/fi/pkm9uky596tse9dscc4e1/2W4A0962-chelsea-market.JPG?rlkey=lfcb25172m261xk7v04wptces&dl=1"
     slug = "orbs"
@@ -2431,6 +2513,7 @@ Published [sequence 068](/sequences/068), orbs.
 Published [_River: a Fast, Robust Job Queue for Go + Postgres_](/river).
 """
   [[atoms.photos]]
+    description = "Yellow and green Japanese maple branches over a pond in the rain, in the garden of a shrine in Kanazawa, Japan."
     link_url = "/river"
     original_image_url = "https://www.dropbox.com/scl/fi/5b3hgjko866gga666e0cv/L1020981-rain.JPG?rlkey=ot5uxjyz7jk8193ji88q1jfcp&dl=1"
     slug = "kanazawa-shrine"
@@ -2457,6 +2540,7 @@ _The_ highest profile person at _the_ most important company in _the_ most impor
 [_Nanoglyph 041_](/nanoglyphs/041-15-16) is published, on Postgres 16, iPhone 15, charging batteries to 80%, and APEC.
 """
   [[atoms.photos]]
+    description = "One Montgomery in San Francisco, a round, columned stone bank building at the foot of taller towers, in morning light."
     link_url = "/nanoglyphs/041-15-16"
     original_image_url = "https://www.dropbox.com/scl/fi/g3la9u850bzysjr4orqod/2W4A4603.JPG?rlkey=g631yrdi45i8kqr84owf81koa&dl=1"
     slug = "one-montgomery"
@@ -2467,6 +2551,7 @@ _The_ highest profile person at _the_ most important company in _the_ most impor
 Published [sequence 065](/sequences/065), protesting the CCP, taken during APEC (Asia-Pacific Economic Cooperation) in San Francisco. Xi is staying in the presidential suite about a block away.
 """
   [[atoms.photos]]
+    description = "Protesters carrying Tibetan flags on a street in San Francisco during APEC, with police and Chinese flags nearby."
     link_url = "/sequences/065"
     original_image_url = "https://www.dropbox.com/scl/fi/c9xgflis1csta7o1lwmho/2W4A4633-anti-ccp-crop.jpg?rlkey=btpnz7qlami9ioi56qt5njrwp&dl=1"
     slug = "protesting-the-ccp"
@@ -2477,6 +2562,7 @@ Published [sequence 065](/sequences/065), protesting the CCP, taken during APEC 
 Published [sequence 064](/sequences/064), Paris cool, at Le Grand Bassin Rond.
 """
   [[atoms.photos]]
+    description = "Three people sitting in green chairs by a round pool and fountain in the Tuileries Garden in Paris, with the Louvre and pink trees behind it."
     link_url = "/sequences/064"
     original_image_url = "https://www.dropbox.com/scl/fi/abkd6v5tmsv80xb3gjxr7/2W4A2662-crop.jpg?rlkey=13yy4slhpedf2lszv8s2i78ng&dl=1"
     slug = "paris-cool"
@@ -2617,6 +2703,7 @@ There's definitely a little friction, but it comes with benefits (a much better 
 Published [sequence 063](/sequences/063), Paris chic.
 """
   [[atoms.photos]]
+    description = "White Parisian apartment buildings over a small garden with flowering bushes, where two women stop to take a photo."
     link_url = "/sequences/063"
     original_image_url = "https://www.dropbox.com/scl/fi/4z4vvsx0hrcycnv87c358/2W4A2575.JPG?rlkey=hvtgepfgcp540l5y0lemb0uqn&dl=1"
     slug = "paris-chic"
@@ -2627,6 +2714,7 @@ Published [sequence 063](/sequences/063), Paris chic.
 Published [sequence 062](/sequences/062), Camp Reynolds.
 """
   [[atoms.photos]]
+    description = "Lone three-story brick building in a dry, grassy field by the water at Camp Reynolds on Angel Island, with fog over the bay."
     link_url = "/sequences/062"
     original_image_url = "https://www.dropbox.com/scl/fi/zj57qvmjaejr37pzeeosx/2W4A3709.JPG?rlkey=hrcyjffbucsrnyle4mw35ow07&dl=1"
     slug = "camp-reynolds"
@@ -2697,6 +2785,7 @@ We'll have it ready on Bridge soon. (**Update:** now available.)
 Published [sequence 061](/sequences/061), Pagan.
 """
   [[atoms.photos]]
+    description = "Incense stall called 'S'Raacherhaisl' at a pagan market in the woods, with customers in goth and medieval clothes, one with bright red dreadlocks."
     link_url = "/sequences/061"
     original_image_url = "https://www.dropbox.com/scl/fi/vcz65t10lm9veua4tzt2z/2W4A3513-good-crop2.jpg?rlkey=fklgc156w4p3xjee09wwgguqp&dl=1"
     slug = "pagan"
@@ -2731,6 +2820,7 @@ Apple does seem to have taken significant good faith mitigation to curb misuse. 
 Just look at the location of that Crunchy booth! Front row and center.
 """
   [[atoms.photos]]
+    description = "Conference expo hall seen from above at Rails World in Amsterdam's Beurs van Berlage, with the Crunchy Data booth in the center and AppSignal's behind it."
     link_url = "/nanoglyphs/040-rails-world"
     original_image_url = "https://www.dropbox.com/scl/fi/cmj8ij7hb3751m8cld6b5/2W4A4580-adjusted.jpg?rlkey=ygvze9uo1ir013agg0q8yh2v3&dl=1"
     portrait = true
@@ -2791,6 +2881,7 @@ In every North American city, the area for ten miles in every direction around a
 Now, sitting on a new 777, hoping our luck is better this time.
 """
   [[atoms.photos]]
+    description = "View from an airport hotel room of an empty highway, office buildings, and a canal under a gray sky near Amsterdam's Schiphol airport."
     original_image_url = "https://www.dropbox.com/scl/fi/hr2v6ilgg38t3gouo76jx/IMG_1093.HEIC?rlkey=12injqcjwh0hj8r2rn6na53jz&dl=1"
     slug = "steigenberger-airport-hotel"
 
@@ -2800,6 +2891,7 @@ Now, sitting on a new 777, hoping our luck is better this time.
 [_Nanoglyph 039_](/nanoglyphs/039-trails) is published, on the John Muir Trail, Charleston, and annotating an entire test suite with `t.Parallel`.
 """
   [[atoms.photos]]
+    description = "Small creek running through a green alpine meadow on the John Muir Trail, with a rocky peak and patches of snow above it."
     link_url = "/nanoglyphs/039-trails"
     original_image_url = "https://www.dropbox.com/scl/fi/r8nf39lti0m9y2boxb5in/2W4A3915.JPG?rlkey=pn0yfwdriswkc67pqyam6aiop&dl=1"
     portrait = true
@@ -2843,15 +2935,19 @@ Still, a lot to be optimistic about. Go's viability for writing an HTML-based we
 Published a  photoblog of spending [a little over a week on the John Muir Trail](/john-muir-trail) in the Sierra Nevada. We ended up exiting earlier than planned, which was disappointing at the time, but we went back a couple weeks later to finish off the last segment.
 """
   [[atoms.photos]]
+    description = "Granite slope strewn with boulders, with a few pines and small patches of snow, in the Sierra Nevada."
     original_image_url = "https://www.dropbox.com/s/p28uu4qfs5wekcd/2W4A3947.JPG?dl=1"
     slug = "john-muir-trail-1"
   [[atoms.photos]]
+    description = "Deep blue alpine lake with rocky islands, surrounded by granite and peaks in the Sierra Nevada."
     original_image_url = "https://www.dropbox.com/scl/fi/rvg53f4g70k4plhrvllrx/2W4A3968.JPG?rlkey=m7muu5r4ddzzuhe9m9292v77x&dl=1"
     slug = "john-muir-trail-2"
   [[atoms.photos]]
+    description = "The Hermit, a steep, pointed granite peak in the Sierra Nevada, with pines in front."
     original_image_url = "https://www.dropbox.com/scl/fi/iprqr12mk28ye463cq3bi/2W4A4181.JPG?rlkey=55hb3thwoc6aycjctbe2m997v&dl=1"
     slug = "john-muir-trail-3"
   [[atoms.photos]]
+    description = "Mist and dark clouds rolling over the mountains and forest of Kings Canyon National Park."
     original_image_url = "https://www.dropbox.com/scl/fi/2qktq8sgq3529oiwej75y/2W4A4352.JPG?rlkey=9polsu2j4fbw16s11p21alpi4&dl=1"
     slug = "john-muir-trail-4"
 
@@ -2908,6 +3004,7 @@ Getting up and down in one day is a slog involving early morning headlamps, so w
 A more thorough writeup to come!
 """
   [[atoms.photos]]
+    description = "Two hikers (Farina and myself) on the rocky summit of Mt. Whitney, holding metal signs that say 'Mt. Whitney 14,505'."
     original_image_url = "https://www.dropbox.com/scl/fi/fyqclo5rfxude57he1ti8/IMG_0987.jpg?rlkey=7gyexd1jwesx7oddjaoahtkuf&dl=1"
     slug = "mt-whitney"
 
@@ -2933,6 +3030,7 @@ Here's the [commit that fixed the problem](https://github.com/webmproject/libweb
 Published [sequence 057](/sequences/057), May Day.
 """
   [[atoms.photos]]
+    description = "Person walking across a wide, nearly empty Paris boulevard on May Day, with a crowd and emergency vehicles in the distance."
     link_url = "/sequences/057"
     original_image_url = "https://www.dropbox.com/scl/fi/ruc1dayaf4yvma710dcbl/2W4A2603.JPG?rlkey=gdrwtbdr52t800m4ofa97bhoh&dl=1"
     slug = "may-day"
@@ -2955,6 +3053,7 @@ Published [On Using Go's `t.Parallel()`](/t-parallel), on annotating our Go test
 Published [sequence 056](/sequences/056), floor 03.
 """
   [[atoms.photos]]
+    description = "Dark concrete stairwell with a giant number 3 painted on the wall, and a window looking out on white apartment buildings in Berlin."
     link_url = "/sequences/056"
     original_image_url = "https://www.dropbox.com/scl/fi/ab225fmp2jh7y7iymugrd/2W4A3437.JPG?rlkey=tv6j2a665vdqd0ggh242vz1aj&dl=1"
     slug = "floor-03"
@@ -3117,6 +3216,7 @@ Would love to see it.
 Published [sequence 055](/sequences/055), lighter than air.
 """
   [[atoms.photos]]
+    description = "Two big red hot air balloons being inflated on a grassy hill, with people standing next to them."
     link_url = "/sequences/055"
     original_image_url = "https://www.dropbox.com/s/lic0md6mcd21rgq/IMG_0533-balloons.jpg?dl=1"
     slug = "lighter-than-air"
@@ -3127,6 +3227,7 @@ Published [sequence 055](/sequences/055), lighter than air.
 [_Nanoglyph 038_](/nanoglyphs/038-london) is published, on London and gardening 500s, with a bonus section about the chaos which is walking in the UK.
 """
   [[atoms.photos]]
+    description = "Ornate, dark red iron gates to Hyde Park in London, with joggers, a cyclist, and a red double-decker bus passing a grand white building."
     link_url = "/nanoglyphs/038-london"
     original_image_url = "https://www.dropbox.com/s/34ru3gh5blfdbiq/2W4A3149.JPG?dl=1"
     slug = "hyde-park"
@@ -3173,6 +3274,7 @@ Four hours on the Eurostar London to Amsterdam (the fast train best known for ma
 Published [sequence 052](/sequences/052), the _Flying Scotsman_ and locomotive 35018.
 """
   [[atoms.photos]]
+    description = "Black steam locomotive number 35018 pulling passenger cars along a railway in York, past brick houses."
     link_url = "/sequences/052"
     original_image_url = "https://www.dropbox.com/s/x9l39a7rr44g8j7/2W4A3374-adjusted.jpg?dl=1"
     slug = "35018"
@@ -3189,6 +3291,7 @@ Published fragment [PGX + sqlc v4 to v5 upgrade notes](/fragments/pgx-v5-sqlc-up
 [_Nanoglyph 037_](/nanoglyphs/037-fast) is published, on speed as a UX feature.
 """
   [[atoms.photos]]
+    description = "La Cheminée, a chimney covered in vertical stripes of every color, at La Défense near Paris."
     link_url = "/nanoglyphs/037-fast"
     original_image_url = "https://www.dropbox.com/s/jnq5fwzo279qt29/2W4A2627.JPG?dl=1"
     portrait = true
@@ -3207,6 +3310,7 @@ Discourse sees Ruby rendering speeds decrease 16-17% after [enabling YJIT in Rub
 Published [sequence 052](/sequences/052), La Grande Arche.
 """
   [[atoms.photos]]
+    description = "La Grande Arche, a huge, hollow white cube of a building at La Défense, seen from its steps at dusk."
     link_url = "/sequences/052"
     original_image_url = "https://www.dropbox.com/s/d4lzsw491bxtu09/2W4A2647.JPG?dl=1"
     slug = "la-grande-arche"
@@ -3218,6 +3322,7 @@ Published [sequence 052](/sequences/052), La Grande Arche.
 Published [sequence 051](/sequences/051), Musée de l'Armée.
 """
   [[atoms.photos]]
+    description = "Ornate metal shield at the Musée de l'Armée in Paris, with a raised battle scene of Roman-style soldiers and horses."
     link_url = "/sequences/051"
     original_image_url = "https://www.dropbox.com/s/kvev2ayzlzdg4tb/2W4A2886.JPG?dl=1"
     slug = "musee-de-larmee"
@@ -3228,6 +3333,7 @@ Published [sequence 051](/sequences/051), Musée de l'Armée.
 Published [sequence 050](/sequences/050), Rue Claude Monet.
 """
   [[atoms.photos]]
+    description = "Pink flowering tree over a cafe patio in Giverny, France, with a bike leaning on its trunk and a chalkboard menu."
     link_url = "/sequences/050"
     original_image_url = "https://www.dropbox.com/s/w3yrre9gzq0iyul/2W4A2750-crop.jpg?dl=1"
     slug = "rue-claude-monet"
@@ -3238,6 +3344,7 @@ Published [sequence 050](/sequences/050), Rue Claude Monet.
 [_Nanoglyph 036_](/nanoglyphs/036-queues) is published, on Atlanta, job queues, batch-wise operations.
 """
   [[atoms.photos]]
+    description = "Weedy seadragon (I improperly named this originally) with purple, leaf-like fins swimming over blue gravel at the Georgia Aquarium."
     link_url = "/nanoglyphs/036-queues"
     original_image_url = "https://www.dropbox.com/s/mmmvyybyg5xsvop/2W4A2502.JPG?dl=1"
     slug = "leafy-seadragon"
@@ -3248,6 +3355,7 @@ Published [sequence 050](/sequences/050), Rue Claude Monet.
 Published [sequence 048](/sequences/048), under construction.
 """
   [[atoms.photos]]
+    description = "Notre-Dame in Paris covered in scaffolding with cranes over it, seen from a garden full of flowers."
     link_url = "/sequences/048"
     original_image_url = "https://www.dropbox.com/s/t7ok2k50u3nhnu4/2W4A2571-crop.jpg?dl=1"
     slug = "venue"
@@ -3268,6 +3376,7 @@ Tomorrow: Flight to Paris wherein I time travel half a day forward. I'll do a mo
 Published [sequence 047](/sequences/047), venue.
 """
   [[atoms.photos]]
+    description = "Concrete interior of a conference hotel in Atlanta, with a giant mural of black and beige leaves on a curved wall."
     link_url = "/sequences/047"
     original_image_url = "https://www.dropbox.com/s/n0bdgu5or13pmz7/2W4A2552.JPG?dl=1"
     slug = "venue"
@@ -3278,6 +3387,7 @@ Published [sequence 047](/sequences/047), venue.
 Published [sequence 046](/sequences/046), whale shark(s).
 """
   [[atoms.photos]]
+    description = "Whale shark swimming with rays and hundreds of fish in a giant tank at the Georgia Aquarium, with visitors watching in silhouette."
     link_url = "/sequences/046"
     original_image_url = "https://www.dropbox.com/s/4z8gh9zbwyyxz8l/2W4A2476.JPG?dl=1"
     slug = "whale-sharks"
@@ -3346,6 +3456,7 @@ Today, 95% of the internet has converged on the same bland big-fonts-in-center-c
 A hat tip to the few out there who still do it the old way.
 """
   [[atoms.photos]]
+    description = "Screenshot of an old Cowboy Bebop fansite's page on Spike Spiegel, with red boxes, a yellow menu, and a black background."
     link_url = "https://futureblues.com/spike.shtml"
     original_image_url = "https://www.dropbox.com/s/sbtrf2c3km8t8be/spike-spiegel.png?dl=1"
     slug = "spike-spiegel"
@@ -3482,6 +3593,7 @@ Published fragment [Stay mainline](/fragments/stay-mainline), on GitHub's practi
 Published [sequence 044](/sequences/044), indomitable.
 """
   [[atoms.photos]]
+    description = "Tall, straight, burned tree trunk standing alone on a snowy ski run, with snow-covered evergreens behind it."
     link_url = "/sequences/044"
     original_image_url = "https://www.dropbox.com/s/2okjnksgeyjfmbh/2W4A2344-lone-tree-cropped.jpg?dl=1"
     portrait = true
@@ -3624,6 +3736,7 @@ Published fragment [RFCs and review councils](/fragments/rfcs-and-review-council
 Published [sequence 043](/sequences/043), outpost.
 """
   [[atoms.photos]]
+    description = "Small ski patrol hut and a radio tower caked in snow and ice at the top of Silver Star, with a pale sun behind fog."
     link_url = "/sequences/043"
     original_image_url = "https://www.dropbox.com/s/1vf339tks7tvlg5/2W4A2356.JPG?dl=1"
     slug = "summit-patrol"
@@ -3636,6 +3749,7 @@ Downskill skiing is a very uneven sport. Trips are booked months in advance, and
 After years of bad luck skiing BC's interior, we finally got a good one. A couple big dumps last week before we arrived to establish a base, and fresh snow Sunday, Monday, Tuesday, and Thursday while we were here. What a year.
 """
   [[atoms.photos]]
+    description = "Track through deep, untouched powder leading up a hill between trees completely caked in snow."
     original_image_url = "https://www.dropbox.com/s/y12g577wsivsa8l/2W4A2337-tracks.JPG?dl=1"
     slug = "powder"
 
@@ -3878,6 +3992,7 @@ Published fragment [adventures in password hashing](/fragments/password-hashing)
 Published [sequence 042](/sequences/042), a wall alive.
 """
   [[atoms.photos]]
+    description = "Living wall of ferns, grasses, and ivy in a San Francisco alley at night."
     link_url = "/sequences/042"
     original_image_url = "https://www.dropbox.com/s/gpauiosvw6pyzkv/2W4A2306-cropped.jpg?dl=1"
     slug = "wall-alive"
@@ -3898,6 +4013,7 @@ As every Maddow-loving, Fauci-fearing, big-D Democrat knows, this is a filthy li
 On the day of GitHub announcing total closure of all physical offices, I published [sequence 041](/sequences/041), chez GitHub.
 """
   [[atoms.photos]]
+    description = "Audience watching a talk at the Roguelike Celebration conference in GitHub's San Francisco office, with wood beams, brick walls, and screens."
     link_url = "/sequences/041"
     original_image_url = "https://www.dropbox.com/s/iu8no7neyuzec5d/L1020820.JPG?dl=1"
     slug = "chez-github"
@@ -3908,6 +4024,7 @@ On the day of GitHub announcing total closure of all physical offices, I publish
 Published [sequence 040](/sequences/040), on a rainy evening in San Francisco.
 """
   [[atoms.photos]]
+    description = "Black and white photo of two people crossing a street at night in San Francisco, one carrying an umbrella, in front of an apartment building."
     link_url = "/sequences/040"
     original_image_url = "https://www.dropbox.com/s/1twglbsniwkm752/2W4A2267-bw.jpg?dl=1"
     slug = "rainy-night"
@@ -3984,10 +4101,12 @@ Without going into the specifics, sufficed to say that Bill and Frank's life in 
 By the way, I love how they kept the game's military-style angle-head flashlights looped onto their backpack straps (see Ellie's left shoulder in the image below). You [can actually buy these things](https://www.amazon.com/Olive-Military-C-Cell-Anglehead-Flashlight/dp/B000J5JCHI/).
 """
   [[atoms.photos]]
+    description = "Silhouette of a person facing four old security monitors in a dark room, in a scene from The Last of Us."
     original_image_url = "https://www.dropbox.com/s/rrbbv9534m1h09s/frank.jpg?dl=1"
     no_crop = true
     slug = "frank"
   [[atoms.photos]]
+    description = "Ellie and Joel standing in a grassy field in The Last of Us. Ellie's wearing a red hoodie and backpack."
     original_image_url = "https://www.dropbox.com/s/vpluaiinh209asv/ellie-and-flashlight.jpg?dl=1"
     no_crop = true
     slug = "ellie-and-flashlight"
@@ -4020,6 +4139,7 @@ Single-threaded performance takes a 10% hit, but there's already suggestions for
 Published [sequence 039](/sequences/039), on the site of the bird site.
 """
   [[atoms.photos]]
+    description = "Glass skybridge between two buildings over a shaded alley at Twitter's headquarters in San Francisco, with deep blue sky."
     link_url = "/sequences/039"
     original_image_url = "https://www.dropbox.com/s/xnpq3x6yx1cdmtx/2W4A2219.JPG?dl=1"
     slug = "twitter-hq"
@@ -4040,6 +4160,7 @@ Network effects in cities are powerful, and that indeed has been the story of SF
 Published [sequence 038](/sequences/038). You look nice today.
 """
   [[atoms.photos]]
+    description = "'You look nice today' spelled out in colorful post-it notes on the windows of Slack's office in San Francisco."
     link_url = "/sequences/038"
     original_image_url = "https://www.dropbox.com/s/k8e0ccapho4i4nx/2W4A2211.JPG?dl=1"
     slug = "you-look-nice-today"
@@ -4066,6 +4187,7 @@ Unlike the original, Jikasei Mensho's more of a fast lunch stop sort of deal, an
 Post-Elon return-to-office Twitter is a bit more lively. There were quite a few people down in the cafeteria area where Jikasei Mensho is, where only a few months ago it all sat empty.
 """
   [[atoms.photos]]
+    description = "Bowl of ramen with a slab of grilled pork, two halved soft-boiled eggs, slices of citrus, sesame seeds, and greens."
     original_image_url = "https://www.dropbox.com/s/9yp40wz0eknx9yd/2W4A2222-crop.jpg?dl=1"
     slug = "jikasei-mensho"
 
@@ -4075,6 +4197,7 @@ Post-Elon return-to-office Twitter is a bit more lively. There were quite a few 
 Published [sequence 037](/sequences/037) on the stairs at Oyster Point.
 """
   [[atoms.photos]]
+    description = "Wooden staircase that splits in two in the tall glass atrium of Stripe's office at Oyster Point."
     link_url = "/sequences/037"
     original_image_url = "https://www.dropbox.com/s/7f076tcal7ms6ez/2W4A2193-stairs.JPG?dl=1"
     slug = "oyster-point-stairs"
@@ -4100,6 +4223,7 @@ I told him that this wasn't unknown, but not common. San Francisco, intent to pr
 Published [sequence 036](/sequences/036) on 510 Townsend St.
 """
   [[atoms.photos]]
+    description = "Brick office building at 510 Townsend St in San Francisco, boarded up at street level behind a row of palm trees."
     link_url = "/sequences/036"
     original_image_url = "https://www.dropbox.com/s/uezjq53724obx5z/2W4A2038.JPG?dl=1"
     slug = "510-townsend"
@@ -4306,6 +4430,7 @@ I'm still holding out hope for a full Silicon Valley-style outage postmortem, bu
 A finding from yesterday was that the file had been corrupted by manual manipulation by a pair of contractors. There were supposed to be safeguards to prevent that from happening, but they didn't. We also found out that in line with long tradition in operations, there had been backups, but when brought online, the backups were also found to be corrupted. Absolutely classic.
 """
   [[atoms.photos]]
+    description = "Airport lounge in Calgary with high ceilings, empty chairs, and a screen of departures."
     original_image_url = "https://www.dropbox.com/s/addudiitjjnyzmj/IMG_0379.HEIC?dl=1"
     slug = "calgary-international"
 
@@ -4326,6 +4451,7 @@ There was a long period of MCU golden age over the last ten years where I though
 Don't worry, this hasn't become a movie blog. Tomorrow, back to your regularly scheduled programming.
 """
   [[atoms.photos]]
+    description = "Black Adam (Dwayne Johnson) flying straight at the camera and scowling, in a still from the movie."
     original_image_url = "https://www.dropbox.com/s/oj0ziygfwiotgzo/black-adam.jpg?dl=1"
     no_crop = true
     slug = "black-adam"
@@ -4338,6 +4464,7 @@ A light movie recommendation: _Triangle of Sadness_ (2022).
 I didn't know much of anything about it going in beyond "a couple, both young models, go on a cruise with wealthy elites", which is the exactly the right amount to know about it. The movie takes some major turns throughout, and it's very enjoyable if you don't know they're coming at all (I didn't, but have since read some synopses that would've spoiled them). It's a bit artsy and a black comedy, so it won't be everyone's cup of tea, but it punches well above its IMDB 7.5 and distantly above its 63% RT (can anyone trust film critics anymore?).
 """
   [[atoms.photos]]
+    description = "Shirtless young man with his arms out, splattered with red and blue paint, in front of a photographer, in a still from Triangle of Sadness."
     # original_image_url = "https://www.dropbox.com/s/uv5x32z1732pkid/triangle-of-sadness.png?dl=1"
     original_image_url = "https://www.dropbox.com/s/9zpeew0cd9zg9bc/triangle-of-sadness.jpg?dl=1"
     # override_ext = ".webp"
@@ -4396,6 +4523,7 @@ Doesn't every programmer secretly love the idea of a mainframe? One giant machin
 It wasn't too long ago we were really trying to do this. At iStock circa 2011 where the ops team was running the asylum, right around the end of my tenure we purchased a huge mainframe-esque box that advertised being able to stay online even if one of its CPUs failed. I was never sworn in on how much it cost, but undoubtedly the price tag would've made my eyes bleed. That was right around the period where misguided attempts to scale vertically and racking your own specialized hardware was already starting to look pretty silly, so I'm curious in retrospect how far it made it into production.
 """
   [[atoms.photos]]
+    description = "Film still of two people sitting at a control desk between glowing towers of green text, facing a wall of screens. The server is the Gibson from the movie 1995 Hackers."
     original_image_url = "https://www.dropbox.com/s/7zo0h9xt63nahre/mainframe.jpg?dl=1"
     no_crop = true
     slug = "mainframe"
@@ -4410,6 +4538,7 @@ This turned out to be a bit of a yakshake as I found out that despite a lot of w
 I should investigate using WebP as a general target regardless of the input format since it overall seems like a better default that produces better results _by default_ compared to mucking around with JPGs and PNGs. But it's not super pressing because although WebPs will produce considerably better compression than most JPG exports, they're not too much better than a JPG that's been [optimized via MozJPEG](fragments/libjpeg-mozjpeg), which this site does.
 """
   [[atoms.photos]]
+    description = "Downtown Calgary during a snowstorm, seen from a high hotel window, with the Calgary Tower in the distance."
     crop_gravity = "south"
     link_url = "/sequences/035"
     original_image_url = "https://www.dropbox.com/s/sbco4yhozcjibc8/IMG_0286-fixed.jpg?dl=1"
@@ -4465,6 +4594,7 @@ By comparison, during an actual adverse weather event like hurricane Ian in Flor
 See also ["our new era is characterised by an unending self-reinforcing cyclone of hyperventilation journalism, the likes of which we’ve never seen before. [...] we will careen from one crisis to the next."](/atoms/gisaqsc)
 """
   [[atoms.photos]]
+    description = "Black and white photo of water dripping down a rain chain at a Japanese shrine."
     original_image_url = "https://www.dropbox.com/s/79n8bavmimoop25/38872442132.jpg?dl=1"
     slug = "shrine-rain-chain"
 
@@ -4534,6 +4664,7 @@ Some things that come to mind:
 * Notice all the text in images? (e.g. in the logo, "An event apart", "A book apart", etc.) The reason people did that is that it looked better than what the web browser could render at the time. Programs like Photoshop would yield additional anti-aliasing beyond the browser's discrete, blocky pixels. It's ironic that transported through time, text that was put in images to look better now looks much worse.
 """
   [[atoms.photos]]
+    description = "Screenshot of the web design magazine A List Apart in February 2009, issue 277, with the articles 'Advanced Debugging with JavaScript' and 'The Details That Matter'."
     original_image_url = "https://www.dropbox.com/s/8nht7pmv4el677g/a-list-apart.png?dl=1"
     no_crop = true
     slug = "a-list-apart"
@@ -4546,6 +4677,7 @@ When all you have is a hammer (access to free Heroku apps), everything looks lik
 See also [_Nanoglyph 022: Time and Entropy_](/nanoglyphs/022-entropy).
 """
   [[atoms.photos]]
+    description = "Black and white photo of pipes and hoses running over a mineral-stained rock wall at Yunomine Onsen, a hot spring in Japan, with steam rising behind."
     original_image_url = "https://www.dropbox.com/s/mtnly810xmz89kw/L1030975.JPG?dl=1"
     slug = "yunomine-onsen"
 

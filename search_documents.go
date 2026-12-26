@@ -104,7 +104,7 @@ func searchSources(sourceDir string, articles []*Article, atoms []*Atom, fragmen
 			URL:         "/atoms/" + a.Slug,
 			ImageURL:    imageURL,
 			PublishedAt: a.PublishedAt,
-			HTML:        string(a.DescriptionHTML),
+			HTML:        atomSearchHTML(a),
 		})
 	}
 
@@ -125,6 +125,20 @@ func searchSources(sourceDir string, articles []*Article, atoms []*Atom, fragmen
 	}
 
 	return sources
+}
+
+// atomSearchHTML is an atom's content for search: its text, followed by the
+// descriptions of its photos, so that it's found by what's in them. Each is
+// labeled as a photo because a search result can show it as the atom's snippet.
+func atomSearchHTML(a *Atom) string {
+	var sb strings.Builder
+	sb.WriteString(string(a.DescriptionHTML))
+	for _, photo := range a.Photos {
+		if photo.Description != "" {
+			sb.WriteString("<p>Photo: " + html.EscapeString(photo.Description) + "</p>")
+		}
+	}
+	return sb.String()
 }
 
 // renderSearchDocuments chunks all indexable content and writes it out for
