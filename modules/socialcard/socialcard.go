@@ -1,9 +1,10 @@
 // Package socialcard draws the banners shown when a page that has no image of
 // its own is shared somewhere like Twitter.
 //
-// A piece of writing gets its title next to a minimap: a tiny drawing of the
-// piece itself with a bar for each word, like the one in a code editor. An
-// atom, which usually has no title, gets its own words in large type.
+// A piece of writing gets its title over a photo of waves, which sinks into a
+// minimap: a tiny drawing of the piece itself with a bar for each word, like
+// the one in a code editor. An atom, which usually has no title, gets its own
+// words in large type.
 //
 // Cards are described in MVG, ImageMagick's drawing language, so that drawing
 // one takes a single quick run of `magick` and no other dependencies.
@@ -13,6 +14,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	_ "embed" // for the background
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -33,7 +35,7 @@ const (
 	Height = 630
 
 	margin = 64
-	top    = 64 // of a minimap
+	top    = 350 // of a minimap
 
 	labelBaseline = 84
 	labelSize     = 27
@@ -47,6 +49,7 @@ var (
 	colorHeading    = color{0xe5, 0xe7, 0xf0}
 	colorImage      = color{0x2d, 0x31, 0x44}
 	colorLabel      = color{0x91, 0x96, 0xac}
+	colorLabelPhoto = color{0xc4, 0xc8, 0xd6} // brighter, to show up on the photo
 	colorText       = color{0xf3, 0xf4, 0xf9}
 
 	colorCode = color{0x81, 0x8c, 0xa1}
@@ -61,6 +64,13 @@ var (
 	}
 )
 
+// backgroundFile is the photo behind a piece of writing's card. It's made by
+// scripts/make_social_card_background.sh.
+const backgroundFile = "background.jpg"
+
+//go:embed background.jpg
+var backgroundData []byte
+
 const nonBreakingSpace = "\u00a0"
 
 var shortParensRE = regexp.MustCompile(`\([^()]{1,12}\)`)
@@ -71,7 +81,8 @@ var ErrUndrawable = errors.New("title has characters that can't be drawn")
 
 // Card is a card that's ready to draw.
 type Card struct {
-	mvg string
+	mvg   string
+	photo bool // drawn on top of backgroundFile
 }
 
 // NewWriting returns the card for a piece of writing, like an article. Label
@@ -121,13 +132,13 @@ func NewWriting(label, title, content string) (*Card, error) {
 		}
 	}
 
-	d := newDrawing()
+	d := &drawing{}
 	drawMinimap(d, blocks)
-	d.text(margin, labelBaseline, labelSize, colorLabel, label)
+	d.text(margin, labelBaseline, labelSize, colorLabelPhoto, label)
 	for i, line := range lines {
 		d.text(margin, titleTop+size*(0.85+float64(i)*lineHeight), size, colorText, line)
 	}
-	return &Card{mvg: d.String()}, nil
+	return &Card{mvg: d.String(), photo: true}, nil
 }
 
 // NewQuote returns the card for something that's best represented by its own
@@ -232,14 +243,28 @@ func NewQuote(label, content string) (*Card, error) {
 // Hash identifies what a card looks like. It changes if the card's content or
 // the design of cards does.
 func (c *Card) Hash() string {
-	sum := sha256.Sum256([]byte(c.mvg))
-	return hex.EncodeToString(sum[:])[:12]
+	hash := sha256.New()
+	hash.Write([]byte(c.mvg))
+	if c.photo {
+		hash.Write(backgroundData)
+	}
+	return hex.EncodeToString(hash.Sum(nil))[:12]
 }
 
-// Draw draws a card to a PNG at target with the given `magick` binary. fontPath
-// is the path of FontFile.
-func (c *Card) Draw(ctx context.Context, magickBin, fontPath, target string) error {
-	fontPath, err := filepath.Abs(fontPath)
+// Ext is the extension of the kind of file that the card is drawn to: a JPEG
+// for one with a photo, or otherwise a PNG.
+func (c *Card) Ext() string {
+	if c.photo {
+		return ".jpg"
+	}
+	return ".png"
+}
+
+// Draw draws a card to target, which should end in Ext, with the given
+// `magick` binary. packageDir is the path of this package's source, which has
+// the card's font and background.
+func (c *Card) Draw(ctx context.Context, magickBin, packageDir, target string) error {
+	fontPath, err := filepath.Abs(filepath.Join(packageDir, FontFile))
 	if err != nil {
 		return fmt.Errorf("error finding font: %w", err)
 	}
@@ -257,10 +282,23 @@ func (c *Card) Draw(ctx context.Context, magickBin, fontPath, target string) err
 	temp := target + ".tmp"
 	defer os.Remove(temp) // no-op after a successful rename
 
+	size := fmt.Sprintf("%dx%d", Width, Height)
+	args := []string{
+		"-size", size, "mvg:-",
+		"+dither", "-colors", "128", "-strip", "-define", "png:exclude-chunks=date,time", "png:" + temp,
+	}
+	if c.photo {
+		// Color is kept at full resolution so that it doesn't bleed out of the
+		// minimap's tiny bars.
+		args = []string{
+			filepath.Join(packageDir, backgroundFile),
+			"-background", "none", "-size", size, "mvg:-", "-composite",
+			"-strip", "-sampling-factor", "4:4:4", "-quality", "85", "jpeg:" + temp,
+		}
+	}
+
 	var output bytes.Buffer
-	cmd := exec.CommandContext(ctx, magickBin, //nolint:gosec // from configuration
-		"-size", fmt.Sprintf("%dx%d", Width, Height), "mvg:-",
-		"+dither", "-colors", "128", "-strip", "-define", "png:exclude-chunks=date,time", "png:"+temp)
+	cmd := exec.CommandContext(ctx, magickBin, args...) //nolint:gosec // from configuration
 	cmd.Stdin = strings.NewReader("font " + quoteMVG(fontPath) + "\n" + c.mvg)
 	cmd.Stdout = &output
 	cmd.Stderr = &output
@@ -274,7 +312,7 @@ func (c *Card) Draw(ctx context.Context, magickBin, fontPath, target string) err
 	return nil
 }
 
-// drawMinimap draws content down the right of a card, fading out at the bottom
+// drawMinimap draws content at the bottom right of a card, fading out at the bottom
 // if there's more of it than fits.
 func drawMinimap(d *drawing, blocks []block) {
 	const (
@@ -304,7 +342,7 @@ func drawMinimap(d *drawing, blocks []block) {
 		c := bar.color
 		if columns > 1 {
 			// Pages of a longer piece run off the bottom of the card.
-			c = c.mix(colorBackground, (y-Height*0.6)/(Height*0.38))
+			c = c.mix(colorBackground, (y-Height*0.68)/(Height*0.31))
 		}
 		d.rect(left+float64(bar.column)*(columnWidth+columnGap)+bar.x, y, bar.width, bar.height, c)
 	}

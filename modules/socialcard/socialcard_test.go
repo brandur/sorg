@@ -3,6 +3,7 @@ package socialcard
 import (
 	"cmp"
 	"image"
+	_ "image/jpeg"
 	_ "image/png"
 	"os"
 	"os/exec"
@@ -110,6 +111,7 @@ func TestNewQuote(t *testing.T) {
 
 	card, err := NewQuote("Atom", "<p>Short 👀 words.</p><pre>code</pre>")
 	require.NoError(t, err)
+	require.Equal(t, ".png", card.Ext())
 	require.Contains(t, card.mvg, "'Short words.'")
 	require.NotContains(t, card.mvg, "code")
 	require.NotContains(t, card.mvg, "rgba") // doesn't fade out
@@ -158,31 +160,34 @@ func TestDraw(t *testing.T) {
 	card, err := NewWriting("Article", `100% 'of' "it" \n @x %w`, "<p>Some text.</p>")
 	require.NoError(t, err)
 
-	target := filepath.Join(t.TempDir(), "cards", "card.png")
-	require.NoError(t, card.Draw(t.Context(), magick, FontFile, target))
+	target := filepath.Join(t.TempDir(), "cards", "card"+card.Ext())
+	require.NoError(t, card.Draw(t.Context(), magick, ".", target))
 
 	f, err := os.Open(target)
 	require.NoError(t, err)
 	defer f.Close()
-	img, _, err := image.Decode(f)
+	img, format, err := image.Decode(f)
 	require.NoError(t, err)
+	require.Equal(t, "jpeg", format)
 	require.Equal(t, image.Rect(0, 0, Width, Height), img.Bounds())
 
-	// Something was drawn where the title is, and nothing below it.
-	light := func(rect image.Rectangle) int {
+	// The photo is at the top, the title's on the left, which is dark, and
+	// there's nothing light at the bottom.
+	brighterThan := func(threshold uint32, rect image.Rectangle) int {
 		var n int
 		for y := rect.Min.Y; y < rect.Max.Y; y++ {
 			for x := rect.Min.X; x < rect.Max.X; x++ {
-				if r, _, _, _ := img.At(x, y).RGBA(); r > 0x8000 {
+				if r, _, _, _ := img.At(x, y).RGBA(); r > threshold {
 					n++
 				}
 			}
 		}
 		return n
 	}
-	require.Greater(t, light(image.Rect(margin, 110, 640, 300)), 1000)
-	require.Zero(t, light(image.Rect(0, 560, Width, Height)))
+	require.Greater(t, brighterThan(0x8000, image.Rect(900, 0, Width, 100)), 10_000)
+	require.Greater(t, brighterThan(0xe000, image.Rect(margin, 110, 640, 300)), 1000)
+	require.Zero(t, brighterThan(0x8000, image.Rect(0, 560, Width, Height)))
 
-	err = card.Draw(t.Context(), magick, "missing.ttf", target)
+	err = card.Draw(t.Context(), magick, "missing", target)
 	require.ErrorContains(t, err, "error finding font")
 }

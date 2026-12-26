@@ -59,13 +59,13 @@ func makeSocialCard(ctx context.Context, c *builder.Context,
 	// each time that one is saved.
 	if !conf.LocalDev {
 		targetNoExt := filepath.Join(c.SourceDir, "content", assetKindPhotos.dir, slug)
-		if _, err := makePhoto(ctx, c, targetNoExt, []string{".png"}, func(ctx context.Context) error {
+		if _, err := makePhoto(ctx, c, targetNoExt, []string{card.Ext()}, func(ctx context.Context) error {
 			return card.Draw(ctx, imageresize.MagickBin,
-				filepath.Join(c.SourceDir, "modules", "socialcard", socialcard.FontFile), targetNoExt+".png")
+				filepath.Join(c.SourceDir, "modules", "socialcard"), targetNoExt+card.Ext())
 		}); err != nil {
 			return "", err
 		}
 	}
 
-	return "/photographs/" + slug + ".png", nil
+	return "/photographs/" + slug + card.Ext(), nil
 }
