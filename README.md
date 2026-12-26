@@ -1,11 +1,8 @@
 # sorg [![Build Status](https://github.com/brandur/sorg/workflows/sorg%20CI/badge.svg)](https://github.com/brandur/sorg/actions)
 
-A Go-based build script that compiles my [personal website][brandur]. This is
-the site's second incarnation, with the original being [a Ruby/Sinatra
-stack][org] (sorg = "static org").
+A Go-based build script that compiles my [personal website](https://brandur.org). This is the site's second incarnation, with the original being [a Ruby/Sinatra stack](https://github.com/brandur/org) (sorg = "static org").
 
-The site deploys automatically from its CI build with GitHub Actions as changes
-are committed to the master branch.
+The site deploys automatically from its CI build with GitHub Actions as changes are committed to the master branch.
 
 ## Clone
 
@@ -15,7 +12,7 @@ git clone https://github.com/brandur/sorg.git
 
 ## Build
 
-Install Go (`go.mod` has the version) and [direnv][direnv], then:
+Install Go (`go.mod` has the version) and [direnv](https://direnv.net/), then:
 
 ``` sh
 cp .envrc.sample .envrc
@@ -31,13 +28,9 @@ make build
 make dev
 ```
 
-Photos aren't stored in Git. `make dev` downloads any that are missing in the
-background, with no AWS credentials needed. Making new ones, including the
-banners shown when a page is shared, needs ImageMagick (`brew install
-imagemagick`). See [photographs](docs/photographs.md).
+Photos aren't stored in Git. `make dev` downloads any that are missing in the background, with no AWS credentials needed. Making new ones, including the banners shown when a page is shared, needs ImageMagick (`brew install imagemagick`). See [photographs](docs/photographs.md).
 
-CI normally takes care of deploying, but a build can also be deployed to S3 by
-hand:
+CI normally takes care of deploying, but a build can also be deployed to S3 by hand:
 
 ``` sh
 brew install awscli
@@ -51,8 +44,7 @@ make deploy
 
 ## Development
 
-Run the tests, linter, and other checks that CI does, then build the site
-(needs [golangci-lint][golangci-lint]):
+Run the tests, linter, and other checks that CI does, then build the site (needs [golangci-lint](https://golangci-lint.run/)):
 
 ``` sh
 make
@@ -76,12 +68,3 @@ Get more verbose output while running tests:
 ``` sh
 go test -v ./modules/markdown
 ```
-
-[brandur]: https://brandur.org
-[direnv]: https://direnv.net/
-[golangci-lint]: https://golangci-lint.run/
-[org]: https://github.com/brandur/org
-
-<!--
-# vim: set tw=79:
--->
