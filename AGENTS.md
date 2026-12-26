@@ -32,7 +32,7 @@ An image is only made when its files don't already exist, so changing an existin
 
 ## Social cards
 
-Articles, fragments, and atoms with no image of their own get a banner for Twitter and other sites drawn at build time (`internal/socialcard`, hooked up in `social_card.go`): a title over a photo of waves with a minimap of the text, or an atom's own words. A `twitter@2x.jpg` in `content/images/<slug>/` (or `content/images/fragments/<slug>/`), or an atom's first photo, takes its place. They're drawn by `make build` but not `make dev`, and published like photographs. See "Social cards" in `docs/photographs.md`.
+Articles, fragments, and atoms with no image of their own get a banner for Twitter and other sites drawn at build time (`internal/socialcard`, hooked up in `social_card.go`): a title over the piece's own `image` (or a photo of waves) with a minimap of the text, or an atom's own words. A `twitter@2x.jpg` in `content/images/<slug>/` (or `content/images/fragments/<slug>/`), or an atom's first photo, takes its place. They're drawn by `make build` but not `make dev`, and published like photographs. See "Social cards" in `docs/photographs.md`.
 
 ## Photo descriptions
 

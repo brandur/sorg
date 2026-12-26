@@ -87,22 +87,31 @@ func TestWrap(t *testing.T) {
 func TestNewWriting(t *testing.T) {
 	t.Parallel()
 
-	card, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some text.</p>")
+	card, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some text.</p>", "")
 	require.NoError(t, err)
 	require.Contains(t, card.mvg, "'Fragment'")
 	require.Contains(t, card.mvg, `isn\'t`)
 	require.Contains(t, card.mvg, "(OSC\u00a07577)")
 	require.NotContains(t, card.mvg, "`")
 
-	same, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some text.</p>")
+	same, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some text.</p>", "")
 	require.NoError(t, err)
 	require.Equal(t, card.Hash(), same.Hash())
 
-	changed, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some other text.</p>")
+	changed, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some other text.</p>", "")
 	require.NoError(t, err)
 	require.NotEqual(t, card.Hash(), changed.Hash())
 
-	_, err = NewWriting("Fragment", "The は particle", "")
+	// Its own photo in place of the usual one.
+	photo, err := NewWriting("Fragment", "Why `t.Parallel()` isn't slow (OSC 7577)", "<p>Some text.</p>", "../imageresize/testdata/landscape.jpg")
+	require.NoError(t, err)
+	require.Equal(t, ".jpg", photo.Ext())
+	require.NotEqual(t, card.Hash(), photo.Hash())
+
+	_, err = NewWriting("Fragment", "Title", "", "missing.jpg")
+	require.ErrorContains(t, err, "error reading photo")
+
+	_, err = NewWriting("Fragment", "The は particle", "", "")
 	require.ErrorIs(t, err, ErrUndrawable)
 }
 
@@ -157,7 +166,7 @@ func TestDraw(t *testing.T) {
 	}
 
 	// Characters that mean something to ImageMagick or in MVG.
-	card, err := NewWriting("Article", `100% 'of' "it" \n @x %w`, "<p>Some text.</p>")
+	card, err := NewWriting("Article", `100% 'of' "it" \n @x %w`, "<p>Some text.</p>", "")
 	require.NoError(t, err)
 
 	target := filepath.Join(t.TempDir(), "cards", "card"+card.Ext())
@@ -187,6 +196,38 @@ func TestDraw(t *testing.T) {
 	require.Greater(t, brighterThan(0x8000, image.Rect(900, 0, Width, 100)), 10_000)
 	require.Greater(t, brighterThan(0xe000, image.Rect(margin, 110, 640, 300)), 1000)
 	require.Zero(t, brighterThan(0x8000, image.Rect(0, 560, Width, Height)))
+
+	// A photo of its own, which here is pure red, keeps its color at the top
+	// right and is gone at the bottom.
+	photoPath := filepath.Join(t.TempDir(), "photo.png")
+	cmd := exec.CommandContext(t.Context(), magick, "-size", "300x100", "xc:red", photoPath) //nolint:gosec // from the environment
+	require.NoError(t, cmd.Run())
+	card, err = NewWriting("Article", "Title", "<p>Some text.</p>", photoPath)
+	require.NoError(t, err)
+	require.NoError(t, card.Draw(t.Context(), magick, ".", target))
+
+	photoFile, err := os.Open(target)
+	require.NoError(t, err)
+	defer photoFile.Close()
+	photoImg, _, err := image.Decode(photoFile)
+	require.NoError(t, err)
+	require.Equal(t, image.Rect(0, 0, Width, Height), photoImg.Bounds())
+
+	r, g, _, _ := photoImg.At(Width-10, 10).RGBA()
+	require.Greater(t, r, uint32(0xc000))
+	require.Less(t, g, uint32(0x3000))
+	r, g, _, _ = photoImg.At(Width-10, Height-10).RGBA()
+	require.Less(t, r, uint32(0x2000))
+	require.Less(t, g, uint32(0x2000))
+
+	// Nothing used to place the photo moves the text: there's still a gap
+	// between the label and the title.
+	for y := 95; y < 118; y++ {
+		for x := margin; x < 640; x++ {
+			_, g, _, _ := photoImg.At(x, y).RGBA()
+			require.Less(t, g, uint32(0x8000), "text at %d,%d", x, y)
+		}
+	}
 
 	err = card.Draw(t.Context(), magick, "missing", target)
 	require.ErrorContains(t, err, "error finding font")

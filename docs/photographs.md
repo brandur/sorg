@@ -117,7 +117,11 @@ have.
 * An article or fragment gets its title over a photo of
   waves that sinks into a minimap of its text, with code in
   the colors of its highlighting. An atom gets its own words.
-* The photo is `internal/socialcard/background.jpg`, made by
+* If the piece has an `image` at the top of its page that's in
+  `content/images`, that takes the place of the waves, in its
+  own colors. Its middle is what shows.
+* The photo of waves is
+  `internal/socialcard/background.jpg`, made by
   `scripts/make_social_card_background.sh` from the whole
   photo in `background_original.jpg`.
 * A `twitter@2x` image in a piece's `content/images`

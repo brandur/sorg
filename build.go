@@ -1454,7 +1454,7 @@ func renderArticle(ctx context.Context, c *builder.Context, source string,
 		ImageURL:    findImage(c.SourceDir, article.Slug, "twitter@2x"),
 	}
 	if card.ImageURL == "" && !article.Draft {
-		card.ImageURL, err = makeWritingCard(ctx, c, article.Slug, "Article", article.Title, article.Content)
+		card.ImageURL, err = makeWritingCard(ctx, c, article.Slug, "Article", article.Title, article.Content, article.Image)
 		if err != nil {
 			return true, err
 		}
@@ -1698,7 +1698,7 @@ func renderFragment(ctx context.Context, c *builder.Context, source string,
 		ImageURL:    findImage(c.SourceDir, "fragments/"+fragment.Slug, "twitter@2x"),
 	}
 	if card.ImageURL == "" && !fragment.Draft {
-		card.ImageURL, err = makeWritingCard(ctx, c, "fragments/"+fragment.Slug, "Fragment", fragment.Title, fragment.Content)
+		card.ImageURL, err = makeWritingCard(ctx, c, "fragments/"+fragment.Slug, "Fragment", fragment.Title, fragment.Content, fragment.Image)
 		if err != nil {
 			return true, err
 		}

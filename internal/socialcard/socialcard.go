@@ -1,8 +1,8 @@
 // Package socialcard draws the banners shown when a page that has no image of
 // its own is shared somewhere like Twitter.
 //
-// A piece of writing gets its title over a photo of waves, which sinks into a
-// minimap: a tiny drawing of the piece itself with a bar for each word, like
+// A piece of writing gets its title over a photo, which is of waves unless it
+// has one of its own, and sinks into a minimap: a tiny drawing of the piece itself with a bar for each word, like
 // the one in a code editor. An atom, which usually has no title, gets its own
 // words in large type.
 //
@@ -23,6 +23,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -64,8 +65,8 @@ var (
 	}
 )
 
-// backgroundFile is the photo behind a piece of writing's card. It's made by
-// scripts/make_social_card_background.sh.
+// backgroundFile is what's behind a piece of writing's card if it has no photo
+// of its own. It's made by scripts/make_social_card_background.sh.
 const backgroundFile = "background.jpg"
 
 //go:embed background.jpg
@@ -81,13 +82,18 @@ var ErrUndrawable = errors.New("title has characters that can't be drawn")
 
 // Card is a card that's ready to draw.
 type Card struct {
-	mvg   string
-	photo bool // drawn on top of backgroundFile
+	mvg string
+
+	// background is what's behind a card that has a photo: the contents of
+	// backgroundFile, or of the photo at photoPath if it's set.
+	background []byte
+	photoPath  string
 }
 
 // NewWriting returns the card for a piece of writing, like an article. Label
-// is what kind it is, and content is its rendered HTML.
-func NewWriting(label, title, content string) (*Card, error) {
+// is what kind it is, and content is its rendered HTML. photoPath is the path
+// of a photo to put behind it, or empty for the usual one.
+func NewWriting(label, title, content, photoPath string) (*Card, error) {
 	font, err := loadFont()
 	if err != nil {
 		return nil, err
@@ -138,7 +144,14 @@ func NewWriting(label, title, content string) (*Card, error) {
 	for i, line := range lines {
 		d.text(margin, titleTop+size*(0.85+float64(i)*lineHeight), size, colorText, line)
 	}
-	return &Card{mvg: d.String(), photo: true}, nil
+
+	background := backgroundData
+	if photoPath != "" {
+		if background, err = os.ReadFile(photoPath); err != nil {
+			return nil, fmt.Errorf("error reading photo: %w", err)
+		}
+	}
+	return &Card{mvg: d.String(), background: background, photoPath: photoPath}, nil
 }
 
 // NewQuote returns the card for something that's best represented by its own
@@ -245,8 +258,9 @@ func NewQuote(label, content string) (*Card, error) {
 func (c *Card) Hash() string {
 	hash := sha256.New()
 	hash.Write([]byte(c.mvg))
-	if c.photo {
-		hash.Write(backgroundData)
+	hash.Write(c.background)
+	if c.photoPath != "" {
+		hash.Write([]byte(strings.Join(photoArgs(), " ")))
 	}
 	return hex.EncodeToString(hash.Sum(nil))[:12]
 }
@@ -254,7 +268,7 @@ func (c *Card) Hash() string {
 // Ext is the extension of the kind of file that the card is drawn to: a JPEG
 // for one with a photo, or otherwise a PNG.
 func (c *Card) Ext() string {
-	if c.photo {
+	if c.background != nil {
 		return ".jpg"
 	}
 	return ".png"
@@ -287,14 +301,17 @@ func (c *Card) Draw(ctx context.Context, magickBin, packageDir, target string) e
 		"-size", size, "mvg:-",
 		"+dither", "-colors", "128", "-strip", "-define", "png:exclude-chunks=date,time", "png:" + temp,
 	}
-	if c.photo {
+	if c.background != nil {
+		args = []string{filepath.Join(packageDir, backgroundFile)}
+		if c.photoPath != "" {
+			args = append([]string{c.photoPath}, photoArgs()...)
+		}
+
 		// Color is kept at full resolution so that it doesn't bleed out of the
 		// minimap's tiny bars.
-		args = []string{
-			filepath.Join(packageDir, backgroundFile),
-			"-background", "none", "-size", size, "mvg:-", "-composite",
-			"-strip", "-sampling-factor", "4:4:4", "-quality", "85", "jpeg:" + temp,
-		}
+		args = append(args,
+			"-background", "none", "-size", size, "mvg:-", "-compose", "over", "-composite",
+			"-strip", "-sampling-factor", "4:4:4", "-quality", "85", "jpeg:"+temp)
 	}
 
 	var output bytes.Buffer
@@ -310,6 +327,45 @@ func (c *Card) Draw(ctx context.Context, magickBin, packageDir, target string) e
 		return fmt.Errorf("error moving card into place: %w", err)
 	}
 	return nil
+}
+
+// photoArgs returns arguments for `magick` that turn a photo into a card's
+// background. The middle of it fills the top of the card, and it's darkened
+// behind the title on the left and the minimap at the bottom. Unlike in
+// backgroundFile, it keeps its colors.
+func photoArgs() []string {
+	const photoHeight = 450
+
+	var (
+		background = colorBackground.String()
+		cardSize   = fmt.Sprintf("%dx%d", Width, Height)
+		photoSize  = fmt.Sprintf("%dx%d", Width, photoHeight)
+	)
+
+	// Covers what's there with the background color, from not at all where the
+	// gradient is black to completely where it's white. Values are clamped
+	// because some builds of ImageMagick let them go past white.
+	darken := func(direction, gradient, level, amount string) []string {
+		return []string{
+			"(", "-size", cardSize, "xc:" + background,
+			"(", "-size", cardSize, "-define", "gradient:direction=" + direction, "gradient:" + gradient,
+			"-level", level, "-clamp", "-evaluate", "multiply", amount, ")",
+			"-alpha", "off", "-compose", "copyopacity", "-composite", ")",
+			"-compose", "over", "-composite",
+		}
+	}
+
+	return slices.Concat(
+		[]string{
+			"-auto-orient", "-colorspace", "sRGB", "-background", background, "-alpha", "remove", "-alpha", "off",
+			"-resize", photoSize + "^", "-gravity", "center", "-extent", photoSize,
+			"-clamp", "+level-colors", "#0f1018,#e6e8ef",
+			"-gravity", "north", "-extent", cardSize,
+			"+gravity", // or it'd move the card's text too
+		},
+		darken("east", "white-black", "15%,85%", "0.82"),
+		darken("south", "black-white", "25%,64%", "1"),
+	)
 }
 
 // drawMinimap draws content at the bottom right of a card, fading out at the bottom

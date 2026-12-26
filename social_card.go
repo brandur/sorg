@@ -7,8 +7,10 @@ import (
 	"html/template"
 	"path"
 	"path/filepath"
+	"strings"
 
 	"github.com/brandur/sorg/internal/builder"
+	"github.com/brandur/sorg/internal/fileutil"
 	"github.com/brandur/sorg/internal/imageresize"
 	"github.com/brandur/sorg/internal/socialcard"
 )
@@ -17,13 +19,37 @@ import (
 // shared, like on Twitter. See internal/socialcard.
 
 // makeWritingCard makes the card for an article or fragment, and returns its
-// URL. The URL is empty if it can't be drawn, in which case the page's Twitter
+// URL. imageURL is the image at the top of its page, if it has one. The URL is empty if it can't be drawn, in which case the page's Twitter
 // card falls back to the site's icon.
 func makeWritingCard(ctx context.Context, c *builder.Context,
-	pagePath, label, title string, content template.HTML,
+	pagePath, label, title string, content template.HTML, imageURL string,
 ) (string, error) {
-	card, err := socialcard.NewWriting(label, title, string(content))
+	card, err := socialcard.NewWriting(label, title, string(content), cardPhotoPath(c.SourceDir, imageURL))
 	return makeSocialCard(ctx, c, pagePath, card, err)
+}
+
+// cardPhotoPath returns the path of the image that a page has at its top so
+// that its card can use it, preferring its retina version. It's empty if the
+// page has no image, or has one that isn't in the repository, like a photo
+// that's downloaded, because a build may not have a copy of it.
+func cardPhotoPath(sourceDir, imageURL string) string {
+	file, ok := strings.CutPrefix(imageURL, "/assets/images/")
+	if !ok {
+		return ""
+	}
+
+	ext := path.Ext(file)
+	if ext != ".jpg" && ext != ".png" {
+		return ""
+	}
+
+	for _, suffix := range []string{"@2x", ""} {
+		photoPath := filepath.Join(sourceDir, "content", "images", strings.TrimSuffix(file, ext)+suffix+ext)
+		if fileutil.Exists(photoPath) {
+			return photoPath
+		}
+	}
+	return ""
 }
 
 // makeAtomCard is like makeWritingCard for an atom.
