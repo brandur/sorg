@@ -1,5 +1,6 @@
 +++
 hook = "I'm happy to say that next month I'm joining Turbopuffer!"
+image = "/assets/images/fragments/consider-the-fugu/vista.jpg"
 published_at = 2026-11-30T07:58:43-06:00
 title = "Consider the fugu (joining Turbopuffer)"
 +++
