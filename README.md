@@ -1,7 +1,7 @@
 # sorg [![Build Status](https://github.com/brandur/sorg/workflows/sorg%20CI/badge.svg)](https://github.com/brandur/sorg/actions)
 
 A Go-based build script that compiles my [personal website][brandur]. This is
-the site's second incarnation, with the original being [a Ruby/Sintra
+the site's second incarnation, with the original being [a Ruby/Sinatra
 stack][org] (sorg = "static org").
 
 The site deploys automatically from its CI build with GitHub Actions as changes
@@ -15,7 +15,7 @@ git clone https://github.com/brandur/sorg.git
 
 ## Build
 
-Install Go 1.9+ and [direnv][direnv], then:
+Install Go (`go.mod` has the version) and [direnv][direnv], then:
 
 ``` sh
 cp .envrc.sample .envrc
@@ -31,29 +31,28 @@ make build
 make dev
 ```
 
-The project can be deployed to s3 using:
+Photos aren't stored in Git. `make dev` downloads any that are missing in the
+background, with no AWS credentials needed. Making new ones, including the
+banners shown when a page is shared, needs ImageMagick (`brew install
+imagemagick`). See [photographs](docs/photographs.md).
+
+CI normally takes care of deploying, but a build can also be deployed to S3 by
+hand:
 
 ``` sh
-pip install awscli
+brew install awscli
 
 export AWS_ACCESS_KEY_ID=...
 export AWS_SECRET_ACCESS_KEY=...
 export S3_BUCKET=...
+export TARGET_DIR=./public
 make deploy
-```
-
-Photos aren't stored in Git. `make dev` downloads any that
-are missing in the background (see [photographs](docs/photographs.md)).
-To fetch them all from the S3 cache up front instead (requires
-AWS credentials):
-
-``` sh
-make photographs-download
 ```
 
 ## Development
 
-Run the entire lifecycle like in CI:
+Run the tests, linter, and other checks that CI does, then build the site
+(needs [golangci-lint][golangci-lint]):
 
 ``` sh
 make
@@ -68,18 +67,19 @@ make test
 Run a single package's test suite or single test:
 
 ``` sh
-go test ./markdown
-go test ./markdown -run TestCollapseHTML
+go test ./modules/markdown
+go test ./modules/markdown -run TestRenderFootnotes
 ```
 
 Get more verbose output while running tests:
 
-```
-go test -v ./markdown
+``` sh
+go test -v ./modules/markdown
 ```
 
 [brandur]: https://brandur.org
 [direnv]: https://direnv.net/
+[golangci-lint]: https://golangci-lint.run/
 [org]: https://github.com/brandur/org
 
 <!--
