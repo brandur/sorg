@@ -26,19 +26,19 @@ In `scripts/report_program_resume.sh` we have more or less the simplest possible
 #!/bin/bash
 
 #
-# Tells the terminal how to start a program again after the terminal
-# restarts (after a crash or reboot, say), using the Program Resume
-# protocol (OSC 7577):
+# Tells the terminal how to start a program again after the
+# terminal restarts (after a crash or reboot, say), using Program
+# Resume protocol (OSC 7577):
 #
 #     https://www.superlogical.com/rex/docs/build/program-resume.md
 #
-# Takes the PID of the process to resume, followed by the command that
-# starts it again, which runs in the current directory:
+# Takes the PID of the process to resume and the command that
+# starts it again:
 #
 #     scripts/report_program_resume.sh "$PPID" make dev
 #
-# Terminals that support the protocol set OSC7577_TOKEN, which is also
-# required. The script no-ops if unset.
+# Terminals that support the protocol set OSC7577_TOKEN, which is
+# also required. The script no-ops if unset.
 #
 
 set -euo pipefail
