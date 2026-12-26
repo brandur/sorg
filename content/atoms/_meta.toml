@@ -13,6 +13,8 @@
 [[atoms]]
   published_at = 2026-12-26T09:27:45-06:00
   description = """\
+Weekly Apple security updates getting you down?
+
 Published fragment [Using the Program Resume Protocol (OSC 7577) in your own programs](/fragments/program-resume), on getting Rex to resurrect my programs after a restart, the same way it brings back Claude.
 """
 
