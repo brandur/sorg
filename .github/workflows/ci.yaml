@@ -13,8 +13,8 @@ env:
   # because GitHub Actions won't support it.
   MAGICK_BIN: /home/runner/imagemagick/bin/magick
   # See: https://github.com/ImageMagick/ImageMagick/releases
-  MAGICK_FILE_NAME: ImageMagick-bbdcbf7-clang-x86_64.AppImage
-  MAGICK_RELEASE: 7.1.1-41
+  MAGICK_RELEASE: 7.1.2-38
+  MAGICK_SHA256: a9be9e5cffddb10d037efa72929cc2f165d01d40efceb783855493eff307ebcd # of its portable-Q16-HDRI-linux-x64.tar.xz
   MOZJPEG_BIN: /opt/mozjpeg/bin/cjpeg
   PNGQUANT_BIN: /usr/bin/pngquant
 
@@ -50,13 +50,11 @@ jobs:
       #
       #   * pngquant has no particularly easy alternative install options.
       #
-      #   * libfuse2 to support AppImage to run ImageMagick.
-      #
       #   * WebPs are run through `cbwebp` (which comes from the webp package)
       #     by ImageMagick.
       #
-      - name: Install LibFUSE2 + PNGQuant + WebP
-        run: sudo apt-get install libfuse2 pngquant webp
+      - name: Install PNGQuant + WebP
+        run: sudo apt-get install pngquant webp
 
       # The copy of ImageMagick we could get from apt-get is ancient and
       # doesn't handle niceties like `.heic` files, so here we get a binary
@@ -64,10 +62,10 @@ jobs:
       # future, we can probably get rid of this.
       - name: Install ImageMagick
         run: |
-          mkdir -p $(dirname "${{ env.MAGICK_BIN }}")
-          curl --compressed -L -o "${{ env.MAGICK_BIN }}" https://github.com/ImageMagick/ImageMagick/releases/download/${{ env.MAGICK_RELEASE }}/${{ env.MAGICK_FILE_NAME }}
-          cat "${{ env.MAGICK_BIN }}"
-          chmod +x "${{ env.MAGICK_BIN }}"
+          curl --fail -L -o /tmp/imagemagick.tar.xz "https://github.com/ImageMagick/ImageMagick/releases/download/${MAGICK_RELEASE}/ImageMagick-${MAGICK_RELEASE}-portable-Q16-HDRI-linux-x64.tar.xz"
+          echo "${MAGICK_SHA256}  /tmp/imagemagick.tar.xz" | sha256sum --check
+          mkdir -p /home/runner/imagemagick
+          tar -xJf /tmp/imagemagick.tar.xz -C /home/runner/imagemagick --strip-components=1
 
       - name: ImageMagick format options
         run: ${{ env.MAGICK_BIN }} identify -list format
@@ -159,15 +157,16 @@ jobs:
 
     steps:
       # See notes in check_and_test.
-      - name: Install LibFUSE2 + PNGQuant + WebP
-        run: sudo apt-get install libfuse2 pngquant webp
+      - name: Install PNGQuant + WebP
+        run: sudo apt-get install pngquant webp
 
       # See notes in check_and_test.
       - name: Install ImageMagick
         run: |
-          mkdir -p $(dirname "${{ env.MAGICK_BIN }}")
-          curl --compressed -L -o "${{ env.MAGICK_BIN }}" https://github.com/ImageMagick/ImageMagick/releases/download/${{ env.MAGICK_RELEASE }}/${{ env.MAGICK_FILE_NAME }}
-          chmod +x "${{ env.MAGICK_BIN }}"
+          curl --fail -L -o /tmp/imagemagick.tar.xz "https://github.com/ImageMagick/ImageMagick/releases/download/${MAGICK_RELEASE}/ImageMagick-${MAGICK_RELEASE}-portable-Q16-HDRI-linux-x64.tar.xz"
+          echo "${MAGICK_SHA256}  /tmp/imagemagick.tar.xz" | sha256sum --check
+          mkdir -p /home/runner/imagemagick
+          tar -xJf /tmp/imagemagick.tar.xz -C /home/runner/imagemagick --strip-components=1
 
       # See notes in check_and_test.
       - name: Install MozJPEG
@@ -225,15 +224,16 @@ jobs:
 
     steps:
       # See notes in check_and_test.
-      - name: Install LibFUSE2 + PNGQuant + WebP
-        run: sudo apt-get install libfuse2 pngquant webp
+      - name: Install PNGQuant + WebP
+        run: sudo apt-get install pngquant webp
 
       # See notes in check_and_test.
       - name: Install ImageMagick
         run: |
-          mkdir -p $(dirname "${{ env.MAGICK_BIN }}")
-          curl --compressed -L -o "${{ env.MAGICK_BIN }}" https://github.com/ImageMagick/ImageMagick/releases/download/${{ env.MAGICK_RELEASE }}/${{ env.MAGICK_FILE_NAME }}
-          chmod +x "${{ env.MAGICK_BIN }}"
+          curl --fail -L -o /tmp/imagemagick.tar.xz "https://github.com/ImageMagick/ImageMagick/releases/download/${MAGICK_RELEASE}/ImageMagick-${MAGICK_RELEASE}-portable-Q16-HDRI-linux-x64.tar.xz"
+          echo "${MAGICK_SHA256}  /tmp/imagemagick.tar.xz" | sha256sum --check
+          mkdir -p /home/runner/imagemagick
+          tar -xJf /tmp/imagemagick.tar.xz -C /home/runner/imagemagick --strip-components=1
 
       # See notes in check_and_test.
       - name: Install MozJPEG
