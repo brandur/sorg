@@ -11,6 +11,35 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-25T16:07:52-06:00
+  description = """\
+A few days ago I tweeted about how [custom dashboards are already better than multi-billionaire BI SaaS](https://x.com/brandur/status/2135090290348433574). I couldn't show you our internal Turbopuffer dashboard, so I made one for my site.
+
+[brandur.org/stats](/stats)
+
+I've traditionally used Google Analytics and GoatCounter, but adblock is so prolific amongst my readership (good job guys) that their numbers are off >10x. This page is driven entirely by CloudFront logs.
+
+The real trick these days is bucketing bots vs. humans. I've tried to make these stats as brutally honest as possible, erring on the "brutal" side. A marketer would tell you this site gets "up to 70k" visits/day. I say that it gets ~600 humans/day.
+
+* Bots outnumber humans ~17:1.
+* Still, 300k human views over the year.
+* Half of requests start streaming a response in <2 ms.
+* 91% of requests served from CDN cache.
+
+I removed GA/GoatCounter and can veritably claim that the site doesn't load a single third-party script or asset. I had my LLM fact check me and added a CI check that fails if one's added back.
+
+I tried not to touch my computer on Christmas, but had this idea after getting home last night and couldn't help it. To make up for it, I added snow accumulation on the graphs (see screenshots below).
+"""
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/b9t1c9f1crizrtjqu6v76/brandur-stats-light.png?rlkey=jls565dltez2bdq93hkyirjfc&dl=1"
+    no_crop = true
+    slug = "stats-light"
+  [[atoms.photos]]
+    original_image_url = "https://www.dropbox.com/scl/fi/fm71wewvzqa5cf9piqutp/brandur-stats-dark.png?rlkey=whdlj9f0c5arlk97iv4emy4lx&dl=1"
+    no_crop = true
+    slug = "stats-dark"
+
+[[atoms]]
   published_at = 2026-12-24T22:56:03-06:00
   description = """\
 After some cajoling on X by our CEO, I put together a featherweight version of this site's homepage:
