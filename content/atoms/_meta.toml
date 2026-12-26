@@ -11,6 +11,12 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-26T09:27:45-06:00
+  description = """\
+Published fragment [Using the Program Resume Protocol (OSC 7577) in your own programs](/fragments/program-resume), on getting Rex to resurrect my programs after a restart, the same way it brings back Claude.
+"""
+
+[[atoms]]
   published_at = 2026-12-25T16:07:52-06:00
   description = """\
 A few days ago I tweeted about how [custom dashboards are already better than multi-billionaire BI SaaS](https://x.com/brandur/status/2135090290348433574). I couldn't show you our internal Turbopuffer dashboard, so I made one for my site.
