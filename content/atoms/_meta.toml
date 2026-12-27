@@ -31,6 +31,8 @@ I left the JPEGs. All major browsers support AVIF, but Safari got support late, 
 </picture>
 ```
 
+Realistically, I can drop compatibility anytime. Caniuse estimates a minimum of 96.6% AVIF support, with WebP barely ahead of that at 97.2%. Looking at user agents exclusively from [this site's access logs](/stats), support is ~98.7%.
+
 I managed to squeeze a little more out of the JPEGs. I [leave in EXIF metadata](/fragments/stop-stripping-exif), but was amazed to find that while vital EXIF like camera model and lens information is ~1 kB, photos were carrying an average of 41 kB of EXIF. ~20 kB was going to internal Canon/Leica metadata, 4-12 kB to an embedded thumbnail I don't use, and 2-54 kB blank padding or unidentifiable metadata. Stripping all that saved 120 MB (10%) across all photos.
 """
 
