@@ -120,6 +120,9 @@ have.
 * If the piece has an image at the top of its page (`image` or
   `image_url`), that takes the place of the waves, in its own
   colors. Its middle is what shows.
+* A `card@2x` image in a piece's `content/images` directory
+  goes behind the title instead of either, without appearing
+  on the page.
 * That image may be a downloaded photo that a build doesn't
   have. The card's name only depends on the photo's name, and
   the card is drawn at the end of the build, from the local

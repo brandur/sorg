@@ -32,7 +32,7 @@ An image is only made when its files don't already exist, so changing an existin
 
 ## Social cards
 
-Articles, fragments, Nanoglyph and Passages issues, and atoms get a banner for Twitter and other sites drawn at build time (`internal/socialcard`, hooked up in `social_card.go`): a title over the image at the top of the piece (or a photo of waves) with a minimap of the text, or an atom's own words. A `twitter@2x.jpg` in `content/images/<slug>/` (or `fragments/<slug>/`, `nanoglyphs/<slug>/`, or `passages/<slug>/` there), or an atom's first photo, takes its place. They're drawn by `make build` but not `make dev`, and published like photographs. See "Social cards" in `docs/photographs.md`.
+Articles, fragments, Nanoglyph and Passages issues, and atoms get a banner for Twitter and other sites drawn at build time (`internal/socialcard`, hooked up in `social_card.go`): a title over the image at the top of the piece (or a photo of waves) with a minimap of the text, or an atom's own words. A `card@2x.jpg` in `content/images/<slug>/` (or `fragments/<slug>/`, `nanoglyphs/<slug>/`, or `passages/<slug>/` there) goes behind the title of a piece without an image at its top. A `twitter@2x.jpg` there, or an atom's first photo, takes the banner's place. They're drawn by `make build` but not `make dev`, and published like photographs. See "Social cards" in `docs/photographs.md`.
 
 ## Photo descriptions
 

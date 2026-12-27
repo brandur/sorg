@@ -219,9 +219,10 @@ func statsSearchSource() *search.Source {
 // searchImageURL picks the best image for a search result thumbnail from an
 // article's images under content/images/<imageDir>. Hook images are tiny
 // (75px, or 150px at @2x) because they're made for the articles index, so the
-// larger Twitter card image is preferred, then the @2x hook, then hookURL.
+// larger Twitter card image is preferred, or the photo behind a drawn one, then
+// the @2x hook, then the image at the top of the article, then hookURL.
 func searchImageURL(sourceDir, imageDir, hookURL string) string {
-	for _, name := range []string{"twitter@2x", "hook@2x"} {
+	for _, name := range []string{"twitter@2x", "card@2x", "hook@2x", "vista"} {
 		if url := findImage(sourceDir, imageDir, name); url != "" {
 			return url
 		}

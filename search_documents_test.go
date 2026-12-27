@@ -2,6 +2,7 @@ package main
 
 import (
 	"html/template"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -98,4 +99,21 @@ func TestAtomSearchHTML(t *testing.T) {
 			{Description: "A <b> hat.", Slug: "described"},
 		},
 	}))
+}
+
+func TestSearchImageURL(t *testing.T) {
+	t.Parallel()
+
+	var (
+		sourceDir = t.TempDir()
+		imagesDir = filepath.Join(sourceDir, "content", "images", "go-lambda")
+	)
+	require.NoError(t, os.MkdirAll(imagesDir, 0o755))
+	require.Equal(t, "fallback", searchImageURL(sourceDir, "go-lambda", "fallback"))
+
+	// From least to most preferred.
+	for _, name := range []string{"vista.jpg", "hook@2x.jpg", "card@2x.jpg", "twitter@2x.jpg"} {
+		require.NoError(t, os.WriteFile(filepath.Join(imagesDir, name), nil, 0o600))
+		require.Equal(t, "/assets/images/go-lambda/"+name, searchImageURL(sourceDir, "go-lambda", "fallback"))
+	}
 }

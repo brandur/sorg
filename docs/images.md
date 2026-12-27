@@ -57,6 +57,10 @@ Overflowing:
 
     magick convert $GMI -resize 1300x650^ -gravity center -extent 1300x650 -quality 85 $GMO/twitter@2x.jpg
 
+Or for a photo to go behind the title of a drawn card:
+
+    magick convert $GMI -resize 1300x650^ -gravity center -extent 1300x650 -quality 85 $GMO/card@2x.jpg
+
 ## Resize for Passages/Nanoglyph images
 
 Landscape:

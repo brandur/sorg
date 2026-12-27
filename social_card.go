@@ -23,11 +23,15 @@ import (
 
 // makeWritingCard makes the card for an article, fragment, or newsletter issue,
 // and returns its URL. imageURL is the image at the top of its page, if it has
-// one. The URL is empty if the card can't be drawn, in which case the page's
-// Twitter card falls back to the site's icon.
+// one, and goes behind the title unless there's a `card@2x` image in the page's
+// directory of content/images. The URL is empty if the card can't be drawn, in
+// which case the page's Twitter card falls back to the site's icon.
 func makeWritingCard(ctx context.Context, c *builder.Context,
 	pagePath, label, title string, content template.HTML, imageURL string,
 ) (string, error) {
+	if cardImageURL := findImage(c.SourceDir, pagePath, "card@2x"); cardImageURL != "" {
+		imageURL = cardImageURL
+	}
 	photo := cardPhoto(c.SourceDir, imageURL)
 	card, err := socialcard.NewWriting(label, title, string(content), photo)
 	return makeSocialCard(ctx, c, pagePath, card, photo, err)
