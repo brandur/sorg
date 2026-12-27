@@ -10,4 +10,4 @@ I'm once again going to venture to coin a term for a phenomenon I see all the ti
 
 The second I finish building something I find incredible via prompt, my first instinct is to go brag to a close friend about it. When other people brag to _me_, I try to be a good friend and show appreciation, but am betrayed by a recurring thought at the back of my mind like, "Cool, but AI built 99.99% of this ..." Not _everyone_ is the same in this respect, but a lot of people are.
 
-"Parent" in "prompt parent" is a reference to how every parent finds their children unique and interesting, but finds that this sentiment is not always universally shared.
+"Parent" in "prompt parent" is a reference to how every parent finds their children unique and interesting, but discovers that this sentiment is not always universally shared.
