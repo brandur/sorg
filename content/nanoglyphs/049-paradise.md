@@ -127,7 +127,7 @@ Cove's small island is called Yeben, and if you close your eyes and imagine what
 
 In the evening hundreds of bats the size of sparrows flew in frantic zigzags overhead. Once in a while, a heavy flying fox would peel its massive body off the top of a tree and glide off.
 
-<img src="/photographs/nanoglyphs/049-paradise/yeben@2x.webp" alt="Yeben Island" class="wide" loading="lazy">
+<img src="/photographs/nanoglyphs/049-paradise/yeben@2x.jpg" alt="Yeben Island" class="wide" loading="lazy">
 
 The dozen tourist villas (there's only 20-30 visitors on the island at a time) were lined up along an oceanside boardwalk. A large, open-sided (flaps were drawn over in the event of rain) common building complete with couches and pool table served us for briefing and dining. As with most diving trips, we sunk into a routine schedule: wake early, get breakfast, load the boats, dive, surface interval on a random beach, dive, back to base for lunch, rest, back out for one more dive at a more local site.
 

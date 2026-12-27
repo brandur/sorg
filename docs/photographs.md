@@ -61,6 +61,14 @@ locally are skipped until a later build.
 
 [list]: https://brandur.org/photographs/_published.txt
 
+## Formats
+
+Photos are resized to the same format as their original,
+except that a HEIC is made into a JPEG. A photo's
+`override_ext` changes it, like to make a JPEG from a WebP.
+Screenshots and images with transparency are better left as
+WebPs.
+
 ## Metadata
 
 Photos keep their EXIF metadata because it's [occasionally
@@ -75,10 +83,10 @@ embedded thumbnail, and padding. Serial numbers are too. See
 
 ## AVIF
 
-Each resized JPEG (or WebP, for a HEIC original) gets an
-AVIF version next to it, like `photo@2x.avif`, that looks
-the same but is about half the size. It's made from the
-original, with the same trimmed EXIF.
+Each resized JPEG or WebP gets an AVIF version next to it,
+like `photo@2x.avif`, that looks the same but is about half
+the size. It's made from the original, with the same trimmed
+EXIF.
 
 They're extra: whether a photo is finished or published only
 depends on its other files, so one without an AVIF isn't

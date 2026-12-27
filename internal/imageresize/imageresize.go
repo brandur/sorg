@@ -158,7 +158,8 @@ func Resize(ctx context.Context, original, targetNoExt, targetExt string, gravit
 
 // TargetExt returns the extension of the resized files for an original image
 // at a URL or path, which is the same as the original's, except for HEIC,
-// which isn't web friendly, so is converted to WebP.
+// which isn't web friendly, so is converted to JPEG. That's also what feeds and
+// newsletter emails get, because they don't use AVIF.
 func TargetExt(original string) string {
 	if u, err := url.Parse(original); err == nil {
 		original = u.Path
@@ -166,7 +167,7 @@ func TargetExt(original string) string {
 
 	ext := strings.ToLower(filepath.Ext(original))
 	if ext == ".heic" {
-		return ".webp"
+		return ".jpg"
 	}
 	return ext
 }
@@ -264,7 +265,9 @@ func resizeImage(ctx context.Context, source, target string, width int, crop *Cr
 
 	resizeArgs = append(resizeArgs, "-quality", "85")
 
-	ext := strings.ToLower(filepath.Ext(source))
+	// The target's extension instead of the source's, because they're different
+	// for an original like a HEIC.
+	ext := strings.ToLower(filepath.Ext(target))
 
 	// If we have mozjpeg then output to stdout and let it take in the resized
 	// JPEG via pipe. Some for PNG. If not, then just resize to the target file

@@ -142,7 +142,7 @@ func TestResize_AVIF(t *testing.T) {
 
 	for _, tt := range []struct{ source, targetExt string }{
 		{source, ".jpg"},
-		{source, ".webp"},                    // like for HEIC
+		{source, ".webp"},
 		{"./testdata/landscape.jpg", ".jpg"}, // without EXIF
 	} {
 		// A new directory each time so that nothing's left from the last.
@@ -193,7 +193,8 @@ func TestHasRGBProfile(t *testing.T) {
 func TestTargetExt(t *testing.T) {
 	assert.Equal(t, ".jpg", TargetExt("https://example.com/image.jpg"))
 	assert.Equal(t, ".jpg", TargetExt("https://example.com/image.JPG?dl=1"))
-	assert.Equal(t, ".webp", TargetExt("https://example.com/image.HEIC?dl=1"))
+	assert.Equal(t, ".jpg", TargetExt("https://example.com/image.HEIC?dl=1"))
+	assert.Equal(t, ".webp", TargetExt("https://example.com/image.webp?dl=1"))
 	assert.Equal(t, ".png", TargetExt("content/image.png"))
 	assert.Empty(t, TargetExt("https://example.com/image"))
 }

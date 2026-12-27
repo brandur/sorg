@@ -155,4 +155,4 @@ That's a long way of saying: I'm going to try and write a few dispatches of this
 
 Until next week.
 
-<img src="/photographs/nanoglyphs/045-postgres-18/coral-eye@2x.webp" alt="Coral Eye coastline" class="wide" loading="lazy">
+<img src="/photographs/nanoglyphs/045-postgres-18/coral-eye@2x.jpg" alt="Coral Eye coastline" class="wide" loading="lazy">

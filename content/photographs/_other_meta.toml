@@ -628,6 +628,7 @@ title = "Shark(s) off the dock in Raja Ampat"
 [[photographs]]
 crop_width = 1200
 original_image_url = "https://www.dropbox.com/scl/fi/mb425jdtplejs86besw6w/yeben.webp?rlkey=8rng5cq524vtlobd6o0jl6vhu&dl=1"
+override_ext = ".jpg"
 slug = "nanoglyphs/049-paradise/yeben"
 title = "Yeben Island"
 

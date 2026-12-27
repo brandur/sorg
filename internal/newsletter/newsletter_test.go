@@ -35,7 +35,7 @@ func TestIssuePhotosTransformMarkdown(t *testing.T) {
 		content, err := photos.transformMarkdown(`![Gondola up Vitosha](https://example.com/IMG_1234.heic "portrait")`)
 		require.NoError(t, err)
 		require.Equal(t,
-			`<img src="/photographs/nanoglyphs/053-example/gondola-up-vitosha@2x.webp" alt="Gondola up Vitosha" class="wide_portrait" loading="lazy">`,
+			`<img src="/photographs/nanoglyphs/053-example/gondola-up-vitosha@2x.jpg" alt="Gondola up Vitosha" class="wide_portrait" loading="lazy">`,
 			content)
 		require.Equal(t, photoWidthPortrait, photos.photos[0].Width)
 
