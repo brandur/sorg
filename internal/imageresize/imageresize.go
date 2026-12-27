@@ -353,10 +353,18 @@ const avifQuality = "55"
 // original instead of the resized one for better quality, with a command that
 // starts with resizeCommand. Its EXIF metadata is the resized image's, because
 // that's already been trimmed.
+//
+// None is made for an image with a color profile that isn't for RGB, like a
+// grayscale one. ImageMagick keeps the profile but writes the AVIF in color, and
+// Chrome refuses to show an image whose profile doesn't match.
 func makeAVIF(ctx context.Context, resizeCommand []string, resizedPath, target string) error {
 	resized, err := os.ReadFile(resizedPath)
 	if err != nil {
 		return fmt.Errorf("error reading resized image: %w", err)
+	}
+
+	if !hasRGBProfile(resized) {
+		return nil
 	}
 
 	args := append(slices.Clone(resizeCommand[1:]), "+profile", "exif")
@@ -375,4 +383,13 @@ func makeAVIF(ctx context.Context, resizeCommand []string, resizedPath, target s
 		return fmt.Errorf("error making AVIF (out: '%s'): %w", string(out), err)
 	}
 	return nil
+}
+
+// hasRGBProfile returns whether an image's color profile is for RGB, or it
+// doesn't have one.
+func hasRGBProfile(data []byte) bool {
+	// Every profile has this signature at byte 36 of its header, and the
+	// color space that it's for at byte 16.
+	pos := bytes.Index(data, []byte("acsp"))
+	return pos < 36 || string(data[pos-20:pos-16]) == "RGB "
 }

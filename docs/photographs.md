@@ -82,7 +82,20 @@ original, with the same trimmed EXIF.
 
 They're extra: whether a photo is finished or published only
 depends on its other files, so one without an AVIF isn't
-made again. PNGs and social cards don't get one.
+made again. PNGs and social cards don't get one, and neither
+do photos with a grayscale or CMYK color profile, which
+Chrome won't show as an AVIF.
+
+Pages are written with an ordinary `<img>`, and the end of
+each build wraps the photos that have an AVIF in a
+`<picture>` that offers it (`picture.go`). Browsers without
+support for AVIF use the `<img>`. A photo is only wrapped if
+all the sizes in its tag have an AVIF, either locally or on
+CI's list of published photos, because browsers don't fall
+back from a file that turns out to be missing.
+
+Feeds and newsletter emails never use AVIF, because many
+readers and email clients don't support it.
 
 ## Getting photos locally
 
@@ -96,6 +109,9 @@ needed.
 
 * The newest photos in each directory are fetched first. The
   full set is about 1 GB.
+* AVIF versions are fetched after everything else, which is
+  another 0.5 GB. A page starts using them the next time
+  it's rendered, so restart the loop to see them everywhere.
 * It can be interrupted at any time. The next `sorg loop`
   fetches whatever's still missing.
 * If offline, it retries periodically.

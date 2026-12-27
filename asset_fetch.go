@@ -105,12 +105,14 @@ func makePhoto(ctx context.Context, c *builder.Context, targetNoExt string, suff
 	}
 	if complete {
 		photosComplete.Store(targetNoExt, struct{}{})
+		photoBackfill.addOptional(slug, avifFiles(files))
 		return false, nil
 	}
 
 	switch photoPublished.status(ctx, files) {
 	case assetStatusPublished:
 		photoBackfill.add(slug, files)
+		photoBackfill.addOptional(slug, avifFiles(files))
 		return false, nil
 
 	case assetStatusUnknown:
@@ -132,6 +134,18 @@ func makePhoto(ctx context.Context, c *builder.Context, targetNoExt string, suff
 
 	photosComplete.Store(targetNoExt, struct{}{})
 	return true, nil
+}
+
+// avifFiles returns the names of the AVIF versions of a photo's files, which
+// may not exist. A photo is finished without them.
+func avifFiles(files []string) []string {
+	var avifs []string
+	for _, file := range files {
+		if avif, ok := avifName(file); ok {
+			avifs = append(avifs, avif)
+		}
+	}
+	return avifs
 }
 
 func fetchAndResizePhoto(c *builder.Context, targetDir string, photo *Photo) (bool, error) {

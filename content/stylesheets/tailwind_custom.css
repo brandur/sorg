@@ -50,6 +50,12 @@ html.dark .nav_item:hover:after {
     background: #e5e7f0;
 }
 
+/* The build wraps photos in a <picture> to offer AVIF versions, which shouldn't
+   change how they're laid out. In prose, Tailwind gives it an image's margins. */
+picture:not(.prose *) {
+    display: contents;
+}
+
 html.dark img[src$=".svg"], .dark svg {
     filter: invert(80%);
 }
@@ -370,12 +376,13 @@ html.dark .fragment_content :not(pre) > code {
  * it instead of floating halfway to the next paragraph.
  */
 .fragment_content figure > img:has(+ figcaption),
-.fragment_content figure > a:has(+ figcaption) img {
+.fragment_content figure > picture:has(+ figcaption),
+.fragment_content figure > a:has(+ figcaption) :is(img, picture) {
     margin-bottom: 0;
 }
 
 /* No link underline peeking out from below a linked image. */
-.fragment_content figure > a:has(> img) {
+.fragment_content figure > a:has(> img, > picture) {
     border-bottom-width: 0;
 }
 

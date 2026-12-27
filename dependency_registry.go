@@ -86,6 +86,8 @@ func (r *DependencyRegistry) renderGoTemplateRecording(ctx context.Context, c *b
 	writer := bufio.NewWriter(file)
 	defer writer.Flush()
 
+	addRenderedPage(target)
+
 	return r.renderGoTemplateWriterRecording(ctx, c, source, writer, locals, rec)
 }
 

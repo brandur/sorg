@@ -710,7 +710,8 @@ func build(c *builder.Context) []error {
 	}
 
 	//
-	// PHASE 3: Social cards that use photos made in phase 2
+	// PHASE 3: Things that use photos made in phase 2: social cards, and pages,
+	// which use the photos' AVIF versions
 	//
 
 	if errors := c.Wait(); errors != nil {
@@ -720,6 +721,12 @@ func build(c *builder.Context) []error {
 
 	for _, card := range takeDeferredCards() {
 		c.AddJob("social card: "+card.pagePath, card.draw)
+	}
+
+	for _, target := range takeRenderedPages() {
+		c.AddJob("pictures: "+target, func() (bool, error) {
+			return addPictures(c, target)
+		})
 	}
 
 	return nil

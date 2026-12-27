@@ -175,6 +175,21 @@ func TestResize_AVIF(t *testing.T) {
 	assert.NoFileExists(t, filepath.Join(dir, "png.avif"))
 }
 
+func TestHasRGBProfile(t *testing.T) {
+	profile := func(colorSpace string) []byte {
+		header := make([]byte, 128)
+		copy(header[16:], colorSpace)
+		copy(header[36:], "acsp")
+		return append([]byte("something before it"), header...)
+	}
+
+	assert.True(t, hasRGBProfile(nil))
+	assert.True(t, hasRGBProfile([]byte("acsp"))) // too early to be a profile
+	assert.True(t, hasRGBProfile(profile("RGB ")))
+	assert.False(t, hasRGBProfile(profile("GRAY")))
+	assert.False(t, hasRGBProfile(profile("CMYK")))
+}
+
 func TestTargetExt(t *testing.T) {
 	assert.Equal(t, ".jpg", TargetExt("https://example.com/image.jpg"))
 	assert.Equal(t, ".jpg", TargetExt("https://example.com/image.JPG?dl=1"))

@@ -113,15 +113,43 @@ func TestAssetBackfiller(t *testing.T) {
 		requireStagingEmpty(t, b)
 	})
 
+	t.Run("FetchesOptionalFilesThatArePublished", func(t *testing.T) {
+		b := setup(t, servePath)
+		files := []string{"001.avif", "001@2x.avif", "001_large.avif"}
+
+		// Without a list, it's not known whether production has them.
+		b.addOptional("001", files)
+		require.NoError(t, b.fetchPending(t.Context()))
+		require.NoFileExists(t, filepath.Join(b.dir, "001.avif"))
+
+		b.published = &publishedAssets{
+			authoritative: true, loaded: true,
+			files: map[string]struct{}{"002.avif": {}, "002@2x.avif": {}},
+		}
+		write(t, b, "002@2x.avif", "local")
+
+		// The same photo can have both kinds.
+		b.add("002", []string{"002.jpg"})
+		b.addOptional("002", []string{"002.avif", "002@2x.avif", "002_large.avif"})
+		require.NoError(t, b.fetchPending(t.Context()))
+
+		requireContent(t, b, "002.jpg", "/photographs/002.jpg")
+		requireContent(t, b, "002.avif", "/photographs/002.avif")
+		requireContent(t, b, "002@2x.avif", "local")
+		require.NoFileExists(t, filepath.Join(b.dir, "002_large.avif"))
+		require.Empty(t, b.pending)
+	})
+
 	t.Run("NilIsNoOp", func(_ *testing.T) {
 		var b *assetBackfiller
 		b.add("001", []string{"001.jpg"})
+		b.addOptional("001", []string{"001.avif"})
 	})
 }
 
 func TestCompareBackfillPhotos(t *testing.T) {
 	photos := []*backfillAsset{
-		{slug: "twitter/999-1"}, {slug: "123"}, {slug: "sequences/001"}, {slug: "atoms/abc/one"}, {slug: "sequences/002"},
+		{slug: "sequences/003", optional: true}, {slug: "twitter/999-1"}, {slug: "123"}, {slug: "sequences/001"}, {slug: "atoms/abc/one"}, {slug: "sequences/002"},
 	}
 	slices.SortFunc(photos, compareBackfillAssets)
 
@@ -129,5 +157,5 @@ func TestCompareBackfillPhotos(t *testing.T) {
 	for _, photo := range photos {
 		slugs = append(slugs, photo.slug)
 	}
-	require.Equal(t, []string{"sequences/002", "sequences/001", "atoms/abc/one", "123", "twitter/999-1"}, slugs)
+	require.Equal(t, []string{"sequences/002", "sequences/001", "atoms/abc/one", "123", "twitter/999-1", "sequences/003"}, slugs)
 }

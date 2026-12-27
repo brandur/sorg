@@ -181,6 +181,20 @@ func (p *publishedAssets) status(ctx context.Context, files []string) assetStatu
 	return status
 }
 
+// listed returns whether production is sure to have a file, without asking it.
+// That's only known when the list is authoritative.
+func (p *publishedAssets) listed(file string) bool {
+	if p == nil || !p.authoritative {
+		return false
+	}
+
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
+	_, ok := p.files[file]
+	return ok
+}
+
 // has returns whether all of files are in the list, loading it first if it
 // hasn't been yet.
 func (p *publishedAssets) has(ctx context.Context, files []string) bool {

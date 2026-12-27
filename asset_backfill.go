@@ -64,6 +64,10 @@ type assetBackfiller struct {
 	log     builder.LoggerInterface
 	name    string
 
+	// published tells which optional files production has. Without it, none
+	// are downloaded.
+	published *publishedAssets
+
 	// stagingDir holds a fresh staging directory for each batch, so that two
 	// processes backfilling at once (like two build loops) never share files.
 	stagingDir string
@@ -86,6 +90,10 @@ type backfillAsset struct {
 	// photo) relative to its kind's directory. e.g.
 	// `sequences/112_large@2x.jpg`.
 	files []string
+
+	// optional is whether files are extras that production may not have, like
+	// a photo's AVIF versions. They're only downloaded if it's known to.
+	optional bool
 }
 
 // newAssetBackfiller makes a backfiller for the asset kind called name (used
@@ -105,16 +113,17 @@ func newAssetBackfiller(log builder.LoggerInterface, name, baseURL, dir, staging
 
 // startAssetBackfill starts backfilling assets discovered by the build loop.
 func startAssetBackfill() {
-	start := func(kind assetKind) *assetBackfiller {
+	start := func(kind assetKind, published *publishedAssets) *assetBackfiller {
 		b := newAssetBackfiller(getLog(), kind.name, kind.baseURL(),
 			filepath.Join(".", "content", kind.dir),
 			filepath.Join(common.TempDir, "backfill-"+kind.dir))
+		b.published = published
 		go b.run(context.Background())
 		return b
 	}
 
-	photoBackfill = start(assetKindPhotos)
-	videoBackfill = start(assetKindVideos)
+	photoBackfill = start(assetKindPhotos, photoPublished)
+	videoBackfill = start(assetKindVideos, videoPublished)
 }
 
 // add tells the backfiller about a published asset that's missing files
@@ -124,19 +133,32 @@ func startAssetBackfill() {
 // little as possible and leaves looking at the filesystem to the background.
 // Safe to call on a nil backfiller.
 func (b *assetBackfiller) add(slug string, files []string) {
-	if b == nil {
+	b.addAsset(&backfillAsset{slug: slug, files: files})
+}
+
+// addOptional is like add, but for extra files that production may not have.
+func (b *assetBackfiller) addOptional(slug string, files []string) {
+	b.addAsset(&backfillAsset{slug: slug, files: files, optional: true})
+}
+
+func (b *assetBackfiller) addAsset(asset *backfillAsset) {
+	if b == nil || len(asset.files) < 1 {
 		return
 	}
 
 	b.mu.Lock()
 	defer b.mu.Unlock()
 
-	if _, ok := b.known[slug]; ok {
+	key := asset.slug
+	if asset.optional {
+		key += " (optional)"
+	}
+	if _, ok := b.known[key]; ok {
 		return
 	}
-	b.known[slug] = struct{}{}
+	b.known[key] = struct{}{}
 
-	b.pending = append(b.pending, &backfillAsset{slug: slug, files: files})
+	b.pending = append(b.pending, asset)
 
 	select {
 	case b.wake <- struct{}{}:
@@ -184,7 +206,7 @@ func (b *assetBackfiller) fetchPending(ctx context.Context) error {
 	b.pending = nil
 	b.mu.Unlock()
 
-	assets = b.missing(assets)
+	assets = b.missing(ctx, assets)
 	if len(assets) < 1 {
 		return nil
 	}
@@ -210,15 +232,17 @@ func (b *assetBackfiller) fetchPending(ctx context.Context) error {
 }
 
 // missing reduces assets to those which don't have all their files, and their
-// files to the ones that are missing.
-func (b *assetBackfiller) missing(assets []*backfillAsset) []*backfillAsset {
+// files to the ones that are missing. Optional files that production isn't known
+// to have aren't missing.
+func (b *assetBackfiller) missing(ctx context.Context, assets []*backfillAsset) []*backfillAsset {
 	var missing []*backfillAsset
 	for _, asset := range assets {
 		files := slices.DeleteFunc(slices.Clone(asset.files), func(file string) bool {
-			return fileutil.Exists(filepath.Join(b.dir, file))
+			return fileutil.Exists(filepath.Join(b.dir, file)) ||
+				asset.optional && (b.published == nil || !b.published.has(ctx, []string{file}))
 		})
 		if len(files) > 0 {
-			missing = append(missing, &backfillAsset{slug: asset.slug, files: files})
+			missing = append(missing, &backfillAsset{slug: asset.slug, files: files, optional: asset.optional})
 		}
 	}
 	return missing
@@ -339,8 +363,15 @@ func (b *assetBackfiller) fetchFile(ctx context.Context, stagingDir, file string
 // compareBackfillAssets orders assets so that the ones most likely to be looked
 // at come first. Slugs mostly increase over time, so within a directory reverse
 // order is newest first. There are a lot of Twitter photos on a page that's
-// rarely visited, so those go last.
+// rarely visited, so those go last, except for optional files, which wait for
+// everything else.
 func compareBackfillAssets(a, b *backfillAsset) int {
+	isOptional := func(p *backfillAsset) int {
+		if p.optional {
+			return 1
+		}
+		return 0
+	}
 	isTwitter := func(p *backfillAsset) int {
 		if strings.HasPrefix(p.slug, "twitter/") {
 			return 1
@@ -349,6 +380,7 @@ func compareBackfillAssets(a, b *backfillAsset) int {
 	}
 
 	return cmp.Or(
+		cmp.Compare(isOptional(a), isOptional(b)),
 		cmp.Compare(isTwitter(a), isTwitter(b)),
 		cmp.Compare(path.Dir(b.slug), path.Dir(a.slug)),
 		cmp.Compare(b.slug, a.slug),
