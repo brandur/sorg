@@ -3,6 +3,7 @@ package builder
 import (
 	"bufio"
 	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -16,7 +17,7 @@ func TestBuildNotifier(t *testing.T) {
 	t.Parallel()
 
 	n := newBuildNotifier()
-	first := n.Wait()
+	first := n.WaitSince("")
 
 	select {
 	case <-first:
@@ -29,10 +30,50 @@ func TestBuildNotifier(t *testing.T) {
 
 	// A new wait is for the next build.
 	select {
-	case <-n.Wait():
+	case <-n.WaitSince(""):
 		require.FailNow(t, "notified of a build that already completed")
 	default:
 	}
+}
+
+func TestBuildNotifierWaitSince(t *testing.T) {
+	t.Parallel()
+
+	isDone := func(c <-chan struct{}) bool {
+		select {
+		case <-c:
+			return true
+		default:
+			return false
+		}
+	}
+
+	n := newBuildNotifier()
+	initial := n.BuildID()
+
+	// A page from before a restart waits for the first build.
+	beforeRestart := n.WaitSince("1-5")
+	require.False(t, isDone(beforeRestart))
+	require.False(t, isDone(n.WaitSince(initial)))
+
+	n.Broadcast()
+	require.True(t, isDone(beforeRestart))
+	require.True(t, isDone(n.WaitSince("1-5")))
+	require.True(t, isDone(n.WaitSince(initial)))
+	require.False(t, isDone(n.WaitSince(n.BuildID())))
+}
+
+func TestLiveReloadJSHandler(t *testing.T) {
+	t.Parallel()
+
+	builds := newBuildNotifier()
+	recorder := httptest.NewRecorder()
+	request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/live_reload.js", nil)
+	getLiveReloadJSHandler(builds)(recorder, request)
+
+	require.Equal(t, "no-store", recorder.Header().Get("Cache-Control"))
+	require.Contains(t, recorder.Body.String(), `encodeURIComponent("`+builds.BuildID()+`")`)
+	require.NotContains(t, recorder.Body.String(), "{{")
 }
 
 func TestLiveReloadHandler(t *testing.T) {
@@ -81,6 +122,22 @@ func TestLiveReloadHandler(t *testing.T) {
 			event.WriteString(line)
 		}
 		require.Equal(t, "\nevent: build_complete\ndata: {}\n\n", event.String())
+	})
+
+	t.Run("SendsBuildCompleteForEarlierBuild", func(t *testing.T) {
+		t.Parallel()
+
+		builds := newBuildNotifier()
+		buildID := builds.BuildID()
+		builds.Broadcast()
+
+		server := httptest.NewServer(getLiveReloadHandler(newContext(), builds, nil))
+		defer server.Close()
+
+		// The build completed before the stream opened.
+		event, err := io.ReadAll(open(t, context.Background(), server.URL+"?build="+buildID))
+		require.NoError(t, err)
+		require.Equal(t, "\nevent: build_complete\ndata: {}\n\n", string(event))
 	})
 
 	t.Run("EndsOnShutdown", func(t *testing.T) {

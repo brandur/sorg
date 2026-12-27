@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"path"
+	"strings"
 	"sync"
 	"time"
 )
@@ -40,7 +41,7 @@ func startServingTargetDirHTTP(c *Context, builds *buildNotifier) *http.Server {
 		shutdown := make(chan struct{})
 		server.RegisterOnShutdown(func() { close(shutdown) })
 
-		mux.HandleFunc("/live_reload.js", getLiveReloadJSHandler)
+		mux.HandleFunc("/live_reload.js", getLiveReloadJSHandler(builds))
 		mux.HandleFunc("/live_reload", getLiveReloadHandler(c, builds, shutdown))
 	}
 
@@ -69,12 +70,14 @@ func startServingTargetDirHTTP(c *Context, builds *buildNotifier) *http.Server {
 
 // buildNotifier tells any number of waiters when a build completes.
 type buildNotifier struct {
-	mu   sync.Mutex
-	next chan struct{}
+	mu        sync.Mutex
+	next      chan struct{}
+	numBuilds int
+	startedAt int64
 }
 
 func newBuildNotifier() *buildNotifier {
-	return &buildNotifier{next: make(chan struct{})}
+	return &buildNotifier{next: make(chan struct{}), startedAt: time.Now().UnixNano()}
 }
 
 // Broadcast notifies everything waiting that a build has completed.
@@ -83,13 +86,37 @@ func (n *buildNotifier) Broadcast() {
 	defer n.mu.Unlock()
 	close(n.next)
 	n.next = make(chan struct{})
+	n.numBuilds++
 }
 
-// Wait returns a channel that's closed when the next build completes.
-func (n *buildNotifier) Wait() <-chan struct{} {
+// BuildID identifies the latest completed build. It's different after a
+// restart, even for the same number of builds.
+func (n *buildNotifier) BuildID() string {
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	return n.buildID()
+}
+
+// WaitSince returns a channel that's closed when a build newer than the given
+// one completes, which is already closed if one has. With an empty build ID,
+// it's closed when the next build completes.
+func (n *buildNotifier) WaitSince(buildID string) <-chan struct{} {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+
+	// Before the first build since a restart there's nothing newer to see yet.
+	if buildID != "" && buildID != n.buildID() && n.numBuilds > 0 {
+		done := make(chan struct{})
+		close(done)
+		return done
+	}
+
 	return n.next
+}
+
+// Must be called with the lock held.
+func (n *buildNotifier) buildID() string {
+	return fmt.Sprintf("%d-%d", n.startedAt, n.numBuilds)
 }
 
 // The JavaScript that pages load to reload themselves after a build.
@@ -98,13 +125,14 @@ func (n *buildNotifier) Wait() <-chan struct{} {
 var liveReloadJS string
 
 // getLiveReloadHandler serves a stream of server-sent events that sends a
-// `build_complete` event when the next build completes, then ends. The page
-// reloads on the event, which opens a new stream.
+// `build_complete` event when a build completes that's newer than the one in the
+// `build` parameter, then ends. The page reloads on the event, which opens a new
+// stream.
 func getLiveReloadHandler(c *Context, builds *buildNotifier, shutdown <-chan struct{}) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Subscribe before responding so that a build completing in between
 		// isn't missed.
-		buildComplete := builds.Wait()
+		buildComplete := builds.WaitSince(r.URL.Query().Get("build"))
 
 		w.Header().Set("Cache-Control", "no-cache")
 		w.Header().Set("Content-Type", "text/event-stream")
@@ -142,7 +170,12 @@ func getLiveReloadHandler(c *Context, builds *buildNotifier, shutdown <-chan str
 	}
 }
 
-func getLiveReloadJSHandler(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "text/javascript")
-	_, _ = fmt.Fprint(w, liveReloadJS)
+// getLiveReloadJSHandler serves the script with the latest build's ID in it, so
+// that a page knows which build it was loaded from.
+func getLiveReloadJSHandler(builds *buildNotifier) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Content-Type", "text/javascript")
+		_, _ = fmt.Fprint(w, strings.Replace(liveReloadJS, "{{BUILD_ID}}", builds.BuildID(), 1))
+	}
 }
