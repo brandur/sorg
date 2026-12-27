@@ -11,6 +11,19 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-27T15:16:52-06:00
+  description = """\
+Published [sequence 114](/sequences/114), the venerable hār.
+
+I'm in Calgary for the holidays. A spectacular effect that's especially common around here is _hoarfrost_, icy crystal deposits that form on trees and plants. Hoarfrost is water vapor (often from the Bow or Elbow) that rises, then transitions directly from a gas to solid ice, bypassing its liquid form entirely. It's not that unusual. There are days when you can walk miles through the city's parks and find it everywhere you go.
+"""
+  [[atoms.photos]]
+    description = "Bare shrub branches coated in white hoarfrost, against a pale winter sky."
+    link_url = "/sequences/114"
+    original_image_url = "https://www.dropbox.com/scl/fi/87f85ndc1g9yj33uldply/2W4A9932-adjusted.jpg?rlkey=hcyv3jv2ivkggli8uw9tdpq9x&dl=1"
+    slug = "hoarfrost"
+
+[[atoms]]
   published_at = 2026-12-27T14:57:08-06:00
   description = """\
 From Noah: [Winamp + Winamp skins in Rex](https://x.com/nzoschke/status/2137197206893482420).

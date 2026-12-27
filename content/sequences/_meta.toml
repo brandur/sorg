@@ -11,6 +11,17 @@
 ################################################################################
 
 [[entries]]
+  published_at = 2026-12-27T15:16:52-06:00
+  slug = "114"
+  title = "The venerable hār"
+  description = """
+I'm in Calgary for the holidays. A spectacular effect that's especially common around here is _hoarfrost_, icy crystal deposits that form on trees and plants. Hoarfrost is water vapor (often from the Bow or Elbow) that rises, then transitions directly from a gas to solid ice, bypassing its liquid form entirely. It's not that unusual. There are days when you can walk miles through the city's parks and find it everywhere you go.
+"""
+  [[entries.photographs]]
+    original_image_url = "https://www.dropbox.com/scl/fi/87f85ndc1g9yj33uldply/2W4A9932-adjusted.jpg?rlkey=hcyv3jv2ivkggli8uw9tdpq9x&dl=1"
+    slug = "114"
+
+[[entries]]
   published_at = 2026-12-21T22:08:14-06:00
   slug = "113"
   title = "Sogod"
