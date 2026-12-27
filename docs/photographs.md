@@ -73,6 +73,17 @@ embedded thumbnail, and padding. Serial numbers are too. See
 
 [exif]: https://brandur.org/fragments/stop-stripping-exif
 
+## AVIF
+
+Each resized JPEG (or WebP, for a HEIC original) gets an
+AVIF version next to it, like `photo@2x.avif`, that looks
+the same but is about half the size. It's made from the
+original, with the same trimmed EXIF.
+
+They're extra: whether a photo is finished or published only
+depends on its other files, so one without an AVIF isn't
+made again. PNGs and social cards don't get one.
+
 ## Getting photos locally
 
 A fresh checkout has none of the resized photos. `sorg loop`

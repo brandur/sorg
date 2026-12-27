@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -132,6 +133,9 @@ type Size struct {
 // targetNoExt + a size's suffix + targetExt, like `content/photographs/123` +
 // `@2x` + `.jpg`. An empty targetExt is the original's, and an empty gravity
 // is GravityCenter.
+//
+// Each JPEG or WebP also gets an AVIF version next to it, like `123@2x.avif`,
+// for browsers that support it.
 func Resize(ctx context.Context, original, targetNoExt, targetExt string, gravity Gravity, sizes []Size) error {
 	if err := os.MkdirAll(filepath.Dir(targetNoExt), 0o755); err != nil {
 		return fmt.Errorf("error creating directory: %w", err)
@@ -253,9 +257,12 @@ func resizeImage(ctx context.Context, source, target string, width int, crop *Cr
 		resizeArgs,
 		"-resize",
 		fmt.Sprintf("%vx", width),
-		"-quality",
-		"85",
 	)
+
+	// Everything up to here is the same for an AVIF version.
+	avifArgs := slices.Clone(resizeArgs)
+
+	resizeArgs = append(resizeArgs, "-quality", "85")
 
 	ext := strings.ToLower(filepath.Ext(source))
 
@@ -324,5 +331,48 @@ func resizeImage(ctx context.Context, source, target string, width int, crop *Cr
 		}
 	}
 
-	return trimEXIFFile(target)
+	if err := trimEXIFFile(target); err != nil {
+		return err
+	}
+
+	if targetExt := filepath.Ext(target); slices.Contains([]string{".jpg", ".jpeg", ".webp"}, targetExt) {
+		if err := makeAVIF(ctx, avifArgs, target, strings.TrimSuffix(target, targetExt)+".avif"); err != nil {
+			// Or the photo would look finished, and never get an AVIF.
+			os.Remove(target)
+			return err
+		}
+	}
+	return nil
+}
+
+// avifQuality is about as good as a JPEG of ours, at half the size. Differences
+// only show when zoomed in a long way. It's not comparable to JPEG's quality.
+const avifQuality = "55"
+
+// makeAVIF makes the AVIF version of a resized image. It's made from the
+// original instead of the resized one for better quality, with a command that
+// starts with resizeCommand. Its EXIF metadata is the resized image's, because
+// that's already been trimmed.
+func makeAVIF(ctx context.Context, resizeCommand []string, resizedPath, target string) error {
+	resized, err := os.ReadFile(resizedPath)
+	if err != nil {
+		return fmt.Errorf("error reading resized image: %w", err)
+	}
+
+	args := append(slices.Clone(resizeCommand[1:]), "+profile", "exif")
+	exif := findEXIF(resized)
+	if exif != nil {
+		// ImageMagick ignores EXIF read from a file unless it's called APP1,
+		// which is the kind of JPEG segment that it's normally in.
+		args = append(args, "-profile", "APP1:-")
+	}
+	args = append(args, "-quality", avifQuality, "avif:"+target)
+
+	cmd := exec.CommandContext(ctx, resizeCommand[0], args...) //nolint:gosec // from configuration
+	cmd.Stdin = bytes.NewReader(exif)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		os.Remove(target)
+		return fmt.Errorf("error making AVIF (out: '%s'): %w", string(out), err)
+	}
+	return nil
 }

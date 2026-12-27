@@ -43,6 +43,12 @@ var exifDroppedTags = []uint16{
 // exifTypeSizes are the sizes in bytes of a value of each EXIF type.
 var exifTypeSizes = []int64{0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8, 4}
 
+// Markers of JPEG segments.
+const (
+	jpegMarkerAPP1 = 0xe1
+	jpegMarkerSOS  = 0xda // start of the image itself
+)
+
 var errBadEXIF = errors.New("bad EXIF")
 
 var (
@@ -80,21 +86,20 @@ func trimEXIFImage(data []byte) []byte {
 	switch {
 	case bytes.HasPrefix(data, []byte{0xff, 0xd8}):
 		return trimEXIFJPEG(data)
-	case len(data) >= 12 && string(data[:4]) == "RIFF" && string(data[8:12]) == "WEBP":
+	case isWebP(data):
 		return trimEXIFWebP(data)
 	}
 	return data
 }
 
-func trimEXIFJPEG(data []byte) []byte {
-	const (
-		markerAPP1 = 0xe1
-		markerSOS  = 0xda // start of the image itself
-	)
+func isWebP(data []byte) bool {
+	return len(data) >= 12 && string(data[:4]) == "RIFF" && string(data[8:12]) == "WEBP"
+}
 
+func trimEXIFJPEG(data []byte) []byte {
 	out := slices.Clone(data[:2])
 	pos := 2
-	for pos+4 <= len(data) && data[pos] == 0xff && data[pos+1] != markerSOS {
+	for pos+4 <= len(data) && data[pos] == 0xff && data[pos+1] != jpegMarkerSOS {
 		end := pos + 2 + int(binary.BigEndian.Uint16(data[pos+2:]))
 		if end < pos+4 || end > len(data) {
 			break
@@ -102,9 +107,9 @@ func trimEXIFJPEG(data []byte) []byte {
 		segment := data[pos:end]
 		pos = end
 
-		if tiff, ok := bytes.CutPrefix(segment[4:], exifPrefix); ok && segment[1] == markerAPP1 {
+		if tiff, ok := bytes.CutPrefix(segment[4:], exifPrefix); ok && segment[1] == jpegMarkerAPP1 {
 			if trimmed, err := trimEXIF(tiff); err == nil && len(trimmed) < len(tiff) {
-				out = append(out, 0xff, markerAPP1)
+				out = append(out, 0xff, jpegMarkerAPP1)
 				out = binary.BigEndian.AppendUint16(out, uint16(2+len(exifPrefix)+len(trimmed))) //nolint:gosec // smaller than it was
 				out = append(out, exifPrefix...)
 				out = append(out, trimmed...)
@@ -114,6 +119,36 @@ func trimEXIFJPEG(data []byte) []byte {
 		out = append(out, segment...)
 	}
 	return append(out, data[pos:]...)
+}
+
+// findEXIF returns the EXIF data of a JPEG or WebP, starting with the prefix
+// that it has in JPEGs, or nil if it has none.
+func findEXIF(data []byte) []byte {
+	if isWebP(data) {
+		for pos := 12; pos+8 <= len(data); {
+			size := int(binary.LittleEndian.Uint32(data[pos+4:]))
+			if pos+8+size > len(data) {
+				break
+			}
+			if bytes.HasPrefix(data[pos:], webpEXIFType) {
+				return append(slices.Clone(exifPrefix), bytes.TrimPrefix(data[pos+8:pos+8+size], exifPrefix)...)
+			}
+			pos += 8 + size + size%2 // padded to an even size
+		}
+		return nil
+	}
+
+	for pos := 2; pos+4 <= len(data) && data[pos] == 0xff && data[pos+1] != jpegMarkerSOS; {
+		end := pos + 2 + int(binary.BigEndian.Uint16(data[pos+2:]))
+		if end < pos+4 || end > len(data) {
+			break
+		}
+		if data[pos+1] == jpegMarkerAPP1 && bytes.HasPrefix(data[pos+4:end], exifPrefix) {
+			return data[pos+4 : end]
+		}
+		pos = end
+	}
+	return nil
 }
 
 func trimEXIFWebP(data []byte) []byte {

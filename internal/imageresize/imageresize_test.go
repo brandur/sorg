@@ -1,7 +1,11 @@
 package imageresize
 
 import (
+	"encoding/binary"
 	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
 	"testing"
 
 	assert "github.com/stretchr/testify/require"
@@ -115,6 +119,60 @@ func TestResizeImagePNG_NoPNGQuant(t *testing.T) {
 	err = resizeImage(t.Context(), "./testdata/sample.png", tmpfile.Name(),
 		100, nil, GravityCenter)
 	assert.NoError(t, err)
+}
+
+func TestResize_AVIF(t *testing.T) {
+	requireTool(t, MagickBin, "ImageMagick")
+
+	// Give an original EXIF like a camera's.
+	original, err := os.ReadFile("./testdata/landscape.jpg")
+	assert.NoError(t, err)
+	var (
+		exif = append(slices.Clone(exifPrefix), testEXIF(binary.LittleEndian)...)
+		data = append(slices.Clone(original[:2]), 0xff, jpegMarkerAPP1)
+	)
+	data = binary.BigEndian.AppendUint16(data, uint16(len(exif)+2)) //nolint:gosec // small
+	data = append(append(data, exif...), original[2:]...)
+
+	var (
+		dir    = t.TempDir()
+		source = filepath.Join(dir, "original.jpg")
+	)
+	assert.NoError(t, os.WriteFile(source, data, 0o600)) //nolint:gosec // temporary directory
+
+	for _, tt := range []struct{ source, targetExt string }{
+		{source, ".jpg"},
+		{source, ".webp"},                    // like for HEIC
+		{"./testdata/landscape.jpg", ".jpg"}, // without EXIF
+	} {
+		// A new directory each time so that nothing's left from the last.
+		target := filepath.Join(t.TempDir(), "resized")
+		assert.NoError(t, Resize(t.Context(), tt.source, target, tt.targetExt, "", []Size{
+			{Suffix: "", Width: 50, Crop: &CropSettings{Landscape: "3:2"}},
+			{Suffix: "@2x", Width: 100},
+		}))
+
+		for _, suffix := range []string{"", "@2x"} {
+			identify := func(ext string) string {
+				out, err := exec.CommandContext(t.Context(), MagickBin, "identify", "-format", "%w %h", target+suffix+ext).Output() //nolint:gosec // from configuration
+				assert.NoError(t, err)
+				return string(out)
+			}
+			assert.Equal(t, identify(tt.targetExt), identify(".avif"))
+
+			avif, err := os.ReadFile(target + suffix + ".avif")
+			assert.NoError(t, err)
+			assert.Equal(t, "ftypavif", string(avif[4:12]))
+			if tt.source == source {
+				requireTrimmedEXIF(t, avif)
+			}
+		}
+	}
+
+	// PNGs don't get one.
+	assert.NoError(t, Resize(t.Context(), "./testdata/sample.png", filepath.Join(dir, "png"), "", "", []Size{{Width: 50}}))
+	assert.FileExists(t, filepath.Join(dir, "png.png"))
+	assert.NoFileExists(t, filepath.Join(dir, "png.avif"))
 }
 
 func TestTargetExt(t *testing.T) {
