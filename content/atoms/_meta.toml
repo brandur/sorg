@@ -17,7 +17,7 @@ I added [AVIF](https://en.wikipedia.org/wiki/AVIF) versions of all photos on the
 
 Reduction depends on the photo. Highly detailed photos shrank by about a third (e.g. [snowy backyard](/sequences/100) → 36% saved), while smoother ones by half (e.g. [cybercab](/atoms/hgociw2) → 55% saved).
 
-I left the JPEGs. All major browsers support AVIF, but Safari got support late, so there are a few older iPhones and iPads (iOS <16) around that won't load it. I use a `<picture>` tag to hint the existence of both filetypes:
+I left the JPEGs. All major browsers support AVIF, but Safari got support late, so there are a few older iPhones and iPads (iOS <16) around that won't load them. I use a `<picture>` tag to hint the existence of both filetypes:
 
 ``` html
 <picture>
