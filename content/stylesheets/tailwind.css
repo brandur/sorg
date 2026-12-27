@@ -1482,6 +1482,9 @@
   .max-h-\[32rem\] {
     max-height: 32rem;
   }
+  .max-h-\[calc\(100vh-2\.5rem\)\] {
+    max-height: calc(100vh - 2.5rem);
+  }
   .max-h-\[min\(60vh\,560px\)\] {
     max-height: min(60vh, 560px);
   }
@@ -2252,9 +2255,6 @@
   }
   .pl-0 {
     padding-left: 0px;
-  }
-  .pl-3 {
-    padding-left: calc(var(--spacing) * 3);
   }
   .pl-4 {
     padding-left: calc(var(--spacing) * 4);
@@ -3958,33 +3958,8 @@
   .prose-li\:my-0\.5 :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
     margin-block: calc(var(--spacing) * 0.5);
   }
-  .prose-li\:my-2 :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
-    margin-block: calc(var(--spacing) * 2);
-  }
   .prose-li\:my-8 :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
     margin-block: calc(var(--spacing) * 8);
-  }
-  .prose-li\:prose-li\:my-1 :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
-    margin-block: var(--spacing);
-  }
-  .prose-li\:prose-li\:prose-li\:text-\[0\.6rem\] :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
-    font-size: 0.6rem;
-  }
-  .prose-li\:prose-li\:text-\[0\.65rem\] :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
-    font-size: 0.65rem;
-  }
-  .prose-li\:prose-li\:prose-a\:font-normal :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) :is(:where(a):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
-    --tw-font-weight: var(--font-weight-normal);
-    font-weight: var(--font-weight-normal);
-  }
-  .prose-li\:prose-ol\:my-2 :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) :is(:where(ol):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
-    margin-block: calc(var(--spacing) * 2);
-  }
-  .prose-li\:prose-li\:prose-ol\:list-\[lower-roman\] :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) :is(:where(ol):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
-    list-style-type: lower-roman;
-  }
-  .prose-li\:prose-ol\:list-\[lower-alpha\] :is(:where(li):not(:where([class~="not-prose"], [class~="not-prose"] *))) :is(:where(ol):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
-    list-style-type: lower-alpha;
   }
   .prose-table\:my-2 :is(:where(table):not(:where([class~="not-prose"], [class~="not-prose"] *))) {
     margin-block: calc(var(--spacing) * 2);

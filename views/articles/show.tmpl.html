@@ -93,6 +93,7 @@
                     ones. Make changes in both places.
                 -->
                 <div class="
+                    toc
                     border-b border-l dark:border-night-700
                     hidden md:block xl:hidden
                     float-right
@@ -100,19 +101,9 @@
                     ml-4
                     mb-3
                     lg:-mr-[60px]
-                    pl-3
+                    pl-4
                     pb-5
                     pt-3
-                    prose prose-sm dark:prose-invert
-                    prose-li:my-2
-
-                    prose-li:prose-ol:list-[lower-alpha] prose-li:prose-ol:my-2
-                    prose-li:prose-li:prose-a:font-normal prose-li:prose-li:my-1 prose-li:prose-li:text-[0.65rem]
-
-                    prose-li:prose-li:prose-ol:list-[lower-roman]
-                    prose-li:prose-li:prose-li:text-[0.6rem]
-
-                    text-xs leading-4
                 ">
                     {{.Article.TOC}}
                 </div>
@@ -151,20 +142,12 @@
                     ones. Make changes in both places.
                 -->
                 <div class="
+                    toc
                     mb-3
-                    pl-3
+                    pl-4
                     pb-5
-                    prose prose-sm dark:prose-invert
-                    prose-li:my-2
-
-                    prose-li:prose-ol:list-[lower-alpha] prose-li:prose-ol:my-2
-                    prose-li:prose-li:prose-a:font-normal prose-li:prose-li:my-1 prose-li:prose-li:text-[0.65rem]
-
-                    prose-li:prose-li:prose-ol:list-[lower-roman]
-                    prose-li:prose-li:prose-li:text-[0.6rem]
-
                     sticky top-5
-                    text-xs leading-4
+                    max-h-[calc(100vh-2.5rem)] overflow-y-auto
                 ">
                     {{.Article.TOC}}
                 </div>

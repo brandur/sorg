@@ -56,6 +56,64 @@ picture:not(.prose *) {
     display: contents;
 }
 
+/*
+ * An article's table of contents. Long ones get dense, so there are no numbers
+ * or underlines, and sections stand out from what's under them by their weight,
+ * color, and the space between them.
+ */
+
+.toc {
+    font-size: 0.75rem;
+    line-height: 1.35;
+}
+
+.toc li + li,
+.toc ol ol {
+    margin-top: 0.3rem;
+}
+
+.toc > ol > li + li {
+    margin-top: 0.7rem;
+}
+
+.toc ol ol {
+    padding-left: 0.75rem;
+}
+
+.toc a {
+    color: #111827;
+    display: block;
+    font-weight: 500;
+    text-wrap: pretty;
+}
+
+.toc ol ol a {
+    color: #5b6370;
+    font-size: 0.6875rem;
+    font-weight: 400;
+}
+
+.toc a:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+html.dark .toc a {
+    color: #fff;
+}
+
+html.dark .toc ol ol a {
+    color: #9196ac;
+}
+
+.toc ol ol a:hover {
+    color: #111827;
+}
+
+html.dark .toc ol ol a:hover {
+    color: #fff;
+}
+
 html.dark img[src$=".svg"], .dark svg {
     filter: invert(80%);
 }
