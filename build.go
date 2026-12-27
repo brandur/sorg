@@ -488,8 +488,12 @@ func build(c *builder.Context) []error {
 		return renderAtomFeed(ctx, c, atoms, atomsChanged)
 	})
 
+	// Every atom's page is rendered again if its template changes, and not just
+	// those for atoms that have changed.
+	atomViewChanged := viewChanged(c, common.ViewsDir+"/atoms/show.tmpl.html")
+
 	for i, atom := range atoms {
-		if !atom.changed {
+		if !atom.changed && !atomViewChanged {
 			continue
 		}
 
