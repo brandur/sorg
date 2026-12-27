@@ -3074,6 +3074,9 @@
     .md\:justify-between {
       justify-content: space-between;
     }
+    .md\:justify-center {
+      justify-content: center;
+    }
     .md\:gap-8 {
       gap: calc(var(--spacing) * 8);
     }
