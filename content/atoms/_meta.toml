@@ -11,7 +11,7 @@
 ################################################################################
 
 [[atoms]]
-  published_at = 2026-12-27T01:44:28-06:00
+  published_at = 2026-12-27T08:39:03-06:00
   description = """\
 I added [AVIF](https://en.wikipedia.org/wiki/AVIF) versions of all photos on the site. Even competing against highly optimized JPEG or WebP, AVIF's results are very good. The entire photo set is 1,041 MB as JPEG versus 538 MB as AVIF. 48% smaller at the same dimensions!
 
