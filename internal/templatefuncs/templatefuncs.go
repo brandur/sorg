@@ -324,7 +324,7 @@ func lazyRetinaImageLightboxMaybe(path, slug, ext string, linkOverride string,
 	fullPath := path + slug + ext
 	fullPathRetina := path + slug + "@2x" + ext
 
-	code := fmt.Sprintf(`<img src="%s" data-srcset="%s 2x, %s 1x" loading="lazy">`,
+	code := fmt.Sprintf(`<img src="%s" srcset="%s 2x, %s 1x" loading="lazy">`,
 		fullPath, fullPathRetina, fullPath)
 
 	if lightbox {

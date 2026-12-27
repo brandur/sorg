@@ -133,7 +133,7 @@ func TestImgSrcAndAltAndClass(t *testing.T) {
 func TestLazyRetinaImage(t *testing.T) {
 	assert.Equal(t,
 		`<img src="/photographs/other/001.jpg" `+
-			`data-srcset="/photographs/other/001@2x.jpg 2x, /photographs/other/001.jpg 1x" loading="lazy">`,
+			`srcset="/photographs/other/001@2x.jpg 2x, /photographs/other/001.jpg 1x" loading="lazy">`,
 		string(lazyRetinaImage("/photographs/other/", "001", ".jpg")),
 	)
 }
@@ -142,7 +142,7 @@ func TestLazyRetinaImageLightbox(t *testing.T) {
 	assert.Equal(t,
 		`<a href="/photographs/other/001@2x.jpg">`+
 			`<img src="/photographs/other/001.jpg" `+
-			`data-srcset="/photographs/other/001@2x.jpg 2x, /photographs/other/001.jpg 1x" loading="lazy"></a>`,
+			`srcset="/photographs/other/001@2x.jpg 2x, /photographs/other/001.jpg 1x" loading="lazy"></a>`,
 		string(lazyRetinaImageLightbox("/photographs/other/", "001", ".jpg", "")),
 	)
 
@@ -150,7 +150,7 @@ func TestLazyRetinaImageLightbox(t *testing.T) {
 	assert.Equal(t,
 		`<a href="/photographs/other/001@2x.jpg">`+
 			`<img src="/photographs/other/001.jpg" `+
-			`data-srcset="/photographs/other/001@2x.jpg 2x, /photographs/other/001.jpg 1x" loading="lazy"></a>`,
+			`srcset="/photographs/other/001@2x.jpg 2x, /photographs/other/001.jpg 1x" loading="lazy"></a>`,
 		string(lazyRetinaImageLightbox("/photographs/other/", "001", ".jpg", "")),
 	)
 
@@ -158,7 +158,7 @@ func TestLazyRetinaImageLightbox(t *testing.T) {
 	assert.Equal(t,
 		`<a href="/photographs/other/001">`+
 			`<img src="/photographs/other/001.jpg" `+
-			`data-srcset="/photographs/other/001@2x.jpg 2x, /photographs/other/001.jpg 1x" loading="lazy"></a>`,
+			`srcset="/photographs/other/001@2x.jpg 2x, /photographs/other/001.jpg 1x" loading="lazy"></a>`,
 		string(lazyRetinaImageLightbox("/photographs/other/", "001", ".jpg", "/photographs/other/001")),
 	)
 }
