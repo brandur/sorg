@@ -324,5 +324,5 @@ func resizeImage(ctx context.Context, source, target string, width int, crop *Cr
 		}
 	}
 
-	return nil
+	return trimEXIFFile(target)
 }

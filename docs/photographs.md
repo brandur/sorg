@@ -62,6 +62,18 @@ locally are skipped until a later build.
 
 [list]: https://brandur.org/photographs/_published.txt
 
+## Metadata
+
+Photos keep their EXIF metadata because it's [occasionally
+interesting to people][exif]: camera, lens, exposure, and so
+on. That's only about 1 kB. The rest of what cameras add,
+often 40 kB or more, is removed after resizing: "maker
+notes" (private data in the manufacturer's own format), an
+embedded thumbnail, and padding. Serial numbers are too. See
+`internal/imageresize/exif.go`.
+
+[exif]: https://brandur.org/fragments/stop-stripping-exif
+
 ## Getting photos locally
 
 A fresh checkout has none of the resized photos. `sorg loop`
