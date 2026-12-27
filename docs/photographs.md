@@ -2,8 +2,7 @@
 
 Photographs that should appear on the home and `/photos`
 pages are added manually to Dropbox and into a YAML index,
-but then resized and added to an S3 cache by the build
-process.
+but then resized and published by the build process.
 
 The process works like this:
 
@@ -162,12 +161,13 @@ because it would try to remake every photo from its original
 in one run. That would take longer than the job's timeout,
 and some old originals may no longer be downloadable.
 
-Instead, copy them back from the cache bucket,
-`brandur.org-photographs`, which CI uploads every photo it
-makes to (see `make photographs-upload`):
+Instead, copy them back from a development machine, where
+`make dev` keeps every photo that the site uses:
 
 ``` sh
-make photographs-restore
+aws s3 sync content/photographs/ s3://brandur.org/photographs/ \
+    --acl public-read --cache-control max-age=86400 \
+    --exclude "*" --include "*.jpg" --include "*.png" --include "*.webp"
 ```
 
 After that, CI sees them as published and carries on

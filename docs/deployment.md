@@ -5,10 +5,6 @@ S3 buckets:
 * `brandur.org`: Production deployment. Connected via CloudFront to
   [brandur.org](https://brandur.org).
 * `brandur.org-dev`: Development deployment that includes drafts.
-* `brandur.org-photographs`: A cache for photos that have been downloaded from
-  the original Flickr source and resized so that we can avoid doing this work
-  over and over again. Stored outside of the Git repository for size
-  considerations.
 
 CloudFront:
 

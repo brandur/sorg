@@ -290,9 +290,6 @@ jobs:
         env:
           SEARCH_LAMBDA_FUNCTION: brandur-org-search
 
-      - name: Upload photos
-        run: make photographs-upload
-
   golangci-lint:
     runs-on: ubuntu-latest
     timeout-minutes: 3

@@ -274,9 +274,6 @@ dev:
 	trap 'pkill -P $$SEARCH_PID; kill $$SEARCH_PID 2>/dev/null' EXIT; \
 	SEARCH_API_URL=http://localhost:5003/api SEARCH_INDEX_ON_BUILD=true go run . loop
 
-# A specialized S3 bucket used only for caching resized photographs.
-PHOTOGRAPHS_S3_BUCKET := "brandur.org-photographs"
-
 # The bucket that photographs and videos are served from. A list of each
 # kind's files is published alongside them. See docs/photographs.md.
 ASSETS_PUBLISHED_BUCKET := brandur.org
@@ -329,25 +326,6 @@ ifdef AWS_ACCESS_KEY_ID
 	aws s3 cp $(VIDEOS_PUBLISHED_FILE) s3://$(ASSETS_PUBLISHED_BUCKET)/videos/$(ASSETS_PUBLISHED_LIST) --acl public-read --cache-control max-age=60 --content-type "text/plain; charset=utf-8"
 else
 	# No AWS access key. Skipping videos-publish-list.
-endif
-
-# Copies resized photographs from the cache bucket into production, which is
-# how to recover if production's bucket is lost. CI uploads every photo it
-# makes to the cache bucket. See docs/photographs.md.
-.PHONY: photographs-restore
-photographs-restore:
-ifdef AWS_ACCESS_KEY_ID
-	aws s3 sync s3://$(PHOTOGRAPHS_S3_BUCKET)/ s3://$(ASSETS_PUBLISHED_BUCKET)/photographs/ --acl public-read --cache-control max-age=$(LONG_TTL) --exclude "*.marker"
-else
-	# No AWS access key. Skipping photographs-restore.
-endif
-
-.PHONY: photographs-upload
-photographs-upload:
-ifdef AWS_ACCESS_KEY_ID
-	aws s3 sync content/photographs/ s3://$(PHOTOGRAPHS_S3_BUCKET)/ --size-only
-else
-	# No AWS access key. Skipping photographs-upload.
 endif
 
 .PHONY: test
