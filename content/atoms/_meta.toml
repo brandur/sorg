@@ -11,6 +11,30 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-27T01:44:28-06:00
+  description = """\
+I added [AVIF](https://en.wikipedia.org/wiki/AVIF) versions of all photos on the site. Even competing against highly optimized JPEG or WebP, AVIF's results are very good. The entire photo set is 1,041 MB as JPEG versus 538 MB as AVIF. 48% smaller at the same dimensions!
+
+Reduction depends on the photo. Highly detailed photos shrank by about a third (e.g. [snowy backyard](/sequences/100) → 36% saved), while smoother ones by half (e.g. [cybercab](/atoms/hgociw2) → 55% saved).
+
+I left the JPEGs. All major browsers support AVIF, but Safari got support late, so there are a few older iPhones and iPads (iOS <16) around that won't load it. I use a `<picture>` tag to hint the existence of both filetypes:
+
+``` html
+<picture>
+    <source type="image/avif"
+        srcset="/photographs/sequences/104_large@2x.avif 2x,
+                /photographs/sequences/104_large.avif 1x">
+    <img src="/photographs/sequences/104_large.jpg"
+        srcset="/photographs/sequences/104_large@2x.jpg 2x,
+                /photographs/sequences/104_large.jpg 1x"
+        loading="lazy">
+</picture>
+```
+
+I managed to squeeze a little more out of the JPEGs. I [leave in EXIF metadata](/fragments/stop-stripping-exif), but was amazed to find that while vital EXIF like camera model and lens information is ~1 kB, photos were carrying an average of 41 kB of EXIF. ~20 kB was going to internal Canon/Leica metadata, 4-12 kB to an embedded thumbnail I don't use, and 2-54 kB blank padding or unidentifiable metadata. Stripping all that saved 120 MB (10%) across all photos.
+"""
+
+[[atoms]]
   published_at = 2026-12-26T09:27:45-06:00
   description = """\
 Weekly Apple security updates getting you down?
