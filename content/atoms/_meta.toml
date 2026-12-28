@@ -11,6 +11,26 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-27T23:25:33-06:00
+  description = """\
+I will be using Bluesky anti-testimonials in a new series of _le beau monde_ ads for DB Rankings.
+
+My first hatevocate is a beleaguered refugee from "The Bad Place". His profile photo is a pile of pills (or at least functionally indistinguishable from one).
+
+![Bluesky reply with its author's name pixelated: 'I question any ranking that doesn't put SQLite, the database installed on literally every general-purpose computer and mobile device in the world, often multiple times over, in the top spot. You don't "download drivers" you compile it into your program.'](/photographs/atoms/hgsz7nc/bluesky-reply@2x.webp)
+
+DB Rankings: Discredited by the discreditable.
+
+(Incidentally, although it's far enough down the page to make it unlikely a stray Bluesky user would make it there, I did include [rationale for why SQLite isn't #1](https://db-rankings.brandur.org/#sqlite). There is an argument that it should be, but judging only by raw install count isn't clearly more correct than the alternative.)
+"""
+  [[atoms.photos]]
+    description = "1950s-style ad for DB Rankings in which a grinning salesman holds up a tray of database cylinders under a rising arrow. It reads: 'Introducing DB Rankings! \"I question any ranking that doesn't put SQLite in the top spot.\" — Guy with a pile of pills as his profile photo, Bluesky. Discredited by the discreditable! db-rankings.brandur.org'."
+    original_image_url = "https://www.dropbox.com/scl/fi/wp8tnqrd3uydbbs45oxl1/1950s-vintage-ad-with-bold-starburst-slogan.png?rlkey=gexfrjxas5vvylgc7afqzyf8p&dl=1"
+    no_crop = true
+    override_ext = ".jpg"
+    slug = "db-rankings-ad"
+
+[[atoms]]
   published_at = 2026-12-27T15:16:52-06:00
   description = """\
 Published [sequence 114](/sequences/114), the venerable hār.

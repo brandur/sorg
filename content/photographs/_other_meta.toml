@@ -69,6 +69,35 @@ title = "uBlock Origin blocking analytics sites."
 ##############################################################################
 #
 #
+# atoms
+#
+#
+##############################################################################
+
+#
+# For images in the middle of an atom's text. The rest go in the atom's own
+# `atoms.photos`.
+#
+# size conventions:
+#
+#   * the width of an atom's text: 750 wide
+#
+
+#
+# /atoms/hgsz7nc
+#
+
+[[photographs]]
+crop_width = 750
+no_crop = true
+original_image_url = "https://www.dropbox.com/scl/fi/9ld7j6xmj0n9qp2ne88js/Mosaic-redacted-Bluesky-reply-screenshot.png?rlkey=x5trjpzhz8j1ibxehgmjo9ylf&dl=1"
+override_ext = ".webp"
+slug = "atoms/hgsz7nc/bluesky-reply"
+title = "Bluesky reply on SQLite's ranking"
+
+##############################################################################
+#
+#
 # fragments
 #
 #
