@@ -11,6 +11,24 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-28T11:35:01-06:00
+  description = """\
+I know multiple people who've prompted Astra/Opus to one shot what a year ago would've been the most impressive browser-based video game anyone has ever seen.
+
+They're jubilant. Some of them have spent their entire lives wanting to create a video game, and now they finally have. You can almost physically feel the radiance of their delight.
+
+But it's not yet quite sinking in that also literally anyone else can prompt Astra/Opus to create the most impressive browser-based video game anyone has ever seen.
+
+All these games are at 0 players, 0 stars, 0 views.
+
+I don't know what's going to happen in the future. All I can say is that right now we have an unprecedented supply glut. Demand is finite and supply is approaching infinity, so even at a price of $0, the market isn't clearing.
+
+If this was a physical commodity, we would be seeing NEGATIVE pricing. As in, the video game creator would have to PAY video game players to play their game.
+
+This was true even before AI, but is doubly so now: the scarce resource is no longer content or software, it's human attention.
+"""
+
+[[atoms]]
   published_at = 2026-12-27T23:25:33-06:00
   description = """\
 I will be using Bluesky anti-testimonials in a new series of _le beau monde_ ads for DB Rankings.
