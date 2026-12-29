@@ -11,6 +11,12 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-28T23:57:45-06:00
+  description = """\
+Published fragment [Vetfiles: Custom lints in Go 1.28](/fragments/go-vetfiles), on custom lints baked into `go test` (experimental for now). No compiled lint binary required.
+"""
+
+[[atoms]]
   published_at = 2026-12-28T11:35:01-06:00
   description = """\
 I know multiple people who've prompted Astra/Opus to one shot what a year ago would've been the most impressive browser-based video game anyone has ever seen.
