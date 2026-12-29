@@ -16,7 +16,7 @@ import (
 const themeNone = "none"
 
 // themeCharacters are the values for Conf.ThemeCharacter. Each has art in
-// content/images/themes/vintage_ad and a rule in theme_vintage_ad.css.
+// content/images/themes/shutter and a rule in theme_shutter.css.
 var themeCharacters = []string{"gentleman", "lady"}
 
 // checkThemeCharacter returns an error for a character that doesn't exist,
@@ -32,7 +32,7 @@ func checkThemeCharacter(character string) error {
 // themedView returns the view to render in place of source under a theme.
 //
 // A theme is a directory in views/themes that mirrors views, and replaces any
-// view that it has a file for: views/themes/vintage_ad/index.tmpl.html is
+// view that it has a file for: views/themes/shutter/index.tmpl.html is
 // rendered instead of views/index.tmpl.html, with the same locals. Everything
 // else comes back unchanged, so a theme can cover as little as one page. See
 // docs/themes.md.

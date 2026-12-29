@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["numpy", "pillow"]
+# dependencies = ["imagequant", "numpy", "pillow"]
 # ///
 """
-Makes the halftone characters behind the vintage ad theme's home page
-(content/images/themes/vintage_ad/<character>-{light,dark}.webp) from the
-drawings in originals/themes/vintage_ad. See "Remaking the art" in
+Makes the halftone characters behind the Sequences & Shutter theme's home page
+(content/images/themes/shutter) from the drawings in originals/themes/shutter. See "Remaking the art" in
 docs/themes.md.
 
-    uv run scripts/theme_vintage_ad_art.py                    # all characters
-    uv run scripts/theme_vintage_ad_art.py gentleman          # just one
-    uv run scripts/theme_vintage_ad_art.py --out /tmp/art     # elsewhere, to compare
+    uv run scripts/theme_shutter_art.py                    # all characters
+    uv run scripts/theme_shutter_art.py gentleman          # just one
+    uv run scripts/theme_shutter_art.py --out /tmp/art     # elsewhere, to compare
 
 Needs Google Chrome to draw the SVGs (CHROME overrides where it is).
 
@@ -22,8 +21,16 @@ How it works:
   2. Draw each at 4 pixels per CSS pixel with Chrome.
   3. Screen: tones become small dots on a 45 degree grid. Solid ink stays solid,
      so lines and faces are sharp.
-  4. Composite: the figure in the theme's inks over a field of larger red dots,
-     faded from muted at the top to a ghost behind the lists.
+  4. Color: the figure in the theme's inks, and a field of larger red dots to go
+     behind it. They're separate images because only the figure is faded, from
+     muted at the top to a ghost behind the lists, which the CSS does.
+
+For each character and mode, that makes:
+
+    lady-light.webp         the figure, unfaded
+    lady-light-small.webp   and at half the size, for phones
+    lady-dots-light.webp    the field behind it
+    lady-dots-light-small.webp
 """
 
 import argparse
@@ -35,16 +42,17 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+import imagequant
 import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-ORIGINALS = ROOT / "originals/themes/vintage_ad"
-OUT_DIR = ROOT / "content/images/themes/vintage_ad"
+ORIGINALS = ROOT / "originals/themes/shutter"
+OUT_DIR = ROOT / "content/images/themes/shutter"
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 # All in CSS pixels at the art's full width. The CSS assumes this shape: see
-# --ad-art-width, and the art's `top` and `height`, in theme_vintage_ad.css.
+# --shutter-art-width, and the art's `top` and `height`, in theme_shutter.css.
 WIDTH = 1200
 ABOVE = 384  # part of the art that's above y = 0, for dots to run under the nav
 HEIGHT = 1260 + ABOVE
@@ -55,6 +63,10 @@ SUPERSAMPLE = 8   # and when drawing the field's dots
 
 FIELD_PITCH = 4.6   # between dots in the field
 FIGURE_PITCH = 3.7  # between dots in the figure, finer to keep its features
+
+FIGURE_COLORS = 12  # fewer makes smaller files, but loses the reds below about 10
+
+GHOST = .263  # the figure's strength behind the lists, relative to the top
 
 
 @dataclass
@@ -81,13 +93,11 @@ class Mode:
     paper: tuple
     ink: tuple
     red: tuple
-    strength: float  # opacity at the top
-    ghost: float     # and behind the lists, where it more than halves by the feet
 
 
 MODES = {
-    "light": Mode((251, 240, 217), (29, 49, 47), (209, 34, 30), strength=.82, ghost=.22),
-    "dark": Mode((233, 220, 192), (20, 33, 31), (190, 48, 40), strength=.74, ghost=.19),
+    "light": Mode((251, 240, 217), (29, 49, 47), (209, 34, 30)),
+    "dark": Mode((233, 220, 192), (20, 33, 31), (190, 48, 40)),
 }
 
 
@@ -215,40 +225,57 @@ def draw_dots(glow):
     return [np.asarray(l.resize(finished, Image.BOX), float) / 255 for l in (field, dissolve)]
 
 
-def composite(mode, ink, red, mask, field, dissolve):
+def fade(u):
+    """The figure's strength from its head down, relative to the top.
+
+    The CSS does the fading (`mask-image` in theme_shutter.css), because it's
+    smooth there, and art without it has few enough colors to be tiny. This is
+    only so that the field's dots show through as the figure fades. --fade
+    prints it as CSS.
+    """
+    return (1 - (1 - GHOST) * smoothstep(300, 500, u)) * (1 - .58 * smoothstep(480, 1200, u))
+
+
+def fade_css():
+    stops = [*range(300, 501, 20), *range(560, 1201, 80)]
+    return ", ".join("rgb(0 0 0 / %.3g) %.4g%%" % (fade(u), (u + ABOVE) / HEIGHT * 100) for u in stops)
+
+
+def composite_figure(mode, ink, red, mask):
     paper, ink_color, red_color = (np.array(c, float) for c in (mode.paper, mode.ink, mode.red))
-    u = np.arange(HEIGHT * OUT_SCALE)[:, None] / OUT_SCALE - ABOVE
-
-    # The ghost never fades out entirely, so that the feet are still there.
-    fade = smoothstep(300, 500, u)
-    strength = mode.strength * (1 - fade) + mode.ghost * fade * (1 - .58 * smoothstep(480, 1200, u))
-
     ink, red = ink[..., None], red[..., None]
     figure = paper * (1 - red) + red_color * red
     figure = figure * (1 - ink) + ink_color * ink
+    figure = np.where(mask[..., None] > 0, figure, paper)
+    image = Image.fromarray(np.dstack([figure, mask * 255]).astype("uint8"), "RGBA")
+    # A few inks and the shades between them, which is most of why it's small.
+    return imagequant.quantize_pil_image(image, dithering_level=0, max_colors=FIGURE_COLORS).convert("RGBA")
 
-    figure_alpha = mask * strength * np.where(u < 330, 1, dissolve)
-    field_alpha = field * (1 - mask * np.clip(strength / mode.strength, 0, 1)) * (1 - figure_alpha)
-    alpha = figure_alpha + field_alpha
-    rgb = (figure * figure_alpha[..., None] + red_color * field_alpha[..., None]) / np.maximum(alpha, 1e-6)[..., None]
-    rgb[alpha < .004] = red_color
 
-    # Fewer distinct values makes a much smaller lossless WebP. Lossy ones are
-    # larger because of all the dots.
-    rgb = np.clip(np.round(rgb / 10) * 10, 0, 255)
-    alpha = np.where(alpha < .3, np.round(alpha * 85) * 3, np.round(alpha * 20) * 12.75)
-    return Image.fromarray(np.dstack([rgb, alpha]).astype("uint8"), "RGBA")
+def composite_dots(mode, field):
+    alpha = np.round(field * 7) / 7 * 255
+    color = np.broadcast_to(np.array(mode.red, float), (*field.shape, 3))
+    return Image.fromarray(np.dstack([color, alpha]).astype("uint8"), "RGBA")
+
+
+def halve(layer):
+    return layer.reshape(layer.shape[0] // 2, 2, layer.shape[1] // 2, 2).mean((1, 3))
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Makes the vintage ad theme's halftone characters.")
+    parser = argparse.ArgumentParser(description="Makes the Sequences & Shutter theme's halftone characters.")
     parser.add_argument("characters", nargs="*", help=f"any of: {', '.join(CHARACTERS)} (default: all)")
     parser.add_argument("--out", type=Path, default=OUT_DIR, help="directory to write to")
+    parser.add_argument("--fade", action="store_true", help="only print the fade as stops of a CSS gradient")
     parser.add_argument("--colors", action="store_true", help="only print what each color becomes")
     args = parser.parse_args()
     for name in args.characters:
         if name not in CHARACTERS:
             parser.error(f"unknown character {name!r} (should be one of: {', '.join(CHARACTERS)})")
+
+    if args.fade:
+        print(fade_css())
+        return
 
     args.out.mkdir(parents=True, exist_ok=True)
     for name in args.characters or CHARACTERS:
@@ -264,10 +291,20 @@ def main():
         ink, red = (place(screen(drawn[n]), x, y) for n in ("ink", "red"))
         mask = place(drawn["mask"], x, y)
         field, dissolve = draw_dots(-character.left - character.glow)
-        for mode_name, mode in MODES.items():
-            path = args.out / f"{name}-{mode_name}.webp"
-            composite(mode, ink, red, mask, field, dissolve).save(path, lossless=True, quality=100, method=6)
-            print(f"{path} ({path.stat().st_size // 1000} KB)")
+        u = np.arange(HEIGHT * OUT_SCALE)[:, None] / OUT_SCALE - ABOVE
+        field = field * (1 - mask * fade(u))
+        mask = mask * np.where(u < 330, 1, dissolve)
+
+        layers = (ink, red, mask, field)
+        for suffix, (ink, red, mask, field) in {"": layers, "-small": map(halve, layers)}.items():
+            for mode_name, mode in MODES.items():
+                for path, image in {
+                    f"{name}-{mode_name}{suffix}.webp": composite_figure(mode, ink, red, mask),
+                    f"{name}-dots-{mode_name}{suffix}.webp": composite_dots(mode, field),
+                }.items():
+                    # Lossy WebPs and AVIFs are larger because of all the dots.
+                    image.save(args.out / path, lossless=True, quality=100, method=6)
+                    print(f"{args.out / path} ({(args.out / path).stat().st_size // 1000} KB)")
 
 
 if __name__ == "__main__":

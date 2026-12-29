@@ -15,6 +15,9 @@
     <link href="/fragments.atom" rel="alternate" title="Fragments{{.TitleSuffix}}" type="application/atom+xml">
     <link href="/sequences.atom" rel="alternate" title="Sequences{{.TitleSuffix}}" type="application/atom+xml">
 
+    {{- /* For scripts that shouldn't wait for stylesheets, like any after them do. */}}
+    {{block "before_stylesheets" .}}{{end}}
+
     {{template "views/_tailwind_stylesheets.tmpl.html" .}}
 
     {{block "stylesheets" .}}{{end}}

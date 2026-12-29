@@ -1,49 +1,49 @@
-{{- template "layouts/themes/vintage_ad.tmpl.html" . -}}
+{{- template "layouts/themes/shutter.tmpl.html" . -}}
 
 {{- define "title" -}}Sequences &amp; Shutter{{.TitleSuffix}}{{- end -}}
 
-{{- define "ad_content" -}}
+{{- define "shutter_content" -}}
 
-<section class="ad_hero">
-    <div class="ad_meta">
+<section class="shutter_hero">
+    <div class="shutter_meta">
         {{- if .Sequence}}
         <a href="/sequences/{{.Sequence.Slug}}">Vol. {{.Sequence.Slug}}</a>
         <span aria-hidden="true">·</span>
         {{- end}}
         2¢
         {{- /* Hidden until the layout's script makes it work. */}}
-        <div class="ad_toggle" role="radiogroup" aria-label="Photographer" data-ad-toggle hidden>
+        <div class="shutter_toggle" role="radiogroup" aria-label="Photographer" data-shutter-toggle hidden>
             <label title="Lady">
-                <input value="lady" name="ad_character" type="radio" aria-label="Lady">
+                <input value="lady" name="shutter_character" type="radio" aria-label="Lady">
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.7 7c0-2.3 1.3-3.7 3.3-3.7s3.3 1.4 3.3 3.7c0 2.1-1.5 3.7-3.3 3.7S4.7 9.1 4.7 7z"></path><path d="M4.8 6.9c1.7-.2 2.9-.9 3.5-2.1.5 1.1 1.5 1.9 2.9 2.1"></path><path d="M6.4 3.6C5.6 2.5 6.3 1 8 1s2.4 1.5 1.6 2.6"></path><path d="M6.9 10.3v1.2c0 .7-3.3.7-3.9 3.2M9.1 10.3v1.2c0 .7 3.3.7 3.9 3.2"></path></svg>
             </label>
             <label title="Gentleman">
-                <input value="gentleman" name="ad_character" type="radio" aria-label="Gentleman">
+                <input value="gentleman" name="shutter_character" type="radio" aria-label="Gentleman">
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.9 5.5V3.1c0-1.3 1.6-1.3 3.1-.5 1.5-.8 3.1-.8 3.1.5v2.4"></path><path d="M2.4 5.7h11.2M5.3 6v1.6c0 1.7 1.2 2.8 2.7 2.8s2.7-1.1 2.7-2.8V6"></path><path d="M2.7 14.7c.5-1.9 2.5-2.7 5.3-2.7s4.8.8 5.3 2.7"></path></svg>
             </label>
         </div>
     </div>
-    <h1 class="ad_headline">Sequences &amp;&nbsp;Shutter</h1>
+    <h1 class="shutter_headline">Sequences &amp;&nbsp;Shutter</h1>
     <p>The world’s finest gazette of the typeset word and the silver print. The sun never sets on our <a href="/atoms">atoms</a> desk, where short dispatches arrive by wire from parts unknown. The <a href="/now">now page</a> reports monthly on our itinerant editor’s whereabouts, and <a href="/newsletter">a newsletter</a> goes to press as often as the staff can manage (maybe twice a year).</p>
 </section>
 
-<div class="ad_columns">
+<div class="shutter_columns">
     <section>
-        <h2 class="ad_heading">Recent writing</h2>
+        <h2 class="shutter_heading">Recent writing</h2>
 
         {{- range .RecentWritings -}}
-        <article class="ad_item">
-            <div class="ad_meta">
+        <article class="shutter_item">
+            <div class="shutter_meta">
                 <a href="{{.KindURL}}">{{.Kind}}</a>
                 <span aria-hidden="true">·</span>
                 <time datetime="{{.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocal .PublishedAt}}</time>
             </div>
-            <h3 class="ad_title"><a href="{{.URL}}">{{.Title}}</a></h3>
-            <div class="ad_text">{{.Hook}}</div>
+            <h3 class="shutter_title"><a href="{{.URL}}">{{.Title}}</a></h3>
+            <div class="shutter_text">{{.Hook}}</div>
         </article>
         {{- end -}}
 
-        <p class="ad_more">
+        <p class="shutter_more">
             <a href="/articles">Articles ⭢</a>
             <a href="/fragments">Fragments ⭢</a>
             <a href="/nanoglyphs">Nanoglyphs ⭢</a>
@@ -52,11 +52,11 @@
 
     {{- if .RecentAtoms -}}
     <section>
-        <h2 class="ad_heading">Recent atoms</h2>
+        <h2 class="shutter_heading">Recent atoms</h2>
 
         {{- range .RecentAtoms -}}
-        <article class="ad_item" data-home-atom>
-            <div class="ad_meta">
+        <article class="shutter_item" data-home-atom>
+            <div class="shutter_meta">
                 <a href="/atoms/{{.Slug}}"><time datetime="{{.PublishedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{FormatTimeLocal .PublishedAt}}</time></a>
                 {{- if .Photos -}}
                 <span aria-hidden="true">·</span>
@@ -70,23 +70,23 @@
 
             {{- if .Photos -}}
             {{- $photo := index .Photos 0 -}}
-            <a class="ad_thumbnail" href="/atoms/{{.Slug}}">
-                <img loading="lazy" alt="" src="/photographs/atoms/{{.Slug}}/{{$photo.Slug}}{{$photo.TargetExt}}"
-                    srcset="/photographs/atoms/{{.Slug}}/{{$photo.Slug}}@2x{{$photo.TargetExt}} 2x, /photographs/atoms/{{.Slug}}/{{$photo.Slug}}{{$photo.TargetExt}} 1x">
+            {{- /* Three times the size that it's shown at already, so there's no @2x. */ -}}
+            <a class="shutter_thumbnail" href="/atoms/{{.Slug}}">
+                <img loading="lazy" alt="" src="/photographs/atoms/{{.Slug}}/{{$photo.Slug}}{{$photo.TargetExt}}">
             </a>
             {{- end -}}
 
-            <div class="ad_item_body">
+            <div class="shutter_item_body">
                 {{- if .Title -}}
-                <h3 class="ad_title"><a href="/atoms/{{.Slug}}">{{.Title}}</a></h3>
+                <h3 class="shutter_title"><a href="/atoms/{{.Slug}}">{{.Title}}</a></h3>
                 {{- end -}}
-                <div data-home-atom-body class="home-atom-clamp ad_text ad_text_clamped">{{.DescriptionHTML}}</div>
-                <a href="/atoms/{{.Slug}}" data-home-atom-more class="ad_continue">Continue reading ⭢</a>
+                <div data-home-atom-body class="home-atom-clamp shutter_text shutter_text_clamped">{{.DescriptionHTML}}</div>
+                <a href="/atoms/{{.Slug}}" data-home-atom-more class="shutter_continue">Continue reading ⭢</a>
             </div>
         </article>
         {{- end -}}
 
-        <p class="ad_more"><a href="/atoms">More atoms ⭢</a></p>
+        <p class="shutter_more"><a href="/atoms">More atoms ⭢</a></p>
     </section>
 
     {{template "views/_home_atom_clamp.tmpl.html" .}}
@@ -95,22 +95,22 @@
 
 {{- if .Sequence -}}
 {{- $photo := index .Sequence.Photos 0 -}}
-<section class="ad_sequence">
-    <div class="ad_plate">
-        <h2 class="ad_label"><a href="/sequences">Latest sequence</a></h2>
-        <a class="ad_plate_photo" href="/sequences/{{.Sequence.Slug}}">
-            <img src="/photographs/sequences/{{$photo.Slug}}_large{{$photo.TargetExt}}" srcset="/photographs/sequences/{{$photo.Slug}}_large@2x{{$photo.TargetExt}} 2x, /photographs/sequences/{{$photo.Slug}}_large{{$photo.TargetExt}} 1x" alt="{{.Sequence.Title}}" loading="lazy">
+<section class="shutter_sequence">
+    <div class="shutter_plate">
+        <h2 class="shutter_label"><a href="/sequences">Latest sequence</a></h2>
+        <a class="shutter_plate_photo" href="/sequences/{{.Sequence.Slug}}">
+            <img src="/photographs/sequences/{{$photo.Slug}}_large{{$photo.TargetExt}}" srcset="/photographs/sequences/{{$photo.Slug}}_large@2x{{$photo.TargetExt}} 3000w, /photographs/sequences/{{$photo.Slug}}_large{{$photo.TargetExt}} 1500w" sizes="(min-width: 1264px) 1140px, 90vw" alt="{{.Sequence.Title}}" loading="lazy">
         </a>
-        <div class="ad_caption">
+        <div class="shutter_caption">
             <div>
-                <h3 class="ad_title"><a href="/sequences/{{.Sequence.Slug}}">{{.Sequence.Title}}</a></h3>
-                <div class="ad_meta">
+                <h3 class="shutter_title"><a href="/sequences/{{.Sequence.Slug}}">{{.Sequence.Title}}</a></h3>
+                <div class="shutter_meta">
                     <a href="/sequences/{{.Sequence.Slug}}">No. {{.Sequence.Slug}}</a>
                     <span aria-hidden="true">·</span>
                     <time datetime="{{.Sequence.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocal .Sequence.PublishedAt}}</time>
                 </div>
             </div>
-            <div class="ad_text">{{.Sequence.DescriptionHTML}}</div>
+            <div class="shutter_text">{{.Sequence.DescriptionHTML}}</div>
         </div>
     </div>
 </section>

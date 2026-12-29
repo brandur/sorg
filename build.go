@@ -68,6 +68,11 @@ const (
 	// searchable on its own.
 	featherDescription = "Featherweight version of brandur.org. Single HTML page. No external assets."
 
+	// shutterDescription describes /shutter in search, where it's indexed by
+	// this alone for the same reason.
+	shutterDescription = "Sequences & Shutter, the magazine edition of brandur.org. " +
+		"The world’s finest gazette of the typeset word and the silver print, in a vintage 1950s newspaper style."
+
 	// Maximum length of an atom's rendered description, as specified by
 	// Spring '83, even though they're also posted off Spring '83. Atoms with
 	// LengthExempted can be longer.
@@ -1802,7 +1807,7 @@ func renderHome(ctx context.Context, c *builder.Context,
 	var (
 		sourceTmpl        = common.ViewsDir + "/index.tmpl.html"
 		featherSourceTmpl = common.ViewsDir + "/feather.tmpl.html"
-		shutterSourceTmpl = common.ViewsDir + "/themes/vintage_ad/index.tmpl.html"
+		shutterSourceTmpl = common.ViewsDir + "/themes/shutter/index.tmpl.html"
 	)
 
 	viewsChanged := viewChanged(c, sourceTmpl) || viewChanged(c, featherSourceTmpl) || viewChanged(c, shutterSourceTmpl)
@@ -1877,8 +1882,8 @@ func renderHome(ctx context.Context, c *builder.Context,
 		return true, err
 	}
 
-	// /shutter is the home page in the vintage ad theme, whether or not the
-	// rest of the site is (see docs/themes.md).
+	// /shutter is the home page in the Sequences & Shutter theme, whether
+	// or not the rest of the site is (see docs/themes.md).
 	if err := dependencies.renderGoTemplate(ctx, c, shutterSourceTmpl,
 		path.Join(c.TargetDir, "shutter"), locals); err != nil {
 		return true, err
