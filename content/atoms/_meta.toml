@@ -11,6 +11,19 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-29T00:03:48-06:00
+  description = """\
+Published fragment [The Violet Bestiary](/fragments/violet-bestiary), on launching [an homage](https://violet-bestiary.brandur.org/) to the Heroku fugu and the rest of the colorful cast of database characters.
+"""
+  [[atoms.photos]]
+    description = "The Violet Bestiary's dark database plans page: a row of eight purple creatures named Crane, Kappa, Ronin, Fugu, Ika, Zilla, Baku, and Mecha, priced from $50 to $6,400 a month, above a large illustration of Crane."
+    link_url = "/fragments/violet-bestiary"
+    original_image_url = "https://www.dropbox.com/scl/fi/chx2l7693hv1g5u22y11l/violet-bestiary-screenshot-dark.png?rlkey=ow7nsxw8390lq51la7v46vzmc&dl=1"
+    no_crop = true
+    override_ext = ".webp"
+    slug = "violet-bestiary"
+
+[[atoms]]
   published_at = 2026-12-28T23:57:45-06:00
   description = """\
 Published fragment [Vetfiles: Custom lints in Go 1.28](/fragments/go-vetfiles), on custom lints baked into `go test` (experimental for now). No compiled lint binary required.
