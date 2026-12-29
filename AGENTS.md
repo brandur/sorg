@@ -88,6 +88,12 @@ How it works (implemented in `internal/newsletter/newsletter.go`, with download 
 
 Older issues still use entries in `_other_meta.toml`, which keep working.
 
+## Themes
+
+A theme is a special edition of some of the site's pages, in `views/themes/<theme>/`, which mirrors `views/`: a file there is rendered in place of the view with the same path, with the same locals (`themedView` in `theme.go`). `THEME` picks one (default `vintage_ad`, which has only the home page), and `THEME=none` turns them off. The unthemed view isn't rendered while a theme covers it, so a change to a page's content or locals must be made in both. See `docs/themes.md`.
+
+The vintage ad theme's characters (`THEME_CHARACTER`, `lady` or `gentleman`, which visitors can also switch between) are generated: `scripts/theme_vintage_ad_art.py` makes `content/images/themes/vintage_ad/` from the drawings in `originals/themes/vintage_ad/`. Don't edit the WebPs by hand. See "Remaking the art" in `docs/themes.md`.
+
 ## Third parties
 
 Pages don't load anything from other domains: no scripts, stylesheets, fonts, images, or embeds. `make build` fails if one does, naming the page and URL, so CI can't deploy it (`checkThirdParty` in `third_party.go`). `brandur.org` and its subdomains are allowed, and so are ordinary links. The development loop doesn't check. A URL that a script puts together as it runs isn't caught, and neither are feeds or emails, which aren't checked.

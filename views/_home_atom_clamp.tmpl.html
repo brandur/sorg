@@ -1,0 +1,42 @@
+{{- /*
+    Fades out atoms on the home page that are too long to show in full. Each is
+    a [data-home-atom] containing a [data-home-atom-body] with a maximum height
+    and the `home-atom-clamp` class, and a [data-home-atom-more] link. Shared by
+    the home page and themed versions of it.
+*/ -}}
+<style>
+    .home-atom-clamp.is-clipped {
+        -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent);
+        mask-image: linear-gradient(to bottom, black 55%, transparent);
+    }
+</style>
+
+<script>
+    (function() {
+        // Fade out atoms that are cut off, and hide the "continue"
+        // link on any that fit. An atom that would only lose a line
+        // or so is shown in full instead, since a cut that small
+        // looks like a mistake. Rechecked after fonts load and on
+        // resize, since both change line wrapping.
+        var SLACK_PX = 40;
+        function check() {
+            document.querySelectorAll('[data-home-atom]').forEach(function(atom) {
+                var body = atom.querySelector('[data-home-atom-body]');
+                var more = atom.querySelector('[data-home-atom-more]');
+                body.style.maxHeight = '';
+                var overflow = body.scrollHeight - body.clientHeight;
+                if (overflow > 1 && overflow <= SLACK_PX) {
+                    body.style.maxHeight = 'none';
+                    overflow = 0;
+                }
+                var clipped = overflow > 1;
+                body.classList.toggle('is-clipped', clipped);
+                more.style.display = clipped ? '' : 'none';
+            });
+        }
+        check();
+        window.addEventListener('load', check);
+        window.addEventListener('resize', check);
+        if (document.fonts) document.fonts.ready.then(check);
+    })();
+</script>

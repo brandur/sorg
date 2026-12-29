@@ -1860,10 +1860,15 @@ func renderHome(ctx context.Context, c *builder.Context,
 		sequence = sequences[0]
 	}
 
+	if err := checkThemeCharacter(conf.ThemeCharacter); err != nil {
+		return true, err
+	}
+
 	locals := getLocals(map[string]any{
 		"RecentAtoms":    atoms[:min(len(atoms), homeNumAtoms)], // stored newest first
 		"RecentWritings": writings[:min(len(writings), homeNumWritings)],
 		"Sequence":       sequence,
+		"ThemeCharacter": conf.ThemeCharacter,
 	})
 
 	if err := dependencies.renderGoTemplate(ctx, c, sourceTmpl,

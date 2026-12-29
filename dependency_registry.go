@@ -109,9 +109,14 @@ func (r *DependencyRegistry) renderGoTemplateWriterRecording(ctx context.Context
 		rec = &renderRecorder{}
 	}
 
+	themedSource, err := themedView(conf.Theme, source)
+	if err != nil {
+		return err
+	}
+
 	// Functions added to the base are shared by every template parsed into
 	// it, so they're available to sub-templates too.
-	tmpl, dependencies, err := r.parseGoTemplate(template.New("base_empty").Funcs(rec.htmlFuncs()), source)
+	tmpl, dependencies, err := r.parseGoTemplate(template.New("base_empty").Funcs(rec.htmlFuncs()), themedSource)
 	if err != nil {
 		return err
 	}
