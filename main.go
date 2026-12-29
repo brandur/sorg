@@ -383,8 +383,9 @@ type Conf struct {
 
 	// Theme is the special edition that pages are dressed up in, which is
 	// the name of a directory in views/themes. Only pages that it has a view
-	// for change. "none" turns themes off. See docs/themes.md.
-	Theme string `env:"THEME,default=vintage_ad"`
+	// for change. "none" turns themes off. /shutter is in the vintage ad
+	// theme regardless. See docs/themes.md.
+	Theme string `env:"THEME,default=none"`
 
 	// ThemeCharacter is who's in the vintage ad theme's art: "lady" or
 	// "gentleman". See docs/themes.md.

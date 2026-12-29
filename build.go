@@ -1802,9 +1802,10 @@ func renderHome(ctx context.Context, c *builder.Context,
 	var (
 		sourceTmpl        = common.ViewsDir + "/index.tmpl.html"
 		featherSourceTmpl = common.ViewsDir + "/feather.tmpl.html"
+		shutterSourceTmpl = common.ViewsDir + "/themes/vintage_ad/index.tmpl.html"
 	)
 
-	viewsChanged := viewChanged(c, sourceTmpl) || viewChanged(c, featherSourceTmpl)
+	viewsChanged := viewChanged(c, sourceTmpl) || viewChanged(c, featherSourceTmpl) || viewChanged(c, shutterSourceTmpl)
 	if !articlesChanged && !atomsChanged && !fragmentsChanged && !nanoglyphsChanged && !photosChanged &&
 		!sequencesChanged && !viewsChanged {
 		return false, nil
@@ -1873,6 +1874,13 @@ func renderHome(ctx context.Context, c *builder.Context,
 
 	if err := dependencies.renderGoTemplate(ctx, c, sourceTmpl,
 		path.Join(c.TargetDir, "index.html"), locals); err != nil {
+		return true, err
+	}
+
+	// /shutter is the home page in the vintage ad theme, whether or not the
+	// rest of the site is (see docs/themes.md).
+	if err := dependencies.renderGoTemplate(ctx, c, shutterSourceTmpl,
+		path.Join(c.TargetDir, "shutter"), locals); err != nil {
 		return true, err
 	}
 

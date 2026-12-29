@@ -6,7 +6,8 @@
     <div class="flex justify-center
                 py-1 lg:pl-6 lg:pr-4
                 lg:w-36">
-        <a class="font-extrabold nav_item text-black hover:text-slate-500 text-xs tracking-tighter dark:text-night-200 dark:hover:text-night-400" href="/">brandur.org</a>
+        {{- /* Themes can replace this. */}}
+        {{block "nav_name" .}}<a class="font-extrabold nav_item text-black hover:text-slate-500 text-xs tracking-tighter dark:text-night-200 dark:hover:text-night-400" href="/">brandur.org</a>{{end}}
     </div>
     <div class="flex justify-center
                 flex-1

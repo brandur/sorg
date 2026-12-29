@@ -90,7 +90,7 @@ Older issues still use entries in `_other_meta.toml`, which keep working.
 
 ## Themes
 
-A theme is a special edition of some of the site's pages, in `views/themes/<theme>/`, which mirrors `views/`: a file there is rendered in place of the view with the same path, with the same locals (`themedView` in `theme.go`). `THEME` picks one (default `vintage_ad`, which has only the home page), and `THEME=none` turns them off. The unthemed view isn't rendered while a theme covers it, so a change to a page's content or locals must be made in both. See `docs/themes.md`.
+A theme is a special edition of some of the site's pages, in `views/themes/<theme>/`, which mirrors `views/`: a file there is rendered in place of the view with the same path, with the same locals (`themedView` in `theme.go`). `THEME` turns one on for the whole site (default `none`). The only theme is `vintage_ad`, which has only the home page, and that's also always rendered at `/shutter`, whatever `THEME` is (`renderHome` in `build.go`). The two home page views are separate, so a change to a page's content or locals must be made in both. See `docs/themes.md`.
 
 The vintage ad theme's characters (`THEME_CHARACTER`, `lady` or `gentleman`, which visitors can also switch between) are generated: `scripts/theme_vintage_ad_art.py` makes `content/images/themes/vintage_ad/` from the drawings in `originals/themes/vintage_ad/`. Don't edit the WebPs by hand. See "Remaking the art" in `docs/themes.md`.
 

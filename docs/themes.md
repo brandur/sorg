@@ -9,15 +9,23 @@ This happens in `themedView` (`theme.go`), which every rendered view goes throug
 
 ## Choosing one
 
-`THEME` is the theme's directory name. Its default, in `main.go`, is what production uses. Turn themes off with:
+Themes are off by default. `THEME` turns one on for the whole site, and is the theme's directory name:
 
-    THEME=none make dev
+    THEME=vintage_ad make dev
 
-To end a special edition, change the default to `none`.
+Production uses the default in `main.go`, which is `none`.
+
+## /shutter
+
+The home page in the vintage ad theme is always at `/shutter`, whatever `THEME` is, like `/feather` is the plain version. `renderHome` (`build.go`) renders it from the theme's view, with the home page's locals. It's an ordinary page otherwise: its links go to the normal site.
+
+In the nav, the theme's layout replaces "brandur.org" with the edition's name, linked to `/shutter`, and a small × that goes back to `/` (the `nav_name` block in `views/_nav.tmpl.html`).
+
+Following links from there and staying in the theme isn't supported yet. It'd need themed versions of the pages it links to.
 
 ## Vintage ad
 
-Inspired by the 1950s-style ad in [atom `hgsz7nc`](https://brandur.org/atoms/hgsz7nc): two inks on cream paper, and a character made of halftone dots that trail off down the page. Only the home page has it so far. That one field of dots is the only halftone, because more of it is overwhelming.
+Inspired by the 1950s-style ad in [atom `hgsz7nc`](https://brandur.org/atoms/hgsz7nc): two inks on cream paper, and a character made of halftone dots that trail off down the page. Only the home page has it so far, which is at `/shutter`. That one field of dots is the only halftone, because more of it is overwhelming.
 
 * `layouts/themes/vintage_ad.tmpl.html`: the layout, with the usual nav and search. Pages define `ad_content`.
 * `content/stylesheets/theme_vintage_ad.css`: the pieces that pages are made of (hero, headings, a mounted photo, lists, and so on), listed at the top. It's plain CSS and only loaded by the layout. Colors and art are variables on `.theme_vintage_ad`, with a second set for dark mode.
@@ -33,7 +41,7 @@ The dots' colors are part of the art, so changing the variables in the CSS doesn
 
     THEME_CHARACTER=gentleman make dev
 
-Visitors can switch with the small toggle above the home page's headline, and their browser remembers it (`ad_character` in local storage). `?character=gentleman` or `?character=lady` in the URL comes before that, but only for that page view. The script for the toggle (`data-ad-toggle`) is in the layout.
+Visitors can switch with the small toggle above the headline, and their browser remembers it (`ad_character` in local storage). `?character=gentleman` or `?character=lady` in the URL comes before that, but only for that page view. The script for the toggle (`data-ad-toggle`) is in the layout.
 
 To add another, make its art (see below), and add its name to `themeCharacters` in `theme.go`, the script in the layout, the toggle in the home page, and a rule for it in `theme_vintage_ad.css`.
 

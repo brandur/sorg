@@ -15,6 +15,16 @@
 
 {{- define "body_style" -}}theme_vintage_ad{{- end -}}
 
+{{- /* Replaces "brandur.org" in the nav, with a way back to it. */ -}}
+{{- define "nav_name" -}}
+<div class="ad_nav_name">
+    <a class="nav_item" href="/shutter">Sequences &amp; Shutter</a>
+    <a class="ad_nav_exit" href="/" title="Back to brandur.org" aria-label="Back to brandur.org">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>
+    </a>
+</div>
+{{- end -}}
+
 {{- define "content" -}}
 <div class="ad_nav">
     {{- template "views/_nav.tmpl.html" . -}}

@@ -37,6 +37,10 @@ func TestThemedView(t *testing.T) {
 	requireView(home, "", home)
 	requireView(home, themeNone, home)
 
+	// A theme's own view, which is what /shutter renders, is never replaced.
+	requireView(common.ViewsDir+"/themes/vintage_ad/index.tmpl.html", "vintage_ad", common.ViewsDir+"/themes/vintage_ad/index.tmpl.html")
+	requireView(common.ViewsDir+"/themes/vintage_ad/index.tmpl.html", themeNone, common.ViewsDir+"/themes/vintage_ad/index.tmpl.html")
+
 	// The theme has no version of the view, or it's not a view.
 	requireView(common.ViewsDir+"/feather.tmpl.html", "vintage_ad", common.ViewsDir+"/feather.tmpl.html")
 	requireView("pages/about.tmpl.html", "vintage_ad", "pages/about.tmpl.html")

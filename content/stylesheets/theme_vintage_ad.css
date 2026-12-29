@@ -40,7 +40,7 @@
     --ad-red: #b8181c;
     --ad-dot: #d1221e;
     --ad-line: rgb(29 49 47 / 0.32);
-    --ad-sheet: #fffaec; /* lighter than the page, for a photo's mat */
+    --ad-sheet: #fef8e8; /* lighter than the page, for a photo's mat */
     --ad-art: url('/assets/images/themes/vintage_ad/lady-light.webp');
     --ad-display: 800 1rem/1.15 'Sansita', 'Arial Black', sans-serif;
 
@@ -80,6 +80,97 @@ html.dark .theme_vintage_ad {
 /* Paper for the parts of the nav that are hard to see over dots. */
 .ad_nav :is(.theme_toggle, kbd) {
     background: var(--ad-paper);
+}
+
+/* The edition's name, and a button to go back to the normal site. */
+.ad_nav_name {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.ad_nav_name .nav_item {
+    font: var(--ad-display);
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    text-transform: lowercase;
+}
+
+/* Shaped like the light and dark toggle. */
+.ad_nav_exit {
+    position: relative;
+    top: -2px; /* looks centered on the name, a little above the middle of its lowercase letters */
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--ad-line);
+    border-radius: 5px;
+    background: var(--ad-paper);
+    color: var(--ad-dim);
+    transition: color 150ms ease, border-color 150ms ease;
+}
+
+.ad_nav_exit:hover {
+    border-color: currentColor;
+    color: var(--ad-red);
+}
+
+/* Easier to tap than it looks. */
+.ad_nav_exit::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+}
+
+.ad_nav_exit svg {
+    width: 8px;
+    height: 8px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2;
+}
+
+/* Already follows dark mode, so it shouldn't be inverted like other SVGs. */
+html.dark .ad_nav_exit svg {
+    filter: none;
+}
+
+/* The name needs more room than "brandur.org" once the nav is on one line. The
+   other side matches where there's space, to keep the links centered. */
+@media (min-width: 1024px) {
+    .ad_nav div:has(> .ad_nav_name) {
+        width: 11.5rem;
+        padding-right: 0;
+    }
+
+    .ad_nav_name .nav_item {
+        font-size: 0.9rem;
+    }
+
+    .ad_nav ul {
+        column-gap: 0.7rem;
+    }
+}
+
+@media (min-width: 1200px) {
+    .ad_nav div:is(:has(> .ad_nav_name), :has(> .theme_toggle)) {
+        width: 12.5rem;
+    }
+
+    .ad_nav div:has(> .theme_toggle) {
+        justify-content: flex-end;
+    }
+
+    .ad_nav_name .nav_item {
+        font-size: 1rem;
+    }
+
+    .ad_nav ul {
+        column-gap: 1rem;
+    }
 }
 
 .ad_nav kbd {
@@ -214,7 +305,7 @@ html.dark .ad_page[data-character="gentleman"] {
     margin: 0 calc(-1 * clamp(0px, var(--ad-margin) - 1rem, 2rem));
     padding: var(--ad-mat);
     background: var(--ad-sheet);
-    box-shadow: 0 1px 2px rgb(60 35 10 / 0.3), 0 10px 30px rgb(60 35 10 / 0.16);
+    box-shadow: 0 2px 10px rgb(60 35 10 / 0.08), 0 10px 32px rgb(60 35 10 / 0.15);
     color: var(--ad-ink);
 }
 
