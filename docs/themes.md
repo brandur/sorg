@@ -189,12 +189,14 @@ Astrid has a few outfits for each mode. A toggle on the cover, where Sequences &
 | --- | --- | --- |
 | Goth | `girl` | Velvet dress, the default |
 | Goth | `victorian` | Victorian gown with a train |
+| Goth | `nocturne` | Velvet evening gown with moths on its sleeves |
 | Goth | `plaid` | Plaid skirt and Mary Janes |
 | Goth | `ballet` | Leotard, sitting on the floor |
 | Cybergoth | `cyber` | Lime dreads and goggles, the default |
 | Cybergoth | `cyan` | Cyan dreads and a corset |
 | Cybergoth | `glacier` | Silver and mint dreads, and a bomber jacket |
 | Cybergoth | `cobalt` | Cobalt dreads and torn tights |
+| Cybergoth | `ultraviolet` | Violet dreads, vinyl, and glowing platforms |
 
 `views/_dead_head.tmpl.html` puts the current ones on `<html>` as `data-dead-goth` and `data-dead-cyber`, and `theme_dead.css` hides anything whose `data-outfit` is another's. To add one, see "A new outfit" in `dead_letters_art.md`.
 

@@ -60,9 +60,11 @@ Add a dictionary with what the two share, like `COBALT`, and `<name>` and `<name
 * `lip_red`: how red something has to be to count as lips. `.33` works for most drawings. Lower it if part of her mouth is left gray (`.19` for glacier), and raise it if the skin around it turns red.
 * `drips`: ink running from her clothes, as x and y on the figure, length, and width. Start them at hems, sleeves, and hands.
 * `fringe`: raise it if there's a halo of odd colors around her, which is from a drawing with a bad edge.
+* `satin`: paints a wine-colored lining red, everywhere below this height. `nocturne` has one down her sleeves and train.
+* `folds`: raise it if a plain black dress comes out as one flat shape (2 for `nocturne`).
 * `plaid`, `tights`, and `lining` are each for a problem that one outfit had. See their comments in `Painting`.
 
-Cybergoth outfits also need inks: `replace(CYBERGOTH, neon=…, acid=…, wash=…)`. `neon` is which color in the drawing to keep as neon (`lime`, `cyan`, `mint`, or `cobalt`), and `acid` is what to paint it as. For another color, add a mask for it where `lime` is set in `paint_figure`, by how its channels differ. It shouldn't catch her skin, hair, or eyes. If the neon is close to violet, change `wash` too, or it'll disappear into what's behind her.
+Cybergoth outfits also need inks: `replace(CYBERGOTH, neon=…, acid=…, wash=…)`. `neon` is which color in the drawing to keep as neon (`lime`, `cyan`, `mint`, `cobalt`, or `violet`), and `acid` is what to paint it as. For another color, add a mask for it where `lime` is set in `paint_figure`, by how its channels differ. It shouldn't catch her skin, hair, or eyes. If the neon is close to violet, change `wash` too, or it'll disappear into what's behind her.
 
 Then add a wash for her, like `STANDING_COBALT` (see "The washes behind Astrid"), and both to the list in `main`.
 

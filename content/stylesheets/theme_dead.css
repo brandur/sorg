@@ -240,6 +240,12 @@
     --dead-face-x: 0.643;
 }
 
+.theme_dead:not(.cybergoth)[data-dead-goth="nocturne"] {
+    --dead-pendant-x: 0.507;
+    --dead-pendant-y: 0.381;
+    --dead-face-x: 0.537;
+}
+
 .theme_dead:not(.cybergoth)[data-dead-goth="plaid"] {
     --dead-pendant-x: 0.482;
     --dead-pendant-y: 0.387;
@@ -268,9 +274,20 @@
     --dead-face-x: 0.63;
 }
 
+.theme_dead.cybergoth[data-dead-cyber="ultraviolet"] {
+    --dead-pendant-x: 0.503;
+    --dead-pendant-y: 0.362;
+    --dead-face-x: 0.55;
+}
+
 /* These take up more room to her left, where they'd hide the end of the
    masthead. */
 @media (min-width: 768px) {
+    .theme_dead:not(.cybergoth)[data-dead-goth="nocturne"] {
+        --dead-art-width: clamp(430px, 59vw, 930px);
+        --dead-art-left: calc(100% - var(--dead-art-width) * 0.93 - max(-3.5rem, 50vw - 850px));
+    }
+
     .theme_dead:not(.cybergoth)[data-dead-goth="ballet"] {
         --dead-art-width: clamp(530px, 58vw, 915px);
     }
@@ -281,6 +298,11 @@
 
     .theme_dead.cybergoth[data-dead-cyber="glacier"] {
         --dead-art-left: calc(100% - var(--dead-art-width) * 0.89 - max(-3.5rem, 50vw - 850px));
+    }
+
+    .theme_dead.cybergoth[data-dead-cyber="ultraviolet"] {
+        --dead-art-width: clamp(480px, 57vw, 900px);
+        --dead-art-left: calc(100% - var(--dead-art-width) * 0.87 - max(-3.5rem, 50vw - 850px));
     }
 }
 
@@ -300,12 +322,14 @@
    each mode is on <html>, or without JavaScript, it's the first. */
 .theme_dead[data-dead-goth]:not([data-dead-goth="girl"]) [data-outfit="girl"],
 .theme_dead:not([data-dead-goth="victorian"]) [data-outfit="victorian"],
+.theme_dead:not([data-dead-goth="nocturne"]) [data-outfit="nocturne"],
 .theme_dead:not([data-dead-goth="plaid"]) [data-outfit="plaid"],
 .theme_dead:not([data-dead-goth="ballet"]) [data-outfit="ballet"],
 .theme_dead[data-dead-cyber]:not([data-dead-cyber="cyber"]) [data-outfit="cyber"],
 .theme_dead:not([data-dead-cyber="cyan"]) [data-outfit="cyan"],
 .theme_dead:not([data-dead-cyber="glacier"]) [data-outfit="glacier"],
 .theme_dead:not([data-dead-cyber="cobalt"]) [data-outfit="cobalt"],
+.theme_dead:not([data-dead-cyber="ultraviolet"]) [data-outfit="ultraviolet"],
 .theme_dead:not(.cybergoth) .dead_only_cyber,
 .theme_dead.cybergoth .dead_only_goth {
     display: none !important;
@@ -524,7 +548,7 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
 }
 
 /* Or her goggles, when they hide it. */
-.theme_dead.cybergoth:not([data-dead-cyber="cyan"], [data-dead-cyber="glacier"], [data-dead-cyber="cobalt"]) .dead_pendant {
+.theme_dead.cybergoth:not([data-dead-cyber="cyan"], [data-dead-cyber="glacier"], [data-dead-cyber="cobalt"], [data-dead-cyber="ultraviolet"]) .dead_pendant {
     display: none;
 }
 
@@ -1088,7 +1112,7 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
 .dead_control .dead_toggle label:has(input:checked)::after {
     content: attr(title);
     position: absolute;
-    left: calc(var(--dead-control-label) + 4 * 2.1rem + 1.1rem); /* after the widest toggle */
+    left: calc(var(--dead-control-label) + 5 * 2.1rem + 1.1rem); /* after the widest toggle */
     color: var(--dead-bone);
     white-space: nowrap;
 }
@@ -1162,10 +1186,21 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.57);
     }
 
+    /* And with her sleeves out. */
+    .theme_dead:not(.cybergoth)[data-dead-goth="nocturne"] .dead_poster {
+        --dead-art-width: 132vw;
+        --dead-art-left: calc(50% - var(--dead-art-width) * 0.507);
+    }
+
     /* And with her feet apart. */
     .theme_dead.cybergoth[data-dead-cyber="cobalt"] .dead_poster {
         --dead-art-width: 122vw;
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.553);
+    }
+
+    .theme_dead.cybergoth[data-dead-cyber="ultraviolet"] .dead_poster {
+        --dead-art-width: 138vw;
+        --dead-art-left: calc(50% - var(--dead-art-width) * 0.52);
     }
 
     .dead_poster .dead_masthead {
@@ -2189,7 +2224,7 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     }
 
     .theme_dead .dead_booth_strip > div {
-        flex: 0 1 calc(50% - 0.25rem);
+        flex: 0 1 calc(33.3% - 0.35rem);
     }
 }
 
