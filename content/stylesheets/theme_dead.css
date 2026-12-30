@@ -2200,6 +2200,138 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     border-radius: 0;
 }
 
+/* The list of them is a wall that flyers are pasted on: every other atom is on a
+   sheet of paper, and the ones between are on the wall itself. Only the paper is
+   crooked, and what's on it is level so that it's easy to read.
+
+   Only atoms in a list have a rule after them, which the paper takes the place of. */
+.theme_dead .shutter_wire + hr {
+    display: none;
+}
+
+.theme_dead .shutter_wire:has(+ hr) {
+    --dead-sheet: min(100vw - 1.25rem, 980px);
+
+    isolation: isolate;
+    margin-block: clamp(1.5rem, 3vw, 2.5rem);
+    padding-block: clamp(2.2rem, 3.5vw, 3rem);
+}
+
+/* Photos are as large as they fit. */
+.theme_dead .shutter_wire:has(+ hr):has(.dead_wire_media) {
+    --dead-sheet: min(100vw - 1.25rem, 1220px);
+}
+
+/* A sheet, and its border, which is one color with a drawing of a border for a
+   mask: a strip for each side, all of it worn. Strips are repeated along a side,
+   except for brushstrokes, which are stretched to all of it. */
+.theme_dead .shutter_wire:nth-child(odd of .shutter_wire):has(+ hr)::before,
+.theme_dead .shutter_wire:nth-child(odd of .shutter_wire):has(+ hr)::after {
+    content: '';
+    position: absolute;
+    inset: 0 calc(50% - var(--dead-sheet) / 2);
+    z-index: -1;
+    rotate: var(--dead-tilt);
+    pointer-events: none;
+}
+
+.theme_dead .shutter_wire:nth-child(odd of .shutter_wire):has(+ hr)::before {
+    background: var(--dead-coal);
+}
+
+.theme_dead .shutter_wire:nth-child(odd of .shutter_wire):has(+ hr)::after {
+    margin: calc(var(--dead-edge) / -2); /* centered on the paper's edge */
+    background: var(--dead-edge-color);
+    opacity: var(--dead-left, 1);
+    mask-image: var(--dead-wear), var(--dead-across), var(--dead-across), var(--dead-down), var(--dead-down);
+    mask-position: 0 0, 0 0, 0 100%, 0 0, 100% 0;
+    mask-size: var(--dead-flakes, 1100px), var(--dead-edge-length) var(--dead-edge), var(--dead-edge-length) var(--dead-edge), var(--dead-edge) var(--dead-edge-length), var(--dead-edge) var(--dead-edge-length);
+    mask-repeat: repeat, round no-repeat, round no-repeat, no-repeat round, no-repeat round;
+    mask-composite: intersect, add, add, add;
+}
+
+/* A dry brush. */
+.theme_dead .shutter_wire:nth-child(6n + 1 of .shutter_wire) {
+    --dead-tilt: -0.35deg;
+    --dead-across: var(--dead-stroke);
+    --dead-down: url('/assets/images/themes/dead/stroke-down.webp');
+    --dead-edge: 15px;
+    --dead-edge-length: 100%;
+    --dead-edge-color: var(--dead-red);
+}
+
+/* Barbed wire. */
+.theme_dead .shutter_wire:nth-child(6n + 3 of .shutter_wire) {
+    --dead-tilt: 0.3deg;
+    --dead-across: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 26' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath stroke-width='1.7' d='M0 13q11-4.5 22 0t22 0 22 0 22 0M0 13q11 4.5 22 0t22 0 22 0 22 0'/%3E%3Cpath stroke-width='1.9' d='M35 2l15 21M53 3L36 24M40 8.500l-1.500 9M44 8.500l-1 9M48.500 8.500l-1 9'/%3E%3C/svg%3E");
+    --dead-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 88' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cg transform='matrix(0 1 1 0 0 0)'%3E%3Cpath stroke-width='1.7' d='M0 13q11-4.5 22 0t22 0 22 0 22 0M0 13q11 4.5 22 0t22 0 22 0 22 0'/%3E%3Cpath stroke-width='1.9' d='M35 2l15 21M53 3L36 24M40 8.500l-1.500 9M44 8.500l-1 9M48.500 8.500l-1 9'/%3E%3C/g%3E%3C/svg%3E");
+    --dead-edge: 26px;
+    --dead-edge-length: 88px;
+    --dead-edge-color: var(--dead-ash);
+}
+
+/* Sewn on. */
+.theme_dead .shutter_wire:nth-child(6n + 5 of .shutter_wire) {
+    --dead-tilt: -0.2deg;
+    --dead-across: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22' stroke='%23000' stroke-linecap='round'%3E%3Cpath stroke-width='2' d='M11 3l7 16'/%3E%3Cpath stroke-width='4.500' d='M11 3h0M18 19h0'/%3E%3C/svg%3E");
+    --dead-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 30' stroke='%23000' stroke-linecap='round'%3E%3Cpath stroke-width='2' d='M3 18l16-7'/%3E%3Cpath stroke-width='4.500' d='M3 18h0M19 11h0'/%3E%3C/svg%3E");
+    --dead-edge: 22px;
+    --dead-edge-length: 30px;
+    --dead-edge-color: var(--dead-bone);
+}
+
+/* In neon, like on the cover, and with hazard tape instead of thread. */
+.theme_dead.cybergoth .shutter_wire:nth-child(6n + 3 of .shutter_wire) {
+    --dead-edge-color: var(--dead-cyan);
+}
+
+.theme_dead.cybergoth .shutter_wire:nth-child(6n + 5 of .shutter_wire) {
+    --dead-across: repeating-linear-gradient(-45deg, #000 0 10px, transparent 10px 20px);
+    --dead-down: var(--dead-across);
+    --dead-edge: 9px;
+    --dead-edge-length: 100%;
+    --dead-edge-color: var(--dead-wet);
+}
+
+/* They have half-lives, so the older one is, the less is left of its border. */
+.theme_dead .shutter_wire:nth-child(n + 5 of .shutter_wire) { --dead-left: 0.86; --dead-flakes: 900px; }
+.theme_dead .shutter_wire:nth-child(n + 9 of .shutter_wire) { --dead-left: 0.72; --dead-flakes: 740px; }
+.theme_dead .shutter_wire:nth-child(n + 13 of .shutter_wire) { --dead-left: 0.58; --dead-flakes: 600px; }
+.theme_dead .shutter_wire:nth-child(n + 25 of .shutter_wire) { --dead-left: 0.44; --dead-flakes: 480px; }
+
+@media (min-width: 768px) {
+    .theme_dead .shutter_wire:has(+ hr) {
+        --dead-inset: clamp(0px, (960px - 100vw) / 8, 1.5rem); /* off of the paper's edge when it's as wide as the window */
+
+        padding-inline: var(--dead-inset);
+    }
+
+    .theme_dead .shutter_wire:has(+ hr) .dead_wire_media {
+        --dead-media: calc(var(--dead-sheet) - 3.5rem);
+
+        width: calc(var(--dead-media) + 0.5rem); /* each has a margin to its right */
+        margin-right: 0;
+        margin-left: calc(-90px - 2rem - (var(--dead-media) - (min(100vw, 900px) - 2rem - 2 * var(--dead-inset))) / 2);
+    }
+}
+
+@media (max-width: 767px) {
+    .theme_dead .shutter_wire:has(+ hr) {
+        padding-inline: 0.9rem;
+    }
+
+    /* Code is as wide as a phone, which would cover the paper's edges. */
+    :root.theme_dead .shutter_wire:has(+ hr) .prose pre.chroma {
+        width: auto;
+        margin-inline: 0;
+    }
+
+    .theme_dead .shutter_wire:has(+ hr) .dead_wire_media {
+        margin-right: 0.5rem;
+        margin-left: 1rem;
+    }
+}
+
 /*
  * Sequences and photos, which are what people came to see, so they're left alone
  */

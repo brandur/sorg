@@ -54,6 +54,7 @@ For the rest of the site, each as -goth and -cyber:
 And:
 
     stroke.webp  a dry brushstroke, to use as a mask on rules
+    stroke-down.webp  the same from top to bottom
     wear.webp   scratches and dropouts, to use as a mask on large type
     grain.webp  a photocopier's noise, which tiles
 
@@ -1312,6 +1313,7 @@ def main():
     make_wear().save(args.out / "wear.webp", lossless=True, quality=100, method=6)
     make_grain().save(args.out / "grain.webp", lossless=True, quality=100, method=6)
     make_stroke().save(args.out / "stroke.webp", quality=50, alpha_quality=60, method=6)
+    make_stroke().transpose(Image.ROTATE_270).save(args.out / "stroke-down.webp", quality=50, alpha_quality=60, method=6)
     for mode, inks in (("goth", GOTH), ("cyber", CYBERGOTH)):
         blot = paint_blot(inks)
         blot.save(args.out / f"blot-{mode}.webp", quality=60, alpha_quality=80, method=6)
