@@ -1075,6 +1075,12 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     border-top: 1px solid var(--dead-line);
 }
 
+/* Special Elite sits high in its line. */
+.dead_control > span,
+.dead_control .dead_toggle label:has(input:checked)::after {
+    translate: 0 0.16em;
+}
+
 .dead_control .dead_toggle label {
     position: static; /* so that the name is placed from the row */
 }
