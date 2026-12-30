@@ -33,7 +33,8 @@ For each drawing and mode, that makes:
     lady-dots-light.webp    the field behind it
     lady-dots-light-small.webp
 
-There's also "plain", which is only the field, for pages that are mostly text.
+There's also "plain", which is only the field, for pages that are mostly text,
+and "lady-poster", which is all of the lady at a larger size, for /lady.
 """
 
 import argparse
@@ -42,7 +43,7 @@ import os
 import re
 import subprocess
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import imagequant
@@ -78,6 +79,15 @@ THING_COVER = .55   # how much of the field an object hides, so that it sinks in
 
 PLAIN = "plain"   # the name of a field with nothing in front of it
 PLAIN_GLOW = 250  # where its red is strongest, from the right edge
+
+# The poster has a shape of its own, which theme_shutter.css also assumes: see
+# .shutter_poster.
+POSTER = "lady-poster"
+POSTER_SIZE = (1600, 2260)     # in CSS pixels, like WIDTH and HEIGHT
+POSTER_FIGURE = (920, 2068)    # the lady, in the drawing's proportions
+POSTER_AT = (640, 100)         # her top left corner
+POSTER_FIGURE_PITCH = 4.6      # between her dots
+POSTER_FIELD_PITCH = 7         # and the field's
 
 GHOST = .263  # the figure's strength behind the lists, relative to the top
 
@@ -266,12 +276,12 @@ def screen(tone, pitch=FIGURE_PITCH):
     return np.where(tone > .97, 1, np.where(tone < .02, 0, np.clip((tone - threshold) * 8 + .5, 0, 1)))
 
 
-def place(layer, x, y):
+def place(layer, x, y, size=(WIDTH, HEIGHT)):
     """Shrinks a layer to the finished size and puts it in the art at x, y."""
     shrink = FIGURE_SCALE // OUT_SCALE
     image = Image.fromarray((np.clip(layer, 0, 1) * 255).astype("uint8"))
     image = image.resize((layer.shape[1] // shrink, layer.shape[0] // shrink), Image.BOX)
-    canvas = Image.new("L", (WIDTH * OUT_SCALE, HEIGHT * OUT_SCALE), 0)
+    canvas = Image.new("L", (size[0] * OUT_SCALE, size[1] * OUT_SCALE), 0)
     canvas.paste(image, (x * OUT_SCALE, y * OUT_SCALE))
     return np.asarray(canvas, float) / 255
 
@@ -311,6 +321,41 @@ def draw_dots(glow):
 
     finished = (WIDTH * OUT_SCALE, HEIGHT * OUT_SCALE)
     return [np.asarray(l.resize(finished, Image.BOX), float) / 255 for l in (field, dissolve)]
+
+
+def draw_poster_dots():
+    """The poster's field, which goes all the way across and down."""
+    width, height = POSTER_SIZE
+    pitch, scale = POSTER_FIELD_PITCH, SUPERSAMPLE // 2
+    field = Image.new("L", (width * scale, height * scale), 0)
+    draw = ImageDraw.Draw(field)
+
+    def glow(x, y, across, down):
+        return np.exp(-((x - across) / 420)**2 - ((y - down) / 330)**2)
+
+    for j in range(int(height / (pitch * .7071)) + 2):
+        y = j * pitch * .7071
+        down = (.1 * smoothstep(0, 60, y) + .9 * smoothstep(40, 330, y)) * (1 - smoothstep(1500, height - 20, y))
+        for i in range(int(width / (pitch * 1.4142)) + 2):
+            x = width - (i + (j % 2) * .5) * pitch * 1.4142
+            tone = .17 * np.clip(x / 1250, 0, 1)**1.2 * down
+            tone += (.15 * glow(x, y, 1130, 330) + .07 * glow(x, y, 1180, 1050)) * smoothstep(40, 200, y)
+            radius = pitch * .8 * np.sqrt(max(tone, 0))
+            if radius > .2:
+                draw.ellipse([(x - radius) * scale, (y - radius) * scale,
+                              (x + radius) * scale, (y + radius) * scale], fill=255)
+
+    return np.asarray(field.resize((width * OUT_SCALE, height * OUT_SCALE), Image.BOX), float) / 255
+
+
+def make_poster():
+    """The layers of the poster: ink, red, mask, and field. Nothing's faded."""
+    lady = replace(CHARACTERS["lady"], size=tuple(n * FIGURE_SCALE for n in POSTER_FIGURE))
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        drawn = draw(lady, Path(tmp))
+    ink, red, mask = (place(layer, *POSTER_AT, POSTER_SIZE) for layer in (
+        screen(drawn["ink"], POSTER_FIGURE_PITCH), screen(drawn["red"], POSTER_FIGURE_PITCH), drawn["mask"]))
+    return ink, red, mask, draw_poster_dots() * (1 - mask)
 
 
 def screen_character(drawn):
@@ -378,7 +423,7 @@ def save(image, path):
 
 
 def main():
-    names = [*CHARACTERS, PLAIN]
+    names = [*CHARACTERS, PLAIN, POSTER]
     parser = argparse.ArgumentParser(description="Makes the Sequences & Shutter theme's halftone art.")
     parser.add_argument("characters", nargs="*", help=f"any of: {', '.join(names)} (default: all)")
     parser.add_argument("--out", type=Path, default=OUT_DIR, help="directory to write to")
@@ -401,6 +446,15 @@ def main():
                 for suffix, field_ in {"": field, "-small": halve(field)}.items():
                     for mode_name, mode in MODES.items():
                         save(composite_dots(mode, field_), args.out / f"{name}-dots-{mode_name}{suffix}.webp")
+            continue
+
+        if name == POSTER:
+            if not args.colors:
+                layers = make_poster()
+                for suffix, (ink, red, mask, field) in {"": layers, "-small": map(halve, layers)}.items():
+                    for mode_name, mode in MODES.items():
+                        save(composite_figure(mode, ink, red, mask, FIGURE_COLORS), args.out / f"{name}-{mode_name}{suffix}.webp")
+                        save(composite_dots(mode, field), args.out / f"{name}-dots-{mode_name}{suffix}.webp")
             continue
 
         character = CHARACTERS[name]

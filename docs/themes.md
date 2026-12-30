@@ -62,6 +62,12 @@ Visitors can switch with the small toggle above the headline, and their browser 
 
 To add another, make its art (see below), and add its name to `themeCharacters` in `theme.go`, `views/_shutter_head.tmpl.html`, the toggle on the cover, and rules for it in `theme_shutter.css`.
 
+### /lady
+
+All of the lady, larger than on the cover, not faded, and with dots across the page. It isn't linked from anywhere, but it's in search, which finds it by the hidden description in `pages/lady.tmpl.html`. That's also the alt text, since she's a background image. Like the cover, it always has the theme, and turns it on for the rest of the site.
+
+Its art (`lady-poster`) has a shape of its own: `POSTER_SIZE` in the script, whose proportions (1.4125) are also in the `.shutter_poster` rules in `theme_shutter.css`, so that the page is as tall as she is.
+
 ### Remaking the art
 
 `scripts/theme_shutter_art.py` turns the drawings into the finished art. It needs Google Chrome and [uv](https://docs.astral.sh/uv/), which installs its Python packages, and takes a couple of minutes for all of it:
@@ -78,7 +84,7 @@ The originals, which were made with an image model and traced to SVG:
 
 | Drawing | Used for |
 | --- | --- |
-| `photographer-v4.{svg,png}` | `lady` |
+| `photographer-v4.{svg,png}` | `lady`, and `lady-poster` for `/lady` |
 | `gentleman-action.{svg,png}` | `gentleman`, mirrored so that his camera points at the headline |
 | `gentleman.{svg,png}` | Nothing yet: the same man standing, without a camera |
 | `rotary-press.{svg,png}` | `/articles` |

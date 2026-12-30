@@ -276,6 +276,8 @@ html[data-shutter-art="filmstrip"] .shutter_page { --shutter-figure: url('/asset
 html.dark[data-shutter-art="filmstrip"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/filmstrip-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/filmstrip-dots-dark.webp'); }
 html[data-shutter-art="john-muir-trail"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/john-muir-trail-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/john-muir-trail-dots-light.webp'); }
 html.dark[data-shutter-art="john-muir-trail"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/john-muir-trail-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/john-muir-trail-dots-dark.webp'); }
+html[data-shutter-art="lady-poster"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-poster-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-poster-dots-light.webp'); }
+html.dark[data-shutter-art="lady-poster"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-poster-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-poster-dots-dark.webp'); }
 html[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-light.webp'); }
 html.dark[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-dark.webp'); }
 html[data-shutter-art="notebook"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/notebook-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/notebook-dots-light.webp'); }
@@ -302,6 +304,8 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
     html.dark[data-shutter-art="filmstrip"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/filmstrip-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/filmstrip-dots-dark-small.webp'); }
     html[data-shutter-art="john-muir-trail"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/john-muir-trail-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/john-muir-trail-dots-light-small.webp'); }
     html.dark[data-shutter-art="john-muir-trail"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/john-muir-trail-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/john-muir-trail-dots-dark-small.webp'); }
+    html[data-shutter-art="lady-poster"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-poster-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-poster-dots-light-small.webp'); }
+    html.dark[data-shutter-art="lady-poster"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-poster-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-poster-dots-dark-small.webp'); }
     html[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-light-small.webp'); }
     html.dark[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-dark-small.webp'); }
     html[data-shutter-art="notebook"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/notebook-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/notebook-dots-light-small.webp'); }
@@ -400,6 +404,48 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
 @media (min-width: 1024px) {
     .shutter_page {
         --shutter-nav-height: 4.25rem;
+    }
+}
+
+/*
+ * A page that's only its art, which is all of the lady (/lady). She's larger
+ * than on the cover, nothing's faded, and the page is as tall as she is. On
+ * phones she's below the text, and otherwise next to it.
+ */
+
+.shutter_poster .shutter_page {
+    --shutter-art-width: 168vw;
+    --shutter-figure-strength: 1;
+    --shutter-poster-top: calc(var(--shutter-nav-height) + 7.5rem);
+
+    min-height: calc(var(--shutter-poster-top) + var(--shutter-art-width) * 1.4125 - var(--shutter-nav-height));
+    padding-bottom: 0;
+}
+
+.shutter_poster .shutter_page::before,
+.shutter_poster .shutter_page::after {
+    top: var(--shutter-poster-top);
+    height: calc(var(--shutter-art-width) * 1.4125);
+    mask-image: none;
+}
+
+.shutter_poster .shutter_hero {
+    min-height: 0;
+    padding-top: 1rem;
+}
+
+@media (min-width: 768px) {
+    .shutter_poster .shutter_page {
+        --shutter-art-width: min(100vw, 1700px);
+        --shutter-poster-top: calc(var(--shutter-nav-height) - 4.25rem); /* below the nav while it's stacked */
+    }
+
+    .shutter_poster .shutter_hero {
+        padding-top: clamp(2rem, 9vw, 9rem);
+    }
+
+    .shutter_poster .shutter_hero p {
+        max-width: min(30vw, 24rem);
     }
 }
 
@@ -1777,6 +1823,12 @@ html.dark .shutter_toggle svg {
     .theme_shutter .shutter_hero + .shutter_wire .font-bold.text-xs {
         display: none;
     }
+}
+
+/* The rule below the last atom in a list goes all the way across, like the ones
+   below a story. */
+.theme_shutter .shutter_wire + hr:not(:has(+ .shutter_wire)) {
+    max-width: none;
 }
 
 .theme_shutter .shutter_wire :is(.mb-2 > a > picture > img, .mb-2 > a > img, video) {
