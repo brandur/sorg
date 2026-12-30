@@ -188,6 +188,8 @@ have.
   changing a piece or the design of cards draws new ones at
   new URLs. That gets around Twitter caching images. Old
   cards are left in the bucket.
+* The covers of the themes, `/shutter` and `/dead`, have cards
+  of their own (see "Social cards" in `docs/themes.md`).
 * `sorg loop` doesn't draw them. To see them, run `make
   build`, which draws any that are new.
 * One whose title has characters that Cardo doesn't, like

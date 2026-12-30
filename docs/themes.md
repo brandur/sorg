@@ -29,6 +29,16 @@ Someone who visits `/shutter` gets the theme on every page from then on, until t
 
 It covers every page with the site's nav, including newsletter issues on the web. Newsletter emails and pages with designs of their own (`/belize`, the quotes, `/feather`) don't have it.
 
+## Social cards
+
+`/shutter` and `/dead` each have a card for when they're shared on Twitter and the like: a small cover, in `card@2x.jpg` next to the theme's art. Other pages have the same cards whether or not a theme is on, because the sites that show them don't run the scripts that turn it on.
+
+They're drawn from `originals/themes/<theme>/card.html`, with the site's own art, fonts, and colors:
+
+    python3 scripts/theme_social_cards.py
+
+Keep type and dots large, since cards are often shown at 500px wide, and the bottom left clear, which is where Twitter puts the title. Twitter keeps an image for as long as its address is the same, so give a changed one a new name, in the script and in `renderHome`.
+
 ## Sequences & Shutter
 
 Inspired by the 1950s-style ad in [atom `hgsz7nc`](https://brandur.org/atoms/hgsz7nc): two inks on cream paper, and a character made of halftone dots that trail off down the page. Each page has one field of dots, at the top. More halftone than that is overwhelming.

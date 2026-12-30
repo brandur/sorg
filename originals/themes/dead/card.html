@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- The card for /dead on Twitter and the like. Drawn by scripts/theme_social_cards.py. -->
+<html lang="en" class="theme_dead dark" data-dead-goth="girl">
+<meta charset="utf-8">
+<link href="/assets/stylesheets/theme_dead.css" rel="stylesheet">
+<style>
+    * { margin: 0; box-sizing: border-box; }
+    .dead_page { width: 1200px; height: 630px; overflow: hidden; background: var(--dead-black); }
+    .art { position: absolute; width: 960px; left: 372px; top: -84px; }
+    .fog { z-index: 0; }
+    .girl { z-index: 2; }
+    .words { position: absolute; z-index: 1; left: 48px; top: 48px; }
+    .dead_masthead { font-size: 262px; mask-position: -420px -420px; } /* where it's easy to read */
+    .below { position: absolute; z-index: 3; left: 56px; top: 478px; width: 560px; }
+    .below p { font: 400 37px/1.12 var(--dead-serif); color: var(--dead-bone); text-wrap: balance; }
+</style>
+<body>
+    <div class="dead_page">
+        <img class="art fog" src="/assets/images/themes/dead/girl-fog.webp" alt="">
+        <div class="words"><h1 class="dead_masthead"><span>Dead</span> <span>Letters</span></h1></div>
+        <img class="art girl" src="/assets/images/themes/dead/girl.webp" alt="">
+        <div class="below"><p>A magazine for the hours after midnight, set in whatever ink was left.</p></div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- The card for /shutter on Twitter and the like. Drawn by scripts/theme_social_cards.py. -->
+<html lang="en" class="theme_shutter">
+<meta charset="utf-8">
+<link href="/assets/stylesheets/theme_shutter.css" rel="stylesheet">
+<style>
+    * { margin: 0; box-sizing: border-box; }
+    body { position: relative; width: 1200px; height: 630px; overflow: hidden; }
+    canvas, .lady { position: absolute; }
+    canvas { inset: 0; width: 1200px; height: 630px; }
+    .lady { width: 1700px; left: -268px; top: -512px; }
+
+    .words { position: absolute; left: 64px; top: 104px; width: 640px; color: var(--shutter-ink); }
+    h1 { margin: 0 0 0 -5px; font: var(--shutter-display); font-size: 134px; line-height: 0.93; letter-spacing: -0.025em; color: var(--shutter-red); }
+    .rule { width: 520px; height: 9px; margin: 34px 0 24px; border: solid var(--shutter-ink); border-width: 4px 0 1.5px; }
+    .dek { width: 580px; text-wrap: balance; font: 700 32.6px/1.24 Georgia, serif; letter-spacing: -0.01em; }
+
+    .price { position: absolute; right: 26px; top: 26px; width: 132px; height: 132px; rotate: 9deg; }
+    .price svg { width: 100%; height: 100%; }
+    .price b { position: absolute; inset: 0; display: grid; place-items: center; font: var(--shutter-display); font-size: 56px; color: var(--shutter-red); }
+</style>
+<body>
+    <canvas width="2400" height="1260"></canvas>
+    <img class="lady" src="/assets/images/themes/shutter/lady-light.webp" alt="">
+
+    <div class="words">
+        <h1>Sequences<br>&amp; Shutter</h1>
+        <div class="rule"></div>
+        <p class="dek">The world’s finest gazette of the typeset word and silver print.</p>
+    </div>
+
+    <div class="price"><svg viewBox="-100 -100 200 200"></svg><b>2¢</b></div>
+
+    <script>
+        // Dots much larger than the site's, which would be a blur on a card.
+        var context = document.querySelector('canvas').getContext('2d');
+        var PITCH = 11;
+        context.scale(2, 2);
+        context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--shutter-dot');
+        for (var row = 0; row * PITCH / 2 < 640; row++) {
+            for (var column = 0; column * PITCH < 1212; column++) {
+                var x = (column + (row % 2) / 2) * PITCH, y = row * PITCH / 2;
+                var distance = Math.hypot((x - 1120) / 590, (y - 300) / 520);
+                var tone = Math.max(0, Math.min(1, 1.1 - distance));
+                var radius = PITCH * 0.56 * Math.sqrt(tone * tone * (3 - 2 * tone));
+                if (radius < 0.3) continue;
+                context.beginPath();
+                context.arc(x, y, radius, 0, 7);
+                context.fill();
+            }
+        }
+
+        var points = [];
+        for (var i = 0; i < 40; i++) {
+            var length = i % 2 ? 84 : 98;
+            points.push([length * Math.cos(i * Math.PI / 20), length * Math.sin(i * Math.PI / 20)]);
+        }
+        document.querySelector('.price svg').innerHTML = '<polygon fill="#fef8e8" points="' + points.join(' ') + '"/><circle r="72" fill="none" stroke="#1d312f" stroke-width="2.5"/>';
+    </script>
+</body>
+</html>

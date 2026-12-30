@@ -1885,6 +1885,13 @@ func renderHome(ctx context.Context, c *builder.Context,
 		"Sequence":       sequence,
 	})
 
+	// The same, with a theme's own card for Twitter (scripts/theme_social_cards.py).
+	withCard := func(card *twitterCard) map[string]any {
+		cardLocals := maps.Clone(locals)
+		cardLocals["TwitterCard"] = card
+		return cardLocals
+	}
+
 	if err := dependencies.renderGoTemplate(ctx, c, sourceTmpl,
 		path.Join(c.TargetDir, "index.html"), locals); err != nil {
 		return true, err
@@ -1893,13 +1900,21 @@ func renderHome(ctx context.Context, c *builder.Context,
 	// /shutter is the home page in the Sequences & Shutter theme, whether
 	// or not the rest of the site is (see docs/themes.md).
 	if err := dependencies.renderGoTemplate(ctx, c, shutterSourceTmpl,
-		path.Join(c.TargetDir, "shutter"), locals); err != nil {
+		path.Join(c.TargetDir, "shutter"), withCard(&twitterCard{
+			Title:       "Sequences & Shutter",
+			Description: "The world’s finest gazette of the typeset word and silver print.",
+			ImageURL:    "/assets/images/themes/shutter/card@2x.jpg",
+		})); err != nil {
 		return true, err
 	}
 
 	// /dead is the same in the Dead Letters theme.
 	if err := dependencies.renderGoTemplate(ctx, c, deadSourceTmpl,
-		path.Join(c.TargetDir, "dead"), locals); err != nil {
+		path.Join(c.TargetDir, "dead"), withCard(&twitterCard{
+			Title:       "Dead Letters",
+			Description: "A magazine for the hours after midnight, set in whatever ink was left.",
+			ImageURL:    "/assets/images/themes/dead/card@2x.jpg",
+		})); err != nil {
 		return true, err
 	}
 
