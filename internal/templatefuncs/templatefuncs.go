@@ -35,6 +35,7 @@ var FuncMap = template.FuncMap{
 	"FigureSingleWithClass":   FigureSingleWithClass,
 	"FormatTime":              FormatTime,
 	"FormatTimeLocal":         formatTimeLocal,
+	"FormatTimeLocalShort":    formatTimeLocalShort,
 	"HTMLSafePassThrough":     HTMLSafePassThrough,
 	"ImgSrcAndAltAndClass":    ImgSrcAndAltAndClass,
 	"LazyRetinaImage":         lazyRetinaImage,
@@ -303,6 +304,11 @@ func favicon(name, ext string) template.HTML {
 
 func formatTimeLocal(t time.Time) string {
 	return toNonBreakingWhitespace(t.In(LocalLocation).Format("January 2, 2006"))
+}
+
+// Like formatTimeLocal, but with a short month, like "Dec 28, 2026".
+func formatTimeLocalShort(t time.Time) string {
+	return toNonBreakingWhitespace(t.In(LocalLocation).Format("Jan 2, 2006"))
 }
 
 // Produces a retina-compatible photograph that's lazy loaded. Largely used for

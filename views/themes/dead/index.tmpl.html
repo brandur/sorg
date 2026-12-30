@@ -106,7 +106,7 @@
         <article class="dead_item">
             <div class="dead_meta">
                 <a class="dead_tape" href="{{.KindURL}}">{{.Kind}}</a>
-                <time datetime="{{.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocal .PublishedAt}}</time>
+                <time datetime="{{.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocalShort .PublishedAt}}</time>
             </div>
             <h3 class="dead_title"><a href="{{.URL}}">{{.Title}}</a></h3>
             <div class="dead_text">{{.Hook}}</div>
@@ -131,7 +131,7 @@
     <div class="dead_caption">
         <div class="dead_meta">
             <a class="dead_tape" href="/sequences/{{.Sequence.Slug}}">No. {{.Sequence.Slug}}</a>
-            <time datetime="{{.Sequence.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocal .Sequence.PublishedAt}}</time>
+            <time datetime="{{.Sequence.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocalShort .Sequence.PublishedAt}}</time>
         </div>
         <h3 class="dead_title"><a href="/sequences/{{.Sequence.Slug}}">{{.Sequence.Title}}</a></h3>
         <div class="dead_text">{{.Sequence.DescriptionHTML}}</div>
@@ -154,7 +154,7 @@
             {{- end -}}
 
             <div class="dead_meta">
-                <a href="/atoms/{{.Slug}}"><time datetime="{{.PublishedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{FormatTimeLocal .PublishedAt}}</time></a>
+                <a href="/atoms/{{.Slug}}"><time datetime="{{.PublishedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{FormatTimeLocalShort .PublishedAt}}</time></a>
                 {{- if .Photos -}}
                 <span aria-hidden="true">†</span>
                 {{len .Photos}} {{if eq (len .Photos) 1}}photo{{else}}photos{{end}}
