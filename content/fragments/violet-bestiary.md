@@ -20,6 +20,6 @@ And then: "Wait, why not give them a gallery??" It was off to the races and befo
 
 A funny thing about memory is how much higher fidelity we remember things being in the past. If you're around my age, you might even swear SD TV looked pretty damn sharp back in the day! But if you think that the original pricing page looked ANYTHING like this one, click the "See what it really looked like" button to have a heart attack.
 
-I made a couple improvements along the way. Ika was always uninspired, so it's been reimagined completely. Kappa and Zilla were subpar, so they've gotten upgrades.
+I made a couple improvements along the way. Ika was always uninspired, so it's been reimagined completely. Kappa and Zilla were subpar compared to the rest, so they've gotten upgrades.
 
 And before you leave the Bestiary, try light mode (new 2026! along with responsive layout).
