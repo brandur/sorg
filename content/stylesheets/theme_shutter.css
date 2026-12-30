@@ -1434,6 +1434,17 @@ html.dark .shutter_toggle svg {
     margin-top: clamp(3.25rem, 6vw, 5rem);
 }
 
+/* A fragment's hook is hidden on a phone, so its text is right after its title. */
+@media (max-width: 767px) {
+    .theme_shutter:not(.shutter_cover) .shutter_hero:has(+ .shutter_story .fragment_content) {
+        margin-bottom: 1.75rem;
+    }
+
+    .theme_shutter .shutter_hero + .shutter_story:has(.fragment_content) {
+        margin-top: 0;
+    }
+}
+
 /* What's beside a story: its title, date, and place, against the rule down its
    side. Like the cover's rules, theirs stop short of a printer's ornament where
    they'd cross it. */
