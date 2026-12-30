@@ -2236,7 +2236,7 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     position: relative;
     margin-bottom: 0.45rem;
     padding-top: 1.4rem;
-    font: 400 1.75rem / 1.1 var(--dead-serif);
+    font: 400 1.6rem / 1.12 var(--dead-serif);
     letter-spacing: -0.01em;
     text-wrap: balance;
 }
@@ -2272,15 +2272,53 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
 }
 
 .theme_dead .shutter_index_story p {
+    font-size: 0.94rem;
     line-height: 1.6;
+    text-wrap: balance; /* or some have a last line of a word or two */
+}
+
+.theme_dead .shutter_index_story p code {
+    font-size: 0.88em;
+}
+
+/* A photo has a column of its own, so that the text next to it is a block and
+   doesn't get wider under it. Where that'd be too narrow, only the title's next
+   to it. */
+.theme_dead .shutter_index .shutter_index_story:has(> a) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    column-gap: 1.5rem;
+}
+
+.theme_dead .shutter_index_story > a {
+    grid-area: 1 / 2;
+}
+
+.theme_dead .shutter_index_story:has(> a) > p {
+    grid-column: 1 / -1;
 }
 
 .theme_dead .shutter_index_story img {
-    float: right;
-    width: 7.5rem;
-    margin: 0.3rem 0 0.5rem 1.25rem;
+    float: none;
+    width: 5.5rem;
+    margin: 0.3rem 0 0.6rem;
     border-radius: 0;
     rotate: 1.2deg;
+}
+
+@media (min-width: 640px) and (max-width: 1023px), (min-width: 1200px) {
+    .theme_dead .shutter_index_story > a {
+        grid-row: 1 / 3;
+    }
+
+    .theme_dead .shutter_index_story:has(> a) > p {
+        grid-column: 1;
+    }
+
+    .theme_dead .shutter_index_story img {
+        width: 7.5rem;
+    }
 }
 
 .theme_dead:not(.cybergoth) .shutter_index_story img {
