@@ -124,18 +124,6 @@ p {
         border-bottom: 0;
     }
 
-.simpleLightboxHide {
-    display: none;
-}
-
-/*
- * This is frowned upon for accessibility reasons, but the border looks;
- * ridiculous.
- */
-.simpleLightboxNoBorder:focus {
-    outline: none;
-}
-
 @media handheld, only screen and (max-width: 767px), only screen and (max-device-width: 767px) {
 
     .hide-big {

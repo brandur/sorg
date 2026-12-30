@@ -158,3 +158,15 @@ PNGs with `pngquant`:
     magick convert $GMI -resize 256x256^ $GMO/passages-256.${GMI##*.}
 
     scripts/optimize_image.rb $GMO/*
+
+## Lightbox
+
+Clicking an image opens it larger over the page when it's inside a link to an image file on the site:
+
+    <a href="/photographs/fragments/x/y@2x.png"><img src="..."></a>
+
+It's in `views/_lightbox.tmpl.html`, which the `atoms` and `sequences` layouts include. An image that isn't linked, or that links to anything else, is left alone. On phones, where an image is already as wide as the screen, the link goes to the file like any other. The back button closes it, and forward opens it again.
+
+If a page has more than one, the left and right arrow keys, and arrows on the screen, go between all of them. The last one goes back to the first.
+
+Its styles are at the end of `tailwind_custom.css`, and each theme changes their variables at the end of its own stylesheet.

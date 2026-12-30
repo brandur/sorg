@@ -1,0 +1,141 @@
+{{- /*
+    Opens images over the page, for links around an image that go to an image
+    file, like:
+
+        <a href="/photographs/fragments/x/y@2x.png"><img src="..."></a>
+
+    Links that go anywhere else are left alone, and so are all of them on phones,
+    where an image is already as wide as the screen. They're still ordinary links
+    there, without JavaScript, and when opened in a new tab.
+
+    An open image is an entry in the browser's history ({ lightbox: <which one> }),
+    so that the back button closes it. Closing it any other way goes back too, so
+    that the entry isn't left behind.
+
+    If a page has more than one, arrows go between all of them, on the screen and
+    on the keyboard.
+
+    Styles are under "Lightbox" in content/stylesheets/tailwind_custom.css.
+*/ -}}
+<dialog id="lightbox" class="lightbox" aria-label="Image" data-search-skip>
+    <div data-lightbox-image></div>
+    <button type="button" data-lightbox-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+    </button>
+    <button type="button" data-lightbox-step="-1" aria-label="Previous image">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"></path></svg>
+    </button>
+    <button type="button" data-lightbox-step="1" aria-label="Next image">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"></path></svg>
+    </button>
+</dialog>
+
+<script>
+    (function() {
+        var dialog = document.getElementById('lightbox');
+        var phone = window.matchMedia('(max-width: 767px), (max-height: 500px)'); // also in the CSS
+
+        var links = Array.prototype.filter.call(document.querySelectorAll('a[href]'), function(link) {
+            return link.querySelector('img') && link.origin === window.location.origin &&
+                /\.(avif|gif|jpe?g|png|webp)$/i.test(link.pathname);
+        });
+        links.forEach(function(link, i) { link.dataset.lightbox = i; });
+        if (links.length < 1 || !dialog.showModal) return;
+
+        dialog.querySelectorAll('[data-lightbox-step]').forEach(function(button) {
+            button.hidden = links.length < 2;
+        });
+
+        // Which image the browser's history says is open, if any.
+        function current() {
+            return history.state ? links[history.state.lightbox] : undefined;
+        }
+
+        // The link's image, but its AVIF version if that's what the page is
+        // using, which is smaller and may have been loaded already. Images further
+        // down may not have loaded, so any of them will do to tell.
+        function source(link) {
+            var avif = link.pathname.replace(/\.\w+$/, '.avif');
+            var isOffered = Array.prototype.some.call(link.querySelectorAll('source'), function(source) {
+                return source.srcset.split(/[\s,]+/).includes(avif);
+            });
+            var isUsed = links.some(function(other) { return /\.avif$/.test(other.querySelector('img').currentSrc); });
+            return isOffered && isUsed ? avif : link.href;
+        }
+
+        function show(link) {
+            var thumbnail = link.querySelector('img');
+            var image = new Image();
+
+            // The CSS makes it as large as fits, up to its real size.
+            function setSize(width, height) {
+                image.style.setProperty('--lightbox-width', width);
+                image.style.setProperty('--lightbox-height', height);
+            }
+
+            // Until it's loaded, the page's own version, at the size that the
+            // larger one is expected to be.
+            if (thumbnail.naturalWidth) setSize(2 * thumbnail.naturalWidth, 2 * thumbnail.naturalHeight);
+            else setSize(1200, 800); // it's further down, and hasn't loaded
+            image.style.backgroundImage = 'url(' + JSON.stringify(thumbnail.currentSrc || thumbnail.src) + ')';
+
+            image.onload = function() {
+                setSize(image.naturalWidth, image.naturalHeight);
+                image.style.backgroundImage = '';
+            };
+            image.onerror = function() {
+                if (dialog.open && image.isConnected) window.location.replace(link.href);
+            };
+            image.alt = thumbnail.alt;
+            image.src = source(link);
+
+            dialog.querySelector('[data-lightbox-image]').replaceChildren(image);
+            if (!dialog.open) dialog.showModal();
+        }
+
+        function step(by) {
+            if (links.length < 2) return;
+            var next = (history.state.lightbox + by + links.length) % links.length;
+            history.replaceState({ lightbox: next }, '');
+            show(links[next]);
+        }
+
+        // Match the history after going back, forward, or reloading.
+        function sync() {
+            if (current()) show(current());
+            else if (dialog.open) dialog.close();
+        }
+
+        links.forEach(function(link, i) {
+            link.addEventListener('click', function(e) {
+                if (phone.matches || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                history.pushState({ lightbox: i }, '');
+                show(link);
+            });
+        });
+
+        // Anywhere but an arrow closes it, including the image.
+        dialog.addEventListener('click', function(e) {
+            var button = e.target.closest('[data-lightbox-step]');
+            if (button) step(Number(button.dataset.lightboxStep));
+            else dialog.close();
+        });
+
+        // However it was closed. Browsers handle Esc themselves.
+        dialog.addEventListener('close', function() {
+            if (current()) history.back();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (!dialog.open) return;
+            if (e.key === 'ArrowLeft' && !e.metaKey && !e.altKey) step(-1);
+            else if (e.key === 'ArrowRight' && !e.metaKey && !e.altKey) step(1);
+            // Search would open behind it.
+            else if (e.key === '/' || (e.key === 'k' && (e.metaKey || e.ctrlKey))) dialog.close();
+        }, true);
+
+        window.addEventListener('popstate', sync);
+        sync();
+    })();
+</script>

@@ -3049,3 +3049,20 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     background: var(--dead-red);
     color: var(--dead-bone);
 }
+
+/*
+ * Lightbox, from views/_lightbox.tmpl.html.
+ */
+
+.theme_dead .lightbox {
+    --lightbox-background: color-mix(in srgb, var(--dead-black) 97%, transparent);
+    --lightbox-color: var(--dead-bone);
+    --lightbox-frame: 1px solid var(--dead-line);
+    --lightbox-mat: 6px;
+    --lightbox-mat-color: var(--dead-black);
+    --lightbox-shadow: 0 10px 60px black;
+}
+
+.theme_dead .lightbox button:is(:hover, :focus-visible) {
+    color: var(--dead-wet);
+}

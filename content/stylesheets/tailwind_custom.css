@@ -121,6 +121,7 @@ html.dark img[src$=".svg"], .dark svg {
 /* Search icons and charts draw with currentColor and their own dark mode
    colors, so they already follow dark mode. */
 html.dark svg.search_icon,
+html.dark .lightbox svg,
 html.dark svg.chart_svg {
     filter: none;
 }
@@ -492,4 +493,126 @@ html.dark :is(.prose, .nanoglyph_content, .passages_content) pre.chroma {
         margin-left: calc(50% - 50vw);
         margin-right: calc(50% - 50vw);
     }
+}
+
+/*
+ * Lightbox, from views/_lightbox.tmpl.html. Themes change its variables.
+ */
+
+:root {
+    --lightbox-background: rgb(246 245 233 / 0.97);
+    --lightbox-color: #1e293b;
+    --lightbox-frame: 0px solid transparent;
+    --lightbox-mat: 0px;
+    --lightbox-mat-color: transparent;
+    --lightbox-shadow: 0 10px 40px rgb(15 23 42 / 0.25);
+}
+
+:root.dark {
+    --lightbox-background: rgb(19 20 28 / 0.97);
+    --lightbox-color: #e5e7f0;
+    --lightbox-shadow: 0 10px 40px rgb(0 0 0 / 0.5);
+}
+
+/* The same screens as in the script, where they're ordinary links. */
+@media (min-width: 768px) and (min-height: 501px) {
+    a[data-lightbox] {
+        cursor: zoom-in;
+    }
+}
+
+:root:has(.lightbox[open]) {
+    overflow: hidden;
+}
+
+.lightbox {
+    background: var(--lightbox-background);
+    border: 0;
+    color: var(--lightbox-color);
+    cursor: zoom-out;
+    height: 100dvh;
+    margin: 0;
+    max-height: none;
+    max-width: none;
+    overflow: hidden;
+    padding: 0;
+    width: 100vw;
+}
+
+.lightbox[open] {
+    display: grid;
+    place-items: center;
+}
+
+.lightbox::backdrop {
+    background: none;
+}
+
+/* As large as fits, with room at the sides for the buttons, but no larger than it
+   really is. */
+.lightbox img {
+    --width: var(--lightbox-width) * 1px;
+    --ratio: var(--lightbox-width) / var(--lightbox-height);
+    --around: 2 * var(--lightbox-mat);
+
+    aspect-ratio: var(--ratio);
+    background: var(--lightbox-mat-color) 0 0 / 100% 100% no-repeat;
+    background-clip: border-box;
+    background-origin: content-box;
+    border: var(--lightbox-frame);
+    box-shadow: var(--lightbox-shadow);
+    box-sizing: content-box;
+    color: transparent; /* its description, while it loads */
+    display: block;
+    height: auto;
+    max-width: none;
+    padding: var(--lightbox-mat);
+    width: min(var(--width), 100vw - 7.5rem - var(--around), (100dvh - 3.5rem - var(--around)) * (var(--ratio)));
+}
+
+.lightbox button {
+    align-items: center;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    height: 3.5rem;
+    justify-content: center;
+    opacity: 0.7;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 3.5rem;
+}
+
+.lightbox button:hover,
+.lightbox button:focus-visible {
+    opacity: 1;
+}
+
+.lightbox button:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: -8px;
+}
+
+.lightbox button[hidden] {
+    display: none;
+}
+
+.lightbox [data-lightbox-step] {
+    height: 8rem;
+    top: calc(50% - 4rem);
+}
+
+.lightbox [data-lightbox-step="-1"] {
+    left: 0;
+    right: auto;
+}
+
+.lightbox svg {
+    fill: none;
+    height: 1.75rem;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-width: 1.75;
+    width: 1.75rem;
 }

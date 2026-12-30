@@ -22,7 +22,7 @@
  *      utilities are in a cascade layer, so anything here beats them. The
  *      site's other stylesheets aren't in one, and are loaded after this, so
  *      what overrides those starts with :root to be more specific.
- *   3. The search popup.
+ *   3. The search popup and lightbox.
  */
 
 @font-face {
@@ -2412,5 +2412,22 @@ html.dark .shutter_toggle svg {
 
 .theme_shutter #search_modal :is([data-search-all], [data-search-empty] button):hover {
     border-color: currentColor;
+    color: var(--shutter-red);
+}
+
+/*
+ * Lightbox, from views/_lightbox.tmpl.html: a print on its mat.
+ */
+
+.theme_shutter .lightbox {
+    --lightbox-background: color-mix(in srgb, var(--shutter-paper) 97%, transparent);
+    --lightbox-color: var(--shutter-ink);
+    --lightbox-frame: 2px solid var(--shutter-ink);
+    --lightbox-mat: 5px;
+    --lightbox-mat-color: var(--shutter-sheet);
+    --lightbox-shadow: 0 0 0 1.25rem var(--shutter-sheet), 0 2px 10px 1.25rem rgb(60 35 10 / 0.08), 0 10px 32px 1.25rem rgb(60 35 10 / 0.15);
+}
+
+.theme_shutter .lightbox button:is(:hover, :focus-visible) {
     color: var(--shutter-red);
 }
