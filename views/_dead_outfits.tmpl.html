@@ -78,7 +78,12 @@
                     localStorage.setItem('dead_' + toggle.dataset.outfits, input.value);
                     load(input.value).then(function() {
                         // Unless it's been switched again in the meantime.
-                        if (input.checked) root.dataset[name] = input.value;
+                        if (!input.checked) return;
+                        // Some of the art is shorter, so if the toggle's below
+                        // it, scroll to keep it where it was on the screen.
+                        var top = toggle.getBoundingClientRect().top;
+                        root.dataset[name] = input.value;
+                        window.scrollBy({ top: toggle.getBoundingClientRect().top - top, behavior: 'instant' });
                     });
                 });
             });

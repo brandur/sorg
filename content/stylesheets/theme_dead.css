@@ -2147,8 +2147,13 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     position: relative;
     display: block;
     width: min(100%, 27rem);
-    aspect-ratio: 950 / 1650;
+    aspect-ratio: 1 / var(--dead-art-ratio);
     margin-top: 3rem;
+}
+
+/* There's more empty space around her when she's sitting. */
+.theme_dead:not(.cybergoth)[data-dead-goth="ballet"] .dead_look {
+    margin: 1rem 0 -2.5rem;
 }
 
 .theme_dead .dead_look img {
