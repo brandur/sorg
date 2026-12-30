@@ -117,7 +117,7 @@ A new page that uses the `atoms` or `sequences` layout gets the paper, type, and
 
 * **Art:** `{{- define "shutter_art" -}}airliner{{- end -}}` at the top of its template, which ends up in `data-shutter-art` on `<html>`. Without it, it gets the lady (or the gentleman, for anyone who's picked him). Use `plain` for a page that's mostly text. New art also needs rules in `theme_shutter.css`, next to the others, which `TestShutterArt` checks.
 * **An introduction over the art:** the class `shutter_hero` around the title and what follows it, and `shutter_headline` on the title, or also `shutter_headline_long` if it's more than a word or two. If they're in a padded box with the page's content, put `shutter_flush` on the box. The art fades from below it, so a page without one has its small text over the strongest part.
-* **A line above the title:** `{{template "views/_shutter_kicker.tmpl.html" "Section A · The press room"}}`. The nav's pages are sections A to I.
+* **A line above the title:** `{{template "views/_shutter_kicker.tmpl.html" "Plate I · The press room"}}`. The nav's pages are plates I to IX, in order, and what's under them has the same number.
 * **A list by year:** `shutter_index` for articles and fragments, or `shutter_log` for denser ones like `/twitter`.
 * **Beside a story:** `shutter_story` around the story and what's next to it, and `shutter_colophon` on its title, date, and so on, for rules with a diamond where they cross.
 * **Text:** `shutter_prose` around text that's sans-serif on the normal site but should be set like an article's.
