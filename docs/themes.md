@@ -202,8 +202,8 @@ Astrid has a few outfits for each mode. A toggle on the cover, where Sequences &
 
 All of Astrid, who's on the cover, larger and with paint across the page. It isn't linked from anywhere, but clicking her moon pendant on the cover goes there (or her cameo or goggles, in the outfits with those), and it's in search. Along with the one for outfits, and like on `/lady`, a toggle switches between three versions of her, and isn't remembered:
 
-* `girl`: the painting that's on the cover.
-* `girl-fine`, the default: painted from the larger drawing, with smaller brushes.
+* `girl`, the default: the painting that's on the cover.
+* `girl-fine`: painted from the larger drawing, with smaller brushes.
 * `girl-full`: that drawing in its own colors.
 
 The other outfits have the same three.
