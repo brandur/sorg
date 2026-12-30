@@ -45,8 +45,15 @@
 
 <div class="shutter_story container max-w-[750px] mx-auto mt-8 px-8">
     <div class="md:flex">
-        <div class="basis-[115px] flex-grow-0 flex-shrink-0 hidden md:block"> <!-- needed for sticky -->
+        <div class="dead_beside basis-[115px] flex-grow-0 flex-shrink-0 hidden md:block"> <!-- needed for sticky -->
             <div class="shutter_colophon my-1 leading-normal text-proseBody text-xs tracking-tighter sticky text-right top-5 dark:text-proseInvertBody">
+                {{- /* All that's shown of these in Dead Letters. */}}
+                <div class="dead_vitals hidden" data-search-skip>
+                    <time datetime="{{FormatTime .Fragment.PublishedAt "2006-01-02"}}"><b>{{FormatTime .Fragment.PublishedAt "2"}}</b> {{FormatTime .Fragment.PublishedAt "January 2006"}}</time>
+                    <a class="dead_vitals_title" href="/fragments/{{.Fragment.Slug}}">{{.Fragment.Title}}</a>
+                    <p>I'm on X/Twitter at <a href="https://twitter.com/brandur">@brandur</a>.</p>
+                </div>
+
                 <div class="border-b px-4 pb-4 dark:border-night-700">
                     <div class="font-bold mb-0.5 text-proseLinks dark:text-proseInvertLinks">Fragment</div>
                     <div>

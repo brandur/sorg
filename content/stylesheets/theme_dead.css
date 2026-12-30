@@ -1811,6 +1811,170 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     color: var(--dead-wet);
 }
 
+/*
+ * The lines beside a story are in pairs, one of them fainter. What crosses them
+ * ties the page together: a beam under the story's date, which makes a tall cross
+ * of them, and from the other side, rules, which are brushstrokes that stain the
+ * first line for a way down. Each goes 16px past it.
+ */
+
+.theme_dead {
+    --dead-upright: color-mix(in srgb, var(--dead-line) 70%, var(--dead-ash));
+}
+
+@media (min-width: 768px) {
+    .theme_dead .shutter_story .dead_beside {
+        flex-basis: 170px;
+        border: 0;
+        background: linear-gradient(var(--dead-line), var(--dead-line)) right 4px top / 1px 100% no-repeat;
+    }
+
+    /* Fragments' are narrow, so they get the difference. */
+    .theme_dead .shutter_story:has(.fragment_content) {
+        max-width: 805px;
+    }
+
+    .theme_dead .shutter_story .dead_beside + div,
+    .theme_dead .shutter_story .dead_beside:last-child {
+        border-left: 1px solid var(--dead-upright);
+    }
+
+    .theme_dead .shutter_story .dead_beside:last-child {
+        flex-basis: 190px;
+        background-position: left 4px top;
+    }
+
+    .theme_dead .dead_beside > .shutter_colophon {
+        top: 1.25rem;
+        margin: 0;
+    }
+
+    .theme_dead .shutter_colophon > :not(.dead_vitals) {
+        display: none;
+    }
+
+    .theme_dead .dead_vitals {
+        display: grid;
+        gap: 0.95rem;
+        padding-right: 1.5rem;
+        font: 0.95rem / 1.35 var(--dead-serif);
+        text-align: right;
+    }
+
+    .theme_dead .dead_vitals time {
+        position: relative;
+        margin-bottom: 0.6rem;
+        padding: 0.3rem 0 1rem;
+        font-style: italic;
+        font-size: 1.05rem;
+        color: var(--dead-text);
+    }
+
+    .theme_dead .dead_vitals time b {
+        display: block;
+        margin-bottom: 0.45rem;
+        font: 400 4.2rem / 0.9 var(--dead-serif);
+        color: var(--dead-bone);
+    }
+
+    /* The beam. */
+    .theme_dead .dead_vitals time::after {
+        content: '';
+        position: absolute;
+        right: calc(-1.5rem - 17px);
+        bottom: -5px;
+        left: 0;
+        height: 5px;
+        background:
+            linear-gradient(var(--dead-upright), var(--dead-upright)) top / 100% 1px no-repeat,
+            linear-gradient(var(--dead-line), var(--dead-line)) bottom / 100% 1px no-repeat;
+        -webkit-mask: linear-gradient(90deg, transparent, #000 45%);
+        mask: linear-gradient(90deg, transparent, #000 45%);
+    }
+
+    .theme_dead .dead_vitals .dead_vitals_title {
+        font-size: 1.05rem;
+        line-height: 1.25;
+        color: var(--dead-bone);
+    }
+
+    .theme_dead .dead_vitals_place {
+        font: 0.74rem / 1.4 var(--dead-type);
+        color: var(--dead-wet);
+    }
+
+    .theme_dead .dead_vitals p:not(.dead_vitals_place) a {
+        color: var(--dead-text);
+    }
+
+    .theme_dead .dead_vitals a:hover {
+        color: var(--dead-wet);
+    }
+
+    .theme_dead .dead_beside > .toc {
+        margin: 0;
+        padding: 0.35rem 0 1rem 1.2rem;
+        counter-reset: section;
+    }
+
+    :root.theme_dead .dead_beside > .toc a {
+        font: 1.02rem / 1.25 var(--dead-serif);
+    }
+
+    :root.theme_dead .dead_beside > .toc ol ol a {
+        font-size: 0.92rem;
+    }
+
+    .theme_dead .dead_beside > .toc > ol > li {
+        position: relative;
+        padding-left: 1.95rem;
+    }
+
+    .theme_dead .dead_beside > .toc ol ol {
+        padding-left: 0;
+    }
+
+    .theme_dead .dead_beside > .toc > ol > li::before {
+        counter-increment: section;
+        content: counter(section, lower-roman) '.' / '';
+        position: absolute;
+        left: 0;
+        font: italic 1.02rem / 1.25 var(--dead-serif);
+        color: var(--dead-ash);
+    }
+
+    /* Rules, with the line that they stain. */
+    :root.theme_dead .shutter_story .prose hr {
+        position: relative;
+        width: calc(100% + 4rem + 32px);
+        height: 9px;
+        margin-inline: calc(-2rem - 16px);
+        overflow: visible;
+        background: none;
+        -webkit-mask: none;
+        mask: none;
+    }
+
+    .theme_dead .shutter_story .prose hr::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--dead-red);
+        -webkit-mask: var(--dead-stroke) center / 100% 100% no-repeat;
+        mask: var(--dead-stroke) center / 100% 100% no-repeat;
+    }
+
+    .theme_dead .shutter_story .prose hr::after {
+        content: '';
+        position: absolute;
+        top: 5px;
+        left: 15px; /* on the line */
+        width: 1px;
+        height: 15rem;
+        background: linear-gradient(var(--dead-red), transparent);
+    }
+}
+
 /* Fragments are short, so theirs is only a dagger after the last word. */
 .theme_dead .fragment_content > p:last-child:not(:has(img))::after,
 .theme_dead .fragment_content > :is(ul, ol):last-child > li:last-child:not(:has(p))::after,
@@ -1990,7 +2154,8 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
 }
 
 .theme_dead .shutter_endnote {
-    border-top: 1px solid var(--dead-line);
+    border-top: 1px solid var(--dead-upright);
+    background: linear-gradient(var(--dead-line), var(--dead-line)) 0 4px / 100% 1px no-repeat;
 }
 
 .theme_dead .shutter_endnote > .container::before {
