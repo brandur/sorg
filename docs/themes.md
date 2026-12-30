@@ -147,7 +147,7 @@ When checking a page, look at it in light and dark mode at 390, 800, 1300, and 1
 
 ## Dead Letters
 
-A goth and industrial magazine at `/dead`: black, bone, and one red, put together at a photocopier after midnight. Despite the name, it has nothing to do with mail. Visiting it, or `/astrid`, or any page with `?dead` in its URL, turns it on for the rest of the site, like `/shutter` does. It's in search by a short description (`deadDescription`).
+A goth and industrial magazine at `/dead`: black, bone, and one red, put together at a photocopier after midnight. Despite the name, it has nothing to do with mail. Visiting it, or `/astrid`, or any page with `?dead` in its URL, turns it on for the rest of the site, like `/shutter` does. It's in search by a short description (`deadDescription`). Some of its better ideas are easy to miss, so they're listed in `dead_letters_quirks.md`.
 
 * `layouts/themes/dead.tmpl.html`: the layout, with the usual nav and search.
 * `views/themes/dead/index.tmpl.html`: the page, with the home page's locals.

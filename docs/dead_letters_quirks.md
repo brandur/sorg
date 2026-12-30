@@ -1,0 +1,15 @@
+# Dead Letters quirks
+
+Small ideas in the Dead Letters theme that are easy to miss, or to forget were on purpose. For how it all works, see "Dead Letters" in `themes.md`.
+
+* **Atoms have half-lives.** On `/atoms`, every other atom is a flyer bordered in brushstrokes, barbed wire, or sutures, and the borders decay the further down they are. By the bottom of the archive, they're faint and mostly flakes.
+* **Three ways in to `/astrid`.** No page links there in words. On the cover, it's the moon pendant around Astrid's neck, or her cameo in the Victorian gown, or the goggles in her lime cybergoth outfit. It's also in search, for anyone who thinks to look for her.
+* **There's no light mode.** The sun in the nav's toggle is a radiation warning, and choosing it turns on a blacklight. The masthead flickers on like a neon sign.
+* **Her eyes are the only blue in goth mode.** Apart from photos in posts, everything else is black, bone, and one red. Even on the torn strips at the foot of pages, which are photocopied down to black dots, the blue survives.
+* **She has something to say about each page.** The line under her eyes is written for that page: "Found you." on search, "She doesn't show up in the logs." on stats. Under photos she's in a photo booth instead, because "She doesn't show up in mirrors. Film's fine."
+* **She stays dressed.** Pick an outfit anywhere and she wears it on every page. It's remembered separately for each mode.
+* **The year in blood.** On `/atoms`, each day in the calendar is a drop, and it's bigger the more was published.
+* **Stats is "LeStats".** For the vampire.
+* **The pigeon is a raven.** The newsletter's bird is the carrier pigeon from Sequences & Shutter, in enough black ink to pass for one.
+* **Every drip comes from somewhere.** Paint only runs from the edge of real paint. The script looks for one near where a drip was asked for, and if there isn't any, there's no drip.
+* **The paint knows the page.** There are three paintings for single pieces, and which one is behind a piece is worked out from its URL, so it's always the same.
