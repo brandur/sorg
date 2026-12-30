@@ -1222,6 +1222,11 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     pointer-events: none;
 }
 
+/* But not over the full color version of Astrid on /astrid, which is her original render. */
+.cybergoth .dead_cover:has(> [data-astrid="full"]:not([hidden]))::after {
+    display: none;
+}
+
 .cybergoth .dead_sequence .dead_heading span {
     --dead-paper: #ff2f9e;
 }
