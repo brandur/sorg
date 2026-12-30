@@ -30,7 +30,7 @@
 </div>
 
 {{if or (ne .Fragment.Image "") (ne .Fragment.ImageURL "")}}
-<div class="shutter_print">
+<div class="shutter_print shutter_print_fragment">
     <div class="max-w-[1000px] mx-auto mb-12 -mt-2 md:mb-16 md:mt-0">
         {{if .Fragment.ImageURL}}
             {{$localImage := print "/photographs/fragments/" .Fragment.Slug "/vista.jpg"}}
