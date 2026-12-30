@@ -2070,13 +2070,12 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     background: radial-gradient(circle at 60% 35%, var(--dead-line), var(--dead-black) 75%);
 }
 
-/* Her eyes, on a strip torn from a flyer, or all of her outfits in a photo
-   booth, at the foot of other pages. */
+/* Her eyes, on a strip torn from a flyer, with all of her below, or all of her
+   outfits in a photo booth, at the foot of other pages. */
 .theme_dead .dead_foot {
     display: grid;
-    gap: 1.4rem 1rem;
     justify-items: center;
-    width: min(72rem, 100% - 2.5rem);
+    width: min(38rem, 100% - 2.5rem);
     margin: 5rem auto 0;
 }
 
@@ -2090,17 +2089,17 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
 
 .theme_dead .dead_eyes {
     display: block;
-    max-width: 38rem;
     text-align: center;
 }
 
-/* All of her, standing at the end of the page. The art's shape is CANVAS in
+/* All of her, at the end of the page. The art's shape is CANVAS in
    scripts/theme_dead_art.py, and when she's sitting, it's shorter. */
 .theme_dead .dead_look {
     position: relative;
     display: block;
-    width: min(100%, 26rem);
+    width: min(100%, 27rem);
     aspect-ratio: 950 / 1650;
+    margin-top: 3rem;
 }
 
 .theme_dead .dead_look img {
@@ -2118,25 +2117,8 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     mask: linear-gradient(90deg, transparent 1%, #000 20%, #000 74%, transparent 99%);
 }
 
-@media (min-width: 768px) {
-    .theme_dead .dead_foot {
-        grid-template-columns: 1fr clamp(20rem, 38vw, 29rem);
-        grid-template-rows: 1fr auto 1fr;
-    }
-
-    .theme_dead .dead_eyes {
-        align-self: end;
-    }
-
-    .theme_dead .dead_foot_closet {
-        grid-row: 2;
-    }
-
-    .theme_dead .dead_look {
-        grid-row: 1 / -1;
-        grid-column: 2;
-        width: 100%;
-    }
+.theme_dead .dead_foot_closet {
+    margin-top: 0.5rem; /* there's empty space at the bottom of the art */
 }
 
 .theme_dead .dead_eyes img {
