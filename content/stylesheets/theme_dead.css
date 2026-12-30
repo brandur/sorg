@@ -1804,6 +1804,15 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     color: var(--dead-wet);
 }
 
+/* Fragments are short, so theirs is only a dagger after the last word. */
+.theme_dead .fragment_content > p:last-child:not(:has(img))::after,
+.theme_dead .fragment_content > :is(ul, ol):last-child > li:last-child:not(:has(p))::after,
+.theme_dead .fragment_content > :is(ul, ol):last-child > li:last-child > p:last-child::after {
+    content: '\a0†' / '';
+    font-family: var(--dead-serif);
+    color: var(--dead-wet);
+}
+
 /* Astrid, at the end of a story: a cameo on a blot. */
 .theme_dead .dead_end {
     display: grid;
