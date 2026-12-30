@@ -16,7 +16,7 @@
     <p class="shutter_headline">Atom No. {{.AtomNumber}}</p>
     {{- end}}
     <p class="shutter_dek">By wire, {{FormatTime .Atom.PublishedAt "Jan 2, 2006"}} at {{FormatTime .Atom.PublishedAt "15:04"}} {{TimeZoneAbbr .Atom.PublishedAt}}.</p>
-    <p class="dead_dek hidden">Decayed at {{FormatTime .Atom.PublishedAt "15:04"}} {{TimeZoneAbbr .Atom.PublishedAt}}.</p>
+    <p class="dead_dek hidden">Decayed {{FormatTime .Atom.PublishedAt "15:04"}} {{TimeZoneAbbr .Atom.PublishedAt}}.</p>
 </div>
 
 {{- template "views/atoms/_atom.tmpl.html" (Map (MapVal "Atom" .Atom)) -}}
