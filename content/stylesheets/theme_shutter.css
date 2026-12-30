@@ -349,6 +349,7 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
     right: 0;
     width: 100%;
     height: calc(var(--shutter-art-width) * 1.37);
+    max-height: calc(100% - var(--shutter-nav-height) + var(--shutter-art-width) * 0.32); /* to the end of the page, or a short one scrolls past it */
     background: var(--shutter-dots) right top / var(--shutter-art-width) auto no-repeat;
     opacity: var(--shutter-dots-strength, 1);
     pointer-events: none;
@@ -360,7 +361,7 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
     background-image: var(--shutter-figure);
     opacity: var(--shutter-figure-strength);
     --shutter-fade: linear-gradient(rgb(0 0 0 / 1) 41.61%, rgb(0 0 0 / 0.979) 42.82%, rgb(0 0 0 / 0.923) 44.04%, rgb(0 0 0 / 0.841) 45.26%, rgb(0 0 0 / 0.741) 46.47%, rgb(0 0 0 / 0.631) 47.69%, rgb(0 0 0 / 0.522) 48.91%, rgb(0 0 0 / 0.422) 50.12%, rgb(0 0 0 / 0.34) 51.34%, rgb(0 0 0 / 0.284) 52.55%, rgb(0 0 0 / 0.263) 53.77%, rgb(0 0 0 / 0.258) 57.42%, rgb(0 0 0 / 0.244) 62.29%, rgb(0 0 0 / 0.223) 67.15%, rgb(0 0 0 / 0.199) 72.02%, rgb(0 0 0 / 0.174) 76.89%, rgb(0 0 0 / 0.15) 81.75%, rgb(0 0 0 / 0.13) 86.62%, rgb(0 0 0 / 0.116) 91.48%, rgb(0 0 0 / 0.11) 96.35%);
-    mask-image: var(--shutter-fade);
+    mask: var(--shutter-fade) 0 0 / 100% calc(var(--shutter-art-width) * 1.37) no-repeat;
 }
 
 .shutter_hero {
@@ -431,7 +432,8 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
 .shutter_poster .shutter_page::before,
 .shutter_poster .shutter_page::after {
     height: calc(var(--shutter-art-width) * 1.4125);
-    mask-image: none;
+    max-height: none;
+    mask: none;
 }
 
 .shutter_poster .shutter_hero {

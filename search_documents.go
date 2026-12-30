@@ -168,6 +168,7 @@ func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 	for _, src := range searchSources(c.SourceDir, articles, atoms, fragments, nanoglyphs, passages, sequences) {
 		docs = append(docs, chunk(src)...)
 	}
+	docs = append(docs, chunk(deadSearchSource())...)
 	docs = append(docs, chunk(featherSearchSource())...)
 	docs = append(docs, chunk(shutterSearchSource())...)
 	docs = append(docs, chunk(statsSearchSource())...)
@@ -191,6 +192,18 @@ func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 	c.Log.Debugf("Wrote %d search document(s) to %s", len(docs), target)
 	triggerSearchIndex()
 	return true, nil
+}
+
+// deadSearchSource is /dead, the home page as a goth magazine. Like /feather,
+// it's rendered with the home page.
+func deadSearchSource() *search.Source {
+	return &search.Source{
+		Type:  search.TypePage,
+		Slug:  "dead",
+		Title: "Dead Letters",
+		URL:   "/dead",
+		Text:  deadDescription,
+	}
 }
 
 // featherSearchSource is /feather, the plain version of the home page. It's

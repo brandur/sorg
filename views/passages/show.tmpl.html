@@ -31,6 +31,7 @@
 <div class="passages_section">
     {{.Issue.Content}}
     <p id="signature">– Brandur</p>
+    {{if not .InEmail}}{{template "views/_dead_end.tmpl.html"}}{{end}}
     <div id="footer">
         <div id="about">
             <p>

@@ -44,9 +44,16 @@ func TestAddPicturesToHTML(t *testing.T) {
 		},
 		{"MissingOne", `<img src="/photographs/a.jpg" srcset="/photographs/missing@2x.jpg 2x, /photographs/a.jpg 1x">`, ""},
 		{"PNG", `<img src="/photographs/a.png">`, ""},
-		{"NotPhoto", `<img src="/assets/images/photographs/a.jpg">`, ""},
+		{"SiteImage", `<img src="/assets/images/a.webp">`, avif + `"/assets/images/a.avif"><img src="/assets/images/a.webp"></picture>`},
+		{"NotImage", `<img src="/videos/photographs/a.jpg">`, ""},
 		{"NoSrc", `<img alt="/photographs/">`, ""},
-		{"InPicture", `<picture><source srcset="/photographs/b.jpg"><img src="/photographs/a.jpg"></picture>`, ""},
+		{
+			"InPicture", `<picture><source media="(max-width: 767px)" srcset="/photographs/b.jpg"><img src="/photographs/a.jpg"></picture>`,
+			`<picture><source type="image/avif" srcset="/photographs/b.avif" media="(max-width: 767px)"><source media="(max-width: 767px)" srcset="/photographs/b.jpg">` +
+				`<source type="image/avif" srcset="/photographs/a.avif"><img src="/photographs/a.jpg"></picture>`,
+		},
+		{"InPictureWithTypes", `<picture><source type="image/webp" srcset="/photographs/b.webp"><img src="/photographs/a.jpg"></picture>`, ""},
+		{"InVideo", `<video><source src="/photographs/a.jpg"></video>`, ""},
 		{"InScript", `<script>const s = '<img src="/photographs/a.jpg">'</script>`, ""},
 		{"InComment", `<!-- <img src="/photographs/a.jpg"> -->`, ""},
 		{"InMeta", `<meta property="og:image" content="/photographs/a.jpg">`, ""},
@@ -71,6 +78,15 @@ func TestAddPicturesToHTML(t *testing.T) {
 			require.Equal(t, string(got), string(again))
 		})
 	}
+}
+
+func TestImageExists(t *testing.T) {
+	t.Parallel()
+
+	c := &builder.Context{SourceDir: "."}
+	require.True(t, imageExists(c, "/assets/images/themes/dead/girl.avif"))
+	require.False(t, imageExists(c, "/assets/images/themes/dead/missing.avif"))
+	require.False(t, imageExists(c, "/images/themes/dead/girl.avif"))
 }
 
 func TestPhotoExists(t *testing.T) { //nolint:paralleltest // uses photoPublished

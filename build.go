@@ -68,6 +68,12 @@ const (
 	// searchable on its own.
 	featherDescription = "Featherweight version of brandur.org. Single HTML page. No external assets."
 
+	// deadDescription describes /dead in search, where it's indexed by this
+	// alone for the same reason.
+	deadDescription = "Dead Letters, the goth and industrial magazine edition of brandur.org. " +
+		"For the hours after midnight, in black, bone, and blood red, or cybergoth neon in light mode. " +
+		"Astrid is on the cover."
+
 	// shutterDescription describes /shutter in search, where it's indexed by
 	// this alone for the same reason.
 	shutterDescription = "Sequences & Shutter, the magazine edition of brandur.org. " +
@@ -1807,11 +1813,13 @@ func renderHome(ctx context.Context, c *builder.Context,
 ) (bool, error) {
 	var (
 		sourceTmpl        = common.ViewsDir + "/index.tmpl.html"
+		deadSourceTmpl    = common.ViewsDir + "/themes/dead/index.tmpl.html"
 		featherSourceTmpl = common.ViewsDir + "/feather.tmpl.html"
 		shutterSourceTmpl = common.ViewsDir + "/themes/shutter/index.tmpl.html"
 	)
 
-	viewsChanged := viewChanged(c, sourceTmpl) || viewChanged(c, featherSourceTmpl) || viewChanged(c, shutterSourceTmpl)
+	viewsChanged := viewChanged(c, sourceTmpl) || viewChanged(c, deadSourceTmpl) ||
+		viewChanged(c, featherSourceTmpl) || viewChanged(c, shutterSourceTmpl)
 	if !articlesChanged && !atomsChanged && !fragmentsChanged && !nanoglyphsChanged && !photosChanged &&
 		!sequencesChanged && !viewsChanged {
 		return false, nil
@@ -1886,6 +1894,12 @@ func renderHome(ctx context.Context, c *builder.Context,
 	// or not the rest of the site is (see docs/themes.md).
 	if err := dependencies.renderGoTemplate(ctx, c, shutterSourceTmpl,
 		path.Join(c.TargetDir, "shutter"), locals); err != nil {
+		return true, err
+	}
+
+	// /dead is the same in the Dead Letters theme.
+	if err := dependencies.renderGoTemplate(ctx, c, deadSourceTmpl,
+		path.Join(c.TargetDir, "dead"), locals); err != nil {
 		return true, err
 	}
 

@@ -6,11 +6,13 @@
 
 {{- define "sequences_content" -}}
 
-{{- /* Only shown in the Sequences & Shutter theme. */}}
+{{- /* Only shown in themes. */}}
 <div class="shutter_hero hidden" data-search-skip>
     <p class="shutter_meta"><a href="/sequences">Plate V · The darkroom</a></p>
+    <p class="dead_kicker hidden"><a href="/sequences">Last seen</a> † No. {{.Entry.Slug}}</p>
     <p class="shutter_headline shutter_headline_long">{{.Entry.Title}}</p>
     <p class="shutter_dek">Printed {{FormatTime .Entry.PublishedAt "January 2, 2006"}}.</p>
+    <p class="dead_dek hidden">Exposed {{FormatTime .Entry.PublishedAt "January 2, 2006"}}.</p>
 </div>
 
 <p class="shutter_plate_number font-bold my-8 text-center text-proseLinks text-xs tracking-tighter uppercase dark:text-proseInvertLinks">
@@ -18,6 +20,8 @@
 </p>
 
 {{- template "views/sequences/_entry.tmpl.html" (Map (MapVal "Entry" .Entry)) -}}
+
+{{template "views/_dead_end.tmpl.html"}}
 
 <p class="mt-8 mb-16 text-center text-xs">
   <a href="/sequences#{{.Entry.Slug}}" class="font-bold">

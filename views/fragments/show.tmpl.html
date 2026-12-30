@@ -8,8 +8,9 @@
 
 <div class="shutter_hero mb-8 mt-0 px-4 md:mb-14 md:mt-16">
     <div class="container max-w-[800px] mx-auto">
-        {{- /* The first and last are only shown in the Sequences & Shutter theme. */}}
+        {{- /* Kickers and the last are only shown in themes. */}}
         <div class="shutter_meta hidden" data-search-skip>Plate III · {{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
+        <div class="dead_kicker hidden" data-search-skip><a href="/fragments">Fragment</a> † {{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
         <h1 class="shutter_headline shutter_headline_long font-normal font-serif leading-[1.1] my-8 text-balance text-center text-4xl text-proseLinks tracking-tight dark:text-proseInvertLinks md:text-5xl">
             {{.Fragment.Title}}
         </h1>
@@ -93,13 +94,14 @@
             </div>
 
             {{template "views/_shutter_thirty.tmpl.html"}}
+            {{template "views/_dead_end.tmpl.html"}}
         </div>
     </div>
 </div>
 
 {{if .Fragment.Footnotes}}
 <div class="shutter_endnote border-t p-8 w-vp dark:border-night-700">
-    <div class="container max-w-[550px] mx-auto" data-shutter-label="Notes">
+    <div class="container max-w-[550px] mx-auto" data-shutter-label="Notes" data-dead-label="Liner Notes">
         <div class="hyphens-auto
                 max-w-none
                 prose prose-sm dark:prose-invert
@@ -116,7 +118,7 @@
 {{end}}
 
 <div class="shutter_endnote border-t pb-20 p-8 w-vp dark:border-night-700">
-    <div class="container max-w-[550px] mx-auto" data-shutter-label="Bylines &amp; Corrections">
+    <div class="container max-w-[550px] mx-auto" data-shutter-label="Bylines &amp; Corrections" data-dead-label="Sins &amp; Corrections">
         <div class="italic max-w-none
             prose prose-sm dark:prose-invert
             prose-a:border-b prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline

@@ -1,0 +1,89 @@
+{{- /*
+    A toggle between Astrid's outfits, one for each mode, for the cover, /astrid, and
+    the foot of other pages (views/_dead_eyes.tmpl.html).
+    The outfits are listed in views/_dead_head.tmpl.html, which puts the chosen ones
+    on <html>, and theme_dead.css hides everything with another's name in
+    data-outfit. Remembered in the visitor's browser, for the whole site.
+
+    Hidden until the script makes it work.
+*/ -}}
+<div class="dead_toggle dead_only_goth" role="radiogroup" aria-label="Astrid’s outfit" data-outfits="goth" hidden>
+    <label title="Velvet">
+        <input value="girl" name="dead_goth" type="radio" aria-label="Velvet dress">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.3" d="M5.4 1.6 5.9 4.4 5.2 7.1 2.4 14.2h11.2L10.8 7.1l-.7-2.7.5-2.8M5.9 4.4c1.3-.9 2.9-.9 4.2 0M5.2 7.1h5.6M7 7.1l-.9 7.1M9 7.1l.9 7.1"></path></svg>
+    </label>
+    <label title="Victorian">
+        <input value="victorian" name="dead_goth" type="radio" aria-label="Victorian gown">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.3" d="M6.9 1.4h3.2M7.2 1.4v1.8L5.4 4.6 6.5 7.4M9.8 1.4v1.8l1.8 1.4-1.1 2.8M6.5 7.4h4M6.5 7.4C5.6 10.8 4 13.2 1.2 14.4h12.6c-.9-2-2.2-4.2-3.3-7M4.6 11.6c2.6.6 5-.2 6.8-2"></path></svg>
+    </label>
+    <label title="Plaid">
+        <input value="plaid" name="dead_goth" type="radio" aria-label="Plaid skirt">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.3" d="M4.8 3h6.4v2.2H4.8zM4.8 5.2 1.8 13h12.4l-3-7.8M3.4 9h9.2M6.9 5.2 5.9 13M9.1 5.2l1 7.8"></path></svg>
+    </label>
+    <label title="Ballet">
+        <input value="ballet" name="dead_goth" type="radio" aria-label="Ballet leotard">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.3" d="M1.7 8.6c2.6.7 3.9-1.4 5.6-1.4.9 1.8 4 2.3 6.2 3 1.3.5 1 2.6-.9 2.6H4.8c-2 0-3.2-1.6-3.1-4.2zM7.3 7.2C5 5.9 4.2 4 4.3 1.7M7.3 7.2C9.5 5.8 10.3 4 10.2 1.7M4.9 4.4l4.6 1"></path></svg>
+    </label>
+</div>
+<div class="dead_toggle dead_only_cyber" role="radiogroup" aria-label="Astrid’s outfit" data-outfits="cyber" hidden>
+    <label title="Lime">
+        <input value="cyber" name="dead_cyber" type="radio" aria-label="Lime top and goggles">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.3" d="M2.1 8a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0M8.7 8a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0M7.3 7.6h1.4M2.2 7.2.6 6.2M13.8 7.2l1.6-1"></path></svg>
+    </label>
+    <label title="Cyan">
+        <input value="cyan" name="dead_cyber" type="radio" aria-label="Cyan tights and corset">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.3" d="M4 2.2c1.1 1.3 2.9 1.3 4 .2 1.1 1.1 2.9 1.1 4-.2L10.8 7.6l1.5 5L8 14.4l-4.3-1.8 1.5-5zM8 2.4v12M6.6 6h2.8M6.6 8.6h2.8M6.6 11.2h2.8"></path></svg>
+    </label>
+    <label title="Glacier">
+        <input value="glacier" name="dead_cyber" type="radio" aria-label="Silver dreads and bomber jacket">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.3" d="M8 1.6v12.8M2.5 4.8l11 6.400M13.5 4.8l-11 6.400M6.200 2.700 8 4.300l1.800-1.600M6.200 13.300 8 11.700l1.800 1.600"></path></svg>
+    </label>
+    <label title="Cobalt">
+        <input value="cobalt" name="dead_cyber" type="radio" aria-label="Cobalt dreads and platform boots">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.3" d="M4.6 1.8h4.8v5.4l3.4 1.5c.6.3.9.8.9 1.4v4.1H9.8L9.2 12.4H7.4v1.8H4.6zM4.6 10.3h9M4.6 4.3h2.6M4.6 6.8h2.6"></path></svg>
+    </label>
+</div>
+
+<script>
+    (function() {
+        var root = document.documentElement;
+        var toggles = document.querySelectorAll('[data-outfits]');
+
+        // Loads an outfit while it's still hidden, so that switching is instant.
+        // On /astrid, only the version of it that would be shown.
+        function load(outfit) {
+            var images = document.querySelectorAll(
+                '.dead_cover > picture[data-outfit="' + outfit + '"]:not([hidden]) img, .dead_foot img[data-outfit="' + outfit + '"]');
+            return Promise.all(Array.from(images).map(function(image) {
+                image.loading = 'eager';
+                return image.decode().catch(function() {});
+            }));
+        }
+
+        toggles.forEach(function(toggle) {
+            var name = toggle.dataset.outfits === 'cyber' ? 'deadCyber' : 'deadGoth';
+
+            toggle.querySelectorAll('input').forEach(function(input) {
+                input.checked = input.value === root.dataset[name];
+                input.parentElement.addEventListener('pointerenter', function() { load(input.value); });
+                input.addEventListener('change', function() {
+                    localStorage.setItem('dead_' + toggle.dataset.outfits, input.value);
+                    load(input.value).then(function() {
+                        // Unless it's been switched again in the meantime.
+                        if (input.checked) root.dataset[name] = input.value;
+                    });
+                });
+            });
+            toggle.hidden = false;
+        });
+
+        // Going back can bring back the page as it was before she changed.
+        window.addEventListener('pageshow', function(e) {
+            if (!e.persisted || !window.deadOutfits) return; // which there isn't without the theme
+            window.deadOutfits();
+            toggles.forEach(function(toggle) {
+                toggle.querySelector('input[value="' + root.dataset[toggle.dataset.outfits === 'cyber' ? 'deadCyber' : 'deadGoth'] + '"]').checked = true;
+            });
+        });
+    })();
+</script>

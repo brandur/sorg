@@ -61,7 +61,7 @@ func addPictures(c *builder.Context, target string) (bool, error) {
 		return false, fmt.Errorf("error reading page: %w", err)
 	}
 
-	newData, err := addPicturesToHTML(data, func(file string) bool { return photoExists(c, file) })
+	newData, err := addPicturesToHTML(data, func(url string) bool { return imageExists(c, url) })
 	if err != nil {
 		return false, fmt.Errorf("error adding pictures to %q: %w", target, err)
 	}
@@ -75,6 +75,16 @@ func addPictures(c *builder.Context, target string) (bool, error) {
 	return true, nil
 }
 
+// imageExists returns whether a page can use an image, given its path on the
+// site: a photo, or one of the site's own, which are all in the repository.
+func imageExists(c *builder.Context, path string) bool {
+	if file, ok := strings.CutPrefix(path, photosURLPrefix); ok {
+		return photoExists(c, file)
+	}
+	file, ok := strings.CutPrefix(path, imagesURLPrefix)
+	return ok && fileutil.Exists(filepath.Join(c.SourceDir, "content", "images", file))
+}
+
 // photoExists returns whether a page can use a photo's file, which is relative
 // to the photographs directory. It must be sure, because a browser doesn't fall
 // back to another version when it can't load the one that it picked.
@@ -86,16 +96,27 @@ func photoExists(c *builder.Context, file string) bool {
 		photoPublished.listed(file)
 }
 
-// addPicturesToHTML wraps each photo that has an AVIF version in a `<picture>`
+// Where images that may have an AVIF version are on the site.
+const (
+	imagesURLPrefix = "/assets/images/"
+	photosURLPrefix = "/photographs/"
+)
+
+// addPicturesToHTML wraps each image that has an AVIF version in a `<picture>`
 // that offers it, and otherwise leaves a page exactly as it was. Browsers that
 // don't support AVIF use the `<img>` as before.
-func addPicturesToHTML(data []byte, exists func(file string) bool) ([]byte, error) {
-	if !bytes.Contains(data, []byte("/"+assetKindPhotos.dir+"/")) {
+//
+// In a `<picture>` that's already there, the AVIF version of each `<source>`,
+// and of the `<img>`, goes right before it, for the same `media`. One with a
+// `type` picks its own formats, so it's left alone.
+func addPicturesToHTML(data []byte, exists func(path string) bool) ([]byte, error) {
+	if !bytes.Contains(data, []byte(photosURLPrefix)) && !bytes.Contains(data, []byte(imagesURLPrefix)) {
 		return data, nil
 	}
 
 	var (
 		inPicture bool
+		hasTypes  bool // the current picture
 		out       = bytes.NewBuffer(make([]byte, 0, len(data)+len(data)/4))
 		tokenizer = nethtml.NewTokenizer(bytes.NewReader(data))
 	)
@@ -116,12 +137,20 @@ func addPicturesToHTML(data []byte, exists func(file string) bool) ([]byte, erro
 			switch token := tokenizer.Token(); token.Data {
 			case "picture":
 				inPicture = tokenType == nethtml.StartTagToken
+				hasTypes = false
 
-			case "img":
-				if srcset := avifSrcset(token, exists); srcset != "" && !inPicture {
-					fmt.Fprintf(out, `<picture><source type="image/avif" srcset="%s"%s>%s</picture>`,
-						html.EscapeString(srcset), sizesAttr(token), raw)
-					continue
+			case "source", "img":
+				_, hasType := attr(token, "type")
+				hasTypes = hasTypes || hasType
+				if hasTypes || token.Data == "source" && !inPicture { // like a video's
+					break
+				}
+
+				source := avifSource(token, exists)
+				if source != "" && !inPicture {
+					raw = fmt.Appendf(nil, "<picture>%s%s</picture>", source, raw)
+				} else {
+					out.WriteString(source)
 				}
 			}
 		}
@@ -129,20 +158,23 @@ func addPicturesToHTML(data []byte, exists func(file string) bool) ([]byte, erro
 	}
 }
 
-// avifSrcset returns a `srcset` with the AVIF version of everything that an
-// `<img>` may load, or nothing if any of them don't have one.
-func avifSrcset(img nethtml.Token, exists func(file string) bool) string {
-	var src, srcset string
-	for _, attr := range img.Attr {
-		switch attr.Key {
-		case "src":
-			src = attr.Val
-		case "srcset":
-			srcset = attr.Val
-		}
-	}
+// avifSource returns a `<source>` for the AVIF version of an `<img>` or another
+// `<source>`, or nothing if it doesn't have one.
+func avifSource(token nethtml.Token, exists func(path string) bool) string {
+	srcset := avifSrcset(token, exists)
 	if srcset == "" {
-		srcset = src
+		return ""
+	}
+	return fmt.Sprintf(`<source type="image/avif" srcset="%s"%s%s>`,
+		html.EscapeString(srcset), copyAttr(token, "media"), copyAttr(token, "sizes"))
+}
+
+// avifSrcset returns a `srcset` with the AVIF version of everything that an
+// `<img>` or `<source>` may load, or nothing if any of them don't have one.
+func avifSrcset(img nethtml.Token, exists func(path string) bool) string {
+	srcset, _ := attr(img, "srcset")
+	if srcset == "" {
+		srcset, _ = attr(img, "src")
 	}
 
 	var candidates []string
@@ -153,35 +185,44 @@ func avifSrcset(img nethtml.Token, exists func(file string) bool) string {
 			return ""
 		}
 
-		file, ok := strings.CutPrefix(fields[0], "/"+assetKindPhotos.dir+"/")
-		if !ok {
+		if !strings.HasPrefix(fields[0], photosURLPrefix) && !strings.HasPrefix(fields[0], imagesURLPrefix) {
 			return ""
 		}
 
-		file, ok = avifName(file)
+		avif, ok := avifName(fields[0])
 		if !ok {
 			return ""
 		}
-		file, err := url.PathUnescape(file)
-		if err != nil || !exists(file) {
+		path, err := url.PathUnescape(avif)
+		if err != nil || !exists(path) {
 			return ""
 		}
 
-		fields[0], _ = avifName(fields[0])
+		fields[0] = avif
 		candidates = append(candidates, strings.Join(fields, " "))
 	}
 	return strings.Join(candidates, ", ")
 }
 
-// sizesAttr returns an `<img>`'s `sizes`, if it has any, for its `<source>`,
-// which would otherwise be taken to be as wide as the window.
-func sizesAttr(img nethtml.Token) string {
-	for _, attr := range img.Attr {
-		if attr.Key == "sizes" {
-			return fmt.Sprintf(` sizes="%s"`, html.EscapeString(attr.Val))
+// attr returns the value of an attribute, and whether a tag has it.
+func attr(token nethtml.Token, name string) (string, bool) {
+	for _, attr := range token.Attr {
+		if attr.Key == name {
+			return attr.Val, true
 		}
 	}
-	return ""
+	return "", false
+}
+
+// copyAttr returns an attribute as it's written in a tag, if the token has it.
+// An `<img>`'s `<source>` needs the same `sizes`, or it's taken to be as wide as
+// the window.
+func copyAttr(token nethtml.Token, name string) string {
+	val, ok := attr(token, name)
+	if !ok {
+		return ""
+	}
+	return fmt.Sprintf(` %s="%s"`, name, html.EscapeString(val))
 }
 
 // avifName returns the name or URL of a photo's AVIF version. It returns false

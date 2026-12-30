@@ -135,8 +135,10 @@ p.stats-caption, .stats-tables p.stats-caption {
 
 <div class="shutter_hero mb-12 mt-0 md:mb-24 md:mt-16 px-4">
     {{template "views/_shutter_kicker.tmpl.html" "Plate VI · The counting house"}}
+    {{template "views/_dead_kicker.tmpl.html" "The body count"}}
     <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
-        Stats
+        {{- /* As in Lestat, in the Dead Letters theme. */}}
+        <span class="dead_only hidden" data-search-skip>Le</span>Stats
     </h1>
 
     <div class="container max-w-[625px] mx-auto
@@ -643,6 +645,8 @@ for (const map of document.querySelectorAll(".viz-map")) {
 {{template "views/stats/_christmas.tmpl.html" .}}
 
 {{- end}}
+
+{{template "views/_dead_eyes.tmpl.html" "She doesn’t show up in the logs."}}
 
 {{- end -}}
 

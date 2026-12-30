@@ -62,7 +62,10 @@ ifdef AWS_ACCESS_KEY_ID
 	# Note use of `--size-only` because mtimes may vary as they're not
 	# preserved by Git. Any updates to a static asset are likely to change its
 	# size though.
-	aws s3 sync $(TARGET_DIR)/assets/ s3://$(S3_BUCKET)/assets/ --acl public-read --cache-control max-age=$(LONG_TTL) --follow-symlinks --size-only $(AWS_CLI_FLAGS)
+	aws s3 sync $(TARGET_DIR)/assets/ s3://$(S3_BUCKET)/assets/ --acl public-read --cache-control max-age=$(LONG_TTL) --follow-symlinks --size-only --exclude '*.avif' $(AWS_CLI_FLAGS)
+
+	# AVIF is new enough that the AWS CLI may not know its content type.
+	aws s3 sync $(TARGET_DIR)/assets/ s3://$(S3_BUCKET)/assets/ --acl public-read --cache-control max-age=$(LONG_TTL) --follow-symlinks --size-only --exclude '*' --include '*.avif' --content-type image/avif $(AWS_CLI_FLAGS)
 
 	@echo "\n=== Syncing photographs\n"
 
@@ -70,7 +73,7 @@ ifdef AWS_ACCESS_KEY_ID
 	# because any given build probably doesn't have the entire set.
 	aws s3 sync $(TARGET_DIR)/photographs/ s3://$(S3_BUCKET)/photographs/ --acl public-read --cache-control max-age=$(LONG_TTL) --follow-symlinks --size-only --exclude '*.avif' $(AWS_CLI_FLAGS)
 
-	# AVIF is new enough that the AWS CLI may not know its content type.
+	# With their content type, as above.
 	aws s3 sync $(TARGET_DIR)/photographs/ s3://$(S3_BUCKET)/photographs/ --acl public-read --cache-control max-age=$(LONG_TTL) --follow-symlinks --size-only --exclude '*' --include '*.avif' --content-type image/avif $(AWS_CLI_FLAGS)
 
 	@echo "\n=== Syncing videos\n"
