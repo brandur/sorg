@@ -104,7 +104,7 @@ The originals, which were made with an image model and traced to SVG:
 | `airliner.{svg,png}` | `/now` |
 | `atomic-laptop.{svg,png}` | `/uses` |
 
-Single articles, fragments, atoms, sequences, and newsletter issues have no drawing, because it was behind their text or hidden by their photo. They have a field of dots by itself (`plain`), only behind the headline.
+Single articles, fragments, atoms, sequences, and newsletter issues have no drawing, because it was behind their text or hidden by their photo. They have a field of dots by itself (`plain`). It's reddest behind the headline, and fades slowly into small, faint dots beside the start of the story.
 
 The script reads the SVGs. The PNGs are for looking at, or for giving to an image model to make another in the same style.
 

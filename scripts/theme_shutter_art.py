@@ -293,10 +293,11 @@ def place(layer, x, y, size=(WIDTH, HEIGHT)):
     return np.asarray(canvas, float) / 255
 
 
-def draw_dots(glow):
+def draw_dots(glow, plain=False):
     """Draws the red field, and the dots that the figure breaks into lower down.
 
     glow is how far the red behind the character's head is from the right edge.
+    With no figure (plain), the red goes much further down before it thins out.
     """
     size = (WIDTH * SUPERSAMPLE, HEIGHT * SUPERSAMPLE)
     field, dissolve = Image.new("L", size, 0), Image.new("L", size, 0)
@@ -311,8 +312,13 @@ def draw_dots(glow):
         u = y - ABOVE
         reach = 980 - 440 * smoothstep(300, 900, u)  # how far left the field goes
         # Faint under the nav, full beside the headline, and faint by the lists.
-        down = ((.09 + .91 * smoothstep(-10, 190, u)) * (1 - .91 * smoothstep(280, 478, u))
-                * (1 - smoothstep(480, 1000, u)))
+        down = .09 + .91 * smoothstep(-10, 190, u)
+        if plain:
+            # Drawn in toward the edge as it does, to keep clear of the text.
+            reach = 980 - 620 * smoothstep(100, 400, u)
+            down *= (1 - .94 * smoothstep(170, 800, u)) * (1 - smoothstep(600, 1150, u))
+        else:
+            down *= (1 - .91 * smoothstep(280, 478, u)) * (1 - smoothstep(480, 1000, u))
         remains = 1 - .62 * smoothstep(330, 520, u)
         for i in range(int(WIDTH / (FIELD_PITCH * 1.4142)) + 2):
             x = WIDTH - (i + (j % 2) * .5) * FIELD_PITCH * 1.4142
@@ -499,7 +505,7 @@ def main():
     for name in args.characters or names:
         if name == PLAIN:
             if not args.colors:
-                field, _ = draw_dots(PLAIN_GLOW)
+                field, _ = draw_dots(PLAIN_GLOW, plain=True)
                 for suffix, field_ in {"": field, "-small": halve(field)}.items():
                     for mode_name, mode in MODES.items():
                         save(composite_dots(mode, field_), args.out / f"{name}-dots-{mode_name}{suffix}.webp")

@@ -1024,25 +1024,50 @@ html.dark .shutter_toggle svg {
 }
 
 /* A single article, fragment, atom, sequence, or newsletter issue has only
-   dots, and only behind its headline: they're the headline's, so that they end
-   where the story starts, however tall it is. */
+   dots. They're strongest beside the headline, and then trail off beside the
+   story's first paragraphs. */
 .theme_shutter[data-shutter-art="plain"] .shutter_page::before,
 .theme_shutter[data-shutter-art="plain"] .shutter_page::after {
     display: none;
 }
 
 .theme_shutter[data-shutter-art="plain"] .shutter_hero::before {
+    /* How far they go past the headline: up behind the nav, with some to spare
+       so that they always reach the top of the window, and down the story. */
+    --shutter-dots-above: calc(var(--shutter-nav-height) + 4rem);
+    --shutter-dots-below: var(--shutter-art-width);
+
     content: '';
     position: absolute;
     z-index: -1;
-    top: calc(-1 * var(--shutter-nav-height));
+    top: calc(-1 * var(--shutter-dots-above));
     right: 0;
-    bottom: 0;
+    bottom: calc(-1 * var(--shutter-dots-below));
     left: 0;
-    background: var(--shutter-dots) right calc(var(--shutter-nav-height) - var(--shutter-art-width) * 0.32) / var(--shutter-art-width) auto no-repeat;
+    background: var(--shutter-dots) right calc(var(--shutter-dots-above) - var(--shutter-art-width) * 0.32) / var(--shutter-art-width) auto no-repeat;
     opacity: var(--shutter-dots-strength);
-    mask-image: linear-gradient(#000 40%, transparent);
+    /* The art's dots get smaller on the way down by themselves. This only evens
+       it out, so that the red is strongest beside the headline and has no clear
+       end. */
+    mask-image: linear-gradient(
+        #000 calc(var(--shutter-dots-above) + var(--shutter-art-width) * 0.05),
+        rgb(0 0 0 / 0.66) calc(var(--shutter-dots-above) + var(--shutter-art-width) * 0.13),
+        rgb(0 0 0 / 0.46) calc(var(--shutter-dots-above) + var(--shutter-art-width) * 0.22),
+        rgb(0 0 0 / 0.36) calc(var(--shutter-dots-above) + var(--shutter-art-width) * 0.4),
+        rgb(0 0 0 / 0.36)
+    );
     pointer-events: none;
+}
+
+/* They can be taller than a short page, and would add empty space to scroll to
+   below it. The window scrolls with <html>'s overflow, so <body>'s is free to
+   clip them. The search popup hides <html>'s so that the page can't scroll. */
+.theme_shutter[data-shutter-art="plain"]:not(.overflow-hidden) {
+    overflow: auto;
+}
+
+.theme_shutter[data-shutter-art="plain"] body {
+    overflow: clip;
 }
 
 /* Pages that put their introduction and content in one padded box. */
