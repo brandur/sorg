@@ -23,7 +23,7 @@ The home page in the Sequences & Shutter theme is always at `/shutter`, whatever
 
 Someone who visits `/shutter` gets the theme on every page from then on, until they leave it with the small × next to its name in the nav. There's only one version of each page, and it's dressed up in the browser:
 
-* `/shutter` puts `shutter` = `on` in local storage.
+* `/shutter` puts `shutter` = `on` in local storage. So does a link to any page with `?shutter`, like `/second-wave-api-first?shutter#first-wave`, for sharing the theme's version of it. That's then taken out of the address, so that reloading after leaving the theme doesn't bring it back.
 * `views/_shutter_head.tmpl.html` is an inline script at the top of every page's `<head>`. When the theme is on, it adds the class `theme_shutter` to `<html>`, writes a link to `theme_shutter.css` into the page, which the browser waits for so that the normal page is never seen, and preloads the page's art. It also sends `/` to `/shutter`. Everyone else only pays for the script itself.
 * The × removes the class and the stylesheet, so the page goes back to normal in place. On `/shutter`, it goes to `/`.
 

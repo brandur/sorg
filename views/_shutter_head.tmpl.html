@@ -1,6 +1,6 @@
 {{- /*
     Puts a page in the Sequences & Shutter theme for visitors who came by
-    /shutter, until they leave it with the × in the nav (see docs/themes.md).
+    /shutter or a link with ?shutter, until they leave it with the × in the nav (see docs/themes.md).
     Goes in <head> before any stylesheets, which later scripts would wait for.
     For everyone else, it does nothing and nothing else is loaded.
 
@@ -34,6 +34,16 @@
                 isOn() ? window.location.reload() : leave();
             }
         });
+
+        // A link to any page with ?shutter turns the theme on like the cover
+        // does. It's then taken out of the address, because otherwise the theme
+        // would be back on reloading after leaving it.
+        var url = new URL(window.location.href);
+        if (url.searchParams.has('shutter')) {
+            localStorage.setItem('shutter', 'on');
+            url.searchParams.delete('shutter');
+            history.replaceState(history.state, '', url);
+        }
 
         if (isCover) {
             localStorage.setItem('shutter', 'on');
