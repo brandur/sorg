@@ -2230,17 +2230,19 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     padding: 1.6rem 0;
 }
 
+/* The date's above the title, which is inline so that each line of it can be
+   struck out. */
 .theme_dead .shutter_index_story > div {
-    display: flex;
-    flex-direction: column-reverse;
+    position: relative;
     margin-bottom: 0.45rem;
-}
-
-.theme_dead .shutter_index_story > div a {
-    width: fit-content;
+    padding-top: 1.4rem;
     font: 400 1.75rem / 1.1 var(--dead-serif);
     letter-spacing: -0.01em;
     text-wrap: balance;
+}
+
+.theme_dead .shutter_index_story > div a {
+    font: inherit;
 }
 
 /* Struck out, like on the cover. */
@@ -2249,13 +2251,23 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     transition: background-size 0.3s cubic-bezier(0.7, 0, 0.2, 1);
 }
 
-.theme_dead :is(.shutter_index_story > div a, .shutter_index_line a):hover {
+.theme_dead :is(.shutter_index_story > div a, .shutter_index_line a):hover,
+.theme_dead .shutter_index :is(.shutter_index_story.shutter_index_draft > div a, .shutter_index_line.shutter_index_draft a) {
     background-size: 100% 0.09em;
 }
 
+/* Drafts already are, until they're pointed at. */
+.theme_dead .shutter_index :is(.shutter_index_story.shutter_index_draft > div a, .shutter_index_line.shutter_index_draft a):hover {
+    background-size: 0 0.09em;
+}
+
 .theme_dead .shutter_index_story > div span {
-    margin: 0 0 0.3rem;
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
     font: 0.76rem / 1.4 var(--dead-type);
+    letter-spacing: 0;
     color: var(--dead-ash);
 }
 
