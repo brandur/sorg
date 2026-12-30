@@ -1984,6 +1984,10 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     content: attr(data-dead-label);
 }
 
+.theme_dead.cybergoth .shutter_endnote > .container[data-dead-cyber-label]::before {
+    content: attr(data-dead-cyber-label);
+}
+
 /*
  * Lists of articles and fragments by year
  */

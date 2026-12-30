@@ -134,7 +134,7 @@ A new page that uses the `atoms` or `sequences` layout gets the paper, type, and
 * **A list by year:** `shutter_index` for articles and fragments, or `shutter_log` for denser ones like `/twitter`.
 * **Beside a story:** `shutter_story` around the story and what's next to it, and `shutter_colophon` on its title, date, and so on, for rules with a diamond where they cross.
 * **Text:** `shutter_prose` around text that's sans-serif on the normal site but should be set like an article's.
-* **Below a story:** `shutter_endnote` on each block, for a rule with a diamond, and `data-shutter-label` on the `container` in it, for a label like "Notes". Add `data-dead-label` for a different one in Dead Letters.
+* **Below a story:** `shutter_endnote` on each block, for a rule with a diamond, and `data-shutter-label` on the `container` in it, for a label like "Notes". Add `data-dead-label` for a different one in Dead Letters, and `data-dead-cyber-label` for one in its cybergoth mode.
 * **Photos:** `shutter_print` around one at the top of a piece (with `--shutter-photo-width` in the CSS if it shouldn't fill the window), or `shutter_prints` around a column of them, for a mat and an inked line.
 
 Anything that should only be seen in the theme has Tailwind's `hidden` class, which the theme's CSS overrides, and `data-search-skip`, so that it's not in search. The `hidden` attribute can't be overridden.
