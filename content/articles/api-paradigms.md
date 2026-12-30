@@ -1,6 +1,6 @@
 +++
 hn_link = "https://news.ycombinator.com/item?id=14003134"
-hook = "Musings on the next API technology, and whether REST-ish JSON over HTTP is just \"good enough\" to never be displaced in a significant way."
+hook = "Hypermedia had five years of evangelism and very little adoption. GraphQL, RPC, and custom-built client libraries are all plausible successors to REST, unless REST-ish JSON is already good enough."
 location = "San Francisco"
 published_at = 2017-03-29T21:00:36Z
 title = "Is GraphQL the Next Frontier for Web APIs?"

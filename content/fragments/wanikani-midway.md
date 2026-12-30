@@ -1,5 +1,5 @@
 +++
-hook = "A thousand kanji down: the journey from WK level 1 to 30."
+hook = "A thousand kanji down, after a year of up to 300 reviews a day. I can often get the gist of a Japanese sentence, still can't read the Murakami novel on my table, and am probably just going to finish."
 published_at = 2021-12-18T19:48:02Z
 title = "WaniKani midway check in"
 +++

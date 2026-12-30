@@ -1,5 +1,5 @@
 +++
-hook = "Examining the nature of a 429 (too many requests), and the purpose it serves."
+hook = "Twitter's web client was accused of DDOSing its own servers by retrying rate limited requests. But a 429 is cheap by design, and on our own API I measured one at 300x faster than a normal request."
 published_at = 2023-07-06T12:39:10-07:00
 title = "Rate limiting, DDOS, and hyperbole"
 +++

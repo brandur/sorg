@@ -1,5 +1,5 @@
 +++
-hook = "Using `json_each` and `json_extract` to get bulk inserts in SQLite with sqlc."
+hook = "Using `json_each` and `json_extract` to get bulk inserts in SQLite with sqlc. A year ago, sqlc bugs forced me to give up and loop over single inserts, but they've since been fixed."
 # image = ""
 published_at = 2026-06-06T13:15:27+02:00
 title = "SQLite bulk insert with sqlc"

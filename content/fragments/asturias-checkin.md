@@ -1,5 +1,5 @@
 +++
-hook = "Progress and practice tips after a few weeks of learning Albéniz's Asturias on guitar."
+hook = "The first 15 measures only get you about 30 seconds into the song. A few weeks in, memorizing sections and reading from tablature have both helped, but my triplets still don't flutter like a master's."
 published_at = 2016-07-25T15:17:20Z
 title = "Asturias check-in"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "A few thoughts after a binge session."
+hook = "Binged the day it came out. It doesn't do justice to the original, but it's no trainwreck either. Netflix got the spaceships and some of the comedy, and left out the sadness underneath."
 published_at = 2021-11-20T19:28:41Z
 title = "Netflix's Cowboy Bebop"
 +++

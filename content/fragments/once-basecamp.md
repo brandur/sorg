@@ -1,5 +1,5 @@
 +++
-hook = "ONCE's $299 self-hosted Campfire. Is a web app for chat fine nowadays?"
+hook = "37signals is selling a self-hosted Campfire for $299. When Slack came out, I would've said that going back to a web app for chat was crazy, but Slack has gotten slower since then and the web has caught up."
 published_at = 2024-01-19T12:29:25-08:00
 title = "Thoughts on ONCE + Campfire"
 +++

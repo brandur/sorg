@@ -1,5 +1,5 @@
 +++
-hook = "I expect to soon have a lot more Postgres in my life."
+hook = "I realized that I've spent more years professionally as a Mongo user than as a Postgres user, so I'm joining Crunchy Data. I expect to soon have a lot more Postgres in my life."
 published_at = 2021-04-09T15:36:59Z
 title = "Joining Crunchy Data"
 +++

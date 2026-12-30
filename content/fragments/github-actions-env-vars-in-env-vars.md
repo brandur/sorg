@@ -1,5 +1,5 @@
 +++
-hook = "Using environment files in GitHub Actions to define variables that can use values of other variables."
+hook = "Try to use `$HOME/data` as the value of an env var in GitHub Actions and you'll get a literal `$HOME/data`. The workaround is to write it to `$GITHUB_ENV` in an earlier step, where a shell will expand it."
 published_at = 2020-12-03T23:46:05Z
 title = "GitHub Actions: Setting env vars with other env vars"
 +++

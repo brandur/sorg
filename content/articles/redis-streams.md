@@ -1,6 +1,6 @@
 +++
 hn_link = "https://news.ycombinator.com/item?id=15653544"
-hook = "Building a log-based architecture that's fast, efficient, and resilient on the new stream data structure in Redis."
+hook = "Kafka is hard to configure and expensive to operate, but Redis is probably already in your stack. Building a unified log on its new streams, with consumers that hold up to crashes and double sends."
 location = "San Francisco"
 published_at = 2017-11-08T15:15:31Z
 title = "Redis Streams and the Unified Log"

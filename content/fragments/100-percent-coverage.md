@@ -1,5 +1,5 @@
 +++
-hook = "100% test coverage is annoying as hell, but probably good."
+hook = "100% test coverage is annoying as hell, but probably good. Its underappreciated benefit is as a ratchet that holds testing standards in place once a team grows beyond the few people who already agree on them."
 published_at = 2023-07-02T12:39:10-07:00
 title = "100% test coverage"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "Defaulting all linters to on, and some callouts for some very useful lints which are not enabled by default."
+hook = "I spent a few hours last weekend enabling every linter there is, then banning only the unworkable ones. Here are some useful ones that aren't on by default, and my list of those filed under \"obnoxious\"."
 published_at = 2021-09-26T22:20:08Z
 title = "Tightening the bolts with golangci-lint"
 +++

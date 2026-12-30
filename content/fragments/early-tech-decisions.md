@@ -1,5 +1,5 @@
 +++
-hook = "On how software that survives first encounter with production tends to live longer than we think it should."
+hook = "Software that survives its first encounter with production tends to live longer than anyone expects. At Stripe, an inefficient data deletion worker due to be replaced ASAP was still running almost a decade later."
 published_at = 2022-07-23T18:59:32Z
 title = "The disproportionate influence of early tech decisions"
 +++

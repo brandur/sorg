@@ -1,5 +1,5 @@
 +++
-hook = "As much as I love Substack, I'm starting back up on RSS. It was always a good idea, and all these years later, still is"
+hook = "As much as I love Substack, I'm starting back up on RSS. It was always a good idea, and all these years later, still is. The trick this time is to not treat it like another inbox."
 published_at = 2021-01-24T21:34:21Z
 title = "RSS, why didth I abandon ye?"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "Keeping Curl's `.netrc` credentials encrypted with GPG, then decrypting them on the fly through a shell alias."
+hook = "`curl -n` reads credentials from a `.netrc` file that's stored in plain text by default. Encrypt it with GPG instead, and a one-line shell alias decrypts it on the fly while Curl is invoked as usual."
 published_at = 2014-11-10T20:14:35Z
 title = "GPG + cURL"
 +++

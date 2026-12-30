@@ -1,5 +1,5 @@
 +++
-hook = "Databases shed important RDMS features as they get big. Examining why this tends to be the case, and some ideas for preventing it."
+hook = "Transactions, foreign keys, and `NOT NULL` tend to get the axe as databases grow, until all that's left is a glorified key/value store. Why that happens, and some ideas for features that might prevent it."
 location = "San Francisco"
 published_at = 2020-12-01T20:06:51Z
 tags = ["postgres"]

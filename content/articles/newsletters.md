@@ -1,5 +1,5 @@
 +++
-hook = "Building a toolchain for sending a newsletter, and the dismal state of HTML and CSS in email."
+hook = "Building a toolchain for sending a newsletter with Go and Mailgun, and the dismal state of HTML and CSS in email, where Google Mail ignores style tags and tables are still the state of the art."
 location = "San Francisco"
 published_at = 2017-08-02T14:52:31Z
 title = "Pseudo-HTML and Pidgin CSS: Building an Email Newsletter"

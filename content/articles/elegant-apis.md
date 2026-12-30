@@ -1,5 +1,5 @@
 +++
-hook = "A quick tour through some of the fundamentals of JSON Schema and Hyper-schema, and how they can be applied to building APIs."
+hook = "Starting with a schema for a single string and nesting up to a full API definition with JSON Schema and Hyper-schema, which then gets you docs, clients, stubs, and request validation for free."
 location = "Berlin"
 published_at = 2014-05-27T13:39:13Z
 title = "Elegant APIs with JSON Schema"

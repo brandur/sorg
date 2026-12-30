@@ -1,5 +1,5 @@
 +++
-hook = "The closure of Borderlands Books in San Francisco, and how I feel about paper books versus digital copies."
+hook = "San Francisco is losing Borderlands Books, and I'll miss it even though I don't buy much on paper. Digital copies are easier to carry and don't eat space in a tiny apartment, but won't replace a chance find in a shop."
 published_at = 2015-02-15T04:23:45Z
 title = "Paper books"
 +++

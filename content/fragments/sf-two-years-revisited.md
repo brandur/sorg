@@ -1,5 +1,5 @@
 +++
-hook = "Giving a self-assessment on predictions I made in the depths of San Francisco lockdown."
+hook = "Grading the predictions I made in the depths of San Francisco's lockdown on rents, tech, the city budget, slow streets, and the subway. It's a test where I'd really hoped for a worse score."
 published_at = 2023-01-28T09:06:30-08:00
 title = "Revisiting my two-year SF predictions"
 +++

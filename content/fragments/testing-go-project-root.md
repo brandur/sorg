@@ -1,5 +1,5 @@
 +++
-hook = "Using `runtime.Caller` and an `init` function in a blank-imported package to run Go tests from the project root."
+hook = "`go test` runs from each package's own directory, which is awkward for shared test files. Blank importing a package that calls `runtime.Caller` in its `init` function runs them all from the project root."
 published_at = 2016-07-15T16:37:30Z
 title = "Testing Go packages from project root"
 +++

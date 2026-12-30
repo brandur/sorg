@@ -1,5 +1,5 @@
 +++
-hook = "Moving my domains from NameCheap to Google Domains for its simpler interface and pricing."
+hook = "Why I moved a few domains over from NameCheap. A .org with private registration is $12 instead of $14.36, the transfer took about half a dozen text boxes, and one fewer merchant has my credit card number."
 published_at = 2015-05-17T03:29:55Z
 title = "Google Domains"
 +++

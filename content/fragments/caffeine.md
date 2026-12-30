@@ -1,5 +1,5 @@
 +++
-hook = "A personal experiment in seriously throttling back my caffeine intake for the first time in years."
+hook = "I went from four or five cups' worth of coffee a day to no caffeine at all, and found no obvious downsides. Then after almost a month off, I brewed some tea and got to see what it's supposed to do."
 published_at = 2018-07-07T17:55:13Z
 title = "Caffeine"
 +++

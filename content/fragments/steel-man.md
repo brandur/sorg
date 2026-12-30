@@ -1,5 +1,5 @@
 +++
-hook = "The foil of the straw man; a healthy technique for debate."
+hook = "The foil of the straw man. Build a better version of your opponent's argument than they could articulate themselves, then take that one apart. It's harder to do, and leaves your own position stronger."
 published_at = 2016-08-06T17:33:13Z
 title = "The steel man"
 +++

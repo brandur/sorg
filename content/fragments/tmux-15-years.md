@@ -1,5 +1,5 @@
 +++
-hook = "A rare, periodic reevaluation of one of the oldest and dearest tools in my kit."
+hook = "A rare, periodic reevaluation of one of the oldest and dearest tools in my kit. One papercut too many got me to try Ghostty's own tabs and panes, and within minutes I'd found a feature that Tmux had been hiding from me."
 published_at = 2026-09-17T16:12:24+08:00
 title = "15 years later, a day without Tmux"
 +++

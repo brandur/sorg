@@ -1,5 +1,5 @@
 +++
-hook = "Even changing the length of a field is a backwards-incompatible change if it's deeply entrenched."
+hook = "Twitter treated doubling the length of a tweet as a breaking change to its API. Thousands of apps have always assumed 140 characters, so getting all of a longer one takes a special parameter."
 published_at = 2017-10-17T17:10:01Z
 title = "Changing a universal constant: How 280-character tweets break an API"
 +++

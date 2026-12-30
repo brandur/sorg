@@ -1,5 +1,5 @@
 +++
-hook = "A simple trick to measurably improve prompt performance in a large Git repository."
+hook = "If your shell prompt lags in a big Git repository, the likely culprit is its check for uncommitted changes. One line of Git configuration turns that off, whether you're using Oh-My-Zsh or Bash."
 published_at = 2016-11-17T04:42:17Z
 title = "Fixing a slow git $PS1 prompt"
 +++

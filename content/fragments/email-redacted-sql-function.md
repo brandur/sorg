@@ -1,5 +1,5 @@
 +++
-hook = "Neither here nor there, but a PL/pgSQL function for redacting emails in Postgres to derisk leaking PII."
+hook = "Sharing query results internally shouldn't mean leaking PII. A PL/pgSQL function that turns `steve.zissou@crunchydata.com` into `st***.zi***@crunchydata.com`, which hides the person but leaves some context."
 published_at = 2023-08-16T14:01:22-07:00
 title = "An email redaction function for Postgres"
 +++

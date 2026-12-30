@@ -1,5 +1,5 @@
 +++
-hook = "I don't like this app."
+hook = "I don't like this app. Three rides that never happened, a stranger who'd already booked the car I was sitting in, and a fight with an AI and then a human over a €7 cancellation fee."
 # image = ""
 published_at = 2025-07-15T07:50:08-07:00
 title = "The special hell of Bolt, Europe's Uber clone"

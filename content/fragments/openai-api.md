@@ -1,5 +1,5 @@
 +++
-hook = "How to closely follow Stripe's API and documentation conventions, but iterate on the bad stuff."
+hook = "OpenAI follows Stripe's API conventions closely, right down to its object IDs, but iterates on the bad stuff. Requests are JSON, defaults are documented, and every parameter gets a carefully written description."
 published_at = 2021-07-29T16:28:00Z
 title = "API design showcase: OpenAI"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "GitHub's tool for online MySQL schema changes exists to work around problems that Postgres doesn't have."
+hook = "GitHub's Gh-ost changes the schema of a live MySQL database by copying a table to a ghost, backfilling, and cutting over. It's an elaborate solution to a problem that Postgres mostly doesn't have."
 published_at = 2016-08-03T07:59:34Z
 title = "Gh-ost"
 +++

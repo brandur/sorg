@@ -1,5 +1,5 @@
 +++
-hook = "A month of meditating and reclaiming head space."
+hook = "After more than a year of trying and failing to make meditation a habit, I've managed 29 of the last 32 days. Credit goes to an app with purposely repetitive ten-minute sessions and a little gamification."
 published_at = 2017-05-27T19:13:04Z
 title = "Headspace"
 +++

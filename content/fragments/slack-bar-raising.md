@@ -1,5 +1,5 @@
 +++
-hook = "Instead of forcing WYSIWYG on the world, we should teach it Markdown."
+hook = "Instead of forcing WYSIWYG on the world, we should teach it Markdown, which is faster for anyone who knows it. The same people who supposedly couldn't learn it have all managed to learn QWERTY."
 published_at = 2019-11-22T17:42:57Z
 title = "Slack, and the case for bar-raising (instead of lowering)"
 +++

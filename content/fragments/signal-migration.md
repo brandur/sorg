@@ -1,5 +1,5 @@
 +++
-hook = "When will we be able to drop WhatsApp? Probably, never."
+hook = "When will we be able to drop WhatsApp? Probably, never. The backlash to its new privacy policy got one of my group chats to move to Signal, which is now the fifth chat client that I use every day of the week."
 published_at = 2021-01-24T00:16:53Z
 title = "The great Signal migration"
 +++

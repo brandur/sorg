@@ -1,5 +1,5 @@
 +++
-hook = "Some thoughts on the San Francisco exodus and whether its effects will be permanent."
+hook = "I'm in San Francisco for its work, its culture, and being able to walk everywhere. All three are in trouble. Thinking through whether to join the exodus, with moving trucks and boarded up windows for scenery."
 published_at = 2020-09-08T16:54:51Z
 title = "SF go/no-go decision framework"
 +++

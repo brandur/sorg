@@ -1,5 +1,5 @@
 +++
-hook = "AI is officially scary, just not for any of the reasons we thought it would be."
+hook = "AI is officially scary, just not for any of the reasons we thought it would be. A machine-written post did well on Hacker News until one unusually astute reader noticed that the prose was off."
 published_at = 2023-01-07T10:19:32-07:00
 title = "Content authored by ChatGPT front pages"
 +++

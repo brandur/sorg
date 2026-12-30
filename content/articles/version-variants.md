@@ -1,5 +1,5 @@
 +++
-hook = "A simple mechanism for managing changes to a web API and to help cheapen the disposal of prototypes."
+hook = "Retiring part of a web API can take a year of deprecation, a steep price for an experiment. We hide prototypes behind names like `version=3.new-feature` so that they're cheaper to throw away."
 location = "San Francisco"
 published_at = 2015-02-17T22:13:48Z
 title = "Version Variants"

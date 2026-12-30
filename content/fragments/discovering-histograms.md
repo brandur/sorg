@@ -1,5 +1,5 @@
 +++
-hook = "A good blog post on why aggregating aggregates doesn't work, and using histograms to do the job instead."
+hook = "Aggregating percentiles that are already aggregated gives you wrong answers, and histograms fix it. We're about to use them to roll up our metrics in vanilla Postgres, without a time series database."
 published_at = 2024-01-13T12:35:38-08:00
 title = "Discovering histograms, kicking off metric rollups"
 +++

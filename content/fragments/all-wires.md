@@ -1,5 +1,5 @@
 +++
-hook = "On removing moving parts in my home media setup."
+hook = "Streaming from a server to Plex over wireless worked about half the time, which is almost worse than never. I tore it all down in favor of a drive plugged into an old Mac plugged into the TV."
 published_at = 2017-05-03T15:30:29Z
 title = "All wires"
 +++

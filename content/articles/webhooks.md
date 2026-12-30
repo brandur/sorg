@@ -1,7 +1,7 @@
 +++
 attributions = "Thanks to <a href=\"https://twitter.com/spencercdixon\">Spencer Dixon</a> for review."
 hn_link = "https://news.ycombinator.com/item?id=15366222"
-hook = "When it comes to streaming APIs, there's now a lot of great options like SSE, GraphQL subscriptions, and GRPC streams. Let's examine whether webhooks are still a good choice in 2017."
+hook = "Webhooks are easy to receive, but they can arrive out of order, are awkward to test, and are painful to run, as we've found at Stripe. A new API in 2017 should also consider SSE, GraphQL, and GRPC streams."
 location = "Calgary"
 published_at = 2017-09-28T15:28:56Z
 title = "Should You Build a Webhooks API?"

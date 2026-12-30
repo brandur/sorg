@@ -1,5 +1,5 @@
 +++
-hook = "TODO"
+hook = "Deleting a couple more types of test data should have taken 15 minutes. It took four hours, thanks to two teams' save hooks that were each reasonable on their own and didn't work together."
 published_at = 2019-10-03T14:37:32Z
 title = "The steady march of complexity"
 +++

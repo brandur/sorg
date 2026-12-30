@@ -1,5 +1,5 @@
 +++
-hook = "Using a custom sampling function to filter out Sentry spans that are never going to be used by anyone."
+hook = "We were paying Sentry to trace an uptime service's calls to our health endpoint, which no one will ever look at. A short custom sampling function drops them, and should cut our spans by about half."
 published_at = 2022-02-17T22:57:39Z
 title = "Filtering Sentry spans no one looks at"
 +++

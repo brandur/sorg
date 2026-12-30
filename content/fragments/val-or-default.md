@@ -1,5 +1,5 @@
 +++
-hook = "A pair of helper functions `ValOrDefault` and `ValOrDefaultFunc` that can help significantly to clean up Go code around assigning default values."
+hook = "A pair of helper functions, `ValOrDefault` and `ValOrDefaultFunc`, that replace ladders of `if` conditions when assigning default values in Go. As of Go 1.22, the built-in `cmp.Or` does almost the same job."
 published_at = 2024-05-15T13:02:29+02:00
 title = "ValOrDefault"
 +++

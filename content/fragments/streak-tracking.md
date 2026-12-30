@@ -1,5 +1,5 @@
 +++
-hook = "Me like see numbers go up."
+hook = "Me like see numbers go up. An app that counts consecutive days has me back to daily calisthenics and on a 32-day run of new Japanese lessons, neither of which I'd managed through internal motivation."
 published_at = 2021-12-05T16:12:02Z
 title = "On the unreasonable effectiveness of streak tracking"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "The different uses of feature flags, and building a new feature flags system."
+hook = "Stripe had feature flags and it had gates, and even senior engineers regularly forgot which one they were looking for. How that came about, and a two-table schema at Crunchy that makes them one concept."
 published_at = 2021-11-18T19:50:38Z
 title = "Flags v. gates"
 +++

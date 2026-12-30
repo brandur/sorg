@@ -1,5 +1,5 @@
 +++
-hook = "Costs and benefits of running `golvulncheck` automatically as part of CI."
+hook = "We hear about vulnerabilities almost immediately, and usually have a fix deployed within 24 hours. The cost is that a new Go patch release can break every build for a few hours, to the confusion of other teams."
 published_at = 2023-02-20T15:17:59-08:00
 title = "Findings from six months of running `govulncheck` in CI"
 +++

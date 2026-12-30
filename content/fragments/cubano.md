@@ -1,5 +1,5 @@
 +++
-hook = "A rum cocktail recipe with lime, Cointreau, and egg white."
+hook = "One good find from recent experiments with egg white cocktails. It's a shaken mix of fresh lime juice, Cointreau, and Jamaican gold rum, and it's heavy on the rum."
 published_at = 2014-11-27T05:11:21Z
 title = "The Cubano"
 +++

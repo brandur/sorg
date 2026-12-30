@@ -1,5 +1,5 @@
 +++
-hook = "A phone repair shop expected my passcode on its intake form, and was shocked when I refused to give it."
+hook = "A phone repair shop had a mandatory field for my passcode on its form, and the staff were speechless when I wouldn't fill it in. Who needs an iOS zero-day when you can just ask nicely?"
 published_at = 2015-12-25T01:09:44Z
 title = "Insecurity by instinct"
 +++

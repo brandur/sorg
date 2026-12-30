@@ -1,5 +1,5 @@
 +++
-hook = "Connecting to Postgres requires only a connection string, but there are other important options that should usually be included."
+hook = "By default, Postgres lets a query run forever and a forgotten `BEGIN` sit open just as long. Setting two timeouts, a connection limit, and an application name now might save you from an accident later."
 published_at = 2021-09-09T16:21:16Z
 title = "Important (but not required) parameters to include when connecting to Postgres"
 +++

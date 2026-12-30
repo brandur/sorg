@@ -1,5 +1,5 @@
 +++
-hook = "Moving photos from Flickr back to plain folders on disk."
+hook = "I once trusted my photos to Apple's Aperture, which has since been discontinued. With Yahoo looking shaky, I'm getting ten years of uploads out of Flickr and into plain folders, which was easier than I'd feared."
 published_at = 2016-12-28T20:22:04Z
 title = "Exporting Flickr"
 +++

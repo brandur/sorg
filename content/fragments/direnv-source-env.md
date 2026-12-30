@@ -1,5 +1,5 @@
 +++
-hook = "How I accidentally stumbled across the `source_env` directive and dramatically improved my configuration methodology overnight."
+hook = "Asking developers to copy an `.envrc.sample` works until it changes, when nobody thinks to copy it again. After ten years of using Direnv, I've found the directive that lets shared configuration live in Git."
 published_at = 2024-09-20T04:53:58-07:00
 title = "Direnv's `source_env`, and how to manage project configuration"
 +++

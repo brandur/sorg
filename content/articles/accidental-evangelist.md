@@ -1,5 +1,5 @@
 +++
-hook = "Lets talk about the bad aspects of the technology we use as well as the good. Better information will lead to better decisions in the next generation of technical architecture."
+hook = "Let's talk about the bad aspects of the technology we use as well as the good. Better information will lead to better decisions in the next generation of technical architecture."
 location = "San Francisco"
 published_at = 2017-05-28T18:22:41Z
 title = "The Accidental Evangelist"

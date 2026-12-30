@@ -1,5 +1,5 @@
 +++
-hook = "Event APIs are a good idea (and probably a _better_ idea), but do come with a few downsides."
+hook = "I dislike webhooks enough that I'd still try to build an events API today. It's no free lunch though. IDs that look ordered aren't exactly, and a busy account can produce events faster than you can page them."
 published_at = 2021-07-21T19:05:42Z
 title = "Considerations for event APIs (versus webhooks)"
 +++

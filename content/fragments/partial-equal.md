@@ -1,5 +1,5 @@
 +++
-hook = "A test helper in Go to avoid long, unsightly assertion lists."
+hook = "A Go test helper to replace long, unsightly assertion lists. It compares only the fields you've set on an expected struct, which skips timestamps nicely, but also skips zeroes, a sizable footgun."
 published_at = 2023-02-04T13:22:03-08:00
 title = "PartialEqual"
 +++

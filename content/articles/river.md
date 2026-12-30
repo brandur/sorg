@@ -1,5 +1,5 @@
 +++
-hook = "Introducing River, a Postgres-based job queue designed for resilience and correctness through strong transactional guarantees."
+hook = "A database job queue once caused me no end of trouble at Heroku, and now I've helped write one. Enqueuing jobs in the same transaction as your data avoids a whole class of failures, and Postgres has improved a lot since."
 #image = "/assets/images/river/bishop-pass.jpg"
 #image = "/assets/images/river/bishop-pass-bw.jpg"
 #image = "/assets/images/river/evolution-valley.jpg"

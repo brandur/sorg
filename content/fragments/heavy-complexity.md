@@ -1,5 +1,5 @@
 +++
-hook = "Weak or missing standard libraries push modern web development toward dozens of dependencies and heavy frameworks."
+hook = "Needing twenty gems to get a Ruby web app running is what comes of a weak standard library. Leaving the gaps to the community sounds noble, but it fractures technique in a way that never gets resolved."
 published_at = 2016-01-25T06:12:05Z
 title = "Heavy complexity"
 +++

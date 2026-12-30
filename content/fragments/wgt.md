@@ -1,5 +1,5 @@
 +++
-hook = "My second time at Wave-Gotik-Treffen, Leipzig's goth festival: the venues, shows, and costumes, during a heat wave."
+hook = "My second time at Wave-Gotik-Treffen, Leipzig's goth festival, with shows in unused factories, ballrooms, and even a crypt. This year it ran into a heat wave, and black wasn't the best color to be wearing."
 published_at = 2014-06-29T20:01:27Z
 title = "WGT"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "Trying to curb spam false positives in Gmail by adding a DMARC record."
+hook = "Gmail marked a draft of my own newsletter as spam. Ticking one more box on Google's list of best practices by adding a DMARC record, and how it works together with SPF and DKIM."
 published_at = 2020-08-19T18:15:50Z
 title = "Development log: Turning on DMARC for sending email"
 +++

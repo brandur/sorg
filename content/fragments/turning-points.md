@@ -1,5 +1,5 @@
 +++
-hook = "On whether quickly cutting off relationships when dating in your 30s might be ending ones that would have worked."
+hook = "Dating in your 30s rewards ending things early and moving on. But by definition we're people who don't know what a successful relationship looks like, and a false negative might cost more than a slow demise."
 published_at = 2016-01-20T08:53:16Z
 title = "Turning points"
 +++

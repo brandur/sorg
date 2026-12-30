@@ -1,5 +1,5 @@
 +++
-hook = "Splitting and merging in action."
+hook = "Using the AWS CLI to split a one-shard stream in two, then merge it back together. Shows what the stream looks like at each step, and the trail of closed shards that's left behind as a historical record."
 location = "San Francisco"
 published_at = 2015-03-19T07:27:45Z
 title = "Kinesis Shard Splitting & Merging by Example"

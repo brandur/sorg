@@ -1,5 +1,5 @@
 +++
-hook = "Prefer an HTTP 200 OK with an empty body over a 204."
+hook = "Prefer an HTTP 200 OK with an empty JSON object over a 204. A 204 has no advantages, and if you ever want to return something from that endpoint later, you've boxed yourself in."
 published_at = 2021-09-07T13:44:39Z
 title = "HTTP API design: 204 \"No content\" mildly harmful"
 +++

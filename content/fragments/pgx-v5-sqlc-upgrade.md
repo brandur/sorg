@@ -1,5 +1,5 @@
 +++
-hook = "Upgrading a Go project from pgx v4 to v5, and more specifically, from sqlc's `pgx/v4` to `pgx/v5` driver (the hard part)."
+hook = "Upgrading pgx from v4 to v5 was the easy part. Moving sqlc to the new driver took ~6 hours, 114 changed files, a lot of type overrides, and a fix for a program that would hang on exit."
 published_at = 2023-05-20T18:50:34+01:00
 title = "PGX + sqlc v4 to v5 upgrade notes"
 +++

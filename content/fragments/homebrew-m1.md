@@ -1,5 +1,5 @@
 +++
-hook = "In which Homebrew now works very well on M1 Macs, and a second Intel installation is no longer necessary."
+hook = "Almost everything in Homebrew now works natively on Apple Silicon, so I've removed my second Intel installation, and with it the main reason I was reluctant to recommend an M1 Mac."
 published_at = 2021-01-09T18:54:21Z
 title = "Homebrew on M1 is a go"
 +++

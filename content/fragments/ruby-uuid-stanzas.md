@@ -1,5 +1,5 @@
 +++
-hook = "Treating UUIDs at 16-byte arrays instead of strings."
+hook = "Rubyists pass UUIDs around as strings, but underneath they're only 16 bytes. Code for a proper type backed by a byte string, so that converting between ID formats is free and mix-ups are caught by the type checker."
 published_at = 2022-04-14T00:30:45Z
 title = "UUID code stanzas in Ruby"
 +++

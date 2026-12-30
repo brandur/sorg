@@ -1,5 +1,5 @@
 +++
-hook = "A time assertion for Go that ignores `time.Time`'s monotonic component and stops at microsecond-level precision."
+hook = "Comparing times in Go tests is prone to false failures from monotonic clocks and nanoseconds that Postgres doesn't store. `EqualTime` is a small assertion that handles both, and fails with readable output."
 published_at = 2023-10-04T11:56:57+02:00
 title = "A Postgres-friendly time comparison assertion for Go"
 +++

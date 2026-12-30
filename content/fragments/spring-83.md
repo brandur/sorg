@@ -1,5 +1,5 @@
 +++
-hook = "A specification for a new kind of social network (that seems like a good idea)."
+hook = "Social media favors whoever posts the most. In this proposed alternative, the feed is replaced by a grid of boards, each with room for only one post, so there's nothing to gain by flooding it."
 published_at = 2022-06-20T18:06:09Z
 title = "Spring '83"
 +++

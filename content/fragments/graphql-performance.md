@@ -1,5 +1,5 @@
 +++
-hook = "Dispelling the common misconception that GraphQL APIs are inherently non-performant."
+hook = "A common objection to GraphQL for public APIs is that clients can send queries of unknown and unbounded cost. As with REST though, they can only ask for what an operator has chosen to expose."
 published_at = 2017-04-25T13:53:38Z
 title = "GraphQL APIs and performance"
 +++

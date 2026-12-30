@@ -1,5 +1,5 @@
 +++
-hook = "Some personal progress with Rust."
+hook = "It's taken me 10 to 20 times longer to be effective in Rust than in other languages. Ruby and JavaScript feel like building on the beach with the tide coming in, though, and Rust's castle is made from steel."
 published_at = 2018-04-27T14:46:34Z
 title = "Reflections on Rust, and the sand castle metaphor"
 +++

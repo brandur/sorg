@@ -1,5 +1,5 @@
 +++
-hook = "My takeaways from a Google talk on standardization, aggregate services, and keeping technical debt in check."
+hook = "Four takeaways from a Google talk on building for the long term, including standardizing early and being skeptical of the \"special requirements\" used to justify a brand new system."
 published_at = 2016-02-03T19:37:54Z
 title = "Google engineering principles"
 +++

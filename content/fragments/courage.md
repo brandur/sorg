@@ -1,5 +1,5 @@
 +++
-hook = "On 3.5 mm headphone jacks and narcissism."
+hook = "Headphone jacks and narcissism. Phil Schiller says that dropping the iPhone 7's took courage, and a stranger in Seattle says he's an artist, architect, baker, and expert musician. I have doubts about both."
 published_at = 2016-09-09T14:15:35Z
 title = "Courage"
 +++

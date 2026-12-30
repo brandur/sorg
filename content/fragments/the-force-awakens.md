@@ -1,5 +1,5 @@
 +++
-hook = "A two-star review of The Force Awakens, a remake of A New Hope, followed by a long list of plot holes."
+hook = "Two stars for a remake of _A New Hope_ with better special effects and more gray hair on Harrison Ford. Followed by a long list of plot holes, limited to those that came to me in the first five minutes."
 published_at = 2015-12-21T05:55:14Z
 title = "Star Wars VII: The Force Awakens"
 +++

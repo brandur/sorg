@@ -1,5 +1,5 @@
 +++
-hook = "Reflections on three months and 10 levels worth of WaniKani."
+hook = "Three months of WaniKani have gotten me to level 10 out of 60, and a little over 300 kanji. It's a difficult task made as easy as it could be, with a routine that gets me through a level every two weeks."
 published_at = 2020-12-12T20:50:28Z
 title = "WaniKani level 10"
 +++

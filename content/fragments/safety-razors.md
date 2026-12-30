@@ -1,5 +1,5 @@
 +++
-hook = "Making the case for safety razors as cheap and effective, clearing up some misconceptions, and listing a basic starter kit."
+hook = "A $12 pack of 50 blades lasts me a whole year, and a single sharp blade shaves just as well as five. The case for safety razors, a few misconceptions about them, and a ~$70 starter kit."
 published_at = 2016-01-10T04:59:20Z
 title = "Safety razors"
 +++

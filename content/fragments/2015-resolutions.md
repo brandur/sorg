@@ -1,5 +1,5 @@
 +++
-hook = "Goals for the year in running, weight, guitar, writing, and meditation, plus a few for work."
+hook = "1,700 km of running, 16 lbs. to lose (a classic), and one song on the guitar, even if it's a poor rendition. Plus a few goals for work, and a bonus for getting moderately good at surfing."
 published_at = 2015-01-03T23:27:49Z
 title = "2015 resolutions"
 +++

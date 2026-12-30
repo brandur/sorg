@@ -1,5 +1,5 @@
 +++
-hook = "Landmarks and observations from my first trip to New York, from its excellent parks to its pedestrian gridlock."
+hook = "Landmarks and observations from my first trip to the city. The parks are its best attribute, the stock exchange is a tourist trap on a monumental scale, and jaywalking is all but required to get anywhere on foot."
 published_at = 2014-07-16T06:46:51Z
 title = "New York"
 +++

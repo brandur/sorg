@@ -1,5 +1,5 @@
 +++
-hook = "iOS Shortcuts are useful, but they make easy things hard, and hard things (probably?) impossible."
+hook = "It took me 20+ minutes to build a shortcut that adds a spoken memo to a note, and I was copying a recipe. iOS Shortcuts are useful, but they make easy things hard, and hard things (probably?) impossible."
 published_at = 2022-03-20T00:13:12Z
 title = "iOS Shortcuts: Appending dictated memos to Notes"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "Taking five minutes to write a benchmark so I know which of these I should be reaching for first."
+hook = "Taking five minutes to write a benchmark so I know which of these I should be reaching for first when building a string line by line. They're used in the same way, but aren't the same speed."
 # image = ""
 published_at = 2025-01-02T22:34:32-07:00
 title = "Go's bytes.Buffer vs. strings.Builder"

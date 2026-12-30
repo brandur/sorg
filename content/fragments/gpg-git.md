@@ -1,5 +1,5 @@
 +++
-hook = "Getting Git's HTTP transport to read credentials from an encrypted `.netrc.gpg` through a netrc credential helper."
+hook = "Git will read its HTTP credentials from an encrypted `.netrc.gpg` if you give it the right credential helper. Setting that up takes one script in your `$PATH` and two lines of `~/.gitconfig`."
 published_at = 2014-12-11T21:48:06Z
 title = "GPG + HTTP git"
 +++

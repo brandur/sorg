@@ -1,5 +1,5 @@
 +++
-hook = "The EFF applies enough backpressure to stop .org's sale to a for-profit entity."
+hook = "The Internet Society tried to sell the .org registry to a for-profit company for over a billion dollars, soon after its price caps came off. The EFF and a coalition of .org holders spent a year fighting it."
 published_at = 2020-12-24T05:21:36Z
 title = "The .org armageddon staved off, for now"
 +++

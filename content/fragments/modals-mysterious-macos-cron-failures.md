@@ -1,5 +1,5 @@
 +++
-hook = "Bequeathing cron scripts permission to run."
+hook = "When something breaks on my headless Mac Mini, the likely cause is a new permission prompt in a GUI I'm trying not to use. When my nightly backups stopped, it was because macOS now denies cron access to the disk."
 published_at = 2024-03-05T12:54:57-08:00
 title = "Modals and mysterious macOS failures"
 +++

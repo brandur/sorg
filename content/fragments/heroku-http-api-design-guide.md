@@ -1,5 +1,5 @@
 +++
-hook = "A few reflections on the Heroku HTTP API Design Guide, and a link to a fork that brings it back to its original format."
+hook = "It picked up 13.5k stars largely by being short enough to read in a few minutes. Most of its advice still stands up, and I've made a fork that restores the succinct original from before its GitBook days."
 published_at = 2021-06-05T21:06:04Z
 title = "The Heroku HTTP API Design Guide, revisited"
 +++

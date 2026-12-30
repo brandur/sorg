@@ -1,5 +1,5 @@
 +++
-hook = "A helpful CI check that takes 10 minutes to implement, and which will save you some day."
+hook = "My code passed review and its tests at Stripe, and then the API couldn't start. A CI check that starts your program and stops it again takes 10 minutes to implement, and will save you some day."
 published_at = 2021-09-30T17:36:35Z
 title = "Program start check"
 +++

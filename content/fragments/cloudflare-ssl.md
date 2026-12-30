@@ -1,5 +1,5 @@
 +++
-hook = "CloudFlare's free Universal SSL makes HTTPS nearly effortless, and pairs well with a Heroku app."
+hook = "My free certs still had to be renewed, and forgetting to do it meant embarrassing downtime. CloudFlare's Universal SSL takes that job away and pairs well with a Heroku app, with HTTPS on both hops."
 published_at = 2014-11-12T04:56:26Z
 title = "CloudFlare Universal SSL"
 +++

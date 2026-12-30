@@ -1,6 +1,6 @@
 +++
 hn_link = "https://news.ycombinator.com/item?id=16169592"
-hook = "Why Go's stability and simple deployments is a good fit for a serverless environment."
+hook = "Node on Lambda still lacks `async/await` a year after its release. Go 1.x has been stable for almost six years and compiles to static binaries, so new versions should work there the day they come out."
 location = "San Francisco"
 published_at = 2018-01-17T16:31:34Z
 title = "Speed and Stability: Why Go is a Great Fit for Lambda"

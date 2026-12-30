@@ -1,5 +1,5 @@
 +++
-hook = "Using prepared statements with operational queries to make it easy to replace parameters and save time."
+hook = "Pasting a query into psql and then arrowing back through it to fill in the parameters gets old. With `PREPARE` and `EXECUTE`, they're all together on the last line, and it's easy to run again."
 published_at = 2024-02-22T08:26:00-08:00
 title = "Prepared statements for psql operations"
 +++

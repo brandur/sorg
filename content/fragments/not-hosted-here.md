@@ -1,5 +1,5 @@
 +++
-hook = "Not hosted here: running services yourself when a hosted alternative would be cheaper, safer, and less work."
+hook = "A cousin of \"not invented here\" where companies insist on running their own Kafka, HipChat, or mail server when a hosted service would be faster to set up, better patched, and much cheaper in the long run."
 published_at = 2016-04-27T15:23:51Z
 title = "Not hosted here"
 +++

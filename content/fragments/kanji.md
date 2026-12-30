@@ -1,5 +1,5 @@
 +++
-hook = "My continuing misadventures in trying to learn Japanese."
+hook = "Hiragana and katakana only took me a few weeks, so in a moment of hubris I moved on to kanji. Basic literacy takes 2,136 of them, most have at least two unrelated readings, and there are no spaces between words."
 published_at = 2020-09-16T00:37:25Z
 title = "On the cruelty of kanji"
 +++

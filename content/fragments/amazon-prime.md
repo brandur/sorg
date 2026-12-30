@@ -1,5 +1,5 @@
 +++
-hook = "Is Prime worth it? Lets take a closer look."
+hook = "I've paid $99 a year for five years, and two-day shipping is the only part of it I use. Prime Video is mostly missing in Canada, and Target will ship for free on orders of $25. I'm leaning towards not renewing."
 published_at = 2017-01-03T17:21:35Z
 title = "Amazon Prime"
 +++

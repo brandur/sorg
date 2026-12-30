@@ -1,5 +1,5 @@
 +++
-hook = "A little background on cookies and local storage, where they overlap, and where they don't."
+hook = "Both save state in the browser, but a cookie is sent back to the server with every request, while local storage never leaves the client. To remember a preference like dark mode, the second is all you need."
 published_at = 2020-12-05T20:57:58Z
 title = "Cookies vs. local storage"
 +++

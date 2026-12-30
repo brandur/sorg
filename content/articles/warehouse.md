@@ -1,5 +1,5 @@
 +++
-hook = "Data warehouses aren't just for the enterprise! Let's examine a few of their basic characteristics, and build some examples with Go/Ruby and Postgres."
+hook = "Data warehouses aren't just for the enterprise! With Postgres and a little Ruby, you can build one small enough to query your GitHub commits, your old tweets, or the 18 GB of garbage in your downloads directory."
 location = "San Francisco"
 published_at = 2014-09-05T16:25:04Z
 title = "The Humble Data Warehouse"

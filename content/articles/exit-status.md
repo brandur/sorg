@@ -1,5 +1,5 @@
 +++
-hook = "An exercise of discovery around how to extend the shell's API."
+hook = "Choosing the exit status that `hk` returns when Heroku's API wants a two factor code. There's no official method for picking one, but signals and `sysexits.h` rule out a lot of the options."
 location = "San Francisco"
 published_at = 2014-09-28T00:50:23Z
 title = "Command Exit Status"

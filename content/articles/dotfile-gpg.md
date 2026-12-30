@@ -1,5 +1,5 @@
 +++
-hook = "Learn how to start encrypting dotfile secrets with GPG, and some techniques for getting those encrypted files integrated with your toolchain."
+hook = "Getting plain text passwords and keys out of dotfiles so that they're safe to back up to the cloud, by setting up gpg-agent and coaxing programs that weren't written with GPG in mind into reading encrypted files."
 location = "San Francisco"
 published_at = 2014-11-10T23:46:34Z
 title = "Dotfile Secrets and GPG"

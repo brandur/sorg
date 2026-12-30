@@ -1,5 +1,5 @@
 +++
-hook = "The higher they rise, the harder they fall."
+hook = "The higher they rise, the harder they fall. My next computer was always an easy decision, but Apple now makes laptops with a TouchBar and smaller batteries, and phones without a headphone jack."
 published_at = 2016-12-06T17:59:39Z
 title = "Apple 2016"
 +++

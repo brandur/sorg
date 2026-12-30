@@ -1,5 +1,5 @@
 +++
-hook = "Thoughts on governments protecting tenants by buying buildings and raging against the law of supply and demand."
+hook = "Berlin blocked the sale of a tenement and bought the building itself. It's a populist move that would bankrupt the city at any scale, and nowhere near the draconian measures a housing crisis calls for."
 published_at = 2017-09-11T05:19:56Z
 title = "The city that tried to buy itself"
 +++

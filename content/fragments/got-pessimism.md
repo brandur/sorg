@@ -1,5 +1,5 @@
 +++
-hook = "The Winds of Winter won't come out before season six, so the TV show will get ahead of the books."
+hook = "_The Winds of Winter_ won't be out before season six, so the TV show will get ahead of the books for the first time. Some fans are already calling for George R. R. Martin to hire a co-writer."
 published_at = 2016-01-03T00:49:07Z
 title = "Game of Thrones pessimism"
 +++

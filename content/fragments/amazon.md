@@ -1,5 +1,5 @@
 +++
-hook = "Reviewing Brad Stone's book on Bezos and Amazon's ferocious rise."
+hook = "Amazon fought book publishers, German knife makers, and the state of New York on its way up. Brad Stone's account of its ferocious rise leaves very mixed feelings about Bezos, and is well worth reading."
 published_at = 2015-08-09T18:10:56Z
 title = "The Everything Store"
 +++

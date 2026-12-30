@@ -1,5 +1,5 @@
 +++
-hook = "Using iCloud Drive and iBooks to synchronize books and PDFs between all your devices."
+hook = "Getting one PDF onto my iPad through Dropbox took about twenty taps and 3-4 minutes. iCloud Drive does it by dragging a file into iBooks, if you can find the setting, which iBooks never mentions."
 published_at = 2017-04-01T16:24:18Z
 title = "Sharing with iCloud Drive and iBooks"
 +++

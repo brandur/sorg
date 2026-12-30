@@ -1,5 +1,5 @@
 +++
-hook = "At long last, adding syntax highlighting for code blocks to this website, and what I like about Shiki, a syntax highlighter that uses on the same engine as VSCode."
+hook = "At long last, adding syntax highlighting for code blocks to this website, and what I like about Shiki, a syntax highlighter that uses the same engine as VSCode."
 published_at = 2024-05-09T11:29:25+02:00
 title = "Shiki"
 +++

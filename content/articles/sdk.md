@@ -1,6 +1,6 @@
 +++
 hn_link = "https://news.ycombinator.com/item?id=7177887"
-hook = "When building an app against a web API, do you pull in their SDK or just make raw HTTP calls? Here are a few reasons that I avoid SDKs when I can."
+hook = "Every SDK logs, retries, pools connections, and swallows errors in its own way. For a high-traffic service I'd rather make plain HTTP calls, and reuse one set of patterns for all of them."
 location = "San Francisco"
 published_at = 2014-02-03T14:46:52Z
 title = "Why I Don't Want Your SDK in Production"

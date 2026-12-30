@@ -1,5 +1,5 @@
 +++
-hook = "Finding cheap sleeveless sports shirts at H&M that hold up against Nike's Dri Fit line for less than half the price."
+hook = "Nike's Dri Fit shirts are great, but hard to find and $27 to $35 each. H&M sells a sleeveless that's functionally identical for $12.99, and it doesn't come with twenty swooshes tattooed all over it."
 published_at = 2016-06-28T15:37:38Z
 title = "H&M sportswear"
 +++

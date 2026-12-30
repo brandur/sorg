@@ -1,5 +1,5 @@
 +++
-hook = "Notes on the Plex client for PS4: playback is good enough, subtitles are awkward, and it now handles all my video."
+hook = "An unexpected bonus of buying a PS4 was its Plex client. Subtitles are painful and it's far from the best version out there, but I'm no longer fiddling with inputs on my receiver."
 published_at = 2015-12-07T18:33:21Z
 title = "Plex for PS4"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "Six months and 85,000 words later."
+hook = "Six months and 85,000 words later, I still couldn't tell you what I did last Tuesday, but I can read an entry from four months ago and remember the day vividly. Shorter ones might work just as well."
 published_at = 2017-01-10T17:49:20Z
 title = "Journaling (revisited)"
 +++

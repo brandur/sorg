@@ -1,5 +1,5 @@
 +++
-hook = "The gadgets my smartphone has replaced, the ones I'd like it to replace next, and the ones I want to keep."
+hook = "My phone has replaced my Discman, guitar tuner, and round timer. I'm hoping that it gets my keys and credit cards next, but I'm keeping my mechanical watch, my camera, and a paper journal."
 published_at = 2015-01-03T22:56:24Z
 title = "Inventory ephemeralization"
 +++

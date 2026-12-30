@@ -1,5 +1,5 @@
 +++
-hook = "Implementing rate limiting using Generic Cell Rate Algorithm (GCRA), a sliding window algorithm without a drip process."
+hook = "The usual leaky bucket needs a background process to drip it, and requests are limited incorrectly when that falls behind. GCRA is a variant that gets rid of the drip by tracking a single time instead."
 location = "San Francisco"
 published_at = 2015-09-18T16:42:18Z
 title = "Rate Limiting, Cells, and GCRA"

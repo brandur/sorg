@@ -1,5 +1,5 @@
 +++
-hook = "A list of roughly sorted (\"K-sorted\") ID generation algorithms including ULID and UUID V6."
+hook = "Putting a timestamp at the front of an ID keeps new rows close together, which means fewer pages touched and less WAL. A list of the major schemes, including ULID, Snowflake, and UUID V6, and the one we chose."
 published_at = 2021-09-07T13:19:21Z
 title = "K-sorted ID algorithms"
 +++

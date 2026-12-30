@@ -1,5 +1,5 @@
 +++
-hook = "How Postgres' v7 UUIDs are made monotonic, and why that's a great feature."
+hook = "Postgres spends 12 of a v7 UUID's random bits on a more precise clock, so IDs made by one backend always come out in order. That's especially nice in tests, which no longer have to sort what they created."
 # image = ""
 published_at = 2024-12-31T15:32:43-07:00
 title = "Postgres UUIDv7 + per-backend monotonicity"

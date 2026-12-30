@@ -1,5 +1,5 @@
 +++
-hook = "Slack gets credit for fixing email's notification hell, but its always-on interruptions are much worse."
+hook = "_The Atlantic_ calls email \"notification hell\" and Slack a solution to it. I can check email once an hour and clear it all in a batch. Slack is always on, and its senders expect an answer right away."
 published_at = 2016-01-10T03:18:58Z
 title = "Notification hell"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "Babelfish, a new product from Amazon that rewrites T-SQL (SQL Server) commands to their Postgres equivalents."
+hook = "Babelfish is a new product from Amazon that rewrites SQL Server commands (T-SQL) to their Postgres equivalents. It only translates in that direction, which may say something about which database they believe in."
 published_at = 2020-12-01T23:26:54Z
 title = "Aurora Babelfish"
 +++

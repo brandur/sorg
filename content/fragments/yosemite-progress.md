@@ -1,5 +1,5 @@
 +++
-hook = "Yosemite's installer can sit on '2 minutes remaining' for hours, and why progress bars are so often wrong."
+hook = "Yosemite's installer can sit on '2 minutes remaining' for hours. I assumed that mine had crashed, did a hard reboot, and spent the rest of the day making a USB stick to recover my system."
 published_at = 2014-11-10T16:37:30Z
 title = "Yosemite & progress bars"
 +++

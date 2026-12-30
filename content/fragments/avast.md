@@ -1,5 +1,5 @@
 +++
-hook = "An antivirus vendor flags my open-source package as malware, then tells me fixing it is my problem."
+hook = "Avast flagged my open-source package as malware. When I reported the false positive, the company told me that getting it fixed was up to me, and that this was standard practice in the antivirus industry."
 published_at = 2016-03-31T18:10:55Z
 title = "Avast"
 +++

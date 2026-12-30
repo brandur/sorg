@@ -1,5 +1,5 @@
 +++
-hook = "Useful for rolling features out to a subset of users so that it stays enabled or disabled for any specific one deterministically."
+hook = "Rolling a feature out to 10% of accounts shouldn't mean that it comes and goes for each of them. Hashing the flag's name with an account's ID gives the same answer every time, even as the percentage goes up."
 published_at = 2021-11-22T17:58:46Z
 title = "Implementing a random by ID flag type"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "A handy trick to get all the advantages of self-contained binaries with `go:embed`, while keeping development loops fast in development."
+hook = "`go:embed` packs templates, CSS, and images into a single binary that you can ship anywhere. Read them from disk in development instead, and you can change one and refresh without having to rebuild."
 published_at = 2021-09-24T16:59:41Z
 title = "go:embed in prod, serve-from-disk in development"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "The basics of Postgres development: how to build the project, run the test suite, and format a patch for submission."
+hook = "Postgres has excellent docs for its users, but its source code sends new developers looking for an `INSTALL` file that isn't there. Succinct instructions for building it, testing it, and submitting a patch."
 location = "San Francisco"
 published_at = 2016-08-17T15:59:51Z
 title = "The Missing Manual for Hacking Postgres"

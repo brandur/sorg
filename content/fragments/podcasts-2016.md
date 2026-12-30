@@ -1,5 +1,5 @@
 +++
-hook = "A list of the best podcasts that I'm listening to this year."
+hook = "Moving to the big city means more walking, and more walking means more podcasts. Eleven that I'm listening to this year, including Dan Carlin's _Hardcore History_, maybe the best one out there right now."
 published_at = 2016-08-28T01:13:48Z
 title = "Podcasts 2016"
 +++

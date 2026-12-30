@@ -1,5 +1,5 @@
 +++
-hook = "Life with Postgres only."
+hook = "Life with Postgres only. Leaving out Redis and ElasticSearch gives us less to learn, upgrade, and monitor, and a new machine is set up in under five minutes. The price is an occasional unusual workaround."
 published_at = 2022-02-08T18:23:50Z
 title = "Single dependency stacks"
 +++

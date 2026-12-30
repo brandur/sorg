@@ -1,5 +1,5 @@
 +++
-hook = "On my longest period without a smartphone in a long time, and how to have a better relationship with it in the future."
+hook = "On the John Muir Trail, my phone stayed in a deep pocket until we'd left the forest, and I started having novel ideas again. A day or two back in civilization was all it took for the idle scrolling to return."
 published_at = 2024-05-07T08:18:08+02:00
 title = "Digital detox"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "A simple way to check that a Kafka broker is reachable, using plain `telnet`."
+hook = "Kafka speaks a binary protocol, so cURL is out, and its own tools are heavy and hard to install. To check that a broker is reachable through your security groups, plain `telnet` does the job."
 published_at = 2016-02-10T17:54:12Z
 title = "Testing a Kafka connection"
 +++

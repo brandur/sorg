@@ -1,5 +1,5 @@
 +++
-hook = "Reflections on platforms gone bad, and how they all might in the end."
+hook = "Medium was a hot startup with a very clean design when my colleagues at Heroku started publishing there. What they wrote is now surrounded by cruft and modals, and any platform that hosts you for free could end up the same."
 published_at = 2021-09-11T19:34:19Z
 title = "No Medium"
 +++

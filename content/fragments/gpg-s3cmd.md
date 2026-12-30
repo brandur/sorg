@@ -1,5 +1,5 @@
 +++
-hook = "Moving s3cmd's AWS credentials out of a plain text `.s3cfg` and into a GPG-encrypted file loaded by a wrapper script."
+hook = "By default, s3cmd keeps your AWS credentials in plain text in `~/.s3cfg`. As of 1.5 it can read them from the environment instead, so a short wrapper script can load them from a GPG-encrypted file."
 published_at = 2014-11-10T20:27:47Z
 title = "GPG + s3cmd"
 +++

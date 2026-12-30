@@ -1,5 +1,5 @@
 +++
-hook = "Results and lessons from my first week of counting Calories against an aggressive 1,200 Calorie daily target."
+hook = "A week of logging every Calorie against an aggressive daily target of 1,200. I finished 382 over, lost three pounds anyway, and found that every really bad day was one with brunch or a bar in it."
 published_at = 2016-06-13T16:02:34Z
 title = "One week of nutritional rigor"
 +++

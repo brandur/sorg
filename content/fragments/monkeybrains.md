@@ -1,5 +1,5 @@
 +++
-hook = "A very brief review of the local San Francisco ISP."
+hook = "A very brief review of the local San Francisco ISP, written after new construction blocked my roof antenna's line of sight and left me with a 4 mbit/s link. The technician's prognosis was grim."
 image = "/assets/images/fragments/monkeybrains/vista.jpg"
 published_at = 2016-01-23T01:15:58Z
 title = "MonkeyBrains"

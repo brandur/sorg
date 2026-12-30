@@ -1,6 +1,6 @@
 +++
 hn_link = "https://news.ycombinator.com/item?id=16833568"
-hook = "Let's build more resilient services by paying attention to the edges."
+hook = "Even when a request dies on an internal error, a service should be left consistent, or able to get there without a human's help. The alternative is repairing state by hand, at incredible expense."
 published_at = 2018-04-13T14:37:39Z
 title = "The 500 test"
 +++

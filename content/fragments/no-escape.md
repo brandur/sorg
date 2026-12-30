@@ -1,5 +1,5 @@
 +++
-hook = "Curbing the use of the Escape key in Vim."
+hook = "Apple's new MacBook Pro gives up its Esc key to make room for the TouchBar. In case it's a trend, I'm retraining my fingers for Vim, with help from a mapping that punishes me every time I forget."
 published_at = 2016-11-19T04:36:05Z
 title = "No escape"
 +++

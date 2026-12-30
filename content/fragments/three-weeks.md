@@ -1,5 +1,5 @@
 +++
-hook = "My numbers for week three of tracking calories and exercise, down 6 lbs. since starting."
+hook = "My numbers for week three of drinking less beer, getting more exercise, and eating more vegetables. I finished the week 282 calories over my goal, but I'm down 6 lbs. since starting."
 published_at = 2016-06-27T17:07:50Z
 title = "Week three"
 +++

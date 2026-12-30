@@ -1,5 +1,5 @@
 +++
-hook = "Writing a GitHub Action to bump Go depenendencies and put the change in a pull request."
+hook = "A pen test found quite a few outdated packages in our Go stack, where nothing ever updated them. Now an action bumps them every Monday and opens a pull request, leaving someone to take a quick look and merge."
 published_at = 2022-06-07T16:12:27Z
 title = "Mostly automatic Go dependency updates with GitHub Actions"
 +++

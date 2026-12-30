@@ -1,5 +1,5 @@
 +++
-hook = "A bricked MBP and a couple weeks of living phone-only."
+hook = "A bricked MBP and a couple weeks of living phone-only. Ads have cured me of YouTube and I'm writing with more focus, but editing text is a nightmare, and the iPhone is too old to still be this primitive."
 published_at = 2026-11-20T12:00:00-06:00
 title = "Sent from my iPhone"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "An alternate to traditional `deleted_at` soft deletion that stays out of the way and minimizes bugs."
+hook = "A generic Postgres trigger that saves deleted rows from any table into a single `deleted_record` table, with no `deleted_at IS NULL` to forget in queries. After months of use, I haven't found a single problem."
 published_at = 2022-12-28T10:56:36-07:00
 title = "Easy, alternative soft deletion: `deleted_record_insert`"
 +++

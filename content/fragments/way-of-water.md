@@ -1,5 +1,5 @@
 +++
-hook = "Mini-review of James Cameron's return to Pandora after 15 years."
+hook = "James Cameron's return to Pandora has gorgeous oceans, excellent crab mechs, and humans so relentlessly evil that a scene of them smashing puppies with hammers would've fit right in."
 published_at = 2022-12-26T14:37:54-07:00
 title = "The Way of Water"
 +++

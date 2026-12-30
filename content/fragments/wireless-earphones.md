@@ -1,5 +1,5 @@
 +++
-hook = "Reflection on five years of wireless earphone ownership and the problems associated with such."
+hook = "I've burned through every wireless device I own in five years, including three pairs of Beats that failed in exactly the same way. I'm back on wired headphones that are ten years old and still work perfectly."
 published_at = 2020-09-15T01:11:47Z
 title = "Meditations on the impermanence of wireless earphones"
 +++

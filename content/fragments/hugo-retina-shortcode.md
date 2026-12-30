@@ -1,5 +1,5 @@
 +++
-hook = "A Hugo shortcode that renders retina and non-retina image assets automatically."
+hook = "Hugo doesn't seem to come with a shortcode that serves both retina and non-retina versions of an image, so I wrote one. Contributors to our docs give it a screenshot, a width, and a caption, and it does the resizing."
 published_at = 2022-02-04T20:08:06Z
 title = "A retina asset shortcode for Hugo"
 +++

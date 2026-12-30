@@ -1,5 +1,5 @@
 +++
-hook = "Using backslash commands in psql to navigate and describe object hierarchy in Postgres and Redshift."
+hook = "A Postgres cluster holds databases, which hold schemas, which hold relations. The `psql` backslash commands for finding your way around them, including the one to remember if you forget the rest."
 location = "San Francisco"
 published_at = 2015-10-26T16:08:30Z
 title = "Exploring Object Hierarchies in Psql"

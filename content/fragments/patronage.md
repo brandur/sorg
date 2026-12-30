@@ -1,5 +1,5 @@
 +++
-hook = "Thoughts on how to make the creation of high quality content on the internet sustainable."
+hook = "I consume a lot of podcasts, blogs, and open-source software, and pay for none of it. I'm thinking of setting aside $50 or $100 a month, about what my parents' generation spent on cable, CDs, and VHS."
 published_at = 2017-08-23T08:06:16Z
 title = "Patronage in the age of free"
 +++

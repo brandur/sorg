@@ -1,5 +1,5 @@
 +++
-hook = "How to get the number of days in a month for a given year in Go."
+hook = "Go has a function for the number of days in a month, but doesn't export it 'because simplicity'. This one-line replacement works by asking for day zero of the month after the one you want."
 published_at = 2021-08-27T05:09:51Z
 title = "Go: Number of days in month"
 +++

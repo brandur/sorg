@@ -1,5 +1,5 @@
 +++
-hook = "I'm happy to say that next month I'm joining Turbopuffer!"
+hook = "I'm happy to say that next month I'm joining Turbopuffer! It meets an absurdly restrictive list of criteria for where I'd want to work, and this seemed like the wrong moment in the industry to stay semi-retired."
 image = "/assets/images/fragments/consider-the-fugu/vista.jpg"
 published_at = 2026-11-30T07:58:43-06:00
 title = "Consider the fugu (joining Turbopuffer)"

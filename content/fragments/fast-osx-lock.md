@@ -1,5 +1,5 @@
 +++
-hook = "Locking a Mac's screen with a keyboard shortcut, including from an external PC keyboard using Karabiner."
+hook = "`Ctrl` + `Shift` + `Power` locks a Mac immediately. An external PC keyboard probably has no power key to press, but Karabiner can remap Pause/Break to stand in for it."
 published_at = 2016-01-22T22:28:01Z
 title = "Fast OSX screen lock"
 +++

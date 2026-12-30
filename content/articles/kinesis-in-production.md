@@ -1,5 +1,5 @@
 +++
-hook = "A short write-up on findings, limitations, and opinion on Kinesis after a month in production."
+hook = "After a month in production, Kinesis performs well and stays out of the way. The catch is a limit of five reads per second on each shard, shared by every consumer, whose repercussions the docs never spell out."
 location = "San Francisco"
 published_at = 2015-05-03T17:35:37Z
 title = "A Month of Kinesis in Production"

@@ -1,5 +1,5 @@
 +++
-hook = "The void in a once bustling downtown."
+hook = "Calgary's downtown vacancy rate is 29%, the highest in Canada, after an energy boom in which very few people argued for diversifying. It's still an affordable place to live well, which may be its way back."
 published_at = 2021-10-17T18:45:33Z
 title = "Calgary in the spotlight"
 +++

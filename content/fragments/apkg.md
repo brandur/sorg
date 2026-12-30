@@ -1,5 +1,5 @@
 +++
-hook = "Anki's `.apkg` format turns out to be a zip file holding an SQLite database with a very terse schema."
+hook = "I had trouble finding a precise specification for Anki's `.apkg` files, so I unpacked one. It's a zip file with an SQLite database inside, and a schema from the terse school of software."
 published_at = 2014-10-26T16:40:00Z
 title = "Anki's .apkg"
 +++

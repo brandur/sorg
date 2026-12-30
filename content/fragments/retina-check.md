@@ -1,5 +1,5 @@
 +++
-hook = "A CI trick for some accountability around retina assets. Set exclusion in Bash."
+hook = "I occasionally forget to upload the `@2x` version of an image, so now CI fails the build when one is missing. Exempting the old ones took set exclusion in Bash, which is much harder than it sounds."
 published_at = 2016-08-22T06:02:48Z
 title = "Retina check"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "A few favorite quotes from a 2004 interview of Murakami by _Paris Review_."
+hook = "Up at 4 AM, five to six hours of writing, a 10 km run, and in bed by nine, every day for up to a year. Favorite quotes from a 2004 interview, and my own attempt at the routine (I got up at 5)."
 published_at = 2021-09-07T14:19:49Z
 title = "Haruki Murakami interviewed by Paris Review"
 +++

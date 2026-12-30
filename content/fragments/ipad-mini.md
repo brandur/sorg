@@ -1,5 +1,5 @@
 +++
-hook = "An ode to one of my favorite Apple devices."
+hook = "The first iPad was too big and too heavy, and I gave mine away. The retina Mini is another story. After almost three years, I still read on it for 10+ hours a week and feel no need to upgrade."
 image = "/assets/images/fragments/ipad-mini/vista.jpg"
 published_at = 2016-06-12T22:26:17Z
 title = "The iPad Mini"

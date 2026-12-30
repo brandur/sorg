@@ -1,5 +1,5 @@
 +++
-hook = "A writing pipeline that I find works pretty well."
+hook = "First drafts go in iA Writer, where editing is slow enough that I'm not tempted to do it. After that it's Vim for revisions, other people for the typos I can't see, and a Git push to publish."
 published_at = 2021-09-09T14:12:09Z
 title = "Write -> publish pipeline"
 +++

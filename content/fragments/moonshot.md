@@ -1,5 +1,5 @@
 +++
-hook = "It's never been easier to build every feature we've ever dreamed of."
+hook = "It's never been easier to build every feature we've ever dreamed of. A PHP framework is going to Rust, River is going polyglot, and the audacious position these days is that things will stay the same."
 published_at = 2026-12-02T06:51:03-06:00
 title = "The time for a moonshot is now"
 +++

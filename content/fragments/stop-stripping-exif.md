@@ -1,5 +1,5 @@
 +++
-hook = "Most EXIF metadata is benign, and occasionally of nominal interest to somebody. Try leaving it in."
+hook = "A colleague asked what camera I'd taken some photos with, and the files already had the answer. Most EXIF metadata is benign, and occasionally of interest to somebody, so try leaving it in."
 published_at = 2023-10-04T12:50:00+02:00
 title = "Being a good web denizen: Don't strip EXIF metadata from photos"
 +++

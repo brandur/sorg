@@ -1,5 +1,5 @@
 +++
-hook = "Is it irresponsible to start projects in C/C++? Probably, yes."
+hook = "One extra character let an attacker mint ~550,000 new Zcoins, and the C++ compiler had no qualms about it. Is it irresponsible to start projects in C/C++? Probably, yes."
 published_at = 2017-03-07T18:11:03Z
 title = "Learning about language safety from Zcoin"
 +++

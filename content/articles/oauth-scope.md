@@ -1,5 +1,5 @@
 +++
-hook = "Designing scope for Heroku OAuth, and a brief tour of other implementations on the web."
+hook = "The OAuth 2 spec leaves the format of scope strings up to providers, and no two do it alike. How nine of them handle it, and the reasoning behind the six scopes in Heroku's new OAuth beta."
 location = "San Francisco"
 published_at = 2013-07-23T14:54:44Z
 title = "Scoping and OAuth 2"

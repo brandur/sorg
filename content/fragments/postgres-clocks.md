@@ -1,5 +1,5 @@
 +++
-hook = "Using a coalescable parameter to stub time as necessary in tests, but otherwise use the shared database clock across all operations."
+hook = "Using Postgres' `now()` gives every node the same clock, but it's hard to stub in tests. A `coalesce` in the query takes an injected time if there is one, and falls back on the database's clock otherwise."
 # image = ""
 published_at = 2025-06-29T10:48:16-07:00
 title = "Occasionally injected clocks in Postgres"

@@ -1,5 +1,5 @@
 +++
-hook = "The Heroku CLI reads an encrypted `.netrc.gpg` out of the box, thanks to GPG support in the netrc gem."
+hook = "The Heroku CLI works with an encrypted `.netrc.gpg` out of the box. The netrc gem that it uses to read the file will check for one, and shell out to GPG to decrypt it."
 published_at = 2014-12-11T21:53:11Z
 title = "GPG + the Heroku CLI"
 +++

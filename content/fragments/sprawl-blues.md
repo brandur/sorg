@@ -1,5 +1,5 @@
 +++
-hook = "On sprawl and commute times in North America."
+hook = "When a Calgarian tells you their commute is 25 minutes, they mean after 9 PM and with the right lights. San Francisco has spoiled me by letting me live without a car, and few cities in North America could."
 image = "/assets/images/fragments/sprawl-blues/vista.jpg"
 published_at = 2016-01-03T22:18:36Z
 title = "The sprawl blues"

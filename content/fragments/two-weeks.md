@@ -1,5 +1,5 @@
 +++
-hook = "My numbers for week two of tracking calories and exercise, plus a week without soda."
+hook = "Seven days of calorie and exercise numbers that net out 2,262 under my goal and a pound lighter. It was also my first week without soda in years, though I'm not ready to give up beer."
 published_at = 2016-06-20T16:30:25Z
 title = "Week two"
 +++

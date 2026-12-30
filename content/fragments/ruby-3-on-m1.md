@@ -1,5 +1,5 @@
 +++
-hook = "Ruby 3 builds fine on M1, but if you've double-install Homebrew, you might run into this problem."
+hook = "Ruby 3 builds fine on M1, but if you've double-installed Homebrew for x86 and ARM, ruby-build can find the wrong readline and fail. How to point it at the right one, and prevent the next mixup."
 published_at = 2021-01-09T02:41:44Z
 title = "Building Ruby 3 on Mac M1 ARM"
 +++

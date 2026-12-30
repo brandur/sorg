@@ -1,5 +1,5 @@
 +++
-hook = "A metaphor that works IMO."
+hook = "A metaphor that works IMO. The people who made San Francisco interesting in the early 2010s have fled, and with rents higher than ever, the creatives who might replace them can't afford to come."
 published_at = 2021-12-17T21:31:54Z
 title = "The Bay Area as a declining tech company"
 +++

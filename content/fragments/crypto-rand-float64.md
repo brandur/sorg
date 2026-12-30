@@ -1,5 +1,5 @@
 +++
-hook = "Using the cryptographically secure `crypto/rand` to generate a float between 0 and 1."
+hook = "Go's `crypto/rand` has no equivalent to the `Float64` in `math/rand`. You can write one in a single line by dividing a random integer by 2^53, and how a float is laid out in memory explains that number."
 published_at = 2022-06-02T22:36:30Z
 title = "Generating a random `float64` with `crypto/rand`"
 +++

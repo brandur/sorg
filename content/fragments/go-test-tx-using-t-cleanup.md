@@ -1,5 +1,5 @@
 +++
-hook = "An elegant way of combining test transactions with Go's built-in test abstractions."
+hook = "Test transactions are extremely fast, but with `defer`, every test case has to handle its own rollback. This helper takes care of it, so that starting one is a single line, and works in benchmarks and fuzz tests too."
 published_at = 2023-07-05T18:56:24-07:00
 title = "A `TestTx` helper in Go using `t.Cleanup`"
 +++

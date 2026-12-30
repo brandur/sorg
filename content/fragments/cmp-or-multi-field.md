@@ -1,5 +1,5 @@
 +++
-hook = "A more elegant way to sort on multiple fields using Go 1.22's `cmp.Or` helper."
+hook = "Sorting on multiple fields in Go used to mean an awkward ladder of `if` statements checking for zero. With `cmp.Or`, new in Go 1.22, it's one comparison per line, and the first non-zero result wins."
 published_at = 2024-05-16T08:55:29+02:00
 title = "Use of Go's `cmp.Or` for multi-field sorting"
 +++

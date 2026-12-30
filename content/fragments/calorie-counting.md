@@ -1,5 +1,5 @@
 +++
-hook = "Tracking food with My Fitness Pal for the first time in years, and learning that my diet is appalling."
+hook = "Tracking food with My Fitness Pal for the first time in years, and learning that my diet is appalling. A lot of small, bad decisions over the course of a day add up to 3-4k calories."
 published_at = 2016-06-07T16:06:39Z
 title = "Calorie counting"
 +++

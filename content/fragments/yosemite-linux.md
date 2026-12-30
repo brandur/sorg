@@ -1,5 +1,5 @@
 +++
-hook = "Yosemite gives up readability for a flat look, and the Linux desktop has a chance to pull ahead by not copying it."
+hook = "Yosemite gives up readability for a flat look, starting with its choice of menu bar font. The Linux desktop has a chance to pull ahead, provided it can resist the temptation to imitate Apple."
 published_at = 2014-06-28T20:18:22Z
 title = "Yosemite & Linux"
 +++

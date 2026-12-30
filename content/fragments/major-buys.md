@@ -1,5 +1,5 @@
 +++
-hook = "Advice from /r/watches on getting over buyer's anxiety and deciding whether a luxury purchase is worth it."
+hook = "Want it for one week per $100 of cost, or put a drawing of it in a drawer for six months. Advice from /r/watches on buying expensive things that you'll enjoy for a lifetime, but don't really need."
 published_at = 2014-07-19T20:59:12Z
 title = "Major buys"
 +++

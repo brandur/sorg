@@ -1,5 +1,5 @@
 +++
-hook = "Why smaller buttons on phones produce a better lifetime experience, even if their learning curve is a little more challenging."
+hook = "Big buttons help for the first few days of owning a phone, and are a liability for the next few years. Also, how a flower weighing a few grams started my HomePod playing while I was out."
 image = "/assets/images/fragments/false-positives/vista.jpg"
 published_at = 2019-04-27T16:40:42Z
 title = "False positives in UI design: when small buttons are better than big ones"

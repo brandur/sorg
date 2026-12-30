@@ -1,5 +1,5 @@
 +++
-hook = "Get occasionally-indispensible Postgres logging detail with three lines of YAML."
+hook = "A `deadlock detected` error from CI doesn't tell you which queries conflicted, but Postgres' logs do. Get occasionally-indispensable logging detail with three lines of YAML at the end of a job."
 published_at = 2023-09-26T15:44:02-07:00
 title = "Getting Postgres logs in a GitHub Action"
 +++

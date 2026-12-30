@@ -1,5 +1,5 @@
 +++
-hook = "A two-star review of Spectre, a mediocre Bond movie whose many small problems keep it from coming together."
+hook = "Two stars out of five. The Mexico City opening is strong, but then come a two-dimensional villain, a Q-branch that's far too cute, and enough other small problems to sink a Bond movie. Major spoilers."
 published_at = 2015-11-09T05:29:20Z
 title = "Spectre"
 +++

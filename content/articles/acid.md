@@ -1,5 +1,5 @@
 +++
-hook = "On ensuring system integrity, operability, and correctness through a solid foundational database, and how ACID transactions and strong constraints work in your favor. Why to prefer Postgres over MongoDB."
+hook = "Pick a data store without ACID and you'll end up reimplementing it in your application, except worse. What each letter gets you, what production looks like without it, and why to just use Postgres."
 location = "San Francisco"
 published_at = 2017-05-16T14:03:01Z
 tags = ["postgres"]

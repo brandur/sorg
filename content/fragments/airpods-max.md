@@ -1,5 +1,5 @@
 +++
-hook = "A few steps back from perfection."
+hook = "A few steps back from perfection. I've now returned three $549 pairs to Apple with the same problem, and I can't tell whether they have a major defect or just can't survive damp hair."
 published_at = 2021-09-30T15:30:54Z
 title = "AirPods Max"
 +++

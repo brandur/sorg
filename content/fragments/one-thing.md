@@ -1,5 +1,5 @@
 +++
-hook = "Rob Pike on the Unix philosophy of doing one thing well, and a more practical version of it for modern programs."
+hook = "Rob Pike says that the days of one tool doing one job well are dead and gone. A more practical version of the Unix philosophy, for programs that don't require memorizing 50 commands and 500 flags."
 published_at = 2016-01-04T08:48:16Z
 title = "Do one thing and do it well?"
 +++

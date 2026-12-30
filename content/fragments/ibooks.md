@@ -1,5 +1,5 @@
 +++
-hook = "The roundabout path of getting books and PDFs into iBooks through Dropbox, because Apple offers no good way to do it."
+hook = "There's no good way to get your own books and PDFs into iBooks. Mine take a detour through Dropbox and \"Open In ...\", and may someday bounce between my devices and the cloud like a rally at Wimbledon."
 published_at = 2014-09-21T17:07:10Z
 title = "iBooks & Dropbox"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "A concert in Berlin, correcting for tourist bias, and how smartphones own the planet."
+hook = "Down an alley in Berlin, up four floors of graffiti, and through a door with a devil's head above it, I found a concert where nobody was looking at a phone. I was ready to ask the city for its secrets."
 image = "/photographs/fragments/romance-of-europe/berlin-graffiti.jpg"
 published_at = 2024-05-28T08:28:18+02:00
 title = "The romance of Europe"

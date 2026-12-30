@@ -1,5 +1,5 @@
 +++
-hook = "Is the kana character は supposed to be pronounced \"ha\" or \"wa\"?"
+hook = "Hiragana lessons teach は as \"ha\". Ten minutes into basic grammar it's suddenly \"wa\", and my textbooks didn't even try to explain it. The reason goes back to a spelling reform in the late 1940s."
 published_at = 2020-12-19T18:27:50Z
 title = "Japanese: Why does the は particle sound like \"wa\"?"
 +++

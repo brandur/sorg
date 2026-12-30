@@ -1,5 +1,5 @@
 +++
-hook = "Error handling and fragility; or why a worker pool belongs in Go's standard library."
+hook = "A worker pool in Go looks trivial until its tasks can return errors, at which point a channel that's too small will deadlock the program. Every project ends up writing its own, so put one in the standard library."
 location = "San Francisco"
 published_at = 2016-08-19T21:22:23Z
 title = "The Case For A Go Worker Pool"

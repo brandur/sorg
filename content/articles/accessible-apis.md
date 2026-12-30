@@ -1,5 +1,5 @@
 +++
-hook = "A set of patterns to make APIs more accessible to developers; lowering the barrier of entry for new users, and easing the maintenance of consuming applications."
+hook = "Developers learn an API by poking at it by hand, usually with Curl. Patterns like bearer tokens, hints in response headers, and service stubs make that easier, and rely less on docs that'll fall into disrepair."
 location = "San Francisco"
 published_at = 2013-09-01T15:59:44Z
 title = "Developer Accessible APIs"

@@ -1,5 +1,5 @@
 +++
-hook = "Checking in on my 2015 resolutions in October, and finding that I'm doing very poorly on them."
+hook = "Checking in on this year's resolutions in October, and finding that I'm at 2.5 out of 9. Work went fine. Meditation was meant to be four times a week, and is averaging zero."
 published_at = 2015-10-18T19:28:34Z
 title = "2015 resolutions (update)"
 +++

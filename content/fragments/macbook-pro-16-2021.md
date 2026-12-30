@@ -1,5 +1,5 @@
 +++
-hook = "They got me again."
+hook = "They got me again. After five years of unforced errors, Apple has brought back MagSafe, the SD card reader, and real function keys. Weeks later, it's the screen that still makes an impression every time I open the lid."
 published_at = 2021-11-17T02:15:11Z
 title = "The 16\" MacBook Pro (late 2021)"
 +++

@@ -1,6 +1,6 @@
 +++
 hn_link = "https://news.ycombinator.com/item?id=17864837"
-hook = "How a seemingly minor enhancement in Postgres 11 fills one of the system's biggest operational holes."
+hook = "Adding a column with a `DEFAULT` has always meant rewriting the whole table while even simple `SELECT`s wait. An inconspicuous line in the Postgres 11 release notes fills one of its biggest operational holes."
 location = "San Francisco"
 published_at = 2018-08-28T16:46:39Z
 tags = ["postgres"]

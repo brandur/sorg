@@ -1,5 +1,5 @@
 +++
-hook = "A workaround to get nice stack traces for errors in Go."
+hook = "Go's errors don't say where they came from, so ours reached Sentry with a useless stack trace. Swapping `fmt.Errorf` for `xerrors.Errorf` fixes that, and two commands will convert a whole codebase."
 published_at = 2021-08-22T21:56:16Z
 title = "Error stack traces in Go with x/xerrors"
 +++

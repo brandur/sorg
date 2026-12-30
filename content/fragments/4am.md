@@ -1,5 +1,5 @@
 +++
-hook = "On chasing the day's most productive hours."
+hook = "My early hours go to writing, reading, and work, and my late ones to TV. I'm trying to walk my alarm back to 4 A.M. with the help of a 9:30 P.M. phone reminder to go to sleep. Today I managed 5:30."
 published_at = 2016-08-24T13:36:55Z
 title = "4 A.M."
 +++

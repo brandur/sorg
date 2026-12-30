@@ -1,5 +1,5 @@
 +++
-hook = "Serving index pages next to extensionless URLs on CloudFront, which works because S3 isn't a filesystem."
+hook = "Hosting both `/articles` and `/articles/my-article` is impossible on a filesystem, where a file and a directory can't share a name. S3 isn't a filesystem, so all it takes is uploading the site in two passes."
 published_at = 2016-07-18T16:34:33Z
 title = "CloudFront indexes"
 +++

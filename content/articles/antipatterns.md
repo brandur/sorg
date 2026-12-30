@@ -1,5 +1,5 @@
 +++
-hook = "When the use of an anti-pattern is considered beneficial."
+hook = "A request store puts global state in your app, and my old colleagues in the enterprise world would've chastised me for it. The side effects over time have been minimal, so I'm going to keep using it."
 location = "San Francisco"
 published_at = 2014-02-06T15:31:37Z
 title = "Healthy Anti-patterns"

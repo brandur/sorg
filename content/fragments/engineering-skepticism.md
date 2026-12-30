@@ -1,5 +1,5 @@
 +++
-hook = "Engineering blog posts are at least partly a marketing tool. Exercise some skepticism (but not too much)."
+hook = "Engineering blog posts are at least partly a marketing tool, and even well-meaning authors tend to leave out the downsides (I'm guilty of it too). Exercise some skepticism, but not too much."
 published_at = 2021-02-12T16:03:25Z
 title = "Engineering blog posts: Apply healthy skepticism"
 +++

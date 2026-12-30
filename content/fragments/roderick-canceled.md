@@ -1,5 +1,5 @@
 +++
-hook = "John Roderick becoming #beandad, and playing with fire on Twitter."
+hook = "John Roderick tells Twitter a story about his daughter and a can of beans, and becomes #beandad. The exaggeration that makes him a great podcaster didn't translate well to a medium with no context."
 published_at = 2021-01-23T21:08:40Z
 title = "Roderick, canceled"
 +++

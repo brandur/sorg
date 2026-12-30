@@ -1,5 +1,5 @@
 +++
-hook = "A four-star review of The End of the Tour, with Jason Segel as David Foster Wallace on the last stop of the Infinite Jest book tour."
+hook = "Four stars for Jason Segel as David Foster Wallace, on the road with a _Rolling Stone_ reporter at the end of the _Infinite Jest_ tour. It was more revealing about Wallace than anything I'd read on him."
 published_at = 2015-08-17T04:36:50Z
 title = "The End of the Tour"
 +++

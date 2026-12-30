@@ -1,5 +1,5 @@
 +++
-hook = "A Go convention that we've found effective for making subtests parallel-safe, keeping them DRY, and keeping code readable."
+hook = "A struct and a `setup` function that give every subtest its own fixtures and transaction, making it safe to run them all in parallel. We've used it for months, and I'd rate it a 10/10 strong recommendation."
 # image = ""
 published_at = 2024-10-27T16:06:21-07:00
 title = "The parallel test bundle, a convention for Go testing"

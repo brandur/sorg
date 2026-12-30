@@ -1,5 +1,5 @@
 +++
-hook = "Fun times with Dropbox's new `~/Library/CloudStorage` location and File Provider API integration."
+hook = "I ran `rm` in my Dropbox folder with the app closed, and it deleted 100s of GBs from my other computers anyway. Blame its mandatory move to `~/Library/CloudStorage`, a magic location that does nothing for users."
 published_at = 2025-05-26T00:28:04-06:00
 title = "Be careful with Dropbox"
 +++

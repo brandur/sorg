@@ -1,5 +1,5 @@
 +++
-hook = "Pre-show ads, consolidation, and the lack of competition among Canadian movie theatres."
+hook = "I sat through 10 to 15 minutes of commercials before _The Force Awakens_ in Calgary, swore off Cineplex Odeon, and then found that there's almost nowhere else in the city to see a movie."
 published_at = 2015-12-24T19:11:16Z
 title = "Cineplex Odeon"
 +++

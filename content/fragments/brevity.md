@@ -1,5 +1,5 @@
 +++
-hook = "On how hard it is to write briefly, and Stephen King's rule of cutting 10% between drafts."
+hook = "Writing walls of ramblings is easy, and writing succinctly is hard. Stephen King's formula, from an editor's scribbled note in his senior year of high school, is to cut 10% between the first draft and the second."
 published_at = 2016-04-28T16:22:06Z
 title = "On brevity"
 +++

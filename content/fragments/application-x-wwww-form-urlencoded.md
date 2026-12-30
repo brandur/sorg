@@ -1,5 +1,5 @@
 +++
-hook = "Form encoding does have a few niceties that make it amenable to human use, so what's wrong with it? Here we explore why to use JSON instead."
+hook = "Form encoding is easy to type into cURL, and then you need to send an array of maps. Lessons from years of encoding bugs in Stripe's API, and why it never moved to JSON even after some of us tried."
 published_at = 2021-07-30T16:56:44Z
 title = "Why form encoding in web APIs is an anti-pattern"
 +++

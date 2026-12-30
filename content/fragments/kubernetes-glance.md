@@ -1,5 +1,5 @@
 +++
-hook = "First impressions of Kubernetes: what's impressive about it and where it still feels rough."
+hook = "I'm impressed that it runs on every major cloud and keeps all its state in etcd, and less so by its rough documentation. I'd also like to know how many engineers it takes to babysit 500 nodes."
 published_at = 2016-04-12T04:06:32Z
 title = "A glance at Kubernetes"
 +++

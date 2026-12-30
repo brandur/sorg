@@ -1,5 +1,5 @@
 +++
-hook = "Safely refactoring Ruby traditionally involves many incremental steps and feature flags. Sorbet and 100% branch coverage make it possible to refactor a lot of code safely."
+hook = "Five years ago I'd have said that you can't safely deploy a 178-file refactor in Ruby. We just did it in a day and a half, thanks to strict types and 100% branch coverage, which is as annoying as it sounds."
 published_at = 2022-04-25T18:11:13Z
 title = "Sorbet + 100% cov makes Ruby refactoring possible"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "Best Buy will stop selling DVDs and Blurays in 2024. Physical media is strictly worse, but I still miss it."
+hook = "Best Buy will stop selling DVDs and Blurays in 2024. I haven't bought a disc in over a decade and digital is better in every way, but I used to treasure my copy of _The Matrix_, and I don't treasure anything I stream."
 published_at = 2024-01-15T13:33:12-08:00
 title = "Hard media"
 +++

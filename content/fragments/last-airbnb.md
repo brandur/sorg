@@ -1,5 +1,5 @@
 +++
-hook = "Springtime, Zweckentfremdungsverbot, and the end of AirBnB rentals in Berlin."
+hook = "Springtime, _Zweckentfremdungsverbot_, and the end of whole-apartment AirBnB rentals in Berlin. I've had a great experience on every stay, and the new law still strikes me as eminently reasonable."
 published_at = 2016-12-13T16:44:54Z
 title = "The last AirBnB"
 +++

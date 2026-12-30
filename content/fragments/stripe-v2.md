@@ -1,5 +1,5 @@
 +++
-hook = "Stripe's API got a new major version, and no one noticed."
+hook = "Stripe's API got a new major version, and no one noticed. It takes JSON request bodies at last and makes a try at real idempotency, but leaves some blemishes that I'd expected to see cleaned up."
 # image = ""
 published_at = 2024-12-28T23:56:24-07:00
 title = "Stripe V2"

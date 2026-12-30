@@ -1,5 +1,5 @@
 +++
-hook = "Tweaking error handling in our idempotency layer with a new transience flag."
+hook = "Our idempotency layer used to decide which errors were safe to cache by their status codes. Now each error carries a boolean that says so, which also tells callers whether it's worth trying again."
 published_at = 2022-07-18T17:59:22Z
 title = "Idempotency: The `is_transient` property"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "Following up on the use of histograms to generate metric aggregates that can be used to generate charts over much wider time ranges like a week or a month."
+hook = "Charts covering a week or a month were too slow to build from raw data points. Aggregating into histograms means reading thousands of times less data, and the results looked practically identical on my first try."
 published_at = 2024-05-04T07:45:56+02:00
 title = "Histograms worked"
 +++

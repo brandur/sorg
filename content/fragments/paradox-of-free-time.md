@@ -1,5 +1,5 @@
 +++
-hook = "On how a long stretch of open, contiguous time makes you ... less (?) productive."
+hook = "On how a long stretch of open, contiguous time makes you ... less (?) productive. After twenty years of full-time jobs I'm working for myself, and many days I don't get to WeWork until 1 PM."
 published_at = 2026-07-26T14:06:44-05:00
 title = "The paradox of free time"
 +++

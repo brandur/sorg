@@ -1,5 +1,5 @@
 +++
-hook = "Writing a wrapper script around MozJPEG to achieve ~80% compression on large JPEGs with little downside."
+hook = "My photo collection keeps growing and my 1 TB drive doesn't. A small script around MozJPEG makes photos from my camera about 80% smaller with no difference I'd call worse, provided you avoid a few traps."
 # image = ""
 published_at = 2025-03-29T12:35:10-07:00
 title = "Optimizing JPEGs with MozJPEG for local archival"

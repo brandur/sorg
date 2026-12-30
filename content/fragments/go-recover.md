@@ -1,5 +1,5 @@
 +++
-hook = "Using `defer` and `recover()` to catch and log any unhandled panic in a Go program."
+hook = "One deferred function at the top of `main` can catch a panic before it takes down the program, write the error to a log, tell the user where to look, and exit with a proper status code."
 published_at = 2014-09-21T17:53:09Z
 title = "Global recovery in Go with defer"
 +++

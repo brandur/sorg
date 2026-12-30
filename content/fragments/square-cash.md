@@ -1,5 +1,5 @@
 +++
-hook = "Sending money with Square Cash by just CCing an email address, and why I hope email keeps being used as a platform."
+hook = "Sending money by putting an amount in a subject line and CCing Square takes a Mutt user seconds. It's a good argument for email as a platform, a role that it's been playing since the beginning."
 published_at = 2014-05-10T13:18:19Z
 title = "Square cash & e-mail as a platform"
 +++

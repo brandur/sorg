@@ -1,5 +1,5 @@
 +++
-hook = "I'm happy to be cheering from the bleachers as Apple makes their first home run in years."
+hook = "I'm happy to be cheering from the bleachers as Apple makes their first home run in years. The connection's so seamless that you forget there's no wire, as long as you're somewhere quiet enough to hear anything."
 image = "/assets/images/fragments/airpods/vista.jpg"
 published_at = 2017-03-29T14:44:33Z
 title = "AirPods"

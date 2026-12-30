@@ -1,5 +1,5 @@
 +++
-hook = "Touring the ORM and Postgres landscape in Go, and why sqlc is today's top pick."
+hook = "Touring the ORM and Postgres landscape in Go, where most options leave you with mistakes that are only caught at runtime. sqlc generates Go code from plain SQL files, and is today's top pick."
 location = "San Francisco"
 published_at = 2021-09-08T16:49:02Z
 tags = ["postgres"]

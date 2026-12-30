@@ -1,5 +1,5 @@
 +++
-hook = "A day in trench life."
+hook = "A day in trench life. Splitting a data set between workers takes one query and one index in Postgres. In MongoDB it takes a new column, a code change, and a backfill, and I still don't get a usable index."
 published_at = 2017-04-28T22:30:13Z
 title = "Partitioning in MongoDB (or lack thereof)"
 +++

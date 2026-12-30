@@ -1,5 +1,5 @@
 +++
-hook = "Crunching running data with prepared statements in Postgres."
+hook = "Since joining Stripe and its running club I've felt like I'm running more, but it'd be nice to know for sure. A Postgres prepared statement compares 30 days of Strava data from before and after."
 location = "San Francisco"
 published_at = 2015-10-24T20:55:32Z
 title = "Running at Stripe"

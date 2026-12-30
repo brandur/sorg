@@ -1,6 +1,6 @@
 +++
 hn_link = "https://news.ycombinator.com/item?id=14286143"
-hook = "Some of my favorite practices and ideas from almost four years at Heroku."
+hook = "Use your own products, let teams own what they ship, and make coffee slowly enough to talk to someone. My favorite ideas from almost four years at Heroku, including a few that didn't last."
 image = "/assets/images/heroku-values/heroku-values.jpg"
 location = "San Francisco"
 published_at = 2015-11-05T06:20:16Z

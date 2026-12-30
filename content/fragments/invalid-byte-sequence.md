@@ -1,5 +1,5 @@
 +++
-hook = "Handling a common programming language/database asymmetry around tolerance of zero bytes."
+hook = "Postgres refuses to store a zero byte, but almost every programming language will take one, and bots love to send them. How we reject them in API input in Go, and still keep a record of the requests they came in."
 # image = ""
 published_at = 2024-12-19T14:58:05-07:00
 title = "ERROR: invalid byte sequence for encoding UTF8: 0x00 (and what to do about it)"

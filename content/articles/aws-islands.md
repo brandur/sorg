@@ -1,5 +1,5 @@
 +++
-hook = "The case for a concerted effort to build a powerful, but streamlined, platform\non AWS."
+hook = "Every company on AWS ends up building its own mediocre tooling for deployments, configuration, and visibility. We should pool that effort into a shared layer that's as easy to use as `git push heroku master`."
 location = "San Francisco"
 published_at = 2016-06-15T15:24:53Z
 title = "AWS Islands"

@@ -1,5 +1,5 @@
 +++
-hook = "On locking down platforms and diluting user interfaces to the lowest common denominator."
+hook = "Alan Kay is ticked off at Apple for forbidding children from sharing what they make on an iPad, and for an interface built for the lowest common denominator. He has a point, and it's getting late to fix it."
 published_at = 2017-01-31T16:24:49Z
 title = "Alan Kay on Apple and iOS"
 +++

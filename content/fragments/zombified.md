@@ -1,5 +1,5 @@
 +++
-hook = "On duck typing, zombie processes, and language APIs that are unsafe by default."
+hook = "A day after I set up a new backup script, my home server couldn't even start a shell. Dozens of zombie processes had taken it over, thanks to a tiny mistake that Ruby's duck typing was happy to accept."
 published_at = 2016-12-29T05:10:25Z
 title = "Zombified"
 +++

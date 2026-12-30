@@ -1,5 +1,5 @@
 +++
-hook = "A few reflections on this year's event. (It was great.)"
+hook = "An old brick factory with evergreens growing through the roof, a cache kept on a 30 TB disk, and tickets that sold out in 20 minutes. It was great. I'm less sure about downtown Toronto."
 image_url = "https://www.dropbox.com/scl/fi/4cquusdmhqxg6zef7e0jp/L1000080.JPG?rlkey=77n8qrbsbzeea212rrv83kzu2&dl=1"
 published_at = 2024-10-06T13:17:03-07:00
 title = "Rails World 2024"

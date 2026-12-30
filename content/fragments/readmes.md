@@ -1,5 +1,5 @@
 +++
-hook = "An ode to well-written READMEs. Detailed, but not overly so, and scannable with examples."
+hook = "An ode to READMEs that are detailed, but not overly so, and scannable with examples. Pressly's fork of Goose has an excellent one. Postgres, as good of a project as it is, has a near perfect foil."
 published_at = 2022-08-07T21:02:07Z
 title = "READMEs are a great idea, still"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "A few thoughts on GitHub's practice of keeping their code synchronized with Rails `main`."
+hook = "GitHub updates to Rails `main` every week, and has unwound all of its monkeypatches. At my last job, early engineers forked every major dependency instead, 10 minutes at a time. Undoing each one took weeks."
 published_at = 2023-04-07T11:24:07-07:00
 title = "Stay mainline"
 +++

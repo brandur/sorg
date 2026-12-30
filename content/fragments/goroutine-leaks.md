@@ -1,5 +1,5 @@
 +++
-hook = "Using `goleak` to find leaks early and avoid production pain."
+hook = "Using Uber's `goleak` to fail any test that leaves a goroutine running, before a pile of them takes down production. Includes a wrapper to ignore known offenders, and some goroutine hygiene for packages."
 published_at = 2022-12-18T20:56:58Z
 title = "Habitually testing for goroutine leaks"
 +++

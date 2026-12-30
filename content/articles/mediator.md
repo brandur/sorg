@@ -1,5 +1,5 @@
 +++
-hook = "Interactors by a different name."
+hook = "Interactors by a different name. How moving business logic out of models, callbacks, endpoints, and jobs and into small Ruby objects cleaned up the Heroku API, and the patterns we've built around them."
 location = "San Francisco"
 published_at = 2014-03-11T15:25:07Z
 title = "The Mediator Pattern"

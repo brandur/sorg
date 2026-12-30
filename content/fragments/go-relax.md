@@ -1,5 +1,5 @@
 +++
-hook = "Go is relaxing to use because its conventions make so many decisions for you."
+hook = "Go doesn't make me choose between six HTTP clients or agonize over a concurrency strategy. There's one obvious choice for most things, it's good enough, and I've stopped fearing that I made the wrong one."
 published_at = 2014-06-28T20:16:22Z
 title = "Go relax"
 +++

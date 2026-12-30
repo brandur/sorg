@@ -1,5 +1,5 @@
 +++
-hook = "Converting Appletech™ to friendly formats easily usable on the web."
+hook = "Converting Appletech™ to friendly formats easily usable on the web. One `ffmpeg` command trims, crops, and scales a live photo to WebM, and another makes the version that an iPhone will agree to play."
 published_at = 2022-12-31T10:20:38-07:00
 title = "Notes on iOS live photos with ffmpeg and <video>"
 +++

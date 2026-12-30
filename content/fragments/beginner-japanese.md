@@ -1,5 +1,5 @@
 +++
-hook = "Learning hiragana using Tofugu's lightweight guides and quizzes."
+hook = "Tofugu's guide has you read before you learn any grammar, skips handwriting altogether, and got me through hiragana in about two weeks. That leaves katakana, and then a mere 2,000 or so kanji."
 published_at = 2020-08-25T03:06:08Z
 title = "Beginner Japanese"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "A short review of Makoto Shinka's latest animated film."
+hook = "Makoto Shinkai's latest is a love story that keeps its supernatural side in the background, drawn in enough detail to recognize an iPhone 6. It's the easiest recommendation that I've made on this blog."
 image = "/assets/images/fragments/your-name/vista.jpg"
 published_at = 2017-04-11T01:26:59Z
 title = "Your Name"

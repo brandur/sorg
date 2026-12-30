@@ -1,6 +1,6 @@
 +++
 hn_link = "https://news.ycombinator.com/item?id=15726376"
-hook = "Scaling out operation with read replicas and avoiding the downside of stale reads by observing replication progress."
+hook = "Reads from a replica can miss a change that a user made a moment ago. By remembering how far the WAL had progressed at each user's last write, we can send their reads only to replicas that have caught up."
 location = "Osaka"
 published_at = 2017-11-17T22:02:56Z
 tags = ["postgres"]

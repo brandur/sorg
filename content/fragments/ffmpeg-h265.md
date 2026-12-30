@@ -1,5 +1,5 @@
 +++
-hook = "Using FFmpeg and High Efficiency Video Coding (HVEC/H.265) to produce tiny video files that play very well in QuickTime."
+hook = "H.265 can cut video files to about half the size of H.264. The FFmpeg invocations that worked for me, and how to get around QuickTime's pickiness about video tags and 5.1 audio."
 published_at = 2019-05-28T03:32:28Z
 title = "Encoding H.265/HEVC for QuickTime with FFmpeg"
 +++

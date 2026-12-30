@@ -1,5 +1,5 @@
 +++
-hook = "My first PAX Prime in Seattle, where the hours-long lineups overshadowed the games themselves."
+hook = "My first PAX Prime in Seattle, where the hours-long lineups overshadowed the games themselves. Some sessions had a dedicated queueing room, with a labyrinth taped to the floor to fit more people in."
 published_at = 2014-09-04T22:59:21Z
 title = "PAX"
 +++

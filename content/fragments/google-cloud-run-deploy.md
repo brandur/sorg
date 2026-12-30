@@ -1,5 +1,5 @@
 +++
-hook = "Automated code deployments to Google Cloud Run with only a few dozen lines of Actions configuration."
+hook = "I've been trying Google Cloud Run as a Heroku alternative for hobby projects. Deploying to it from GitHub Actions took less than 10 minutes to set up, and the hardest part was getting a key out of Google."
 published_at = 2020-04-06T04:22:23Z
 title = "Development log: Deploying Google Cloud Run from GitHub Actions"
 +++

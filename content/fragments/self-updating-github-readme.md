@@ -1,5 +1,5 @@
 +++
-hook = "Building a GitHub profile `README.md` that updates itself automatically using Go and GitHub Actions."
+hook = "A tiny Go program on a schedule in GitHub Actions keeps my profile's `README.md` current from a couple of Atom feeds. Pushing the result back takes no credential setup, and it might run for years without a fix."
 published_at = 2020-08-29T20:41:07Z
 title = "Building a self-updating GitHub README"
 +++

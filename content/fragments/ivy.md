@@ -1,5 +1,5 @@
 +++
-hook = "Stripe's new home in SOMA."
+hook = "Stripe's new home in SOMA, with one floor so big that it replaces six in the Mission. Being in SOMA is the obvious downside, but it's close to the Bay and Dropbox left behind a soundproof music room."
 image = "/assets/images/fragments/ivy/vista.jpg"
 published_at = 2016-08-24T03:12:31Z
 title = "Ivy"

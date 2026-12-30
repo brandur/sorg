@@ -1,5 +1,5 @@
 +++
-hook = "Well, that could have gone better."
+hook = "Well, that could have gone better. The Wheel of Time's first season has flat characters, magic that looks like tai chi, a Loial out of low-budget 80s sci-fi, and a finale without the good parts of the book."
 published_at = 2021-12-24T17:46:54Z
 title = "The Wheel of Time S1"
 +++

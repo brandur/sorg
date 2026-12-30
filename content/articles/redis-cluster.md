@@ -1,5 +1,5 @@
 +++
-hook = "Flattening a single very hot vertical Redis node into a horizontal Redis Cluster at Stripe."
+hook = "A single Redis node was handling every rate limiting check at Stripe, with its one core pegged at 100% and errors around the clock. We moved to a 10-node cluster, and I haven't had to touch it since."
 location = "San Francisco"
 published_at = 2018-04-26T17:29:17Z
 title = "Scaling a High-traffic Rate Limiting Stack with Redis Cluster"

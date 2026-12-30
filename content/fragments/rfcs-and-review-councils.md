@@ -1,5 +1,5 @@
 +++
-hook = "Thoughts on whether it's possible to get most of the value from RFC-driven engineering, but save on the committees and heavy process."
+hook = "Writing an RFC forces its author to think a change through. Having a committee review it might take hundreds of hours to make it 10% better. After seeing both at Heroku and Stripe, I'd keep mostly the first part."
 published_at = 2023-03-11T13:11:45-08:00
 title = "RFCs and review councils"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "Picking the guitar back up a decade after I first thought I was too old to learn it."
+hook = "Picking the guitar back up a decade after I first thought I was too old to learn it. If I'd practiced every day since then, I'd be a very functional guitarist by now."
 published_at = 2015-06-14T01:32:26Z
 title = "The guitar"
 +++

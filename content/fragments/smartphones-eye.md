@@ -1,6 +1,6 @@
 +++
 attributions = "Photo by <a href=\"https://twitter.com/keiko713\">Keiko Oda</a> and republished with permission."
-hook = "Musings on the accelerating development of smartphone cameras."
+hook = "A friend and I walked San Francisco's coastline, me with a dedicated Fujifilm and her with an iPhone 7. One of her photos beat anything I took, a bad sign for cameras that cost twice as much."
 image = "/assets/images/fragments/smartphones-eye/under-the-bridge.jpg"
 published_at = 2017-03-31T18:04:30Z
 title = "The rise of the smartphone's eye"

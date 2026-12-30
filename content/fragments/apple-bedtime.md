@@ -1,5 +1,5 @@
 +++
-hook = "Apple's new addition to the iOS Clock app is a step closer to the ideal alarm clock."
+hook = "New iOS features tend to be gimmicks, but this addition to the Clock app gets me to bed (about an hour after it tells me to) and makes changing an alarm as easy as dragging one end of a big circular slider."
 published_at = 2016-10-19T16:17:10Z
 title = "Apple Bedtime"
 +++

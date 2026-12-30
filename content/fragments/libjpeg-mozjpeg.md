@@ -1,5 +1,5 @@
 +++
-hook = "Comparing the results of libjpeg and MozJPEG by optimizing the archive of image's from this very website."
+hook = "I ran years' worth of unoptimized images from this site through both libjpeg and MozJPEG. The better of the two cut them to 41% of their original size on average, with no difference that I could easily see."
 published_at = 2020-04-15T02:15:37Z
 title = "Development log: libjpeg / MozJPEG optimization shootout"
 +++

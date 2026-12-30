@@ -1,5 +1,5 @@
 +++
-hook = "Notes on the language after spending a few weeks building a large project in it."
+hook = "After a few weeks building a serious project in Go, I've found it verbose, fast in the ways that matter, and trivial to deploy. I never once wanted for generics, but its error handling is hard to love."
 location = "San Francisco"
 published_at = 2016-03-31T20:37:11Z
 title = "Notes on Go"

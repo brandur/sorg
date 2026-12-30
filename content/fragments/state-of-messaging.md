@@ -1,5 +1,5 @@
 +++
-hook = "It's 2017, and the state of instant messaging is in worse shape than ever before."
+hook = "It's 2017, and the state of instant messaging is worse than it was twenty years ago, when everyone was on ICQ. All it took to sink our group chat was one friend switching from iPhone to Android."
 published_at = 2017-01-17T15:33:00Z
 title = "The state of messaging"
 +++

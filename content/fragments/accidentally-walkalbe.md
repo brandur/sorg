@@ -1,5 +1,5 @@
 +++
-hook = "Comparing the walkability of San Francisco with Denver's downtown area."
+hook = "San Francisco always ranks near the top of lists of walkable cities, mostly because walking there is possible. A week in downtown Denver shows how much nicer it is with less traffic and more plazas."
 published_at = 2021-09-04T19:29:04Z
 title = "Accidentally walkable"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "On getting features out the door with a small team and sharp toolset."
+hook = "We shipped multi-factor authentication in about 4.5 weeks, with a couple people on it part-time. At Heroku the same thing took many months. I credit small teams, fast tools, and the right number of services."
 published_at = 2023-04-09T14:47:23-07:00
 title = "Lean = fast"
 +++

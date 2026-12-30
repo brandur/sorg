@@ -1,5 +1,5 @@
 +++
-hook = "Some thoughts on OpenAPI 2.0 after putting together a definition for Stripe's API."
+hook = "It fixed most of what bothered me about JSON Hyper-schema, but describing Stripe's API with it still took a few undesirable hacks. If you're thinking about adopting it, wait for the next version."
 published_at = 2016-10-16T20:52:26Z
 title = "OpenAPI 2.0"
 +++

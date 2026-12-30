@@ -1,5 +1,5 @@
 +++
-hook = "A new Go package for the WaniKani API, transitioning to pkg.go.dev, and what makes APIs nice to use."
+hook = "I wrote Go bindings for WaniKani, one of the best examples of a good API that I know of. Along with why that is, and a welcome change in pkg.go.dev, which now shows a project's README with its docs."
 published_at = 2021-01-23T00:12:01Z
 title = "A WaniKani API Go package"
 +++

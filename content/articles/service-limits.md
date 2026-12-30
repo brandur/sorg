@@ -1,5 +1,5 @@
 +++
-hook = "Why and how to put limits and rate limits on your web services. Introducing redis-cell."
+hook = "Leave a resource on the Internet without a limit and someone will abuse it, like the Heroku customers who stored multi-megabyte blobs in their environments. How to limit well, and a Redis module to help."
 location = "San Francisco"
 published_at = 2016-11-08T17:35:34Z
 title = "Service Limits"

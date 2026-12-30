@@ -1,5 +1,5 @@
 +++
-hook = "Avoiding resource leakage between internal systems by using IDs for idempotency."
+hook = "Idempotency keys were more infrastructure than we wanted to add for the occasional leaked resource. Having the calling service assign each new object's UUID gets us most of the protection for much less work."
 published_at = 2021-10-01T20:18:35Z
 title = "Simple internal idempotency by ID"
 +++

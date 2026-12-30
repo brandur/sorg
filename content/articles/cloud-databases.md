@@ -1,5 +1,5 @@
 +++
-hook = "A non-exhaustive primer of modern cloud database solutions like Aurora, Cosmos, and Spanner."
+hook = "How Aurora, Citus, CockroachDB, Spanner, Cosmos, and MongoDB compare on ACID guarantees, scaling, and latency, and why most people should still start with Postgres."
 location = "San Francisco"
 published_at = 2017-05-22T17:24:13Z
 title = "A Comparison of Advanced, Modern Cloud Databases"

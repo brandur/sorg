@@ -1,5 +1,5 @@
 +++
-hook = "Contemplating whether the Heroku platform would fit on two standard 512 MB dynos if it could be ported from Ruby to Go."
+hook = "Our API runs on two 512 MB dynos and uses a fraction of them. Heroku's own handled a similar order of traffic on about a dozen large EC2 instances, which makes me wonder where a rewrite from Ruby to Go would land."
 published_at = 2024-05-11T11:04:23+02:00
 title = "Heroku on two standard dynos?"
 +++

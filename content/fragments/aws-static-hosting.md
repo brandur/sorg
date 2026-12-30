@@ -1,5 +1,5 @@
 +++
-hook = "S3 supports index documents but not HTTPS, and CloudFront supports HTTPS but not index documents."
+hook = "S3 supports index documents but not HTTPS, and CloudFront supports HTTPS but not index documents. Anyone who wants a secure static site with pretty URLs like `/about` has to give one of them up."
 published_at = 2016-01-04T09:18:18Z
 title = "AWS static hosting"
 +++

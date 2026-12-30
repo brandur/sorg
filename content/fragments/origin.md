@@ -1,5 +1,5 @@
 +++
-hook = "Implementing simplified CSRF protection using the `Origin` header."
+hook = "A static site can't render a CSRF token, which had made my newsletter's signup an awkward multi-step process. Checking the `Origin` header instead lets a static form submit safely to an app somewhere else."
 published_at = 2018-11-04T14:59:26Z
 title = "Simple and stateless CSRF protection with the `Origin` header"
 +++

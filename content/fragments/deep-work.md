@@ -1,5 +1,5 @@
 +++
-hook = "On the modern age's ongoing assault on our concentration and thinking about problems in depth."
+hook = "The moment I start on a hard problem, I can feel myself reaching for my phone or a new tab, and the impulse usually wins. My best defense so far has been to get up at 5 AM, before everyone else can interrupt."
 published_at = 2016-10-19T13:28:39Z
 title = "Deep work & concentration"
 +++

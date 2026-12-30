@@ -1,5 +1,5 @@
 +++
-hook = "Stubbing distributed services with Sinatra-based services stubs and enabling stronger constraints with JSON Schema."
+hook = "Putting a JSON Schema in front of the small Sinatra apps that we use to stub internal services, so that they reject bad parameters like production would and mistakes are caught in simple integration tests."
 location = "San Francisco"
 published_at = 2014-04-30T16:23:22Z
 title = "Testing Distributed Services with JSON Schema"

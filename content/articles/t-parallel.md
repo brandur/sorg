@@ -1,5 +1,5 @@
 +++
-hook = "How and why we started annotating all our Go tests with `t.Parallel()`, and why you might want to consider doing so too."
+hook = "Adding `t.Parallel()` cut the time to test one of our large packages by 30-40%, so we now require it in every test. Getting there meant fixing deadlocked upserts, scrambled logs, and confused goroutine leak checks."
 location = "San Francisco"
 published_at = 2023-08-26T13:48:45-07:00
 title = "On Using Go's `t.Parallel()`"

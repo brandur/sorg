@@ -1,5 +1,5 @@
 +++
-hook = "Impressions on _The Sopranos_, viewed 13 years after the fact."
+hook = "Finishing _The Sopranos_ 13 years after the fact. It has an intricate storyline and a masterstroke of a finale, but also television's least effective psychiatrist, and mobsters who visibly have trouble walking."
 image = "/assets/images/fragments/the-sopranos/vista.jpg"
 published_at = 2020-12-29T19:00:58Z
 title = "The Sopranos"

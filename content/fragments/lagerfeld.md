@@ -1,5 +1,5 @@
 +++
-hook = "A few notes on the passing of a fascinating cultural contributor and his even more fascinating approach to weight loss."
+hook = "Chanel's late creative director lost 92 pounds in a year, then wrote a diet book about it. His system included not eating between 8 PM and 8 AM, and by his own account, \"next to nothing\" otherwise."
 published_at = 2019-02-20T15:02:57Z
 title = "Karl Lagerfeld (and dieting)"
 +++

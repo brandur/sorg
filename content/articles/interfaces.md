@@ -1,6 +1,6 @@
 +++
 hn_link = "https://news.ycombinator.com/item?id=17682494"
-hook = "How we overvalue the wrong technology and novel aspects of interface design at the expense of substantial gains to our productivity."
+hook = "Slack takes 45 seconds to load, and we've all gotten used to it. Modern interfaces are built for looks at the expense of speed. Terminals also suck, but they're closer to what the future should look like."
 location = "San Francisco"
 published_at = 2017-01-28T13:24:00Z
 title = "Learning From Terminals to Design the Future of User Interfaces"

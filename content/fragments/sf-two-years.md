@@ -1,5 +1,5 @@
 +++
-hook = "Let's see how close to the mark I can get with any of these."
+hook = "Rents keep sliding, tech moves out, transit cuts become permanent, and the central subway still isn't open. Let's see how close to the mark I can get with any of these by early 2023."
 published_at = 2021-02-15T16:43:53Z
 title = "Predictions for San Francisco over two years"
 +++

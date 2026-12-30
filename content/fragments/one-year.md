@@ -1,5 +1,5 @@
 +++
-hook = "409 days of tracking all meals and exercise."
+hook = "409 days of tracking all meals and exercise, which took me from 176 lbs. to 163, and then partway back again. Entering food is the easy half of the battle, and it's disturbingly easy to eat 2,000 kcal too many."
 published_at = 2017-07-19T16:07:35Z
 title = "A year of counting Calories"
 +++

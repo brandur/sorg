@@ -1,5 +1,5 @@
 +++
-hook = "Heroku's ritual for celebrating retired products by burning their effigies."
+hook = "Retiring a product can be almost as hard as building one, but rarely gets the same credit. Heroku's answer is to have its owner recount the sordid history of the thing, then burn it in effigy."
 published_at = 2016-01-30T04:03:01Z
 title = "Burn parties"
 +++

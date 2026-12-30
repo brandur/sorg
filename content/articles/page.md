@@ -1,6 +1,6 @@
 +++
 attributions = "Header image by <strong><a href=\"https://www.flickr.com/photos/67499195@N00/717747166\">Andreas Levers</a></strong>. Licensed under Creative Commons BY-NC 2.0."
-hook = "How the page almost transitioned successfully to the digital world, but is in decline in new media. The lessons that we can learn from this age-old design element, and why we should hope for its re-emergence."
+hook = "The page survived the jump from paper to screen, and tapping Space to read by the screenful still works well. Fixed headers and tablets are finishing it off, but web developers can still slow the fall."
 image = "/assets/images/page/page.jpg"
 location = "San Francisco"
 published_at = 2014-01-26T18:56:46Z

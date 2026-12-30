@@ -1,5 +1,5 @@
 +++
-hook = "Diving into the RBS ecosystem as an alterative to Sorbet for Ruby typing."
+hook = "Typing a new Ruby gem with RBS and Steep, the core-blessed alternatives to Sorbet. They work, but every signature is written a second time in another file, and I couldn't find many happy users."
 published_at = 2024-05-03T08:25:57+02:00
 title = "Ruby typing 2024: RBS, Steep, RBS Collections, subjective feelings"
 +++

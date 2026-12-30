@@ -1,5 +1,5 @@
 +++
-hook = "Gigabit fiber for less money using this one weird trick: move to Austin."
+hook = "Gigabit fiber for less money using this one weird trick: move to Austin. It starts at $60 here, and in San Francisco I was paying over $100 for 100 mbps from the only ISP that would serve my unit."
 # image = ""
 published_at = 2026-04-23T02:33:20-05:00
 title = "Turns out, competition works"

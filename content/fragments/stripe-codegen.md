@@ -1,5 +1,5 @@
 +++
-hook = "A rough sketch on how Stripe's API libraries go from DSL to code."
+hook = "Stripe's API libraries were once kept current by one person with superhuman discipline and very long work weeks. How the generated version works, from a Ruby DSL to OpenAPI to code in every language."
 published_at = 2021-04-25T22:32:12Z
 title = "The state of Stripe API library codegen"
 +++

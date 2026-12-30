@@ -1,6 +1,6 @@
 +++
 hn_link = "https://news.ycombinator.com/item?id=16659410"
-hook = "A few thoughts on Rust after a few months of regular use."
+hook = "Learning a language usually means running into walls until they shrink and you break into the open. Rust keeps producing more of them, and I spend about 95% of my time fighting the compiler."
 published_at = 2018-03-20T16:05:43Z
 title = "100 days with Rust, or, a series of brick walls"
 +++

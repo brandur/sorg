@@ -1,5 +1,5 @@
 +++
-hook = "How unsafe deserialization leads to arbitrary code execution."
+hook = "How deserializing unchecked input lets an attacker string together classes that are already in your app until one of them runs a command, and why trying to remove those classes is likely to be fruitless."
 published_at = 2017-09-10T19:42:06Z
 title = "Depickling, gadgets, and chains: The class of exploit that unraveled Equifax"
 +++

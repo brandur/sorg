@@ -1,5 +1,5 @@
 +++
-hook = "By strange coincidence, for years I lived across the street from Kamala Harris."
+hook = "By strange coincidence, for years I lived across the street from Kamala Harris. I don't have even one good story to tell about it, only a black SUV that used to block the sidewalk in the morning."
 published_at = 2021-02-20T18:06:53Z
 title = "The girl next door"
 +++

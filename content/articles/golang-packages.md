@@ -1,5 +1,5 @@
 +++
-hook = "Understanding the benefits of Golang's restrictive (but simple) import and package management system."
+hook = "The Go FAQ's answer to a breaking API change is to create a new package, and its answer to locking dependencies is to copy them into your project. That left me reeling, but the approach has its advantages."
 location = "San Francisco"
 published_at = 2014-10-20T00:54:44Z
 title = "Package Management in Go"

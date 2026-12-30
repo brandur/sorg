@@ -1,5 +1,5 @@
 +++
-hook = "Younger generations became expert users of technology, but without much insight into how it works."
+hook = "We assumed the next generation would understand technology even better than we did. They're expert users of it, but they never had to build a PC or troubleshoot a modem just to take part."
 published_at = 2016-02-23T22:07:50Z
 title = "Digital natives"
 +++

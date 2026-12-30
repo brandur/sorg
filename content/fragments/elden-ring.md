@@ -1,5 +1,5 @@
 +++
-hook = "I broke my promise never to give FromSoftware money again, and it was okay."
+hook = "I broke my promise never to give FromSoftware money again, and it was okay. It's still too hard for me, but at least I have a chance, and it's a rare big title that isn't the same game as all the others."
 published_at = 2024-07-25T14:04:43-07:00
 title = "Elden Ring"
 +++

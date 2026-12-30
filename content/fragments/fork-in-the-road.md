@@ -1,5 +1,5 @@
 +++
-hook = "It sounds like heresy to say out loud, but there's room for a new database."
+hook = "It sounds like heresy to say out loud, but there's room for a new database. Postgres moves by consensus and ships once a year, and SQLite isn't developing observably faster than it was a year ago."
 published_at = 2026-11-29T06:36:05-06:00
 title = "A `fork(2)` in the road: Regimented stability versus relentless progress"
 +++

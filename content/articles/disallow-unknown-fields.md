@@ -1,5 +1,5 @@
 +++
-hook = "Using Go's `DisallowUnknownFields` option to improve an API's integration experience by making paramter naming mistakes faster to resolve."
+hook = "Using Go's `DisallowUnknownFields` option to improve an API's integration experience by making parameter naming mistakes faster to resolve."
 location = "Berlin"
 published_at = 2024-05-05T08:21:27+02:00
 title = "Web APIs: Enriched DX By Disallowing Unknown Fields"

@@ -1,5 +1,5 @@
 +++
-hook = "The rate limiting command provided by redis-cell is now available in DragonflyDB."
+hook = "I wrote redis-cell to put rate limiting in a single Redis command, then didn't do much of a job maintaining it. DragonflyDB now has the command built in, which protects you from delinquents like me."
 published_at = 2023-03-12T15:51:14-07:00
 title = "`CL.THROTTLE` implemented in DragonflyDB"
 +++

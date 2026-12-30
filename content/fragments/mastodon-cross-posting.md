@@ -1,5 +1,5 @@
 +++
-hook = "Using Go, GitHub Actions, and a well-designed API to cross-post tweets to Mastodon."
+hook = "Twitter's API reminds you at every turn that it wants you gone. Mastodon's had me up and running in seconds, so I wrote a small Go program to copy my tweets there. All I need now is to know someone on it."
 published_at = 2021-01-12T05:54:58Z
 title = "Cross-posting to Mastodon"
 +++

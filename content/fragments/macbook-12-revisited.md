@@ -1,5 +1,5 @@
 +++
-hook = "After two weeks on the 12-inch MacBook, my old MacBook Air felt like an alien artifact."
+hook = "After two weeks on the 12-inch MacBook, my old MacBook Air felt like an alien artifact, with its comically bright case and brutal non-retina screen. It's still the faster of the two to type on."
 published_at = 2015-06-14T04:33:27Z
 title = "The 12\" MacBook revisited"
 +++

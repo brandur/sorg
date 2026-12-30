@@ -1,5 +1,5 @@
 +++
-hook = "Health checks suitable for status pages that show down when the application is down."
+hook = "Our database went down briefly and the status page hardly showed it, because its health check never touched the database. We added one that does, and kept the old one for reverse proxies."
 published_at = 2023-02-19T13:17:21-08:00
 title = "Honest health checks that hit the database"
 +++

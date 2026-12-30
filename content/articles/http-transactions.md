@@ -1,5 +1,5 @@
 +++
-hook = "Part one of a series on getting easy data correctness by building APIs on the transactional machinery of Postgres."
+hook = "HTTP requests and database transactions have the same shape, so map them one to one. Using Postgres to protect an idempotent endpoint from disconnects, races, and invalid background jobs. Part one of a series."
 location = "San Francisco"
 published_at = 2017-09-06T16:00:14Z
 title = "Using Atomic Transactions to Power an Idempotent API"

@@ -1,5 +1,5 @@
 +++
-hook = "On slowly piling up moderately useful stuff, and how much mental overhead it adds."
+hook = "My apartment is full of moderately useful stuff that I could imagine needing in the next year. None of it is junk, all of it is mental overhead, and my only solution so far is a wasteful purge every so often."
 published_at = 2016-02-23T21:06:03Z
 title = "Accumulation"
 +++

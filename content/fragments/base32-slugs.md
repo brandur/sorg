@@ -1,5 +1,5 @@
 +++
-hook = "~4 lines of Go to produce succinct, stable, URL-friendly slugs from timestamps."
+hook = "A few lines of Go turn a timestamp into a permalink like `gioee22`, so I never have to think up a slug. Moving the numbers to the front of the alphabet keeps them sorted in the order they were written."
 published_at = 2022-12-29T10:46:06-07:00
 title = "Short, friendly base32 slugs from timestamps"
 +++

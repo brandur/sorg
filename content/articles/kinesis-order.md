@@ -1,5 +1,5 @@
 +++
-hook = "On guaranteeing order with the bulk put API of an event stream."
+hook = "Kinesis' bulk API is fast, but a record that fails partway through a batch gets retried out of order. We keep order where it matters by sending only one record per partition key in each batch."
 location = "San Francisco"
 published_at = 2015-03-05T01:13:46Z
 title = "Guaranteeing Order with Kinesis Bulk Puts"

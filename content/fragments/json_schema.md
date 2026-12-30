@@ -1,5 +1,5 @@
 +++
-hook = "Releasing `json_schema`, a fully spec-compliant JSON Schema and hyper-schema validator for Ruby."
+hook = "Releasing `json_schema`, a fully spec-compliant JSON Schema and hyper-schema validator for Ruby. Writing it showed me just how tenuous my understanding of the spec had been."
 published_at = 2014-05-24T16:17:45Z
 title = "json_ schema"
 +++

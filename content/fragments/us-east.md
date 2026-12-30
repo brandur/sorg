@@ -1,5 +1,5 @@
 +++
-hook = "Looking back at us-east-1 outages from my time at Heroku, as Stripe sits out the latest one after moving to us-west-2."
+hook = "Electrical storms, stuck EBS volumes, and a Christmas Eve ELB failure from my days operating Heroku. Stripe spent today's two-hour outage in Oregon, having recently moved every server to us-west-2."
 published_at = 2016-07-20T04:48:24Z
 title = "us-east-1"
 +++

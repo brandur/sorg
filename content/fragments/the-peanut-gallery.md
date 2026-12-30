@@ -1,5 +1,5 @@
 +++
-hook = """On the use of words like "simple", "elegant", and "elegant" in the sense of software."""
+hook = "I love words like \"simple\", \"minimal\", and \"elegant\", but they're ripe for weaponization. When software is called \"not simple\", as often as not it means that someone else wrote it."
 published_at = 2023-10-14T11:14:52-07:00
 title = "The peanut gallery"
 +++

@@ -1,6 +1,6 @@
 +++
 hn_link = "https://news.ycombinator.com/item?id=17269028"
-hook = "Why it makes sense to model APIs as graphs, and what GraphQL can do for us to help with discovery, batch operations, and gradual enhancement."
+hook = "GraphQL's biggest problem may be that it's better than REST without being \"better enough\". The case for it anyway, including explicit fields that show providers what's in use and let an API change gradually."
 location = "San Francisco"
 published_at = 2018-06-08T19:26:48Z
 title = "Living APIs, and the Case for GraphQL"

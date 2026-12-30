@@ -1,5 +1,5 @@
 +++
-hook = "How to format blog content so it'll last."
+hook = "Most blogs eventually vanish from the internet, and the Wayback Machine is an imperfect backup. Keep your posts as Markdown in a public Git repository, and they can still be read after your site is gone."
 published_at = 2021-02-08T16:21:45Z
 title = "Blog with Markdown + Git, and degrade gracefully through time"
 +++

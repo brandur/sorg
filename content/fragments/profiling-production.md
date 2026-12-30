@@ -1,5 +1,5 @@
 +++
-hook = "Using Go's `runtime.MemStats` and canonical log lines to isolate huge memory allocations to a specific endpoint."
+hook = "After four years without memory trouble, our Go API started allocating 1.5 GB at a time and getting killed by Heroku. How `runtime.MemStats` and canonical log lines traced it to a single endpoint."
 # image = ""
 published_at = 2025-02-02T18:02:27-07:00
 title = "Profiling production for memory overruns + canonical log stats"

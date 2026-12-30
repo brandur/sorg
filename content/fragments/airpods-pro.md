@@ -1,5 +1,5 @@
 +++
-hook = "A few steps closer to perfection."
+hook = "A few steps closer to perfection. The noise cancellation made me gasp audibly in the office and realize how loud San Francisco's trams are, and the awkward tap controls of the originals are gone."
 image = "/assets/images/fragments/airpods-pro/vista.jpg"
 published_at = 2019-11-03T00:38:13Z
 title = "AirPods Pro"

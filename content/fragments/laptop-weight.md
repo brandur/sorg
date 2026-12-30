@@ -1,5 +1,5 @@
 +++
-hook = "Looking at my laptop weights over the years, and also Apple, please bring back the 12\" MacBook form factor."
+hook = "Looking up the weight of every laptop I've owned, from 2 lb to 5, and whether I noticed the difference while carrying them. Mostly not, but Apple, please bring back the 12\" MacBook form factor."
 published_at = 2022-03-19T19:39:36Z
 title = "Does laptop weight matter?"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "The good, bad, and ugly of Apple's 12-inch MacBook, from its retina display and haptic trackpad to its single USB-C port."
+hook = "The good, bad, and ugly of a few weeks with Apple's 12-inch MacBook. The retina display is gorgeous and the haptic trackpad is eerily convincing, but a single port means choosing between charging and my camera."
 published_at = 2015-05-19T13:17:50Z
 title = "Notes on the new 12\" MacBook"
 +++

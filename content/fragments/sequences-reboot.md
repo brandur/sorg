@@ -1,5 +1,5 @@
 +++
-hook = "Simplifying and rebooting an old project which was a good idea that deserved better."
+hook = "Simplifying and rebooting an old project which was a good idea that deserved better. Every sequence needed its own theme and setup, and that was enough of an excuse for me not to start new ones."
 published_at = 2022-11-07T18:32:38Z
 title = "Sequences, rebooted"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "On instant gratification, communication interrupts, and smartphones."
+hook = "The two things that kill my concentration, instant gratification and communication interrupts, both arrive mainly by smartphone. Author Nathan Englander has some blunt advice on what to do about it."
 published_at = 2016-12-06T04:49:16Z
 title = "Turn off your cellphone"
 +++

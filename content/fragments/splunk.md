@@ -1,5 +1,5 @@
 +++
-hook = "On superior operational visibility and data rationing."
+hook = "At both Heroku and Stripe it's been the only practical way to diagnose a problem we hadn't seen before. It also charges by the byte, so we now ration our logs, including some we'll later wish we had."
 published_at = 2016-08-28T18:51:50Z
 title = "Splunk"
 +++

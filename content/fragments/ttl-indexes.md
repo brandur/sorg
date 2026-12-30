@@ -1,5 +1,5 @@
 +++
-hook = "An ode to my favorite feature in Mongo."
+hook = "I've been critical of Mongo in the past, but documents that expire themselves are a feature every database should have. At Stripe, they replaced a cleanup process that was unreliable and constantly behind."
 published_at = 2020-08-26T17:30:16Z
 title = "TTL indexes in Mongo"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "A set of general guidelines to consider when designing a alerts for a production system."
+hook = "An alert that wakes someone up should point to one cause, and to something they can fix. Guidelines gathered over years of putting alerts into production, including when it's better to delete one."
 location = "Leipzig (finished in San Francisco)"
 published_at = 2015-08-18T11:28:48Z
 title = "Designing Alerts"

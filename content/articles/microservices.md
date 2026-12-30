@@ -1,5 +1,5 @@
 +++
-hook = "Useful distinction or new buzzword? Comments on 200-500 line services."
+hook = "Useful distinction or new buzzword? An inventory of our own production services for ones that fit the proposed 200-500 lines, and why the tiny ones that do so rarely set off an alarm."
 location = "San Francisco"
 published_at = 2014-04-01T12:37:17Z
 title = "Microservices"

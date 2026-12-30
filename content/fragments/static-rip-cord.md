@@ -1,5 +1,5 @@
 +++
-hook = "Surviving the Herokupocalypse by jettisoning dynamicism."
+hook = "Surviving the Herokupocalypse by jettisoning dynamicism. My ten-year-old Ruby apps wouldn't run locally, so I saved their pages from Chrome, committed them to Git, and moved to GitHub Pages."
 published_at = 2023-01-01T13:00:35-07:00
 title = "The static rip cord"
 +++

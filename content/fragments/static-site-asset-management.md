@@ -1,5 +1,5 @@
 +++
-hook = "Automatic generation, optimization, and deployment of large static assets, all managed from a TOML file."
+hook = "Committing photos straight to Git worked until my repository reached 682 MB. Now I add a few lines of TOML, and the build downloads each original from Dropbox, resizes it, optimizes it, and uploads it to S3."
 published_at = 2021-01-25T01:07:01Z
 title = "Large asset management in a Git-based static site"
 +++

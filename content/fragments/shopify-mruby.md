@@ -1,5 +1,5 @@
 +++
-hook = "A good story about technological optimistic and languages that might be a little too permissive."
+hook = "Shopify let store owners run Ruby in a sandbox, and paid researchers who found ways to break it. Overriding `#to_s` to return `nil` was worth $10k, and bugs like it have added up to almost half a million."
 location = "San Francisco"
 published_at = 2017-04-07T15:39:30Z
 title = "Shopify scripts, MRuby, and the $500,000 release"

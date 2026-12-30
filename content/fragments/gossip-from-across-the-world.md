@@ -1,5 +1,5 @@
 +++
-hook = "Working from Berlin eight hours ahead of the team means fewer interruptions and longer stretches of deep work."
+hook = "Working from Berlin puts me eight hours ahead of a team that runs on HipChat and constant interrupts. Answers come slower, but once the morning's email is dealt with, the day is empty of distractions."
 published_at = 2014-05-16T09:39:48Z
 title = "Gossip from across the world"
 +++

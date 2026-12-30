@@ -1,5 +1,5 @@
 +++
-hook = "In search of an alternative to BreakTime. The discovery of a very classical solution."
+hook = "BreakTime forces you to rest your eyes every 20 minutes, even if you're mid commit message or handling a production incident. I went looking for an alternative and found a very classical solution."
 location = "San Francisco"
 published_at = 2014-02-02T18:15:28Z
 title = "BreakTime Classic"

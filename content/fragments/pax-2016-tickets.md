@@ -1,5 +1,5 @@
 +++
-hook = "Losing out on PAX West tickets after showing up to the online queue six minutes late."
+hook = "Showing up to the online queue for PAX West tickets six minutes late, and waiting an hour to find Saturday sold out. Friends who got there four minutes earlier did fine. The convention isn't even very good."
 published_at = 2016-06-08T06:55:02Z
 title = "PAX 2016 ticket royale"
 +++

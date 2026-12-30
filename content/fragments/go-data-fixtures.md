@@ -1,5 +1,5 @@
 +++
-hook = "A safe, succinct test data fixtures pattern using sqlc and validator."
+hook = "Go doesn't have a ubiquitous fixtures package, and does well without one. With sqlc and validator, each of our 130 fixtures makes a real database record in one call, with defaults for almost everything."
 # image = ""
 published_at = 2025-03-20T08:56:52-07:00
 title = "The right way to do data fixtures in Go"

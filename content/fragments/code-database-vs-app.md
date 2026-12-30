@@ -1,5 +1,5 @@
 +++
-hook = "In which we address the perennial question of when it's appropriate to push domain logic into database stored procedures and triggers versus keeping it at the application layer."
+hook = "Plenty of answers on Stack Overflow strongly recommend putting domain logic in stored procedures and triggers, yet hardly anyone does it. I'm with the majority, except for a couple small, constrained cases."
 published_at = 2022-07-10T21:04:16Z
 title = "Code in database vs. code in application"
 +++

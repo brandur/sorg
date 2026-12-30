@@ -1,5 +1,5 @@
 +++
-hook = "Soliciting some plan Bs for post-Dropbox life."
+hook = "Price increases, an Electron app, and still no M1 build have me looking for a way out of Dropbox. The alternatives people suggested, and a lightweight third-party client that may save me the trouble of moving."
 published_at = 2021-11-07T18:45:22Z
 title = "Dropbox alternatives"
 +++

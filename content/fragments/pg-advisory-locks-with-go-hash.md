@@ -1,5 +1,5 @@
 +++
-hook = "Using advisory locks in Go, taking advantage of the full 64-bit key space using Go's built in hashes."
+hook = "Postgres advisory locks are keyed on a 64-bit integer, but a name is easier to work with. Go's built-in FNV hash turns one into the other using the full key space, compared to only 32 bits from `hashtext`."
 published_at = 2023-04-22T21:19:22-07:00
 title = "PG advisory locks in Go with built-in hashes"
 +++

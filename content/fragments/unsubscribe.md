@@ -1,5 +1,5 @@
 +++
-hook = "How increasing volume and diminishingly quality will lead to the irrelevance of the email marketing industry."
+hook = "I ticked the box for promotions on everything I bought online, and for a while it paid off. By 50 messages a day I'd stopped reading them, which is what email marketers are training everyone to do."
 published_at = 2017-08-27T16:26:50Z
 title = "Unsubscribe: The noisy death of email marketing"
 +++

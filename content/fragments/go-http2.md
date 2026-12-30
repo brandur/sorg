@@ -1,5 +1,5 @@
 +++
-hook = "A lesson in how API contracts can extend beyond function signatures."
+hook = "We enabled HTTP/2 on Stripe's API, and Go clients in the wild started sending retries with invalid bodies. Not one function signature had changed in Go's `net/http`, but its contract had."
 published_at = 2018-08-10T13:46:56Z
 title = "The subtleties of API contracts, or how enabling HTTP/2 broke Go clients"
 +++

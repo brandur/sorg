@@ -1,5 +1,5 @@
 +++
-hook = "Probably overkill for a relatively low traffic API, but I couldn't help myself."
+hook = "Adding an `Idempotency-Key` header to our API at work. Probably overkill given its relatively low traffic, but I couldn't help myself, and it was a chance to change a few things from how Stripe did it."
 published_at = 2021-11-25T23:47:55Z
 title = "Idempotency keys @ Crunchy"
 +++

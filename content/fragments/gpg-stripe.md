@@ -1,5 +1,5 @@
 +++
-hook = "GPG is built deep into Stripe's stack, signing commits and deploy requests without most engineers ever touching it."
+hook = "Stripe signs commits and deploy requests with GPG, and has built it in well enough that most engineers never touch the tooling. A pleasant surprise from my first month, given how hard GPG is to use."
 published_at = 2015-10-18T21:02:24Z
 title = "GPG at Stripe"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "A lightweight and technology agnostic operational technique for easy and near realtime visibility and live querying into production systems."
+hook = "Emitting one big log line at the end of every request, filled with all its key information. It's my favorite operational trick at Stripe, and answers questions that metrics can't and raw logs make difficult."
 location = "San Francisco"
 published_at = 2016-11-26T01:36:49Z
 title = "Using Canonical Log Lines for Online Visibility"

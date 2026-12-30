@@ -1,5 +1,5 @@
 +++
-hook = "Debuggers give insight you won't get from reading code, and declining to learn one isn't a practice worth spreading."
+hook = "Skipping the debugger is fine as a personal choice, but it's poor advice to spread to others. John Carmack is right that it gives you insight you won't get from reading code, and nothing else compares for the hardest bugs."
 published_at = 2016-06-23T03:31:58Z
 title = "_Do_ debug"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "Grumblings on the Leica Q2 Monochrom and Leica's pricing structure in general."
+hook = "Take a Leica Q2, remove its ability to shoot color, wait two years, and charge another thousand dollars. I'm a fan of their cameras, and begrudgingly forced to admit that they know their audience."
 published_at = 2021-02-20T20:36:11Z
 title = "The Leica Q2 Monochrom, or why not to get into Leica"
 +++

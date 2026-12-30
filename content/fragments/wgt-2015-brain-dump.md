@@ -1,5 +1,5 @@
 +++
-hook = "A day-by-day record of the bands, venues, and events I saw at Wave-Gotik-Treffen 2015 in Leipzig."
+hook = "Day by day at Leipzig's gothic festival, including a Friday of every time management mistake that can be made, and a cellist with a loop machine who may be the most evocative live act I've ever seen."
 published_at = 2015-05-26T08:39:18Z
 title = "WGT 2015 brain dump"
 +++

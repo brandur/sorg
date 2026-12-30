@@ -1,5 +1,5 @@
 +++
-hook = "Missing a 7 AM flight after a late night and a set of Siri-made alarms that never went off."
+hook = "Getting to bed at 3:45 AM with a 7 AM flight to catch, and trusting a cascade of redundant alarms set through Siri. None of them went off, but I did set a new land speed record from SOMA to SFO."
 published_at = 2016-01-30T16:02:10Z
 title = "The bear"
 +++

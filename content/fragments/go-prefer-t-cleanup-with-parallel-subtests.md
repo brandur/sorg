@@ -1,5 +1,5 @@
 +++
-hook = "Go's `defer` and `t.Cleanup` have similar semantics, but there's a good reason to prefer the use of `t.Cleanup` specifically in the presence of parallel subtests."
+hook = "A parent test's `defer` can run while its parallel subtests are still paused, before any of them have had a chance to finish. `t.Cleanup` is known to Go's test framework, and waits until they're done."
 published_at = 2023-09-05T17:32:10-07:00
 title = "Why to prefer `t.Cleanup` to `defer` in tests with subtests using `t.Parallel`"
 +++

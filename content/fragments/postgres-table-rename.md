@@ -1,5 +1,5 @@
 +++
-hook = "Operations in online databases are always a tend to be a little tricky to carry out. Renaming a table safely in Postgres isn't too hard, but there is some technique to it."
+hook = "`ALTER TABLE ... RENAME TO` is one line of SQL that breaks every client still using the old name. Leaving a view behind in the same transaction keeps them all working until they've been redeployed."
 published_at = 2022-10-27T16:30:29Z
 title = "Postgres: Safely renaming a table with no downtime using updatable views"
 +++

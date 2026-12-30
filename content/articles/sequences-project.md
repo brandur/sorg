@@ -1,5 +1,5 @@
 +++
-hook = "In the spirit of the continued production of independent content, I'm running a two-week photography and writing project in Berlin called <em>Sequences</em>."
+hook = "In the spirit of keeping independent content alive outside the walled gardens, I'm publishing a photograph a day from Berlin with a few words to go with it. No likes or comments, only a feed."
 location = "San Francisco"
 published_at = 2019-06-04T21:54:26Z
 title = "Sequences: A Modest, Contra-garden Travel Project"

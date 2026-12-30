@@ -1,5 +1,5 @@
 +++
-hook = "Go 1.19 has shipped. A few things I'd love to see next."
+hook = "Go 1.19 has shipped. A few things I'd love to see next, including errors that capture stack traces, built-in test assertions, and something better than `if err != nil {}` after practically every statement."
 published_at = 2022-08-11T17:00:25Z
 title = "Go wishlist (2022)"
 +++

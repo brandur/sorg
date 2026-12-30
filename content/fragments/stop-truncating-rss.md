@@ -1,5 +1,5 @@
 +++
-hook = "This might have made sense in 2005, but not in 2021."
+hook = "Cutting posts off after a paragraph might have made sense in 2005, but not in 2021. The only people left on RSS are weirdos with ad blockers, and we're more likely to drop your feed than click through."
 published_at = 2021-09-08T14:02:06Z
 title = "It's time to stop truncating RSS content"
 +++

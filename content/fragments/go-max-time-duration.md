@@ -1,5 +1,5 @@
 +++
-hook = "Avoiding overflows with Go's `time.Duration` in the presence of exponential algorithms."
+hook = "Go's `time.Duration` tops out at 292 years, which is plenty until you have an exponential retry algorithm. By the 310th attempt River's would overflow, and wrap back around to a negative number."
 # image = ""
 published_at = 2024-12-21T10:30:01-07:00
 title = "Go's maximum time.Duration"

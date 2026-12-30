@@ -1,5 +1,5 @@
 +++
-hook = "Sending an `X-Forwarded-Proto` header with Curl to make internal HTTP requests past rack-ssl's HTTPS redirect."
+hook = "Internal servers that redirect HTTP to HTTPS, but don't know how to serve HTTPS themselves, are hard to reach with Curl. Sending one extra header gets a request past rack-ssl without the spurious redirect."
 published_at = 2014-05-15T09:37:33Z
 title = "X-Forwarded-Proto"
 +++

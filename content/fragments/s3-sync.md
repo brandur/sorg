@@ -1,5 +1,5 @@
 +++
-hook = "Investigating excessive data transfer via `aws s3 sync`, and why it pays to read the manual more carefully."
+hook = "Every build of this site was pushing 100+ MB to S3 because Git doesn't preserve modification times. I wrote a custom program to fix it, and then read the manual for `aws s3 sync` more carefully."
 published_at = 2020-04-08T23:31:33Z
 title = "Development log: Minimizing S3 transfer during sync"
 +++

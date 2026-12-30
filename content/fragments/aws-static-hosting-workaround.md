@@ -1,5 +1,5 @@
 +++
-hook = "Getting pretty URIs on S3 and CloudFront by uploading extensionless files with a forced `text/html` content type."
+hook = "S3 remembers the content type that a file was uploaded with, so a static site can have pretty URIs by dropping file extensions and forcing `text/html`. It takes an `aws s3 sync` in two phases."
 published_at = 2016-01-05T17:49:42Z
 title = "An AWS static hosting workaround"
 +++

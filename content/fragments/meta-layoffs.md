@@ -1,5 +1,5 @@
 +++
-hook = "Words from Mark Zuckerberg on management and remote work."
+hook = "Mark Zuckerberg says that Meta is removing layers of management, and that its engineers do better when they start in person. I'd lost hope of hearing the first, and will annoy people by agreeing with the second."
 published_at = 2023-03-19T14:46:00-07:00
 title = "Meta layoffs"
 +++

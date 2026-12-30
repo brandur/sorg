@@ -1,5 +1,5 @@
 +++
-hook = "Life without a REPL, and how to still be able to manipulate production which even has quite a few benefits over more one-off REPL-driven operations.."
+hook = "Go has no REPL, which makes it hard to fix things in production. Instead, we change a row in `psql`, and small background services notice and bring everything else in line, all with code that's been tested."
 published_at = 2022-07-25T15:14:36Z
 title = "Operational convergence, for REPL-less languages like Go"
 +++

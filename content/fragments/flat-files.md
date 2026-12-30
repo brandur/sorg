@@ -1,5 +1,5 @@
 +++
-hook = "Reduction in moving parts: going to more portable flat files, and as a side benefit, cutting CI build times by 30-40%."
+hook = "This site's Twitter and reading pages came from a tiny Postgres database, filled by a project I hadn't maintained in years. They're now built from TOML files in Git, and CI takes 30-40% less time."
 published_at = 2021-01-01T18:09:29Z
 title = "Development log: Moving to flat files"
 +++

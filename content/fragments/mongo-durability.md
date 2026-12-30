@@ -1,6 +1,6 @@
 +++
 hn_link = "https://news.ycombinator.com/item?id=14285871"
-hook = "A data store's journey from data loss to durable storage."
+hook = "The DBAs who joked about MongoDB losing data were right. For its first four years, clients didn't even wait for the server to acknowledge a write. The story of how it eventually won the 'D' in ACID."
 published_at = 2017-05-07T14:53:09Z
 title = "The long road to Mongo's durability"
 +++

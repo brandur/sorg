@@ -1,5 +1,5 @@
 +++
-hook = "A few words on the Unix philosophy of building small programs that do one thing well, and compose for comprehensive functionality."
+hook = "The Unix idea of small programs that do one thing well maps nicely onto web services, but it's possible to go too small. We split one out at Heroku that we ended up folding back in."
 location = "San Francisco"
 published_at = 2014-12-12T17:20:30Z
 title = "Small, Sharp Tools"

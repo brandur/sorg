@@ -1,6 +1,6 @@
 +++
 hn_link = "https://news.ycombinator.com/item?id=16689108"
-hook = "A detailed look at the frameworks, concurrency model, error handling, middleware constructs, and testing strategies of a web service written in Rust."
+hook = "A web service built on `actix-web` and Diesel, where bad queries and bad messages are rejected at compile time. Ruby would've taken a tenth of the time to write, but runtime errors are way down."
 location = "San Francisco"
 published_at = 2018-03-27T14:45:57Z
 title = "Touring a Fast, Safe, and Complete(ish) Web Service in Rust"

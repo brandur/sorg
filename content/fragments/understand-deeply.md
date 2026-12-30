@@ -1,5 +1,5 @@
 +++
-hook = "Aim to be an engineer and not just a user by learning in depth."
+hook = "Most people learn enough about a database to be useful, and call support when it breaks. The best engineers I've worked with know how it lays out data on disk. Aim to be one of them by learning in depth."
 published_at = 2017-01-18T16:03:01Z
 title = "Understand deeply"
 +++

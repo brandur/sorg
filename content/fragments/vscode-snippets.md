@@ -1,5 +1,5 @@
 +++
-hook = "Using built-in variables in VSCode snippets to make publishing to this site incrementally faster."
+hook = "Snippets can insert the current date and time by themselves, so I no longer jump to a terminal for a timestamp every time I post here. It saves about ten seconds, which might be enough to make me post more."
 published_at = 2024-10-04T11:18:21-07:00
 title = "TIL: Variables in custom VSCode snippets"
 +++

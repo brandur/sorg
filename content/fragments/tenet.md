@@ -1,5 +1,5 @@
 +++
-hook = "A six-paragraph minimal-spoiler review of Christopher Nolan's latest movie, _Tenet_."
+hook = "A six-paragraph minimal-spoiler review of Christopher Nolan's latest movie. Its rules for time don't really make sense when examined closely, but that's okay, because almost everything else is top tier."
 image = "/assets/images/fragments/tenet/vista.jpg"
 published_at = 2020-12-27T22:45:22Z
 title = "Tenet"

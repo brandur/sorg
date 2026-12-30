@@ -1,5 +1,5 @@
 +++
-hook = "A nicer API for conditional rate limiters."
+hook = "Limiting only failed logins usually takes two separate calls, and it's easy to lose one in a refactor. A reservation takes from the limit up front, then gives it back if the login was valid."
 published_at = 2022-03-27T17:33:40Z
 title = "Reservation-style rate limiting APIs"
 +++

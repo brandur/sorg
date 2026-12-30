@@ -1,5 +1,5 @@
 +++
-hook = "Responsibility builds up over a long tenure at a job until there's little time left to build anything new."
+hook = "Responsibility builds up over a long tenure at a job until the engineers who know the most about a company have the least time left to build anything new. Sometimes it's worth hitting the reset button."
 published_at = 2015-09-17T19:52:50Z
 title = "Entropy"
 +++

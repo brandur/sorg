@@ -1,6 +1,6 @@
 +++
 hn_link = "https://news.ycombinator.com/item?id=9576864"
-hook = "How Postgres' concurrency model coupled with long-lived transactions can degrade the performance of indexes on hot tables in your database."
+hook = "One idle transaction is enough to send a Postgres job queue into a runaway backlog. Dead rows pile up where VACUUM can't remove them, until every worker is scanning past 100,000 of them to lock a single job."
 location = "San Francisco"
 published_at = 2015-05-18T23:13:23Z
 tags = ["postgres"]

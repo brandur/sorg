@@ -1,5 +1,5 @@
 +++
-hook = "On joining the party eight years late."
+hook = "Joining the party eight years late, and not exactly by choice. Chrome is noticeably faster than Firefox and its isolated profiles are great, but switching meant giving up Vimperator, my reason for staying so long."
 published_at = 2017-01-27T19:39:57Z
 title = "Chrome"
 +++

@@ -1,5 +1,5 @@
 +++
-hook = "Keeping the good parts of util while avoiding lazy dumping grounds."
+hook = "Every project grows a `util` package, which grows into a dumping ground for everything under the sun. We don't allow one, but do allow small, specific ones like `emailutil`, which happens to suit Go nicely."
 published_at = 2023-03-12T16:24:16-07:00
 title = "Policy on util packages"
 +++

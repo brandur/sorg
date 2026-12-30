@@ -1,5 +1,5 @@
 +++
-hook = "Reading the old, inscrutable plate on the side of a tree partway up Sulphur Mountain."
+hook = "Reading the old, inscrutable plate on the side of a tree partway up Sulphur Mountain. It took a few minutes with our photos to puzzle it out, and it seems to shortchange one of the two botanists involved."
 image = "/photographs/fragments/engelmann-spruce-plaque-sulfur-mountain/plaque.jpg"
 published_at = 2021-01-12T04:32:29Z
 title = "The Engelmann Spruce plaque, Sulphur Mountain"

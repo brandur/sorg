@@ -1,5 +1,5 @@
 +++
-hook = "Bertrand Serlet on how Apple kept engineers working on every OS X release just to stop the software from decaying."
+hook = "Left alone, software gets slower until it dies by a thousand cuts. Bertrand Serlet, formerly of Apple, on why a baseline of engineers was set aside in every big OS X release just to fight the decay."
 published_at = 2016-07-31T17:39:44Z
 title = "OSX and entropy"
 +++

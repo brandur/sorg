@@ -1,5 +1,5 @@
 +++
-hook = "On looking for alternatives to Slack culture."
+hook = "At Stripe, it was rare to go more than 15 minutes without a Slack ping. My new company puts every topic in a thread by strong convention, and six months in, it's still working as well as on day one."
 published_at = 2021-12-20T18:15:03Z
 title = "Can Slack-mania be cured with systemized discipline?"
 +++

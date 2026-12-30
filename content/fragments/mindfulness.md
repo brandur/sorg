@@ -1,5 +1,5 @@
 +++
-hook = "On the importance of slowing down in the age of Slack and social media."
+hook = "Relaxing in an Onsen, I caught myself already thinking about the next thing. Slack and social media make that kind of distraction stickier, and I've been using a daily slot of meditation to counteract it."
 published_at = 2017-11-24T00:54:13Z
 title = "Mindfulness"
 +++

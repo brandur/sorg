@@ -1,5 +1,5 @@
 +++
-hook = "A short scene from a sunny Saturday afternoon in Sausalito."
+hook = "A sunny Saturday afternoon in Sausalito, with a stream of cyclists of every kind coasting down the hill into town, content and relaxed. Then somebody arrives by car."
 published_at = 2014-06-06T07:20:15Z
 title = "Bicycles"
 +++

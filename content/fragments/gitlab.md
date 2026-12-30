@@ -1,5 +1,5 @@
 +++
-hook = "Thoughts on depending on the wrong primitive (Docker) and entering a very competitive space."
+hook = "GitLab already hosts code, runs CI, and deploys review apps. Hosting production apps too would give it the whole pipeline, and be a more interesting business than taking on GitHub and Travis."
 published_at = 2017-03-26T06:35:28Z
 title = "GitLab, and centrally hosted platforms"
 +++

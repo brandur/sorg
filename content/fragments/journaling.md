@@ -1,5 +1,5 @@
 +++
-hook = "How 30 days into journaling it's become an extension for my mind; and a much more reliable one at that."
+hook = "30 days into journaling it's become an extension for my mind, and a much more reliable one at that. It's also a place to throw down words with wild abandon, which doesn't come easily to a perfectionist."
 published_at = 2016-08-04T07:35:47Z
 title = "Journaling"
 +++
