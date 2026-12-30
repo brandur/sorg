@@ -1181,6 +1181,13 @@ html.dark .shutter_toggle svg {
     text-wrap: pretty;
 }
 
+/* A fragment's is a lot like the text that's right under it on a phone. */
+@media (max-width: 767px) {
+    .theme_shutter:not(.shutter_cover) .shutter_hero p.shutter_dek_wide {
+        display: none;
+    }
+}
+
 @media (min-width: 768px) {
     .theme_shutter:not(.shutter_cover) .shutter_hero .shutter_headline {
         max-width: min(62vw, 52rem);

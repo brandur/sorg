@@ -1420,6 +1420,13 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     font-style: italic;
 }
 
+/* A fragment's is a lot like the text that's right under it on a phone. */
+@media (max-width: 767px) {
+    .theme_dead .shutter_hero p.shutter_dek_wide {
+        display: none;
+    }
+}
+
 /* The usual monospace looks much bigger than IM Fell at the same size, and its
    spaces look like gaps. */
 .theme_dead .shutter_hero :is(.prose p, p.shutter_dek, p.dead_dek) code {
