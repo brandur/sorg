@@ -135,6 +135,7 @@ html.dark svg.chart_svg {
     --theme-toggle-cell: 28px;
 
     display: grid;
+    align-self: center; /* or it stretches to the nav's height, with a gap under the thumb */
     grid-template-columns: repeat(3, var(--theme-toggle-cell));
     padding: 2px;
     border: 1px solid rgb(0 0 0 / 0.12);

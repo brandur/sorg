@@ -102,6 +102,10 @@ all the sizes in its tag have an AVIF, either locally or on
 CI's list of published photos, because browsers don't fall
 back from a file that turns out to be missing.
 
+The site's own images (`content/images/`) are wrapped too if
+there's an AVIF next to them, but the build doesn't make
+those. So far, only the Dead Letters theme's art has them.
+
 Feeds and newsletter emails never use AVIF, because many
 readers and email clients don't support it.
 

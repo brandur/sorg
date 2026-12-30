@@ -1,0 +1,208 @@
+{{- template "layouts/themes/dead.tmpl.html" . -}}
+
+{{- define "title" -}}Dead Letters{{.TitleSuffix}}{{- end -}}
+
+{{- define "dead_art" -}}fog cover{{- end -}}
+
+{{- define "dead_content" -}}
+
+<div class="dead_cover">
+    {{- /* Two layers for each outfit, so that the masthead goes between them: over the
+         wash, but behind her. Neither takes clicks. Only the outfit that's chosen in
+         the current mode is shown or downloaded. */}}
+    <picture class="dead_fog dead_only_goth" data-outfit="girl">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/girl-fog-small.webp">
+        <img src="/assets/images/themes/dead/girl-fog.webp" width="950" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="girl">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/girl-small.webp">
+        <img src="/assets/images/themes/dead/girl.webp" width="1900" height="3300" loading="lazy" alt="Ink wash painting of Astrid, a smiling goth woman with piled-up blonde hair, a black bow, piercing blue eyes, and red lips, standing with a hand on her hip in a laced black dress and tall platform boots.">
+    </picture>
+    <picture class="dead_fog dead_only_goth" data-outfit="victorian">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/victorian-fog-small.webp">
+        <img src="/assets/images/themes/dead/victorian-fog.webp" width="950" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="victorian">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/victorian-small.webp">
+        <img src="/assets/images/themes/dead/victorian.webp" width="1900" height="3300" loading="lazy" alt="Ink wash painting of Astrid, a smiling goth woman with piled-up blonde hair, a black bow, piercing blue eyes, and red lips, standing with a hand on her hip and the other holding up the skirt of a black Victorian gown with lace sleeves, a cameo at its high collar, and a long train, over buckled platform sandals.">
+    </picture>
+    <picture class="dead_fog dead_only_goth" data-outfit="nocturne">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/nocturne-fog-small.webp">
+        <img src="/assets/images/themes/dead/nocturne-fog.webp" width="950" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="nocturne">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/nocturne-small.webp">
+        <img src="/assets/images/themes/dead/nocturne.webp" width="1900" height="3300" loading="lazy" alt="Ink wash painting of Astrid, a smiling goth woman with long blonde waves, a silver headband, piercing blue eyes, and red lips, standing in an off-the-shoulder black velvet evening gown with a high slit, sheer sleeves that hang to the floor, embroidered with moths, and a platform stiletto.">
+    </picture>
+    <picture class="dead_fog dead_only_goth" data-outfit="plaid">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/plaid-fog-small.webp">
+        <img src="/assets/images/themes/dead/plaid-fog.webp" width="950" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="plaid">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/plaid-small.webp">
+        <img src="/assets/images/themes/dead/plaid.webp" width="1900" height="3300" loading="lazy" alt="Ink wash painting of Astrid, a smiling goth woman with piled-up blonde hair, a black bow, piercing blue eyes, and red lips, standing with a hand raised to her chin in a black top, a red plaid skirt, long black socks, and Mary Janes with enormous platforms.">
+    </picture>
+    <picture class="dead_fog dead_only_goth" data-outfit="ballet">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/ballet-fog-small.webp">
+        <img src="/assets/images/themes/dead/ballet-fog.webp" width="950" height="1200" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="ballet">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/ballet-small.webp">
+        <img src="/assets/images/themes/dead/ballet.webp" width="1900" height="2400" loading="lazy" alt="Ink wash painting of Astrid, a smiling goth woman with piled-up blonde hair, a black bow, piercing blue eyes, and red lips, sitting on the floor with an arm on her knee in a black long-sleeved leotard and tights.">
+    </picture>
+    <picture class="dead_fog dead_only_cyber" data-outfit="cyber">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cyber-fog-small.webp">
+        <img src="/assets/images/themes/dead/cyber-fog.webp" width="950" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="cyber">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cyber-small.webp">
+        <img src="/assets/images/themes/dead/cyber.webp" width="1900" height="3300" loading="lazy" alt="Neon ink wash painting of Astrid, a smiling cybergoth woman with lime, black, and blonde dreadlocks, electric blue eyes, and pink lips, lifting a pair of goggles in a black leather jacket, a lime top with a biohazard symbol, and enormous platform boots.">
+    </picture>
+    <picture class="dead_fog dead_only_cyber" data-outfit="cyan">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cyan-fog-small.webp">
+        <img src="/assets/images/themes/dead/cyan-fog.webp" width="950" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="cyan">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cyan-small.webp">
+        <img src="/assets/images/themes/dead/cyan.webp" width="1900" height="3300" loading="lazy" alt="Neon ink wash painting of Astrid, a smiling cybergoth woman with cyan, black, and blonde dreadlocks, electric blue eyes, and pink lips, looking over her shoulder in a black corset and skirt with white piping, cyan tights, and buckled boots with enormous platforms.">
+    </picture>
+    <picture class="dead_fog dead_only_cyber" data-outfit="glacier">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/glacier-fog-small.webp">
+        <img src="/assets/images/themes/dead/glacier-fog.webp" width="950" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="glacier">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/glacier-small.webp">
+        <img src="/assets/images/themes/dead/glacier.webp" width="1900" height="3300" loading="lazy" alt="Neon ink wash painting of Astrid, a smiling cybergoth woman with silver, mint, and black dreadlocks, electric blue eyes, and pink lips, standing with her feet apart and holding out a handful of her dreads, in goggles, a black bomber jacket and bodysuit, torn tights, and buckled boots with enormous platforms.">
+    </picture>
+    <picture class="dead_fog dead_only_cyber" data-outfit="cobalt">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cobalt-fog-small.webp">
+        <img src="/assets/images/themes/dead/cobalt-fog.webp" width="950" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="cobalt">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cobalt-small.webp">
+        <img src="/assets/images/themes/dead/cobalt.webp" width="1900" height="3300" loading="lazy" alt="Neon ink wash painting of Astrid, a smiling cybergoth woman with cobalt blue, black, and blonde dreadlocks, electric blue eyes, and pink lips, standing with her feet apart and a hand to her goggles in a black corset and skirt, torn tights, and boots with enormous platforms.">
+    </picture>
+    <picture class="dead_fog dead_only_cyber" data-outfit="ultraviolet">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/ultraviolet-fog-small.webp">
+        <img src="/assets/images/themes/dead/ultraviolet-fog.webp" width="950" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="ultraviolet">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/ultraviolet-small.webp">
+        <img src="/assets/images/themes/dead/ultraviolet.webp" width="1900" height="3300" loading="lazy" alt="Neon ink wash painting of Astrid, a smiling cybergoth woman with violet, black, and blonde dreadlocks, electric blue eyes, and pink lips, standing with a hand raised in the air and the other on her hip in goggles, a black vinyl top and shorts, fishnets, long socks, and buckled boots with enormous glowing platforms.">
+    </picture>
+
+    {{- /* An easter egg: her moon pendant goes to /astrid, or if she has them, her
+         goggles. They're out of the way of keyboards and screen readers, which
+         would find an unexplained link. */}}
+    <a class="dead_pendant" href="/astrid" tabindex="-1" aria-hidden="true"></a>
+    <a class="dead_goggles dead_only_cyber" data-outfit="cyber" href="/astrid" tabindex="-1" aria-hidden="true"></a>
+
+    <section class="dead_hero">
+        <div class="dead_sign">
+            <h1 class="dead_masthead"><span>Dead</span> <span>Letters</span></h1>
+        </div>
+
+        <div class="dead_introduction">
+            <div class="dead_meta">
+                {{- if .Sequence}}
+                <a href="/sequences/{{.Sequence.Slug}}">Vol. {{.Sequence.Slug}}</a>
+                <span aria-hidden="true">†</span>
+                {{- end}}
+                <span class="dead_only_goth">After dark</span><span class="dead_only_cyber">Under blacklight</span>
+                {{template "views/_dead_outfits.tmpl.html"}}
+            </div>
+            <p>A magazine for the hours after midnight, set in <span class="dead_only_goth">whatever ink was left</span><span class="dead_only_cyber">whatever still glowed</span>. The <a href="/atoms">atoms</a> are short, strange, and best read in the dark. The <a href="/now">now page</a> accounts for our editor’s whereabouts, once a month. <a href="/newsletter">A newsletter</a> turns up when it’s ready (maybe twice a year).</p>
+        </div>
+    </section>
+
+    <section class="dead_words">
+        <h2 class="dead_heading"><span>Last words</span> <small>Recent writing</small></h2>
+
+        {{- range .RecentWritings -}}
+        <article class="dead_item">
+            <div class="dead_meta">
+                <a class="dead_tape" href="{{.KindURL}}">{{.Kind}}</a>
+                <time datetime="{{.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocalShort .PublishedAt}}</time>
+            </div>
+            <h3 class="dead_title"><a href="{{.URL}}">{{.Title}}</a></h3>
+            <div class="dead_text">{{.Hook}}</div>
+        </article>
+        {{- end -}}
+
+        <p class="dead_more">
+            <a href="/articles">Articles</a>
+            <a href="/fragments">Fragments</a>
+            <a href="/nanoglyphs">Nanoglyphs</a>
+        </p>
+    </section>
+</div>
+
+{{- if .Sequence -}}
+{{- $photo := index .Sequence.Photos 0 -}}
+<section class="dead_sequence">
+    <h2 class="dead_heading"><a href="/sequences"><span>Last seen</span></a> <small>Latest sequence</small></h2>
+    <a class="dead_photo" href="/sequences/{{.Sequence.Slug}}">
+        <img src="/photographs/sequences/{{$photo.Slug}}_large{{$photo.TargetExt}}" srcset="/photographs/sequences/{{$photo.Slug}}_large@2x{{$photo.TargetExt}} 3000w, /photographs/sequences/{{$photo.Slug}}_large{{$photo.TargetExt}} 1500w" sizes="100vw" alt="{{.Sequence.Title}}" loading="lazy">
+    </a>
+    <div class="dead_caption">
+        <div class="dead_meta">
+            <a class="dead_tape" href="/sequences/{{.Sequence.Slug}}">No. {{.Sequence.Slug}}</a>
+            <time datetime="{{.Sequence.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocalShort .Sequence.PublishedAt}}</time>
+        </div>
+        <h3 class="dead_title"><a href="/sequences/{{.Sequence.Slug}}">{{.Sequence.Title}}</a></h3>
+        <div class="dead_text">{{.Sequence.DescriptionHTML}}</div>
+    </div>
+</section>
+{{- end -}}
+
+{{- if .RecentAtoms -}}
+<section class="dead_atoms">
+    <h2 class="dead_heading"><a href="/atoms"><span>Half-lives</span></a> <small>Recent atoms</small></h2>
+
+    <div class="dead_flyers">
+        {{- range .RecentAtoms -}}
+        <article class="dead_flyer" data-home-atom>
+            {{- if .Photos -}}
+            {{- $photo := index .Photos 0 -}}
+            <a class="dead_photo" href="/atoms/{{.Slug}}">
+                <img loading="lazy" alt="" src="/photographs/atoms/{{.Slug}}/{{$photo.Slug}}{{$photo.TargetExt}}" srcset="/photographs/atoms/{{.Slug}}/{{$photo.Slug}}@2x{{$photo.TargetExt}} 2x">
+            </a>
+            {{- end -}}
+
+            <div class="dead_meta">
+                <a href="/atoms/{{.Slug}}" data-flyer-link><time datetime="{{.PublishedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{FormatTimeLocalShort .PublishedAt}}</time></a>
+                {{- if .Photos -}}
+                <span aria-hidden="true">†</span>
+                {{len .Photos}} {{if eq (len .Photos) 1}}photo{{else}}photos{{end}}
+                {{- end -}}
+                {{- if .Videos -}}
+                <span aria-hidden="true">†</span>
+                {{if eq (len .Videos) 1}}video{{else}}{{len .Videos}} videos{{end}}
+                {{- end -}}
+            </div>
+
+            {{- if .Title -}}
+            <h3 class="dead_title"><a href="/atoms/{{.Slug}}">{{.Title}}</a></h3>
+            {{- end -}}
+            <div data-home-atom-body class="home-atom-clamp dead_text dead_text_clamped">{{.DescriptionHTML}}</div>
+            <a href="/atoms/{{.Slug}}" data-home-atom-more class="dead_continue">Exhume the rest</a>
+        </article>
+        {{- end -}}
+    </div>
+
+    <p class="dead_more"><a href="/atoms">More atoms</a></p>
+
+    {{template "views/_home_atom_clamp.tmpl.html" .}}
+    {{template "views/_dead_flyer_click.tmpl.html" .}}
+</section>
+{{- end -}}
+
+{{- /* The way out. */}}
+<footer class="dead_footer">
+    <a class="dead_stamp" href="/" data-dead-exit>
+        <span>Lights up</span>
+        <small>Leave by way of brandur.org</small>
+    </a>
+</footer>
+
+{{- end -}}

@@ -1,0 +1,3051 @@
+/*
+ * The Dead Letters theme: a goth and industrial magazine, put together at a
+ * photocopier after midnight. Black, bone, and one red, which is for things that
+ * are wet, stamped, or being pointed at. Loaded by /dead and /astrid, and by
+ * every other page for visitors who came by there (views/_dead_head.tmpl.html).
+ * See docs/themes.md.
+ *
+ * It's plain CSS rather than Tailwind. The covers, which are /dead and /astrid,
+ * are made of:
+ *
+ *   .dead_nav_name  the edition's name in the nav, and a way out of it
+ *   .dead_cover     the figure, with the masthead between her and the wash
+ *                   (.dead_fog, .dead_masthead, .dead_girl, back to front)
+ *   .dead_heading   a section's title, printed on a worn strip of paper
+ *   .dead_item      a piece of writing, with .dead_meta, .dead_title, and
+ *                   .dead_text
+ *   .dead_tape      a small label
+ *   .dead_photo     a photo in black and white, or as it is in cybergoth mode
+ *   .dead_flyers    a row of .dead_flyer
+ *   .dead_more      a row of links to more
+ *   .dead_stamp     a rubber stamp, like on the back of a hand
+ *   .dead_poster    with .dead_cover, a page that's only the figure (/astrid)
+ *
+ * After them, from "The rest of the site" on, is what dresses up normal pages.
+ * They're marked up for the Sequences & Shutter theme, so classes that start with
+ * .shutter_ are used here too. Text that people came to read is left plain:
+ * paint, texture, and strange type are for titles, labels, and edges.
+ *
+ * There's no light mode. Choosing it gets cybergoth mode instead, which is
+ * .cybergoth on <html>: the same page under a blacklight, with other colors and
+ * art. .dead_only_goth and .dead_only_cyber are for what's only in one of them.
+ */
+
+/* Each is in two files, and most pages only need the first (scripts/theme_dead_fonts.py). */
+@font-face {
+    font-family: 'UnifrakturCook';
+    font-display: swap;
+    font-weight: 700;
+    src: url('/assets/fonts/unifraktur/latin.woff2') format('woff2');
+    unicode-range: U+20-7E, U+A0, U+B7, U+D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026;
+}
+
+@font-face {
+    font-family: 'UnifrakturCook';
+    font-display: swap;
+    font-weight: 700;
+    src: url('/assets/fonts/unifraktur/latin-extra.woff2') format('woff2');
+    unicode-range: U+A1-B6, U+B8-D6, U+D8-FF, U+102, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+201A, U+201E, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+@font-face {
+    font-family: 'IM Fell DW Pica';
+    font-display: swap;
+    font-weight: 400;
+    src: url('/assets/fonts/im_fell/latin.woff2') format('woff2');
+    unicode-range: U+20-7E, U+A0, U+B7, U+D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026;
+}
+
+@font-face {
+    font-family: 'IM Fell DW Pica';
+    font-display: swap;
+    font-weight: 400;
+    src: url('/assets/fonts/im_fell/latin-extra.woff2') format('woff2');
+    unicode-range: U+A1-B6, U+B8-D6, U+D8-FF, U+102, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+201A, U+201E, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+@font-face {
+    font-family: 'IM Fell DW Pica';
+    font-display: swap;
+    font-style: italic;
+    font-weight: 400;
+    src: url('/assets/fonts/im_fell/latin-italic.woff2') format('woff2');
+    unicode-range: U+20-7E, U+A0, U+B7, U+D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026;
+}
+
+@font-face {
+    font-family: 'IM Fell DW Pica';
+    font-display: swap;
+    font-style: italic;
+    font-weight: 400;
+    src: url('/assets/fonts/im_fell/latin-italic-extra.woff2') format('woff2');
+    unicode-range: U+A1-B6, U+B8-D6, U+D8-FF, U+102, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+201A, U+201E, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+@font-face {
+    font-family: 'League Gothic';
+    font-display: swap;
+    font-weight: 400;
+    src: url('/assets/fonts/league_gothic/latin.woff2') format('woff2');
+    unicode-range: U+20-7E, U+A0, U+B7, U+D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026;
+}
+
+@font-face {
+    font-family: 'League Gothic';
+    font-display: swap;
+    font-weight: 400;
+    src: url('/assets/fonts/league_gothic/latin-extra.woff2') format('woff2');
+    unicode-range: U+A1-B6, U+B8-D6, U+D8-FF, U+102, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+201A, U+201E, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+@font-face {
+    font-family: 'Special Elite';
+    font-display: swap;
+    font-weight: 400;
+    src: url('/assets/fonts/special_elite/latin.woff2') format('woff2');
+    unicode-range: U+20-7E, U+A0, U+B7, U+D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026;
+}
+
+@font-face {
+    font-family: 'Special Elite';
+    font-display: swap;
+    font-weight: 400;
+    src: url('/assets/fonts/special_elite/latin-extra.woff2') format('woff2');
+    unicode-range: U+A1-B6, U+B8-D6, U+D8-FF, U+102, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+201A, U+201E, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+/* What's shown until they've loaded: fonts that most computers have, at the same size
+   as the real ones, so that lines don't move or wrap again when they're swapped. */
+@font-face {
+    font-family: 'UnifrakturCook Stand-In';
+    src: local('Times New Roman Bold');
+    size-adjust: 87.6%;
+    ascent-override: 117.6%;
+    descent-override: 31.8%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'IM Fell DW Pica Stand-In';
+    src: local('Georgia');
+    size-adjust: 88.6%;
+    ascent-override: 103%;
+    descent-override: 38.1%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'IM Fell DW Pica Stand-In';
+    font-style: italic;
+    src: local('Georgia Italic');
+    size-adjust: 81.1%;
+    ascent-override: 112.5%;
+    descent-override: 41.7%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'League Gothic Stand-In';
+    src: local('Impact');
+    size-adjust: 64.8%;
+    ascent-override: 149.2%;
+    descent-override: 35.9%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'Special Elite Stand-In';
+    src: local('Courier New');
+    size-adjust: 86.3%;
+    ascent-override: 81.4%;
+    descent-override: 34.4%;
+    line-gap-override: 0%;
+}
+
+.theme_dead {
+    --dead-black: #0b0a0c;
+    --dead-coal: #161418;
+    --dead-line: #38333b;
+    --dead-ash: #a49c98;
+    --dead-bone: #e9e1d2;
+    --dead-text: #cdc4b8;
+    --dead-paper: var(--dead-bone); /* what labels and headings are printed on */
+    --dead-red: #b5121b;
+    --dead-wet: #e5363a; /* red that's light enough for small text */
+
+    --dead-blackletter: 'UnifrakturCook', 'UnifrakturCook Stand-In', 'Old English Text MT', fantasy;
+    --dead-serif: 'IM Fell DW Pica', 'IM Fell DW Pica Stand-In', 'Iowan Old Style', Georgia, serif;
+    --dead-sans: 'League Gothic', 'League Gothic Stand-In', 'Haettenschweiler', Impact, sans-serif;
+    --dead-type: 'Special Elite', 'Special Elite Stand-In', 'IM Fell DW Pica', 'Courier New', monospace;
+
+    /* The art's shape is CANVAS in scripts/theme_dead_art.py. */
+    --dead-art-width: clamp(600px, 66vw, 1040px);
+    --dead-art-ratio: 1.7368;
+    --dead-art-top: -4.5rem; /* under the nav */
+    --dead-art-left: calc(100% - var(--dead-art-width) - max(-3.5rem, 50vw - 850px));
+    --dead-gutter: clamp(1.25rem, 4.5vw, 5rem);
+    --dead-pendant-x: 0.5215; /* her moon's place in the art, in widths of it */
+    --dead-pendant-y: 0.4125;
+    --dead-face-x: 0.52;
+
+    /* The colors that the site's pages use, which are always in dark mode here. */
+    --color-white: var(--dead-coal);
+    --color-gray-200: var(--dead-line);
+    --color-proseBody: var(--dead-text);
+    --color-proseLinks: var(--dead-bone);
+    --color-proseInvertBody: var(--dead-text);
+    --color-proseInvertLinks: var(--dead-bone);
+    --color-slate-200: var(--dead-line);
+    --color-slate-300: var(--dead-line);
+    --color-slate-400: var(--dead-ash);
+    --color-slate-500: var(--dead-ash);
+    --color-night-100: var(--dead-bone);
+    --color-night-200: var(--dead-bone);
+    --color-night-300: var(--dead-text);
+    --color-night-400: var(--dead-ash);
+    --color-night-500: var(--dead-ash);
+    --color-night-600: var(--dead-line);
+    --color-night-700: var(--dead-line);
+    --color-night-800: var(--dead-coal);
+    --color-night-900: var(--dead-black);
+
+    --dead-blot: url('/assets/images/themes/dead/blot-goth.webp');
+    --dead-stroke: url('/assets/images/themes/dead/stroke.webp');
+    --dead-wear: url('/assets/images/themes/dead/wear.webp');
+
+    background: var(--dead-black);
+    color-scheme: dark;
+}
+
+/* Neon on black. "Red" is hot pink, and what points at things is lime, the color
+   of her hair. */
+.theme_dead.cybergoth {
+    --dead-black: #07050d;
+    --dead-coal: #120c22;
+    --dead-line: #46338a;
+    --dead-ash: #aba0d6;
+    --dead-bone: #f0eeff;
+    --dead-text: #d3cdf0;
+    --dead-red: #f0148c;
+    --dead-wet: #c3f716;
+    --dead-paper: #c3f716;
+    --dead-cyan: #1fd6ff;
+    --dead-blot: url('/assets/images/themes/dead/blot-cyber.webp');
+}
+
+/* Where things are in the other outfits. */
+.theme_dead:not(.cybergoth)[data-dead-goth="victorian"] {
+    --dead-pendant-x: 0.622; /* a cameo */
+    --dead-pendant-y: 0.3995;
+    --dead-face-x: 0.643;
+}
+
+.theme_dead:not(.cybergoth)[data-dead-goth="nocturne"] {
+    --dead-pendant-x: 0.507;
+    --dead-pendant-y: 0.381;
+    --dead-face-x: 0.537;
+}
+
+.theme_dead:not(.cybergoth)[data-dead-goth="plaid"] {
+    --dead-pendant-x: 0.482;
+    --dead-pendant-y: 0.387;
+}
+
+.theme_dead:not(.cybergoth)[data-dead-goth="ballet"] {
+    --dead-art-ratio: 1.2632; /* she's sitting down */
+    --dead-pendant-x: 0.365;
+    --dead-pendant-y: 0.4406;
+    --dead-face-x: 0.42;
+}
+
+.theme_dead.cybergoth[data-dead-cyber="cyan"] {
+    --dead-pendant-x: 0.4595;
+    --dead-pendant-y: 0.394;
+}
+
+.theme_dead.cybergoth[data-dead-cyber="glacier"] {
+    --dead-pendant-x: 0.475;
+    --dead-pendant-y: 0.4075;
+}
+
+.theme_dead.cybergoth[data-dead-cyber="cobalt"] {
+    --dead-pendant-x: 0.609;
+    --dead-pendant-y: 0.363;
+    --dead-face-x: 0.63;
+}
+
+.theme_dead.cybergoth[data-dead-cyber="ultraviolet"] {
+    --dead-pendant-x: 0.503;
+    --dead-pendant-y: 0.362;
+    --dead-face-x: 0.55;
+}
+
+/* These take up more room to her left, where they'd hide the end of the
+   masthead. */
+@media (min-width: 768px) {
+    .theme_dead:not(.cybergoth)[data-dead-goth="nocturne"] {
+        --dead-art-width: clamp(430px, 59vw, 930px);
+        --dead-art-left: calc(100% - var(--dead-art-width) * 0.93 - max(-3.5rem, 50vw - 850px));
+    }
+
+    .theme_dead:not(.cybergoth)[data-dead-goth="ballet"] {
+        --dead-art-width: clamp(530px, 58vw, 915px);
+    }
+
+    .theme_dead.cybergoth[data-dead-cyber="cyan"] {
+        --dead-art-left: calc(100% - var(--dead-art-width) * 0.92 - max(-3.5rem, 50vw - 850px));
+    }
+
+    .theme_dead.cybergoth[data-dead-cyber="glacier"] {
+        --dead-art-left: calc(100% - var(--dead-art-width) * 0.89 - max(-3.5rem, 50vw - 850px));
+    }
+
+    .theme_dead.cybergoth[data-dead-cyber="ultraviolet"] {
+        --dead-art-width: clamp(480px, 57vw, 900px);
+        --dead-art-left: calc(100% - var(--dead-art-width) * 0.87 - max(-3.5rem, 50vw - 850px));
+    }
+}
+
+/* The build offers AVIF versions of images in pages, but not of those in here.
+   What's set by views/_dead_head.tmpl.html works the same way. */
+@supports (background-image: image-set(url('a.avif') type('image/avif'))) {
+    .theme_dead {
+        --dead-blot: image-set(url('/assets/images/themes/dead/blot-goth.avif') type('image/avif'), url('/assets/images/themes/dead/blot-goth.webp') type('image/webp'));
+    }
+
+    .theme_dead.cybergoth {
+        --dead-blot: image-set(url('/assets/images/themes/dead/blot-cyber.avif') type('image/avif'), url('/assets/images/themes/dead/blot-cyber.webp') type('image/webp'));
+    }
+}
+
+/* What's for one outfit has its name in data-outfit. Which one she's wearing in
+   each mode is on <html>, or without JavaScript, it's the first. */
+.theme_dead[data-dead-goth]:not([data-dead-goth="girl"]) [data-outfit="girl"],
+.theme_dead:not([data-dead-goth="victorian"]) [data-outfit="victorian"],
+.theme_dead:not([data-dead-goth="nocturne"]) [data-outfit="nocturne"],
+.theme_dead:not([data-dead-goth="plaid"]) [data-outfit="plaid"],
+.theme_dead:not([data-dead-goth="ballet"]) [data-outfit="ballet"],
+.theme_dead[data-dead-cyber]:not([data-dead-cyber="cyber"]) [data-outfit="cyber"],
+.theme_dead:not([data-dead-cyber="cyan"]) [data-outfit="cyan"],
+.theme_dead:not([data-dead-cyber="glacier"]) [data-outfit="glacier"],
+.theme_dead:not([data-dead-cyber="cobalt"]) [data-outfit="cobalt"],
+.theme_dead:not([data-dead-cyber="ultraviolet"]) [data-outfit="ultraviolet"],
+.theme_dead:not(.cybergoth) .dead_only_cyber,
+.theme_dead.cybergoth .dead_only_goth {
+    display: none !important;
+}
+
+.theme_dead body {
+    background: var(--dead-black);
+    color: var(--dead-bone);
+}
+
+.dead_page {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    font-family: var(--dead-serif);
+}
+
+/* Toner, over everything. */
+.dead_page::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: url('/assets/images/themes/dead/grain.webp') 0 0 / 240px;
+    opacity: 0.28;
+    pointer-events: none;
+}
+
+.theme_dead ::selection {
+    background: var(--dead-red);
+    color: var(--dead-bone);
+}
+
+.dead_page a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.theme_dead :is(a, button):focus-visible {
+    outline: 2px solid var(--dead-wet);
+    outline-offset: 4px;
+}
+
+/*
+ * Nav. Its light and dark toggle is for cybergoth and goth here.
+ */
+
+.theme_dead .shutter_nav {
+    position: relative;
+    z-index: 4;
+}
+
+.theme_dead .shutter_nav a {
+    color: var(--dead-bone);
+}
+
+.theme_dead .shutter_nav a:hover {
+    color: var(--dead-wet);
+}
+
+/* :root is to beat the site's own dark mode. */
+:root.theme_dead .nav_item:hover::after {
+    background: var(--dead-wet);
+}
+
+.theme_dead .nav_home {
+    display: none;
+}
+
+.theme_dead .theme_toggle,
+.theme_dead .theme_toggle::before {
+    border-radius: 0;
+}
+
+.theme_dead .theme_toggle {
+    border-color: var(--dead-line);
+    background: var(--dead-black);
+}
+
+/* A radiation warning instead of a sun. */
+.theme_dead .theme_toggle label:first-of-type svg {
+    display: none;
+}
+
+.theme_dead .theme_toggle label:first-of-type::after {
+    --dead-trefoil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9.30 10.25L11.70 14.41A7.4 7.4 0 0 1 4.30 14.41L6.70 10.25A2.6 2.6 0 0 0 9.30 10.25zM5.40 8.00L0.60 8.00A7.4 7.4 0 0 1 4.30 1.59L6.70 5.75A2.6 2.6 0 0 0 5.40 8.00zM9.30 5.75L11.70 1.59A7.4 7.4 0 0 1 15.40 8.00L10.60 8.00A2.6 2.6 0 0 0 9.30 5.75z'/%3E%3Ccircle cx='8' cy='8' r='1.5'/%3E%3C/svg%3E");
+
+    content: '';
+    width: 15px;
+    height: 15px;
+    background: currentColor;
+    -webkit-mask: var(--dead-trefoil) center / contain no-repeat;
+    mask: var(--dead-trefoil) center / contain no-repeat;
+}
+
+/* Its ring is the one for keyboard focus, which looks too good to only be seen
+   then, so with focus it's thicker. */
+.theme_dead.cybergoth .theme_toggle label:first-of-type:has(:checked) {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+    border-radius: 9px;
+    color: var(--dead-wet);
+}
+
+.theme_dead.cybergoth .theme_toggle label:first-of-type:has(:focus-visible) {
+    outline-width: 4px;
+}
+
+/* The masthead in miniature, and a button to go back to the normal site. */
+.dead_nav_name {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.theme_dead .dead_nav_logo {
+    font: 700 0.95rem / 1 var(--dead-blackletter);
+    letter-spacing: 0;
+}
+
+.dead_nav_exit {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 13px;
+    height: 13px;
+    border: 1px solid var(--dead-line);
+    background: var(--dead-black);
+    transition: border-color 0.15s;
+}
+
+.theme_dead .dead_nav_exit {
+    color: var(--dead-ash);
+}
+
+/* Dark mode inverts SVGs elsewhere on the site. */
+html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
+    filter: none;
+}
+
+.dead_nav_exit:hover {
+    border-color: currentColor;
+}
+
+/* Easier to tap than it looks. */
+.dead_nav_exit::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+}
+
+.dead_nav_exit svg {
+    width: 7px;
+    height: 7px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+@media (max-width: 1023px) {
+    .dead_nav_name {
+        margin-bottom: 0.35rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    /* Centered on the line of links, which is shorter than the logo. */
+    .dead_nav_name {
+        height: 1rem;
+    }
+}
+
+/*
+ * Cover
+ */
+
+.dead_cover {
+    position: relative;
+    display: flow-root;
+    min-height: calc(var(--dead-art-width) * var(--dead-art-ratio) - 6rem);
+    padding: 0 var(--dead-gutter);
+}
+
+/* Two classes to beat the site's `display: contents` on every <picture>. */
+.dead_cover > .dead_fog,
+.dead_cover > .dead_girl {
+    position: absolute;
+    display: block;
+    top: var(--dead-art-top);
+    left: var(--dead-art-left);
+    width: var(--dead-art-width);
+    pointer-events: none;
+}
+
+.dead_fog { z-index: -1; }
+.dead_girl { z-index: 1; }
+
+.dead_fog img,
+.dead_girl img {
+    width: 100%;
+    max-width: none;
+    height: auto;
+}
+
+/* Her moon, which goes to /astrid. */
+.dead_pendant {
+    position: absolute;
+    top: calc(var(--dead-art-top) + var(--dead-art-width) * var(--dead-pendant-y));
+    left: calc(var(--dead-art-left) + var(--dead-art-width) * var(--dead-pendant-x));
+    z-index: 3;
+    width: max(2.4rem, var(--dead-art-width) * 0.045);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    translate: -50% -50%;
+}
+
+/* Or her goggles, when they hide it. */
+.theme_dead.cybergoth:not([data-dead-cyber="cyan"], [data-dead-cyber="glacier"], [data-dead-cyber="cobalt"], [data-dead-cyber="ultraviolet"]) .dead_pendant {
+    display: none;
+}
+
+.dead_goggles {
+    position: absolute;
+    top: calc(var(--dead-art-top) + var(--dead-art-width) * var(--dead-art-ratio) * 0.0945);
+    left: calc(var(--dead-art-left) + var(--dead-art-width) * 0.577);
+    z-index: 3;
+    width: calc(var(--dead-art-width) * 0.105);
+    aspect-ratio: 2.1;
+    translate: -50% -50%;
+    rotate: 6deg;
+}
+
+.dead_goggles::after {
+    content: '';
+    position: absolute;
+    inset: -60% -25%;
+    background:
+        radial-gradient(circle at 33% 50%, rgb(240 255 170 / 0.95), rgb(195 247 22 / 0.5) 14%, transparent 34%),
+        radial-gradient(circle at 68% 50%, rgb(240 255 170 / 0.95), rgb(195 247 22 / 0.5) 14%, transparent 34%);
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+
+.dead_goggles:hover::after {
+    opacity: 1;
+}
+
+.dead_pendant::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(rgb(255 250 235 / 0.75), rgb(255 250 235 / 0) 65%);
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+
+.dead_pendant:hover::after {
+    opacity: 1;
+}
+
+.dead_hero {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-top: clamp(0.5rem, 2vw, 2rem);
+}
+
+/* Black letter that's been photocopied a few too many times. Behind her, so
+   that she stands in front of it like on any other magazine. */
+.dead_masthead {
+    position: relative;
+    width: max-content;
+    margin: 0 0 0 -0.03em;
+    padding: 0 0.06em 0.12em 0;
+    font: 700 clamp(6.5rem, 22.6vw, 21.5rem) / 0.76 var(--dead-blackletter);
+    letter-spacing: -0.015em;
+    color: var(--dead-bone);
+    -webkit-mask: url('/assets/images/themes/dead/wear.webp') 0 0 / 1000px;
+    mask: url('/assets/images/themes/dead/wear.webp') 0 0 / 1000px;
+}
+
+.dead_masthead span {
+    display: block;
+}
+
+.dead_introduction {
+    position: relative;
+    z-index: 2;
+    max-width: min(33rem, 45vw);
+    margin-top: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.dead_introduction p {
+    margin-top: 0.9rem;
+    font-size: clamp(1.15rem, 1.45vw, 1.35rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+
+.dead_introduction p a,
+.dead_text a {
+    background: linear-gradient(var(--dead-red), var(--dead-red)) 0 96% / 100% 2px no-repeat;
+    transition: background-size 0.18s;
+}
+
+.dead_introduction p a:hover,
+.dead_text a:hover {
+    background-size: 100% 88%;
+}
+
+.dead_meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.7rem;
+    font: 0.8rem / 1.5 var(--dead-type);
+    letter-spacing: 0.02em;
+    color: var(--dead-ash);
+}
+
+/* Special Elite has no dagger. */
+.dead_meta > span[aria-hidden],
+.dead_more a::after,
+.dead_continue::after {
+    font-family: var(--dead-serif);
+    color: var(--dead-wet);
+}
+
+.dead_meta a:hover {
+    color: var(--dead-wet);
+}
+
+/*
+ * Writing
+ */
+
+.dead_words {
+    position: relative;
+    z-index: 2;
+    max-width: 1400px;
+    margin: clamp(4rem, 8vw, 7rem) auto 0;
+}
+
+.dead_words > * {
+    max-width: min(35rem, 45vw);
+}
+
+/* A strip of paper that's been torn off, with the ink half gone. */
+.dead_heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.4rem 1.1rem;
+    margin-bottom: 2.75rem;
+}
+
+.dead_heading span {
+    padding: 0.13em 0.28em 0.05em 0.22em;
+    background: var(--dead-paper);
+    clip-path: polygon(0 6%, 9% 0, 31% 4%, 58% 1%, 83% 5%, 100% 0, 98.6% 34%, 100% 61%, 98.2% 97%, 74% 94%, 49% 100%, 22% 95%, 1.2% 100%, 0.4% 58%);
+    font: 400 clamp(3.4rem, 6vw, 5.5rem) / 0.95 var(--dead-sans);
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--dead-black);
+    rotate: -1.4deg;
+    -webkit-mask: url('/assets/images/themes/dead/wear.webp') -340px -210px / 760px;
+    mask: url('/assets/images/themes/dead/wear.webp') -340px -210px / 760px;
+}
+
+/* Some go to the rest of what's under them, but don't make a point of it. */
+.dead_heading a span {
+    display: block;
+}
+
+.dead_heading a:hover span {
+    background: color-mix(in srgb, var(--dead-paper) 82%, var(--dead-black));
+}
+
+/* No two are worn in the same places. */
+.dead_sequence .dead_heading span {
+    -webkit-mask-position: -60px -20px;
+    mask-position: -60px -20px;
+    rotate: 0.9deg;
+}
+
+.dead_atoms .dead_heading span {
+    -webkit-mask-position: -500px -90px;
+    mask-position: -500px -90px;
+}
+
+.dead_heading small {
+    padding-bottom: 0.4rem;
+    font: 0.8rem / 1.2 var(--dead-type);
+    color: var(--dead-ash);
+}
+
+.dead_item + .dead_item {
+    margin-top: 2.6rem;
+}
+
+.dead_tape {
+    padding: 0.28em 0.6em 0.08em;
+    background: var(--dead-paper);
+    text-transform: uppercase;
+    font-size: 0.72rem;
+}
+
+.dead_page .dead_tape {
+    color: var(--dead-black);
+}
+
+.dead_page .dead_meta .dead_tape:hover {
+    background: var(--dead-red);
+    color: var(--dead-bone);
+}
+
+.dead_title {
+    margin-top: 0.55rem;
+    font: 400 clamp(1.75rem, 2.5vw, 2.3rem) / 1.08 var(--dead-serif);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+/* Struck out, a line at a time. */
+.dead_title a {
+    background: linear-gradient(var(--dead-red), var(--dead-red)) 0 58% / 0 0.09em no-repeat;
+    transition: background-size 0.3s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.dead_title a:hover {
+    background-size: 100% 0.09em;
+}
+
+.dead_text {
+    margin-top: 0.6rem;
+    font-size: 1.12rem;
+    line-height: 1.5;
+    color: var(--dead-text);
+    overflow-wrap: break-word;
+}
+
+.dead_text > * + * {
+    margin-top: 0.8em;
+}
+
+.dead_text blockquote {
+    padding-left: 1rem;
+    border-left: 3px solid var(--dead-red);
+    font-style: italic;
+}
+
+.dead_text code {
+    font-family: var(--dead-type);
+    font-size: 0.85em;
+}
+
+.dead_text :is(ul, ol) {
+    padding-left: 1.2em;
+    list-style: '† ';
+}
+
+.dead_text_clamped {
+    max-height: 15rem;
+    overflow: hidden;
+}
+
+.dead_more,
+.dead_continue {
+    font: 0.9rem / 1.4 var(--dead-type);
+}
+
+.dead_more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.8rem;
+    margin-top: 3rem;
+}
+
+.dead_continue {
+    display: inline-block;
+    margin-top: 0.8rem;
+}
+
+.dead_more a::after,
+.dead_continue::after {
+    content: ' †';
+    color: var(--dead-wet);
+}
+
+.dead_page :is(.dead_more a, .dead_continue):hover {
+    color: var(--dead-wet);
+}
+
+/*
+ * Photos: no color, and hardly any grays, until they're looked at.
+ */
+
+.dead_photo {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: var(--dead-coal);
+}
+
+.dead_photo img {
+    display: block;
+    width: 100%;
+    filter: grayscale(1) contrast(1.12);
+    transition: filter 0.5s;
+}
+
+.dead_photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--dead-red);
+    mix-blend-mode: multiply;
+    opacity: 0;
+    transition: opacity 0.35s;
+}
+
+.dead_photo:hover::after {
+    opacity: 1;
+}
+
+.dead_sequence {
+    position: relative;
+    z-index: 2;
+    margin-top: clamp(4rem, 8vw, 7rem);
+}
+
+.dead_sequence > .dead_heading {
+    position: relative;
+    z-index: 1;
+    margin: 0 var(--dead-gutter) -1.6rem;
+}
+
+.dead_sequence > .dead_heading small {
+    padding-bottom: 2.4rem;
+}
+
+/* Across the window, with torn edges. */
+.dead_sequence > .dead_photo {
+    clip-path: polygon(0 1.6%, 7% 0.4%, 16% 1.9%, 29% 0.7%, 41% 1.5%, 55% 0, 68% 1.4%, 81% 0.5%, 92% 1.8%, 100% 0.6%,
+        100% 98.7%, 90% 99.8%, 78% 98.2%, 64% 99.6%, 52% 98.5%, 37% 100%, 24% 98.6%, 11% 99.7%, 0 98.3%);
+}
+
+.dead_sequence > .dead_photo img {
+    height: min(66.6vw, 88vh);
+    object-fit: cover;
+}
+
+.dead_caption {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 3rem;
+    max-width: calc(1400px + 2 * var(--dead-gutter));
+    margin: 1.8rem auto 0;
+    padding: 0 var(--dead-gutter);
+}
+
+.dead_caption .dead_text {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+}
+
+.dead_caption .dead_title {
+    font-size: clamp(2rem, 3.6vw, 3.4rem);
+}
+
+/*
+ * Atoms, like flyers pasted up in a row, none of them straight.
+ */
+
+.dead_atoms {
+    position: relative;
+    z-index: 2;
+    max-width: calc(1400px + 2 * var(--dead-gutter));
+    margin: clamp(5rem, 9vw, 8rem) auto 0;
+    padding: 0 var(--dead-gutter);
+}
+
+.dead_flyers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.75rem;
+}
+
+.dead_flyer {
+    padding: 1.25rem;
+    border: 1px solid var(--dead-line);
+    background: var(--dead-coal);
+    cursor: pointer; /* all of it's clickable: _dead_flyer_click.tmpl.html */
+    transition: background-color 0.2s;
+}
+
+.dead_flyer:hover {
+    background-color: color-mix(in srgb, var(--dead-coal), white 4%);
+}
+
+.dead_flyer:nth-child(3n + 1) { rotate: -0.7deg; }
+.dead_flyer:nth-child(3n + 2) { margin-top: 2.5rem; rotate: 0.5deg; }
+.dead_flyer:nth-child(3n) { margin-top: 0.8rem; rotate: -0.3deg; }
+
+.dead_flyer .dead_photo {
+    margin: -1.25rem -1.25rem 1.1rem;
+}
+
+.dead_flyer .dead_photo img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+/*
+ * The way out
+ */
+
+.dead_footer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    padding: clamp(5rem, 9vw, 8rem) 1rem clamp(5rem, 8vw, 7rem);
+}
+
+.dead_stamp {
+    padding: 0.7rem 1.4rem 0.55rem;
+    border: 5px double currentColor;
+    text-align: center;
+    rotate: -5deg;
+    transition: rotate 0.2s, scale 0.2s;
+    -webkit-mask: url('/assets/images/themes/dead/wear.webp') -620px -330px / 1500px;
+    mask: url('/assets/images/themes/dead/wear.webp') -620px -330px / 1500px;
+}
+
+.dead_page .dead_stamp {
+    color: var(--dead-wet);
+}
+
+.dead_stamp:hover {
+    rotate: -3deg;
+    scale: 1.04;
+}
+
+.dead_stamp span {
+    display: block;
+    font: 400 clamp(2.6rem, 6vw, 4.2rem) / 1 var(--dead-sans);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.dead_stamp small {
+    font: 0.85rem / 1.3 var(--dead-type);
+}
+
+/*
+ * Phones: she's behind the masthead's tail and the introduction, and sinks into
+ * the black before the writing starts.
+ */
+
+@media (max-width: 767px) {
+    .theme_dead {
+        --dead-art-width: max(620px, 150vw);
+        --dead-art-top: 5.5rem;
+        --dead-art-left: calc(66vw - var(--dead-art-width) * var(--dead-face-x));
+    }
+
+    .dead_cover {
+        min-height: 0;
+    }
+
+    .dead_cover > .dead_fog,
+    .dead_cover > .dead_girl {
+        --dead-fade: linear-gradient(black calc(var(--dead-art-width) * 0.625), transparent calc(var(--dead-art-width) * 0.97));
+
+        -webkit-mask-image: var(--dead-fade);
+        mask-image: var(--dead-fade);
+    }
+
+    .dead_masthead {
+        font-size: min(33vw, 13rem);
+    }
+
+    .dead_introduction {
+        max-width: none;
+        margin-top: calc(var(--dead-art-width) * 0.52 + 4rem);
+    }
+
+    .dead_words > * {
+        max-width: none;
+    }
+
+    .dead_caption,
+    .dead_flyers {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dead_caption .dead_text {
+        grid-column: 1;
+        grid-row: auto;
+        margin-top: 0.8rem;
+    }
+
+    .dead_page .dead_flyer {
+        margin-top: 0;
+    }
+}
+
+/*
+ * /astrid: all of her, larger, in three versions that take each other's place,
+ * with paint across the whole page.
+ */
+
+.dead_poster {
+    --dead-art-width: clamp(640px, 82vw, 1300px);
+    --dead-art-left: calc(100% - var(--dead-art-width) - max(-2.5rem, 50vw - 800px));
+
+    min-height: calc(var(--dead-art-width) * var(--dead-art-ratio) - 3rem);
+}
+
+/* It's 3100 wide to the figure's 1900, with 1000 of that to the left. See WIDE
+   in scripts/theme_dead_art.py. */
+.dead_poster.dead_cover > .dead_fog {
+    left: calc(var(--dead-art-left) - var(--dead-art-width) * 0.5263);
+    width: calc(var(--dead-art-width) * 1.6316);
+}
+
+.dead_poster.dead_cover > .dead_girl[hidden] {
+    display: none;
+}
+
+.dead_poster .dead_masthead {
+    font-size: clamp(6rem, 16.5vw, 17rem);
+}
+
+.dead_poster .dead_introduction {
+    max-width: min(25rem, 31vw);
+}
+
+.dead_introduction .dead_meta:has(.dead_toggle) {
+    align-items: center;
+}
+
+/* Her toggles on /astrid, a row for each: what it changes, its buttons, and the
+   name of the one that's on, all in columns. */
+.dead_controls {
+    --dead-control-label: 4.2rem;
+
+    max-width: 25rem;
+    margin-bottom: 1.4rem;
+    border-bottom: 1px solid var(--dead-line);
+    font: 0.8rem / 1.5 var(--dead-type);
+    letter-spacing: 0.02em;
+    color: var(--dead-ash);
+}
+
+.dead_control {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--dead-control-label) 1fr;
+    align-items: center;
+    justify-items: start;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--dead-line);
+}
+
+/* Special Elite sits high in its line. */
+.dead_control > span,
+.dead_control .dead_toggle label:has(input:checked)::after {
+    translate: 0 0.16em;
+}
+
+.dead_control .dead_toggle label {
+    position: static; /* so that the name is placed from the row */
+}
+
+.dead_control .dead_toggle label:has(input:checked)::after {
+    content: attr(title);
+    position: absolute;
+    left: calc(var(--dead-control-label) + 5 * 2.1rem + 1.1rem); /* after the widest toggle */
+    color: var(--dead-bone);
+    white-space: nowrap;
+}
+
+.dead_toggle {
+    display: inline-flex;
+    border: 1px solid var(--dead-line);
+    background: var(--dead-black);
+}
+
+.dead_toggle[hidden] {
+    display: none;
+}
+
+.dead_toggle label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 1.7rem;
+    color: var(--dead-ash);
+    cursor: pointer;
+}
+
+.dead_toggle label:hover {
+    color: var(--dead-bone);
+}
+
+.dead_toggle label:has(input:checked) {
+    background: var(--dead-bone);
+    color: var(--dead-black);
+}
+
+.dead_toggle label:has(input:focus-visible) {
+    outline: 2px solid var(--dead-wet);
+    outline-offset: 2px;
+}
+
+.dead_toggle input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.dead_toggle svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-linejoin: round;
+}
+
+@media (max-width: 767px) {
+    .dead_poster {
+        --dead-art-width: 164vw;
+        --dead-art-top: 31rem;
+        --dead-art-left: calc(50% - var(--dead-art-width) * 0.545);
+
+        min-height: calc(var(--dead-art-top) + var(--dead-art-width) * var(--dead-art-ratio) - 1rem);
+    }
+
+    .dead_poster.dead_cover > .dead_fog,
+    .dead_poster.dead_cover > .dead_girl {
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    /* All of her fits when she's sitting, if she's smaller. */
+    .theme_dead:not(.cybergoth)[data-dead-goth="ballet"] .dead_poster {
+        --dead-art-width: 120vw;
+        --dead-art-left: calc(50% - var(--dead-art-width) * 0.57);
+    }
+
+    /* And with her sleeves out. */
+    .theme_dead:not(.cybergoth)[data-dead-goth="nocturne"] .dead_poster {
+        --dead-art-width: 132vw;
+        --dead-art-left: calc(50% - var(--dead-art-width) * 0.507);
+    }
+
+    /* And with her feet apart. */
+    .theme_dead.cybergoth[data-dead-cyber="cobalt"] .dead_poster {
+        --dead-art-width: 122vw;
+        --dead-art-left: calc(50% - var(--dead-art-width) * 0.553);
+    }
+
+    .theme_dead.cybergoth[data-dead-cyber="ultraviolet"] .dead_poster {
+        --dead-art-width: 138vw;
+        --dead-art-left: calc(50% - var(--dead-art-width) * 0.52);
+    }
+
+    .dead_poster .dead_masthead {
+        font-size: 31vw;
+    }
+
+    .dead_poster .dead_introduction {
+        max-width: none;
+        margin-top: 1rem;
+    }
+}
+
+/* The narrowest phones have no room for the names, and more lines of text. */
+@media (max-width: 359px) {
+    .dead_poster {
+        --dead-art-top: 35rem;
+    }
+
+    .dead_control .dead_toggle label:has(input:checked)::after {
+        content: none;
+    }
+}
+
+/*
+ * Cybergoth mode, beyond its colors.
+ */
+
+.cybergoth .dead_masthead {
+    color: var(--dead-paper);
+}
+
+/* Neon, which flickers on. It's on the masthead's wrapper because the masthead's
+   own glow would be cut off by its mask. */
+.cybergoth .dead_sign {
+    filter: drop-shadow(0 0 5px rgb(195 247 22 / 0.45)) drop-shadow(0 0 34px rgb(150 220 0 / 0.42));
+    animation: dead_flicker 0.9s linear;
+}
+
+@keyframes dead_flicker {
+    0%, 9%, 13%, 30%, 34%, 52% { opacity: 0.12; }
+    10%, 12%, 31%, 33%, 53%, 100% { opacity: 1; }
+    62% { opacity: 0.55; }
+}
+
+/* Scan lines, only on the cover so that they aren't over photos. */
+.cybergoth .dead_cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: repeating-linear-gradient(rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px);
+    -webkit-mask: linear-gradient(#000 70%, transparent);
+    mask: linear-gradient(#000 70%, transparent);
+    pointer-events: none;
+}
+
+/* But not over the full color version of Astrid on /astrid, which is her original render. */
+.cybergoth .dead_cover:has(> [data-astrid="full"]:not([hidden]))::after {
+    display: none;
+}
+
+.cybergoth .dead_sequence .dead_heading span {
+    --dead-paper: #ff2f9e;
+}
+
+.cybergoth .dead_atoms .dead_heading span {
+    --dead-paper: var(--dead-cyan);
+}
+
+/* Photos and screenshots are left alone so that they can be looked at, until
+   they're hovered over, when their shadows turn violet. */
+.cybergoth .dead_photo img {
+    filter: none;
+}
+
+.cybergoth .dead_photo:hover img {
+    filter: grayscale(1) contrast(1.3);
+}
+
+.cybergoth .dead_photo::after {
+    background: linear-gradient(115deg, #3d10a8, #7a0f8a);
+    mix-blend-mode: lighten;
+}
+
+.cybergoth .dead_flyer:nth-child(3n + 1) { border-color: var(--dead-red); }
+.cybergoth .dead_flyer:nth-child(3n + 2) { border-color: var(--dead-wet); }
+.cybergoth .dead_flyer:nth-child(3n) { border-color: var(--dead-cyan); }
+
+/* Hazard tape. */
+.cybergoth .dead_footer::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 14px;
+    background: repeating-linear-gradient(-45deg, var(--dead-wet) 0 16px, var(--dead-black) 16px 32px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cybergoth .dead_sign {
+        animation: none;
+    }
+
+    .dead_page * {
+        transition: none !important;
+    }
+}
+
+/*
+ * The rest of the site: normal pages, for visitors with the theme on. Tailwind's
+ * utilities are in a cascade layer, so anything here beats them. The site's
+ * other stylesheets aren't in one, so what overrides those starts with :root.
+ */
+
+:root.theme_dead body {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    background: var(--dead-black);
+    color: var(--dead-text);
+}
+
+/* Toner, but unlike on the covers, behind everything. */
+.theme_dead body:not(:has(> .dead_page))::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: url('/assets/images/themes/dead/grain.webp') 0 0 / 240px;
+    opacity: 0.22;
+    pointer-events: none;
+}
+
+.theme_dead .shutter_page {
+    --dead-margin: max(1.25rem, calc((100vw - 1200px) / 2));
+    --dead-nav-height: 9rem;
+    --dead-page-art-width: min(112vw, 40rem);
+
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip; /* some photos are wider than a phone */
+    padding-bottom: 5rem;
+}
+
+.theme_dead .shutter_page > * {
+    position: relative;
+}
+
+/* What's at the top of a section, with its own wash. On <html>, --dead-art-goth
+   and --dead-art-cyber are its images, set by views/_dead_head.tmpl.html. It sinks
+   into the black before there's anything to read over it. */
+.theme_dead .shutter_page::before {
+    --dead-art: var(--dead-art-goth);
+
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: calc(var(--dead-nav-height) * -0.35);
+    right: -22vw;
+    width: var(--dead-page-art-width);
+    max-height: calc(100% + var(--dead-nav-height) * 0.35); /* or a short page scrolls to the end of it */
+    aspect-ratio: 1;
+    /* Not the shorthand, because there can be two images. */
+    background-image: var(--dead-art);
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-size: 100% auto;
+    opacity: 0.5;
+    -webkit-mask: linear-gradient(#000 45%, transparent 92%);
+    mask: linear-gradient(#000 45%, transparent 92%);
+    pointer-events: none;
+}
+
+.theme_dead.cybergoth .shutter_page::before {
+    --dead-art: var(--dead-art-cyber);
+}
+
+/* Astrid's is taller, and starts closer to the top. */
+.theme_dead[data-dead-art="astrid"] .shutter_page::before {
+    aspect-ratio: 1 / 1.35;
+    -webkit-mask: linear-gradient(#000 38%, transparent 62%);
+    mask: linear-gradient(#000 38%, transparent 62%);
+}
+
+/* A single piece has only paint, but all around it: across the top of the page,
+   and down both margins next to the story. It's SPLASH_SHAPE in
+   scripts/theme_dead_art.py. */
+.theme_dead[data-dead-art="splash"] .shutter_page::before {
+    top: calc(-1 * var(--dead-nav-height) - 2.5rem); /* past the top of the window, whatever the nav's height */
+    right: 0;
+    left: 0;
+    width: 100%;
+    max-height: calc(100% + var(--dead-nav-height) + 2.5rem); /* or a short page scrolls to the end of it */
+    aspect-ratio: 2 / 3;
+    opacity: 1;
+    -webkit-mask: linear-gradient(#000 calc(100% - 24rem), transparent);
+    mask: linear-gradient(#000 calc(100% - 24rem), transparent);
+}
+
+/* Small red text needs to be lighter to be read on it. */
+.theme_dead:not(.cybergoth)[data-dead-art="splash"] .shutter_hero {
+    --dead-wet: #ff7b74;
+}
+
+/* It's kept off of what there is to read, however wide the window is. */
+.theme_dead[data-dead-art="splash"] .shutter_page > :is(.shutter_story, .shutter_wire, .shutter_mount_caption)::before {
+    content: '';
+    position: absolute;
+    inset: -4rem calc(50% - 32rem) 0;
+    z-index: -1;
+    background: var(--dead-black);
+    opacity: 0.8;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent), linear-gradient(transparent, #000 8rem);
+    -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent), linear-gradient(transparent, #000 8rem);
+    mask-composite: intersect;
+    pointer-events: none;
+}
+
+@media (max-width: 767px) {
+    /* There are no margins, so it's only behind the headline. */
+    .theme_dead[data-dead-art="splash"] .shutter_page::before {
+        left: auto;
+        width: 56rem;
+        opacity: 0.85;
+        -webkit-mask: linear-gradient(#000 22rem, transparent 34rem);
+        mask: linear-gradient(#000 22rem, transparent 34rem);
+    }
+}
+
+/*
+ * Introductions
+ */
+
+.theme_dead .shutter_hero {
+    display: flex; /* some are hidden without a theme */
+    flex-direction: column;
+    justify-content: center;
+    max-width: none;
+    margin: 0 0 clamp(2.5rem, 5vw, 4rem);
+    padding: clamp(1rem, 4vw, 3.5rem) var(--dead-margin) 0;
+    text-align: left;
+}
+
+.theme_dead .shutter_hero .container {
+    width: auto;
+    max-width: none;
+    margin: 0;
+}
+
+.theme_dead .dead_kicker {
+    display: block;
+    margin: 0;
+    font: 0.85rem / 1.4 var(--dead-type);
+    letter-spacing: 0.02em;
+    color: var(--dead-wet);
+}
+
+/* Part of a line that's only in this theme, and is `hidden` otherwise. */
+.theme_dead .dead_only {
+    display: inline;
+}
+
+.theme_dead .dead_kicker a:hover {
+    color: var(--dead-bone);
+}
+
+/* Room on every side is for its glow in cybergoth mode, which its mask would
+   otherwise cut off. */
+:root.theme_dead .shutter_page .shutter_headline {
+    width: fit-content;
+    max-width: calc(100% + 5rem);
+    margin: -1.9rem -2.5rem -1.6rem;
+    padding: 2.5rem;
+    font: 700 clamp(4rem, 18.5vw, 10.5rem) / 0.86 var(--dead-blackletter);
+    letter-spacing: -0.015em;
+    text-align: left;
+    color: var(--dead-bone);
+    -webkit-mask: var(--dead-wear) 0 0 / 1000px;
+    mask: var(--dead-wear) 0 0 / 1000px;
+}
+
+html.theme_dead.cybergoth .shutter_page .shutter_headline {
+    color: var(--dead-paper);
+    text-shadow: 0 0 0.05em rgb(195 247 22 / 0.5), 0 0 0.3em rgb(150 220 0 / 0.35);
+}
+
+/* A story's headline has to be read, so it's in poster type, and not worn. */
+:root.theme_dead .shutter_page .shutter_headline_long {
+    margin-bottom: -1.7rem;
+    font: 400 clamp(3rem, 7.6vw, 6.4rem) / 0.95 var(--dead-sans);
+    letter-spacing: 0;
+    text-transform: uppercase;
+    text-wrap: balance;
+    -webkit-mask: none;
+    mask: none;
+}
+
+.theme_dead .shutter_hero :is(.prose p, p.shutter_dek, p.dead_dek) {
+    display: block;
+    max-width: 35rem;
+    margin: 0.9rem 0 0;
+    font: 1.2rem / 1.5 var(--dead-serif);
+    text-align: left;
+    text-wrap: pretty;
+    color: var(--dead-text);
+}
+
+.theme_dead .shutter_hero :is(p.shutter_dek, p.dead_dek) {
+    font-size: clamp(1.25rem, 1.7vw, 1.45rem);
+    font-style: italic;
+}
+
+/* A fragment's is a lot like the text that's right under it on a phone. */
+@media (max-width: 767px) {
+    .theme_dead .shutter_hero p.shutter_dek_wide {
+        display: none;
+    }
+}
+
+/* The usual monospace looks much bigger than IM Fell at the same size, and its
+   spaces look like gaps. */
+.theme_dead .shutter_hero :is(.prose p, p.shutter_dek, p.dead_dek) code {
+    font-family: var(--dead-type);
+    font-size: 0.82em;
+    font-style: normal;
+}
+
+.theme_dead .shutter_hero .shutter_meta,
+.theme_dead .shutter_hero .shutter_dek:has(+ .dead_dek) {
+    display: none;
+}
+
+.theme_dead .shutter_hero .feed_icon {
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    .theme_dead:not([data-dead-art="splash"]) .shutter_hero {
+        justify-content: flex-start;
+        min-height: 12rem;
+    }
+}
+
+@media (min-width: 768px) {
+    .theme_dead .shutter_page {
+        --dead-nav-height: 7rem;
+        --dead-page-art-width: clamp(30rem, 58vw, 56rem);
+    }
+
+    .theme_dead .shutter_page::before {
+        top: calc(var(--dead-nav-height) * -0.75);
+        right: max(-4vw, calc((100vw - 1500px) / 2));
+        opacity: 1;
+    }
+
+    /* Tall enough for its art to be seen. */
+    .theme_dead:not([data-dead-art="splash"]) .shutter_hero {
+        min-height: clamp(17rem, 31vw, 29rem);
+    }
+
+    /* Whatever's left over goes mostly above a short one, or it's too far from
+       what it introduces. */
+    .theme_dead:not([data-dead-art="splash"]) .shutter_hero::before {
+        content: '';
+        flex: 3;
+    }
+
+    .theme_dead:not([data-dead-art="splash"]) .shutter_hero::after {
+        content: '';
+        flex: 1;
+    }
+
+    :root.theme_dead .shutter_page .shutter_headline:not(.shutter_headline_long) {
+        max-width: min(50vw + 5rem, 56rem); /* long ones wrap instead of covering the art */
+        font-size: clamp(6rem, 11.5vw, 10.5rem);
+    }
+
+    .theme_dead .shutter_hero :is(.prose p, p.shutter_dek, p.dead_dek) {
+        max-width: min(46vw, 35rem);
+    }
+
+    :root.theme_dead .shutter_page .shutter_headline_long {
+        max-width: min(78vw, 66rem);
+    }
+}
+
+@media (min-width: 1024px) {
+    .theme_dead .shutter_page {
+        --dead-nav-height: 5rem;
+    }
+}
+
+/* Pages that put their introduction and content in one padded box. */
+.theme_dead .shutter_flush {
+    margin: 0;
+    padding: 0 0 3rem;
+}
+
+.theme_dead .shutter_flush > :not(.shutter_hero) {
+    padding-right: 1.25rem;
+    padding-left: 1.25rem;
+}
+
+/* There's enough space under the introduction already. */
+.theme_dead .shutter_hero + .shutter_prose {
+    padding-top: 0;
+}
+
+.theme_dead .shutter_hero + .shutter_prose > :first-child {
+    margin-top: 0;
+}
+
+/* The whole of a page that's only a few lines, next to its art. */
+.theme_dead .shutter_flush > .shutter_beside {
+    width: auto;
+    max-width: min(38rem, 100% - 2 * var(--dead-margin));
+    margin: 0 var(--dead-margin);
+    padding: 0;
+}
+
+/* Already under a sequence's headline. */
+.theme_dead .shutter_hero:has(.dead_dek) ~ .shutter_mount_caption :is(a:has(> h2), .not-prose),
+.theme_dead .shutter_hero + .shutter_wire .shutter_wire_title,
+.theme_dead .shutter_story_date {
+    display: none;
+}
+
+/*
+ * Rules, which are strokes of a dry brush
+ */
+
+.theme_dead .shutter_page > hr,
+:root.theme_dead :is(.prose, .nanoglyph_content, .passages_content) hr {
+    height: 12px;
+    border: 0;
+    background: var(--dead-line);
+    -webkit-mask: var(--dead-stroke) center / 100% 100% no-repeat;
+    mask: var(--dead-stroke) center / 100% 100% no-repeat;
+}
+
+:root.theme_dead :is(.prose, .nanoglyph_content, .passages_content) hr {
+    background: var(--dead-red);
+}
+
+/* A label between two lines, like the one over /now's archive. */
+.theme_dead :is(.bg-gradient-to-r, .bg-gradient-to-l) {
+    height: 8px;
+    background: var(--dead-line);
+    -webkit-mask: var(--dead-stroke) center / 100% 100% no-repeat;
+    mask: var(--dead-stroke) center / 100% 100% no-repeat;
+}
+
+.theme_dead .bg-gradient-to-r {
+    scale: -1 1;
+}
+
+.theme_dead h2.uppercase {
+    font: 400 1.6rem / 1 var(--dead-sans);
+    letter-spacing: 0.04em;
+    margin-right: 0;
+    color: var(--dead-bone);
+}
+
+/*
+ * Text. It's in the site's usual serif, which is easier to read at length than
+ * the theme's.
+ */
+
+:root.theme_dead .prose {
+    --tw-prose-body: var(--dead-text);
+    --tw-prose-invert-body: var(--dead-text);
+    --tw-prose-invert-headings: var(--dead-bone);
+    --tw-prose-invert-lead: var(--dead-text);
+    --tw-prose-invert-links: var(--dead-bone);
+    --tw-prose-invert-bold: var(--dead-bone);
+    --tw-prose-invert-counters: var(--dead-wet);
+    --tw-prose-invert-bullets: var(--dead-wet);
+    --tw-prose-invert-quotes: var(--dead-bone);
+    --tw-prose-invert-quote-borders: var(--dead-red);
+    --tw-prose-invert-captions: var(--dead-ash);
+    --tw-prose-invert-code: var(--dead-bone);
+    --tw-prose-invert-th-borders: var(--dead-line);
+    --tw-prose-invert-td-borders: var(--dead-line);
+
+    color: var(--dead-text);
+}
+
+.theme_dead .shutter_prose :is(p, li, figcaption) {
+    font-family: var(--font-serif);
+    line-height: 1.7;
+}
+
+:root.theme_dead .prose :is(p, li, dd, figcaption, td) a:not(:has(> :is(img, picture))) {
+    border-bottom: 1px solid var(--dead-red);
+    font-family: inherit;
+    transition: background 0.15s;
+}
+
+:root.theme_dead .prose :is(p, li, dd, figcaption, td) a:not(:has(> :is(img, picture))):hover {
+    background: color-mix(in srgb, var(--dead-red) 45%, transparent);
+}
+
+:root.theme_dead .prose :is(h1, h2, h3, h4) {
+    font: 400 1.2em / 1.1 var(--dead-sans);
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: var(--dead-bone);
+}
+
+:root.theme_dead .prose :is(h1, h2, h3, h4) a {
+    border: 0;
+    font: inherit;
+    color: inherit;
+}
+
+:root.theme_dead .prose :is(h1, h2, h3, h4) a:hover {
+    color: var(--dead-wet);
+}
+
+/* Names of things are what they are. */
+:root.theme_dead .prose :is(h1, h2, h3, h4) code {
+    font-size: 0.78em;
+    text-transform: none;
+    color: inherit;
+}
+
+:root.theme_dead .prose :is(h1, h2) {
+    margin: 1.9em 0 0.7em;
+    font-size: clamp(2rem, 1.95em, 2.5rem);
+}
+
+:root.theme_dead .prose h2::after {
+    content: '';
+    display: block;
+    width: 6.5rem;
+    height: 9px;
+    margin-top: 0.12em;
+    background: var(--dead-red);
+    -webkit-mask: var(--dead-stroke) center / 100% 100% no-repeat;
+    mask: var(--dead-stroke) center / 100% 100% no-repeat;
+}
+
+:root.theme_dead .prose h3 {
+    font-size: 1.5em;
+}
+
+:root.theme_dead .prose blockquote {
+    border-left: 3px solid var(--dead-red);
+    color: var(--dead-bone);
+}
+
+:root.theme_dead :is(.prose, .nanoglyph_content, .passages_content) pre.chroma {
+    border-color: var(--dead-line);
+    border-radius: 0;
+    background: var(--dead-coal);
+}
+
+:root.theme_dead :is(.fragment_content, .nanoglyph_content, .passages_content) :not(pre) > code {
+    border-radius: 0;
+    background: color-mix(in srgb, var(--dead-line) 62%, transparent);
+    color: var(--dead-bone);
+}
+
+:root.theme_dead .fragment_content figcaption {
+    color: var(--dead-ash);
+}
+
+:root.theme_dead .prose table {
+    border-top: 2px solid var(--dead-ash);
+    border-bottom: 2px solid var(--dead-ash);
+}
+
+:root.theme_dead .prose thead {
+    border-bottom: 1px solid var(--dead-ash);
+}
+
+:root.theme_dead .prose thead th {
+    font-family: var(--dead-type);
+    font-weight: 400;
+    color: var(--dead-ash);
+}
+
+:root.theme_dead .prose tbody tr {
+    border-bottom: 1px solid color-mix(in srgb, var(--dead-line) 60%, transparent);
+}
+
+:root.theme_dead .prose img {
+    border-radius: 0;
+}
+
+/*
+ * Articles and fragments
+ */
+
+/* The photo at the top, across the window with torn edges like the cover's, but
+   in its own colors. */
+.theme_dead .shutter_print {
+    max-width: 1700px;
+    margin: 0 auto clamp(2.5rem, 5vw, 4.5rem);
+    clip-path: polygon(0 1.6%, 7% 0.4%, 16% 1.9%, 29% 0.7%, 41% 1.5%, 55% 0, 68% 1.4%, 81% 0.5%, 92% 1.8%, 100% 0.6%,
+        100% 98.7%, 90% 99.8%, 78% 98.2%, 64% 99.6%, 52% 98.5%, 37% 100%, 24% 98.6%, 11% 99.7%, 0 98.3%);
+}
+
+.theme_dead .shutter_print > div {
+    max-width: none;
+    margin: 0;
+}
+
+.theme_dead .shutter_print img {
+    border-radius: 0;
+}
+
+.theme_dead .shutter_hero + .shutter_story {
+    margin-top: clamp(3.5rem, 6vw, 5rem);
+}
+
+@media (max-width: 767px) {
+    .theme_dead .shutter_story {
+        padding-right: 1.25rem;
+        padding-left: 1.25rem;
+    }
+
+    /* A fragment's hook is hidden here, so its text is right after its title. */
+    .theme_dead .shutter_hero:has(+ .shutter_story .fragment_content) {
+        margin-bottom: 1.5rem;
+    }
+
+    .theme_dead .shutter_hero + .shutter_story:has(.fragment_content) {
+        margin-top: 0;
+    }
+}
+
+/* Black letter on a blot of paint. */
+:root.theme_dead .article-content > p:first-child::first-letter {
+    padding: 0.16em 0.3em 0.24em 0.24em;
+    margin: -0.08em 0.06em -0.08em -0.2em;
+    background: var(--dead-blot) center / 100% 100% no-repeat;
+    font: 700 5.6em / 0.72 var(--dead-blackletter);
+    color: var(--dead-bone);
+}
+
+.theme_dead .shutter_story :is(.md\:border-l, .border-l, .border-b),
+.theme_dead .shutter_colophon :is(.border-b, .border-r) {
+    border-color: var(--dead-line);
+}
+
+/* What's beside a story: its title, date, and place. */
+.theme_dead .shutter_colophon {
+    margin: 0;
+    font: 0.78rem / 1.45 var(--dead-type);
+    letter-spacing: 0;
+    text-align: right;
+    text-wrap: balance;
+    color: var(--dead-ash);
+}
+
+.theme_dead .shutter_colophon .flex,
+.theme_dead .shutter_colophon .flex > div {
+    display: block;
+    height: auto;
+    border: 0;
+    text-align: right;
+}
+
+.theme_dead .shutter_colophon .px-4 {
+    padding: 0 1.25rem 1.5rem 0;
+    border: 0;
+}
+
+.theme_dead .shutter_colophon .italic {
+    font-style: normal;
+}
+
+.theme_dead .shutter_colophon .px-4 > .font-bold,
+.theme_dead .toc::before {
+    margin-bottom: 0.15rem;
+    font: 0.72rem / 1.4 var(--dead-type);
+    color: var(--dead-wet);
+}
+
+.theme_dead .shutter_colophon > :first-child a {
+    font: 1rem / 1.25 var(--dead-serif);
+    color: var(--dead-bone);
+}
+
+.theme_dead .shutter_colophon > :first-child a > span {
+    display: none; /* an emoji of a link */
+}
+
+.theme_dead .shutter_colophon a:hover {
+    color: var(--dead-wet);
+}
+
+.theme_dead .toc::before {
+    content: 'Inside' / '';
+    display: block;
+    margin-bottom: 0.6rem;
+}
+
+:root.theme_dead .toc a {
+    color: var(--dead-bone);
+}
+
+:root.theme_dead .toc ol ol a {
+    color: var(--dead-ash);
+}
+
+:root.theme_dead .toc a:hover {
+    color: var(--dead-wet);
+}
+
+/*
+ * The lines beside a story are in pairs, one of them fainter. What crosses them
+ * ties the page together: a beam under the story's date, which makes a tall cross
+ * of them, and from the other side, rules, which are brushstrokes that stain the
+ * first line for a way down. Each goes 16px past it.
+ */
+
+.theme_dead {
+    --dead-upright: color-mix(in srgb, var(--dead-line) 70%, var(--dead-ash));
+}
+
+@media (min-width: 768px) {
+    .theme_dead .shutter_story .dead_beside {
+        flex-basis: 170px;
+        border: 0;
+        background: linear-gradient(var(--dead-line), var(--dead-line)) right 4px top / 1px 100% no-repeat;
+    }
+
+    /* Fragments' are narrow, so they get the difference. */
+    .theme_dead .shutter_story:has(.fragment_content) {
+        max-width: 805px;
+    }
+
+    .theme_dead .shutter_story .dead_beside + div,
+    .theme_dead .shutter_story .dead_beside:last-child {
+        border-left: 1px solid var(--dead-upright);
+    }
+
+    .theme_dead .shutter_story .dead_beside:last-child {
+        flex-basis: 190px;
+        background-position: left 4px top;
+    }
+
+    .theme_dead .dead_beside > .shutter_colophon {
+        top: 1.25rem;
+        margin: 0;
+    }
+
+    .theme_dead .shutter_colophon > :not(.dead_vitals) {
+        display: none;
+    }
+
+    .theme_dead .dead_vitals {
+        display: grid;
+        gap: 0.95rem;
+        padding-right: 1.5rem;
+        font: 0.95rem / 1.35 var(--dead-serif);
+        text-align: right;
+    }
+
+    .theme_dead .dead_vitals time {
+        position: relative;
+        margin-bottom: 0.6rem;
+        padding: 0.3rem 0 1rem;
+        font-style: italic;
+        font-size: 1.05rem;
+        color: var(--dead-text);
+    }
+
+    .theme_dead .dead_vitals time b {
+        display: block;
+        margin-bottom: 0.45rem;
+        font: 400 4.2rem / 0.9 var(--dead-serif);
+        color: var(--dead-bone);
+    }
+
+    /* The beam. */
+    .theme_dead .dead_vitals time::after {
+        content: '';
+        position: absolute;
+        right: calc(-1.5rem - 17px);
+        bottom: -5px;
+        left: 0;
+        height: 5px;
+        background:
+            linear-gradient(var(--dead-upright), var(--dead-upright)) top / 100% 1px no-repeat,
+            linear-gradient(var(--dead-line), var(--dead-line)) bottom / 100% 1px no-repeat;
+        -webkit-mask: linear-gradient(90deg, transparent, #000 45%);
+        mask: linear-gradient(90deg, transparent, #000 45%);
+    }
+
+    .theme_dead .dead_vitals .dead_vitals_title {
+        font-size: 1.05rem;
+        line-height: 1.25;
+        color: var(--dead-bone);
+    }
+
+    .theme_dead .dead_vitals_place {
+        font: 0.74rem / 1.4 var(--dead-type);
+        color: var(--dead-wet);
+    }
+
+    .theme_dead .dead_vitals p:not(.dead_vitals_place) a {
+        color: var(--dead-text);
+    }
+
+    .theme_dead .dead_vitals a:hover {
+        color: var(--dead-wet);
+    }
+
+    .theme_dead .dead_beside > .toc {
+        margin: 0;
+        padding: 0.35rem 0 1rem 1.2rem;
+        counter-reset: section;
+    }
+
+    :root.theme_dead .dead_beside > .toc a {
+        font: 1.02rem / 1.25 var(--dead-serif);
+    }
+
+    :root.theme_dead .dead_beside > .toc ol ol a {
+        font-size: 0.92rem;
+    }
+
+    .theme_dead .dead_beside > .toc > ol > li {
+        position: relative;
+        padding-left: 1.95rem;
+    }
+
+    .theme_dead .dead_beside > .toc ol ol {
+        padding-left: 0;
+    }
+
+    .theme_dead .dead_beside > .toc > ol > li::before {
+        counter-increment: section;
+        content: counter(section, lower-roman) '.' / '';
+        position: absolute;
+        left: 0;
+        font: italic 1.02rem / 1.25 var(--dead-serif);
+        color: var(--dead-ash);
+    }
+
+    /* Rules, with the line that they stain. */
+    :root.theme_dead .shutter_story .prose hr {
+        position: relative;
+        width: calc(100% + 4rem + 32px);
+        height: 9px;
+        margin-inline: calc(-2rem - 16px);
+        overflow: visible;
+        background: none;
+        -webkit-mask: none;
+        mask: none;
+    }
+
+    .theme_dead .shutter_story .prose hr::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--dead-red);
+        -webkit-mask: var(--dead-stroke) center / 100% 100% no-repeat;
+        mask: var(--dead-stroke) center / 100% 100% no-repeat;
+    }
+
+    .theme_dead .shutter_story .prose hr::after {
+        content: '';
+        position: absolute;
+        top: 5px;
+        left: 15px; /* on the line */
+        width: 1px;
+        height: 15rem;
+        background: linear-gradient(var(--dead-red), transparent);
+    }
+}
+
+/* Fragments are short, so theirs is only a dagger after the last word. */
+.theme_dead .fragment_content > p:last-child:not(:has(img))::after,
+.theme_dead .fragment_content > :is(ul, ol):last-child > li:last-child:not(:has(p))::after,
+.theme_dead .fragment_content > :is(ul, ol):last-child > li:last-child > p:last-child::after {
+    content: '\a0†' / '';
+    font-family: var(--dead-serif);
+    color: var(--dead-wet);
+}
+
+/* Astrid, at the end of a story: a cameo on a blot. */
+.theme_dead .dead_end {
+    display: grid;
+    place-items: center;
+    width: 13rem;
+    aspect-ratio: 1;
+    margin: 2.5rem auto 0;
+    background: var(--dead-blot) center / contain no-repeat;
+}
+
+.theme_dead .dead_cameo {
+    position: relative;
+    width: 6.25rem;
+    height: 7.8rem;
+    border: 0.4rem dotted var(--dead-bone); /* beads */
+    border-radius: 50%;
+    background: var(--dead-black);
+    box-shadow: 0 0 0 3px var(--dead-black), 0 0.6rem 1.4rem rgb(0 0 0 / 0.7);
+}
+
+.theme_dead .dead_cameo img {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 2px solid var(--dead-black);
+    outline: 1px solid var(--dead-bone);
+    outline-offset: -3px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 45% 40%;
+    background: radial-gradient(circle at 60% 35%, var(--dead-line), var(--dead-black) 75%);
+}
+
+/* Her eyes, on a strip torn from a flyer, with all of her below, or all of her
+   outfits in a photo booth, at the foot of other pages. */
+.theme_dead .dead_foot {
+    display: grid;
+    justify-items: center;
+    width: min(38rem, 100% - 2.5rem);
+    margin: 5rem auto 0;
+}
+
+.theme_dead .dead_booth {
+    display: block;
+    width: min(58rem, 100% - 2.5rem);
+    margin: 5rem auto 0;
+    padding-bottom: 4.5rem;
+    text-align: center;
+}
+
+.theme_dead .dead_eyes {
+    display: block;
+    text-align: center;
+}
+
+/* All of her, at the end of the page. The art's shape is CANVAS in
+   scripts/theme_dead_art.py, and when she's sitting, it's shorter. */
+.theme_dead .dead_look {
+    position: relative;
+    display: block;
+    width: min(100%, 27rem);
+    aspect-ratio: 1 / var(--dead-art-ratio);
+    margin-top: 3rem;
+}
+
+/* There's more empty space around her when she's sitting. */
+.theme_dead:not(.cybergoth)[data-dead-goth="ballet"] .dead_look {
+    margin: 1rem 0 -2.5rem;
+}
+
+.theme_dead .dead_look img {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    margin: 0;
+}
+
+/* On the cover, it runs off the side of the page. */
+.theme_dead .dead_look .dead_look_fog {
+    -webkit-mask: linear-gradient(90deg, transparent 1%, #000 20%, #000 74%, transparent 99%);
+    mask: linear-gradient(90deg, transparent 1%, #000 20%, #000 74%, transparent 99%);
+}
+
+.theme_dead .dead_foot_closet {
+    margin-top: 0.5rem; /* there's empty space at the bottom of the art */
+}
+
+.theme_dead .dead_eyes img {
+    width: 100%;
+    height: auto;
+    margin: 0;
+    transform: rotate(-1.2deg);
+}
+
+.theme_dead :is(.dead_eyes, .dead_booth) > span {
+    display: block;
+    margin-top: 1.1rem;
+    font: 0.85rem / 1.4 var(--dead-type);
+    color: var(--dead-ash);
+}
+
+.theme_dead .dead_booth_strip {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    width: fit-content;
+    margin: 0 auto;
+    padding: 0.6rem 0.6rem 1.5rem;
+    background: var(--dead-bone);
+    box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.6);
+    transform: rotate(1deg);
+}
+
+/* A curtain, and a flash. */
+.theme_dead .dead_booth_strip > div {
+    flex: 0 1 13.5rem;
+    overflow: hidden;
+    aspect-ratio: 950 / 1700;
+    background:
+        radial-gradient(circle at 50% 35%, rgb(255 255 255 / 0.4), transparent 75%),
+        repeating-linear-gradient(90deg, #5d5661 0, #8d858c 0.7rem, #5d5661 1.4rem);
+}
+
+.theme_dead.cybergoth .dead_booth_strip > div {
+    background:
+        radial-gradient(circle at 50% 35%, rgb(255 255 255 / 0.3), transparent 75%),
+        repeating-linear-gradient(90deg, #7a1470 0, #b8208f 0.7rem, #7a1470 1.4rem);
+}
+
+.theme_dead .dead_booth_strip img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom;
+    scale: 1.1; /* less of the art's margins */
+    margin: 0;
+}
+
+/* Sitting on the floor of it. */
+.theme_dead .dead_booth_strip img[src*="/ballet-"] {
+    translate: 0 14%;
+}
+
+@media (max-width: 639px) {
+    .theme_dead .dead_booth_strip {
+        flex-wrap: wrap;
+    }
+
+    .theme_dead .dead_booth_strip > div {
+        flex: 0 1 calc(33.3% - 0.35rem);
+    }
+}
+
+.theme_dead .shutter_endnote {
+    border-top: 1px solid var(--dead-upright);
+    background: linear-gradient(var(--dead-line), var(--dead-line)) 0 4px / 100% 1px no-repeat;
+}
+
+.theme_dead .shutter_endnote > .container::before {
+    content: attr(data-shutter-label);
+    display: block;
+    width: fit-content;
+    margin-bottom: 0.9rem;
+    padding: 0.3em 0.6em 0.1em;
+    background: var(--dead-paper);
+    font: 0.72rem / 1.5 var(--dead-type);
+    text-transform: uppercase;
+    color: var(--dead-black);
+}
+
+.theme_dead .shutter_endnote > .container[data-dead-label]::before {
+    content: attr(data-dead-label);
+}
+
+.theme_dead.cybergoth .shutter_endnote > .container[data-dead-cyber-label]::before {
+    content: attr(data-dead-cyber-label);
+}
+
+/*
+ * Lists of articles and fragments by year
+ */
+
+.theme_dead :is(.shutter_index, .shutter_log_books) {
+    max-width: none;
+    padding: 0 var(--dead-margin);
+}
+
+.theme_dead :is(.shutter_index, .shutter_log_books) div:has(> h2, > div > h2) {
+    border-left: 0;
+}
+
+/* Years are on torn strips of paper, like the cover's headings. */
+.theme_dead :is(.shutter_index, .shutter_log) h2 {
+    width: fit-content;
+    padding: 0.13em 0.3em 0.03em 0.24em;
+    background: var(--dead-paper);
+    clip-path: polygon(0 6%, 9% 0, 31% 4%, 58% 1%, 83% 5%, 100% 0, 98.6% 34%, 100% 61%, 98.2% 97%, 74% 94%, 49% 100%, 22% 95%, 1.2% 100%, 0.4% 58%);
+    font: 400 clamp(2.6rem, 4vw, 3.4rem) / 0.95 var(--dead-sans);
+    letter-spacing: 0;
+    color: var(--dead-black);
+    rotate: -1.4deg;
+    -webkit-mask: var(--dead-wear) -340px -210px / 760px;
+    mask: var(--dead-wear) -340px -210px / 760px;
+}
+
+.theme_dead .shutter_index ul + h2 {
+    margin-top: 4rem;
+}
+
+/* The years to jump to. */
+.theme_dead :is(.shutter_index, .shutter_log) .font-mono {
+    font: 0.85rem / 1.5 var(--dead-type);
+    letter-spacing: 0;
+    color: var(--dead-ash);
+}
+
+.theme_dead :is(.shutter_index, .shutter_log) .font-mono a:is(:hover, [aria-current='true']) {
+    color: var(--dead-wet);
+}
+
+.theme_dead .shutter_index a {
+    border-bottom: 0;
+}
+
+.theme_dead .shutter_index .shutter_index_story {
+    display: flow-root;
+    margin: 0;
+    padding: 1.6rem 0;
+}
+
+/* The date's above the title, which is inline so that each line of it can be
+   struck out. */
+.theme_dead .shutter_index_story > div {
+    position: relative;
+    margin-bottom: 0.45rem;
+    padding-top: 1.4rem;
+    font: 400 1.6rem / 1.12 var(--dead-serif);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+.theme_dead .shutter_index_story > div a {
+    font: inherit;
+}
+
+/* Struck out, like on the cover. */
+.theme_dead :is(.shutter_index_story > div a, .shutter_index_line a) {
+    background: linear-gradient(var(--dead-red), var(--dead-red)) 0 58% / 0 0.09em no-repeat;
+    transition: background-size 0.3s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.theme_dead :is(.shutter_index_story > div a, .shutter_index_line a):hover,
+.theme_dead .shutter_index :is(.shutter_index_story.shutter_index_draft > div a, .shutter_index_line.shutter_index_draft a) {
+    background-size: 100% 0.09em;
+}
+
+/* Drafts already are, until they're pointed at. */
+.theme_dead .shutter_index :is(.shutter_index_story.shutter_index_draft > div a, .shutter_index_line.shutter_index_draft a):hover {
+    background-size: 0 0.09em;
+}
+
+.theme_dead .shutter_index_story > div span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    font: 0.76rem / 1.4 var(--dead-type);
+    letter-spacing: 0;
+    color: var(--dead-ash);
+}
+
+.theme_dead .shutter_index_story p {
+    font-size: 0.94rem;
+    line-height: 1.6;
+    text-wrap: balance; /* or some have a last line of a word or two */
+}
+
+.theme_dead .shutter_index_story p code {
+    font-size: 0.88em;
+}
+
+/* A photo has a column of its own, so that the text next to it is a block and
+   doesn't get wider under it. Where that'd be too narrow, only the title's next
+   to it. */
+.theme_dead .shutter_index .shutter_index_story:has(> a) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    column-gap: 1.5rem;
+}
+
+.theme_dead .shutter_index_story > a {
+    grid-area: 1 / 2;
+}
+
+.theme_dead .shutter_index_story:has(> a) > p {
+    grid-column: 1 / -1;
+}
+
+.theme_dead .shutter_index_story img {
+    float: none;
+    width: 5.5rem;
+    margin: 0.3rem 0 0.6rem;
+    border-radius: 0;
+    rotate: 1.2deg;
+}
+
+@media (min-width: 640px) and (max-width: 1023px), (min-width: 1200px) {
+    .theme_dead .shutter_index_story > a {
+        grid-row: 1 / 3;
+    }
+
+    .theme_dead .shutter_index_story:has(> a) > p {
+        grid-column: 1;
+    }
+
+    .theme_dead .shutter_index_story img {
+        width: 7.5rem;
+    }
+}
+
+.theme_dead:not(.cybergoth) .shutter_index_story img {
+    filter: grayscale(1) contrast(1.12);
+}
+
+.theme_dead:not(.cybergoth) .shutter_index_story a:hover img {
+    filter: none;
+}
+
+@media (min-width: 1024px) {
+    .theme_dead .shutter_index ul:has(> .shutter_index_story) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 4.5rem;
+    }
+}
+
+.theme_dead .shutter_index ul:has(> .shutter_index_line) {
+    margin-top: 1.2rem;
+    column-width: 21rem;
+    column-gap: 3.5rem;
+}
+
+.theme_dead .shutter_index .shutter_index_line {
+    margin: 0;
+    padding: 0.42rem 0;
+    break-inside: avoid;
+    line-height: 1.3;
+}
+
+.theme_dead .shutter_index_line a {
+    font: 1.12rem / 1.3 var(--dead-serif);
+}
+
+.theme_dead .shutter_index_line span {
+    margin-left: 0.3em;
+    font: 0.7rem / 1.4 var(--dead-type);
+    white-space: nowrap;
+    color: var(--dead-ash);
+}
+
+/*
+ * Logs by year: /reading and /twitter
+ */
+
+.theme_dead .shutter_log h3 {
+    font: 400 1.5rem / 1.1 var(--dead-sans);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--dead-bone);
+}
+
+.theme_dead .shutter_log nav.font-mono {
+    background: var(--dead-black);
+}
+
+.theme_dead .shutter_log_books :is(div:has(> h2), ul > div) {
+    padding-left: 0;
+}
+
+.theme_dead .shutter_log_books .font-semibold {
+    font: 400 1.25rem / 1.25 var(--dead-serif);
+    text-wrap: balance;
+}
+
+.theme_dead .shutter_log_books .basis-\[80px\] {
+    color: var(--dead-wet);
+}
+
+/*
+ * Atoms
+ */
+
+/* Each day is a drop of blood, larger the more was published. */
+.theme_dead #contribution-grid .contrib-cell {
+    --dead-drop: 0;
+
+    border-radius: 0;
+    background: radial-gradient(circle closest-side, var(--dead-wet) calc(var(--dead-drop) * 55%), var(--dead-red) calc(var(--dead-drop) * 100% - 6%), transparent calc(var(--dead-drop) * 100% + 6%));
+}
+
+.theme_dead #contribution-grid .contrib-empty { background: radial-gradient(circle closest-side, var(--dead-line) 16%, transparent 28%); }
+.theme_dead #contribution-grid .bg-emerald-200 { --dead-drop: 0.5; }
+.theme_dead #contribution-grid .bg-emerald-400 { --dead-drop: 0.72; }
+.theme_dead #contribution-grid .bg-emerald-500 { --dead-drop: 0.92; }
+.theme_dead #contribution-grid .bg-emerald-700 { --dead-drop: 1.16; }
+
+.theme_dead #contribution-grid .contrib-cell:hover {
+    outline: 1px solid var(--dead-bone);
+}
+
+.theme_dead #contribution-grid span {
+    font: 11px / 1.4 var(--dead-type);
+}
+
+.theme_dead #contrib-tooltip {
+    border-radius: 0;
+    background: var(--dead-paper);
+    font-family: var(--dead-type);
+    color: var(--dead-black);
+}
+
+.theme_dead .shutter_wire .font-bold.text-xs {
+    font: 0.76rem / 1.4 var(--dead-type);
+    letter-spacing: 0;
+    color: var(--dead-ash);
+}
+
+.theme_dead .shutter_wire .font-bold.text-xs a:hover {
+    color: var(--dead-wet);
+}
+
+:root.theme_dead .shutter_wire .prose h1 {
+    margin-top: 0;
+}
+
+.theme_dead .shutter_wire :is(img, video) {
+    border-radius: 0;
+}
+
+/* The list of them is a wall that flyers are pasted on: every other atom is on a
+   sheet of paper, and the ones between are on the wall itself. Only the paper is
+   crooked, and what's on it is level so that it's easy to read.
+
+   Only atoms in a list have a rule after them, which the paper takes the place of. */
+.theme_dead .shutter_wire + hr {
+    display: none;
+}
+
+.theme_dead .shutter_wire:has(+ hr) {
+    --dead-sheet: min(100vw - 1.25rem, 980px);
+
+    isolation: isolate;
+    margin-block: clamp(1.5rem, 3vw, 2.5rem);
+    padding-block: clamp(2.2rem, 3.5vw, 3rem);
+}
+
+/* Photos are as large as they fit. */
+.theme_dead .shutter_wire:has(+ hr):has(.dead_wire_media) {
+    --dead-sheet: min(100vw - 1.25rem, 1220px);
+}
+
+/* A sheet, and its border, which unless it's drawn some other way below is one
+   color with a strip of something for each side as a mask, all of it worn. */
+.theme_dead .shutter_wire:nth-child(odd of .shutter_wire):has(+ hr)::before,
+.theme_dead .shutter_wire:nth-child(odd of .shutter_wire):has(+ hr)::after {
+    content: '';
+    position: absolute;
+    inset: 0 calc(50% - var(--dead-sheet) / 2);
+    z-index: -1;
+    rotate: var(--dead-tilt);
+    pointer-events: none;
+}
+
+.theme_dead .shutter_wire:nth-child(odd of .shutter_wire):has(+ hr)::before {
+    background: var(--dead-coal);
+}
+
+.theme_dead .shutter_wire:nth-child(odd of .shutter_wire):has(+ hr)::after {
+    margin: calc(var(--dead-edge) / -2); /* centered on the paper's edge */
+    background: var(--dead-edge-color);
+    opacity: var(--dead-left, 1);
+    mask-image: var(--dead-wear), var(--dead-across), var(--dead-across), var(--dead-down), var(--dead-down);
+    mask-position: 0 0, 0 0, 0 100%, 0 0, 100% 0;
+    mask-size: var(--dead-flakes, 1100px), var(--dead-edge-length) var(--dead-edge), var(--dead-edge-length) var(--dead-edge), var(--dead-edge) var(--dead-edge-length), var(--dead-edge) var(--dead-edge-length);
+    mask-repeat: repeat, round no-repeat, round no-repeat, no-repeat round, no-repeat round;
+    mask-composite: intersect, add, add, add;
+}
+
+/* A dry brush. */
+.theme_dead .shutter_wire:nth-child(6n + 1 of .shutter_wire) {
+    --dead-tilt: -0.35deg;
+    --dead-across: var(--dead-stroke);
+    --dead-down: url('/assets/images/themes/dead/stroke-down.webp');
+    --dead-edge: 15px;
+    --dead-edge-length: 100%;
+    --dead-edge-color: var(--dead-red);
+}
+
+/* A mourning border, like on a funeral card: a heavy rule with a hairline inside
+   it. Its corners have to meet, so it's not in strips. */
+.theme_dead .shutter_wire:nth-child(6n + 3 of .shutter_wire) {
+    --dead-tilt: 0.3deg;
+    --dead-edge: 0px;
+}
+
+.theme_dead .shutter_wire:nth-child(6n + 3 of .shutter_wire):has(+ hr)::after {
+    background: none;
+    box-shadow: inset 0 0 0 6px var(--dead-ash), inset 0 0 0 11px var(--dead-coal), inset 0 0 0 12.5px var(--dead-ash);
+    mask: var(--dead-wear) 0 0 / var(--dead-flakes, 1100px);
+}
+
+/* Scratches in a negative, made along a ruler with a pin: a few for each side,
+   which go past the corners. They're thin shapes instead of lines, so that they
+   taper, and can be stretched to any length without getting thicker. They're only
+   fainter with age, because a scratch doesn't flake. */
+.theme_dead .shutter_wire:nth-child(6n + 5 of .shutter_wire) {
+    --dead-tilt: -0.2deg;
+    --dead-edge: 84px;
+    --dead-edge-length: 100%;
+    --dead-edge-color: var(--dead-bone);
+}
+
+.theme_dead:not(.cybergoth) .shutter_wire:nth-child(6n + 5 of .shutter_wire):has(+ hr)::after {
+    mask-image:
+        linear-gradient(#000, #000),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 84' preserveAspectRatio='none'%3E%3Cpath d='M11.5 42.8L80 41.7L148.5 41.7L217.1 41.4L285.6 42.5L217.1 43.8L148.5 43.7L80 43.8zM310.2 42.5L478.8 41.3L647.5 40.8L816.1 40.7L984.7 41.2L816.1 42.5L647.5 43L478.8 43.1zM5.8 49.1L153.1 46.5L300.4 44.6L447.8 43.1L595.1 42.3L447.8 44.3L300.4 46L153.1 47.7zM609.4 42.1L698.7 40.8L788 40L877.4 39.5L966.7 39.5L877.4 40.6L788 41.3L698.7 42zM2.2 31.7L70.5 32.4L138.8 33.4L207.1 34.6L275.4 36.2L207.1 35.3L138.8 34.1L70.5 33zM291.9 36.5L379.1 37.8L466.3 39.5L553.4 41.3L640.6 43.8L553.4 42.3L466.3 40.4L379.1 38.5zM472.3 45.1L530.9 45.6L589.5 46.6L648.1 47.7L706.7 49.1L648.1 48.4L589.5 47.4L530.9 46.5zM714.1 49.3L782.9 50.3L851.7 51.5L920.6 53L989.4 54.9L920.6 53.8L851.7 52.4L782.9 50.9z'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 84' preserveAspectRatio='none'%3E%3Cpath d='M18 42.7L258.3 41.9L498.7 41.7L739.1 40.9L979.5 41.4L739.1 43.3L498.7 43.4L258.3 43.7zM22.7 49.7L177.5 47L332.3 45L487 43.2L641.8 42.2L487 44.5L332.3 46.1L177.5 48.1zM666.4 42L737.1 40.8L807.7 40L878.4 39.4L949.1 39.6L878.4 40.9L807.7 41.5L737.1 41.9zM68.9 28.8L190.8 30.7L312.7 33.4L434.6 36.3L556.5 40L434.6 37.3L312.7 34.3L190.8 31.6zM562.8 40.2L603.6 40.8L644.4 42L685.1 43.3L725.9 44.9L685.1 44L644.4 43L603.6 41.8zM400.8 45.6L510.8 47.8L620.7 50.3L730.7 52.8L840.7 55.7L730.7 53.5L620.7 50.9L510.8 48.4zM846.5 55.8L880 56.2L913.6 56.9L947.1 57.8L980.7 58.9L947.1 58.4L913.6 57.8L880 57z'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 1000' preserveAspectRatio='none'%3E%3Cpath d='M42.5 2.2L41.1 250.8L41.2 499.3L41.4 747.9L42.7 996.4L43.3 747.9L43.1 499.3L43.4 250.8zM48.2 25.7L46 202.3L44.3 378.8L42.5 555.4L41.1 731.9L43.6 555.4L45.5 378.8L47.3 202.3zM40.8 757.2L39.5 814.3L38.8 871.3L38.3 928.4L38.1 985.4L39.3 928.4L40.1 871.3L40.8 814.3zM32.8 8.7L33.2 67.5L34.3 126.4L35.3 185.3L36.5 244.2L36 185.3L35.2 126.4L34.3 67.5zM36.8 262.2L38.4 403.1L40.3 544.1L42.1 685.1L44.3 826.1L43.1 685.1L41.3 544.1L39.3 403.1zM44.7 415.5L46.7 516.4L48.9 617.4L51.1 718.3L53.6 819.3L51.9 718.3L49.8 617.4L47.5 516.4zM53.9 831.8L54.4 873.5L55 915.2L55.9 956.9L57.1 998.5L56.8 956.9L56 915.2L55 873.5z'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 1000' preserveAspectRatio='none'%3E%3Cpath d='M42.3 10.7L40.9 184.8L40.4 358.8L40.5 532.9L41.4 706.9L42.3 532.9L42.6 358.8L42.8 184.8zM41.5 717.7L40.7 782.8L40.6 847.8L41 912.9L41.9 977.9L42.4 912.9L42.6 847.8L42.3 782.8zM33.2 21.9L34.8 192.6L37.2 363.3L39.4 534L42.3 704.7L40.7 534L38.4 363.3L36.1 192.6zM42.5 723.6L42.8 787.1L43.7 850.5L44.4 914L45.9 977.4L45.7 914L44.8 850.5L43.9 787.1zM52 21.8L50.4 144.5L48.8 267.2L47 389.9L45.6 512.7L48.1 389.9L49.7 267.2L51.1 144.5zM45.5 519.8L43.9 589.7L42.7 659.6L41.4 729.6L40.3 799.5L42 729.6L43.4 659.6L44.8 589.7zM38.8 504.6L36.9 572.2L35.3 639.7L33.9 707.3L33.2 774.8L34.9 707.3L36.1 639.7L37.5 572.2zM33 787.1L31.8 838.9L31.2 890.7L30.7 942.5L30.6 994.2L31.4 942.5L32.1 890.7L32.7 838.9z'/%3E%3C/svg%3E");
+}
+
+/* In cybergoth mode, the hairline's a neon tube, with a stretch of it burnt out. */
+.theme_dead.cybergoth .shutter_wire:nth-child(6n + 3 of .shutter_wire):has(+ hr)::before {
+    border: 1px solid color-mix(in srgb, var(--dead-cyan) 28%, transparent);
+    border-radius: 9px;
+    box-shadow: 0 0 22px color-mix(in srgb, var(--dead-cyan) calc(26% * var(--dead-left, 1)), transparent);
+}
+
+.theme_dead.cybergoth .shutter_wire:nth-child(6n + 3 of .shutter_wire):has(+ hr)::after {
+    border: 2.5px solid color-mix(in srgb, var(--dead-cyan) 82%, #fff);
+    border-radius: 9px;
+    box-shadow: inset 0 0 14px color-mix(in srgb, var(--dead-cyan) 45%, transparent), inset 0 0 0 1px var(--dead-cyan);
+    mask: linear-gradient(#000, #000) 71% 0 / clamp(60px, 12%, 130px) 4px no-repeat, linear-gradient(#000, #000);
+    mask-composite: exclude;
+}
+
+/* And instead of scratches, there's hazard tape. */
+.theme_dead.cybergoth .shutter_wire:nth-child(6n + 5 of .shutter_wire) {
+    --dead-across: repeating-linear-gradient(-45deg, #000 0 10px, transparent 10px 20px);
+    --dead-down: var(--dead-across);
+    --dead-edge: 9px;
+    --dead-edge-length: 100%;
+    --dead-edge-color: var(--dead-wet);
+}
+
+/* They have half-lives, so the older one is, the less is left of its border. */
+.theme_dead .shutter_wire:nth-child(n + 5 of .shutter_wire) { --dead-left: 0.86; --dead-flakes: 900px; }
+.theme_dead .shutter_wire:nth-child(n + 9 of .shutter_wire) { --dead-left: 0.72; --dead-flakes: 740px; }
+.theme_dead .shutter_wire:nth-child(n + 13 of .shutter_wire) { --dead-left: 0.58; --dead-flakes: 600px; }
+.theme_dead .shutter_wire:nth-child(n + 25 of .shutter_wire) { --dead-left: 0.44; --dead-flakes: 480px; }
+
+@media (min-width: 768px) {
+    .theme_dead .shutter_wire:has(+ hr) {
+        --dead-inset: clamp(0px, (960px - 100vw) / 8, 1.5rem); /* off of the paper's edge when it's as wide as the window */
+
+        padding-inline: var(--dead-inset);
+    }
+
+    .theme_dead .shutter_wire:has(+ hr) .dead_wire_media {
+        --dead-media: calc(var(--dead-sheet) - 3.5rem);
+
+        width: calc(var(--dead-media) + 0.5rem); /* each has a margin to its right */
+        margin-right: 0;
+        margin-left: calc(-90px - 2rem - (var(--dead-media) - (min(100vw, 900px) - 2rem - 2 * var(--dead-inset))) / 2);
+    }
+}
+
+@media (max-width: 767px) {
+    .theme_dead .shutter_wire:has(+ hr) {
+        padding-inline: 0.9rem;
+    }
+
+    /* Code is as wide as a phone, which would cover the paper's edges. */
+    :root.theme_dead .shutter_wire:has(+ hr) .prose pre.chroma {
+        width: auto;
+        margin-inline: 0;
+    }
+
+    .theme_dead .shutter_wire:has(+ hr) .dead_wire_media {
+        margin-right: 0.5rem;
+        margin-left: 1rem;
+    }
+}
+
+/*
+ * Sequences and photos, which are what people came to see, so they're left alone
+ */
+
+.theme_dead .shutter_plate_number {
+    position: relative;
+    z-index: 1;
+    width: fit-content;
+    margin: 0 auto -0.9rem;
+    padding: 0.13em 0.4em 0.03em;
+    background: var(--dead-paper);
+    clip-path: polygon(0 6%, 9% 0, 31% 4%, 58% 1%, 83% 5%, 100% 0, 97% 34%, 100% 61%, 96% 97%, 74% 94%, 49% 100%, 22% 95%, 2% 100%, 1% 58%);
+    font: 400 2.2rem / 1 var(--dead-sans);
+    letter-spacing: 0.02em;
+    color: var(--dead-black);
+    rotate: -2deg;
+}
+
+.theme_dead .shutter_mount_caption {
+    max-width: 800px;
+}
+
+:root.theme_dead .shutter_mount_caption h2 {
+    margin: 0 0 0.6em;
+    font: 400 2.3rem / 1.1 var(--dead-serif);
+    letter-spacing: -0.01em;
+    text-transform: none;
+}
+
+:root.theme_dead .shutter_mount_caption h2::after {
+    display: none;
+}
+
+.theme_dead .shutter_mount_caption .not-prose p {
+    margin-top: 1.2rem;
+    font: 0.76rem / 1.4 var(--dead-type);
+    letter-spacing: 0;
+    color: var(--dead-ash);
+}
+
+.theme_dead .shutter_prints {
+    gap: clamp(1rem, 3vw, 2.5rem);
+}
+
+/*
+ * Newsletter
+ */
+
+/* A ticket for the door. */
+.theme_dead .shutter_coupon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 2rem 0;
+    padding: 1.5rem;
+    border: 5px double var(--dead-ash);
+    background: var(--dead-coal);
+}
+
+.theme_dead .shutter_coupon::after {
+    content: 'Admit one. Doors at midnight. No re-entry.';
+    flex-basis: 100%;
+    font: 0.85rem / 1.4 var(--dead-type);
+    color: var(--dead-ash);
+}
+
+:root.theme_dead :is(.shutter_coupon, .web_only .shutter_page .shutter_hero #subscribe) input {
+    height: 2.75rem;
+    margin: 0;
+    border: 1px solid var(--dead-ash) !important; /* over the layouts', in dark mode */
+    border-radius: 0;
+    font: 1rem / 1 var(--dead-type);
+}
+
+:root.theme_dead :is(.shutter_coupon, .web_only .shutter_page .shutter_hero #subscribe) input[type="email"] {
+    flex: 1 1 14rem;
+    min-width: 0;
+    background: var(--dead-black);
+    color: var(--dead-bone);
+}
+
+:root.theme_dead :is(.shutter_coupon, .web_only .shutter_page .shutter_hero #subscribe) input[type="submit"] {
+    flex: none;
+    padding: 0 1.25rem;
+    border-color: var(--dead-red) !important;
+    background: var(--dead-red) !important;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #fff !important;
+    cursor: pointer;
+}
+
+:root.theme_dead.cybergoth :is(.shutter_coupon, .web_only .shutter_page .shutter_hero #subscribe) input[type="submit"] {
+    border-color: var(--dead-wet) !important;
+    background: var(--dead-wet) !important;
+    color: var(--dead-black) !important;
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--dead-text);
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) :is(h1, h2, h3, h4) {
+    font-family: var(--dead-sans);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: var(--dead-bone);
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) h2 { font-size: 34px; line-height: 1.1; }
+:root.theme_dead :is(.nanoglyph_content, .passages_content) h3 { font-size: 26px; line-height: 1.1; }
+:root.theme_dead :is(.nanoglyph_content, .passages_content) h4 { font-size: 21px; line-height: 1.1; }
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) :is(a, a:hover, a:visited) {
+    border-color: var(--dead-red);
+    color: var(--dead-bone);
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) a:hover {
+    color: var(--dead-wet);
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) strong {
+    color: var(--dead-bone);
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) blockquote {
+    border-color: var(--dead-red);
+    color: var(--dead-bone);
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) li::marker {
+    color: var(--dead-wet);
+}
+
+/* The issue's title, on a splash of paint. */
+:root.theme_dead :is(.nanoglyph_content, .passages_content) > .shutter_hero {
+    max-width: none;
+    margin: 0 0 clamp(2.5rem, 5vw, 4rem);
+    padding: clamp(1rem, 4vw, 3.5rem) var(--dead-margin) 0;
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) > .shutter_hero :is(#header, #issue, #nanoglyph, #passages) {
+    display: flex;
+    gap: 0.6em;
+    margin: 0;
+    font: 0.85rem / 1.4 var(--dead-type);
+    text-align: left;
+    color: var(--dead-wet);
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) > .shutter_hero :is(#issue, #nanoglyph, #passages) a {
+    border: 0;
+    font-weight: 400;
+    color: inherit;
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) > .shutter_hero h1 {
+    max-width: min(78vw, 66rem);
+    margin: 0.5rem 0 0;
+    font-size: clamp(3rem, 7.6vw, 6.4rem);
+    line-height: 0.95;
+    text-align: left;
+}
+
+/* The lists of issues have no title but the newsletter's name. */
+:root.theme_dead :is(.nanoglyph_content, .passages_content) > .shutter_hero:has(.issue-list) #header {
+    display: block;
+    margin-bottom: 3rem;
+    color: var(--dead-text);
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) > .shutter_hero:has(.issue-list) #header > p {
+    max-width: 31rem;
+    font: 1.15rem / 1.5 var(--dead-serif);
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) > .shutter_hero:has(.issue-list) #header > :is(#nanoglyph, #passages) {
+    max-width: none;
+    margin-bottom: 1rem;
+    font: 700 clamp(4rem, 10vw, 9rem) / 0.9 var(--dead-blackletter);
+    text-transform: none;
+    color: var(--dead-bone);
+}
+
+:root.theme_dead.cybergoth :is(.nanoglyph_content, .passages_content) > .shutter_hero:has(.issue-list) #header > :is(#nanoglyph, #passages),
+:root.theme_dead.cybergoth :is(.nanoglyph_content, .passages_content) > .shutter_hero h1 {
+    color: var(--dead-paper);
+    text-shadow: 0 0 0.05em rgb(195 247 22 / 0.5), 0 0 0.3em rgb(150 220 0 / 0.35);
+}
+
+:root.theme_dead .web_only .shutter_page .shutter_hero #subscribe {
+    max-width: 31rem;
+    margin: 1.5rem 0 0;
+}
+
+.theme_dead #subscribe form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) .issue-list {
+    padding: 0;
+    list-style: none;
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) .issue-list a {
+    border: 0;
+    font: 1.25rem / 1.3 var(--dead-serif);
+}
+
+:root.theme_dead .web_only .shutter_page .shutter_hero .published-date {
+    font: 0.75rem / 1.4 var(--dead-type);
+    color: var(--dead-ash);
+}
+
+:root.theme_dead :is(.nanoglyph_content, .passages_content) :is(#about, #signature, .footnotes) {
+    color: var(--dead-ash);
+}
+
+/*
+ * Stats
+ */
+
+/* Checked together for color blindness and contrast on both blacks, so change
+   them together. */
+:root.theme_dead .viz-all { --viz: #a3a28e; }
+:root.theme_dead .viz-human { --viz: #d0382b; }
+:root.theme_dead .viz-feed { --viz: #bd9014; }
+:root.theme_dead .viz-bot { --viz: #009ab5; }
+:root.theme_dead.cybergoth .viz-all { --viz: #9c90cc; }
+:root.theme_dead.cybergoth .viz-human { --viz: #f0148c; }
+:root.theme_dead.cybergoth .viz-feed { --viz: #84aa08; }
+:root.theme_dead.cybergoth .viz-bot { --viz: #0a9fd6; }
+
+:root.theme_dead .viz-dot {
+    border-color: var(--dead-black);
+}
+
+:root.theme_dead .viz-tip {
+    border: 1px solid var(--dead-ash);
+    border-radius: 0;
+    background: var(--dead-coal);
+    color: var(--dead-bone);
+}
+
+:root.theme_dead :is(p.stats-caption, .stats-tables p.stats-caption) {
+    color: var(--dead-ash);
+}
+
+.theme_dead .stats-nav {
+    width: fit-content;
+    max-width: 100%;
+    margin: 2.2rem 0 0;
+    padding: 0.8rem 1.1rem;
+    border: 1px solid var(--dead-line);
+    background: var(--dead-black);
+    font: 0.78rem / 1.4 var(--dead-type);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.theme_dead .stats-nav > a:hover {
+    color: var(--dead-wet);
+}
+
+.theme_dead .shutter_page figure:has(> .viz-chart) > figcaption {
+    font: 400 1.5rem / 1.1 var(--dead-sans);
+    letter-spacing: 0.02em;
+}
+
+.theme_dead .shutter_page figure:has(> .viz-chart) > figcaption .font-normal {
+    font: 0.78rem / 1.4 var(--dead-type);
+}
+
+/*
+ * The /search page
+ */
+
+.theme_dead #search_page > div {
+    max-width: none;
+}
+
+.theme_dead #search_page > div > :not(.shutter_hero) {
+    margin-right: var(--dead-margin);
+    margin-left: var(--dead-margin);
+}
+
+.theme_dead #search_page [data-search-input] {
+    border: 1px solid var(--dead-ash);
+    border-radius: 0;
+    background: var(--dead-coal);
+    box-shadow: 0 0 0 6px var(--dead-black), 0 0 0 7px var(--dead-red);
+    caret-color: var(--dead-wet);
+    font-family: var(--dead-type);
+    color: var(--dead-bone);
+}
+
+@media (max-width: 767px) {
+    .theme_dead #search_page [data-search-input] {
+        padding-right: 0.5rem;
+        font-size: 1rem;
+    }
+}
+
+.theme_dead #search_page [data-search-results] :is(h2, h3) {
+    font: 400 1.5rem / 1.2 var(--dead-serif);
+}
+
+.theme_dead #search_page mark {
+    border-radius: 0;
+    background: color-mix(in srgb, var(--dead-red) 55%, transparent);
+    color: var(--dead-bone);
+}
+
+.theme_dead #search_page aside h2 {
+    font: 400 1.8rem / 1.1 var(--dead-sans);
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+}
+
+/*
+ * Search popup, from views/_search.tmpl.html and search.js.
+ */
+
+.theme_dead #search_modal > [data-search-close] + div {
+    border: 1px solid var(--dead-ash);
+    border-radius: 0;
+    background: var(--dead-coal);
+    box-shadow: 0 0 0 6px var(--dead-black), 0 0 0 7px var(--dead-red), 0 20px 60px black;
+}
+
+.theme_dead #search_modal form .search_icon {
+    color: var(--dead-wet);
+}
+
+.theme_dead #search_modal [data-search-input] {
+    caret-color: var(--dead-wet);
+    font-family: var(--dead-type);
+}
+
+.theme_dead #search_modal [data-search-results] .truncate:first-child {
+    font: 1.15rem / 1.3 var(--dead-serif);
+}
+
+.theme_dead #search_modal [data-search-results] a {
+    border-radius: 0;
+}
+
+.theme_dead #search_modal [data-search-results] [aria-selected="true"] a {
+    background: var(--dead-line);
+    box-shadow: inset 4px 0 0 var(--dead-red);
+}
+
+.theme_dead #search_modal mark {
+    border-radius: 0;
+    background: var(--dead-red);
+    color: var(--dead-bone);
+}

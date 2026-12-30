@@ -1,0 +1,184 @@
+# Dead Letters art
+
+How to change the art in the Dead Letters theme: a new outfit for Astrid, the blue of her eyes, the watercolor effect, and the washes behind everything. See "Dead Letters" in `themes.md` for the theme itself.
+
+All of it is painted by `scripts/theme_dead_art.py`, from drawings in `originals/themes/dead/` (Astrid) and `originals/themes/shutter/` (objects at the top of sections, shared with Sequences & Shutter). Never edit what's in `content/images/themes/dead/` by hand.
+
+    uv run scripts/theme_dead_art.py                           # everything, which takes more than 10 minutes
+    uv run scripts/theme_dead_art.py cobalt cobalt-fine        # only what's named
+    uv run scripts/theme_dead_art.py cobalt --out tmp/art      # somewhere else, to compare
+    uv run scripts/theme_dead_art.py --measure drawing.png     # a labeled grid over a drawing
+
+* **It's deterministic.** All noise is seeded, so painting something twice gives the same bytes. After changing code that's shared, repaint something that shouldn't have changed and compare it with `cmp`.
+* Each name makes a WebP and an AVIF, at full size and as `-small` for phones. Commit all four.
+* `-face` and `-eyes` are cut from the finished `-fine.webp` in `content/images/themes/dead/`, even with `--out`. Paint and install that first.
+* Browsers keep the old picture, so do a hard refresh.
+
+| Name | What it is | Painted by |
+| --- | --- | --- |
+| `<outfit>` | Astrid on the cover | `paint_figure` |
+| `<outfit>-fine` | The same from a larger drawing with finer brushes, for `/astrid` | `paint_figure` |
+| `<outfit>-full` | That drawing with nothing done to it | `leave_alone` |
+| `<outfit>-fog`, `-fog-wide` | The wash behind her, for the cover and `/astrid` | `paint_fog` |
+| `<outfit>-face` | Her portrait, for cameos | `cut_face` |
+| `<outfit>-eyes` | Her eyes on a torn strip | `tear_eyes` |
+| `<object>-goth`, `-cyber` | What's at the top of a section | `paint_thing` |
+| `splash-1` to `-3`, `-goth` and `-cyber` | Paint around an article, fragment, or atom | `paint_splash` |
+
+## A new outfit
+
+Each needs two drawings of the same pose, with transparent backgrounds: one 1500 to 2000px tall for the cover (a seated pose can be shorter), and one about 4096px for `/astrid`. Put only those two in `originals/themes/dead/`. Other sizes, traces, and versions stay in Dropbox (`images/sorg/astrid/`). A 4096px WebP is as good as a PNG master, at a tenth of the size.
+
+### 1. Measure both drawings
+
+Places in `PAINTINGS` are fractions of the drawing's width and height, once its empty margins are cropped off (`crop`). `--measure` crops it the same way and writes a grid to `tmp/<drawing>-grid.png`. Start with all of her, and then zoom in on her face, with its left, top, and width:
+
+    uv run scripts/theme_dead_art.py --measure originals/themes/dead/astrid-cybergoth-cobalt.png
+    uv run scripts/theme_dead_art.py --measure originals/themes/dead/astrid-cybergoth-cobalt.png --around .54 .07 .22
+
+Read off:
+
+* `eyes`: the center of each iris, to four decimal places, and its radius as a fraction of the drawing's *width* (.0055 to .01 so far). Hers on the left goes first.
+* `lips`: the middle of her mouth.
+* `face`: the middle of her face.
+
+**Measure the two drawings separately.** They're nearly the same, but in one outfit her eyes are .0075 apart, which is most of an iris's radius.
+
+`girl` and `cyber` came first and don't have `crop`, so their numbers are fractions of the whole image and won't match a grid.
+
+### 2. Add it to the script
+
+Add a dictionary with what the two share, like `COBALT`, and `<name>` and `<name>-fine` to `PAINTINGS`:
+
+    "cobalt": Painting("astrid-cybergoth-cobalt.png", lips=(.6390, .1385),
+                       eyes=[(.6320, .1049, .0059), (.6779, .1171, .0055)], **COBALT),
+    "cobalt-fine": Painting("astrid-cybergoth-cobalt-showcase-4096.webp", lips=(.6390, .1407),
+                            eyes=[(.6313, .1066, .0059), (.6786, .1196, .0055)], **COBALT, **LARGE),
+
+* `at`: her top left corner on the canvas (1900 by 3300). Choose it so that all of her fits, and her face is close to where it is in the other standing outfits, around 1000 to 1280 across and 500 to 565 down, because the toggle swaps them in place. Her face is at `at` plus `face` times her size, and she's 2900 tall (`height`).
+* `chest`: where to flatten the paint so that skin there isn't brighter than her face. Leave it out for a high collar.
+* `lip_red`: how red something has to be to count as lips. `.33` works for most drawings. Lower it if part of her mouth is left gray (`.19` for glacier), and raise it if the skin around it turns red.
+* `drips`: ink running from her clothes, as x and y on the figure, length, and width. Start them at hems, sleeves, and hands.
+* `fringe`: raise it if there's a halo of odd colors around her, which is from a drawing with a bad edge.
+* `satin`: paints a wine-colored lining red, everywhere below this height. `nocturne` has one down her sleeves and train.
+* `lids`: keeps blue off her eyelids, if there's any skin between her lashes and the top of her irises.
+* `folds`: raise it if a plain black dress comes out as one flat shape (2 for `nocturne`).
+* `plaid`, `tights`, and `lining` are each for a problem that one outfit had. See their comments in `Painting`.
+
+Cybergoth outfits also need inks: `replace(CYBERGOTH, neon=…, acid=…, wash=…)`. `neon` is which color in the drawing to keep as neon (`lime`, `cyan`, `mint`, `cobalt`, or `violet`), and `acid` is what to paint it as. For another color, add a mask for it where `lime` is set in `paint_figure`, by how its channels differ. It shouldn't catch her skin, hair, or eyes. If the neon is close to violet, change `wash` too, or it'll disappear into what's behind her.
+
+Then add a wash for her, like `STANDING_COBALT` (see "The washes behind Astrid"), and both to the list in `main`.
+
+### 3. Paint it, in this order
+
+    uv run scripts/theme_dead_art.py <name> <name>-fine <name>-full <name>-fog <name>-fog-wide
+    uv run scripts/theme_dead_art.py <name>-face <name>-eyes
+
+### 4. Put it on the site
+
+`TestDeadOutfits` fails for whatever's missing from most of these:
+
+* `views/_dead_head.tmpl.html`: the list in `deadOutfits`. The first in each mode is the default.
+* `views/_dead_outfits.tmpl.html`: the toggle, whose order is the order of the buttons.
+* `views/themes/dead/index.tmpl.html` and `pages/astrid.tmpl.html`: her pictures, their alt text, and her description.
+* `views/_dead_end.tmpl.html`, `_dead_eyes.tmpl.html`, and `_dead_booth.tmpl.html`.
+* `content/stylesheets/theme_dead.css`: the list of `data-outfit` rules that hide the others, and under "Where things are in the other outfits", `--dead-pendant-x` and `--dead-pendant-y`. That's the link to `/astrid`, over her moon. **Both** are fractions of the art's *width*: pixels on the 1900px canvas divided by 1900. If her face isn't about .52 across, set `--dead-face-x` there too, the same way, which keeps it in view on phones.
+
+If she's wide to her left, she can hide the end of the masthead. The rules after those (`--dead-art-left` and `--dead-art-width`) move or shrink her. If a phone cuts her off on `/astrid`, see the ones for `.dead_poster`.
+
+Check `/dead` and `/astrid` at 390, 800, 1024, 1440, and 1920px wide, and switch between outfits to see that her face doesn't jump far.
+
+## Her eyes
+
+They're the one thing on the page that's blue, and should be piercing. They're also only a few pixels across, so every brush loses them. `paint_eyes` runs last and paints them straight from the drawing, on top of everything else:
+
+1. The area around each eye is redrawn clean, from black lashes to bright whites.
+2. The iris gets `eyes` from the inks: a dark ring, a saturated middle, and a light spot, lit from below. Pupils, lashes, and glints are left as they were in the drawing.
+3. In cybergoth mode, they light up what's around them (`glow`).
+
+When they aren't right:
+
+| Problem | Fix |
+| --- | --- |
+| One's gray, or there's blue on her eyelid | Its center in `eyes` is off. Measure it again, zoomed in. |
+| Blue spills onto the white | The radius is too large. |
+| There's a ring of the old color around the blue | The radius is too small. |
+| Right in one version and wrong in the other | `<name>` and `<name>-fine` need their own numbers. |
+| Not blue enough, or too much | `eyes` in `GOTH` or `CYBERGOTH`. The second and third colors matter most. |
+| Lost on the cover, where she's smallest | A lighter third color, or raise `.5` in `glow = .5 + …`. |
+
+On the torn strips, `tear_eyes` makes everything black and white dots except for what's blue near where her eyes are. In cybergoth mode the whole picture is violet, so it takes more blue to count. If an eye there is gray, it's that threshold (`blue`).
+
+After any change to her eyes, repaint `<name>`, `<name>-fine`, and then `-face` and `-eyes`.
+
+## The watercolor effect
+
+`paint_figure` turns a drawing into an ink wash, in this order. Each step is there because it looked wrong without it:
+
+1. **Brush.** `kuwahara` replaces detail with flat dabs that have firm edges. There are three sizes: 21 for plain areas, 11 where there's detail, and 4.5 for her face. This is what makes it a painting instead of a filtered drawing, so change it first. `brush` in `PAINTINGS` scales all three.
+2. **Tone.** A curve opens up the shadows, because her clothes are nearly black, and pushes skin toward bare paper.
+3. **Wash.** `wash` splits tones into a few layers of diluted ink, with pigment gathered in a darker line at each edge, as it does when watercolor dries. Fewer layers look more like a poster. Part of it is blurred, where the paper was still wet.
+4. **Paper.** Grain in the middle tones, and `blooms`, the ragged rings that water leaves.
+5. **Pen.** `pen` puts back the drawing's darkest lines. Lines in skin and hair are left out on purpose, because they aged her.
+6. **Color.** Everything's black to bone (`paper`), but for her lips, the neon, and her eyes. Red is only allowed where it's expected, because skin is red enough to be caught otherwise.
+7. **Water.** Her outline wobbles and frays everywhere but her face, and ink runs from her clothes.
+
+`drips` makes every run, for her and for the washes. It's given about where to start, and looks for the closest edge of real paint for the run to come from. **If a drip is missing, there was no paint near it**, so move the start or the paint. Runs that start anywhere else look pasted on.
+
+### Objects at the top of sections
+
+`paint_thing` starts from the other theme's drawings, which are cartoons, so it does more to them. They should look like something noticed in the wash, and not a picture in front of it:
+
+* Outlines are closed over with lighter paint before the brush (`grey_closing`), because they're what makes a cartoon.
+* `wet` is where it dissolves, and `there` is where it was never painted.
+* Anything red in the drawing is kept, even when what's around it is painted over. Red pen on the notebook left a circle around nothing until it was taken out. Look for that in a new one.
+
+To add one, add its name to the **end** of `THINGS`, with how much of the canvas it fills and how dark it is. Each one's seed comes from its place in the list, so adding it anywhere else repaints the ones after it.
+
+## The washes behind Astrid
+
+Someone dressed in black is invisible on a black page, so there's pale paint behind her. Where it goes is in `STANDING` and the others like it, in pixels on the 1900 by 3300 canvas:
+
+| Key | What it is | Each is |
+| --- | --- | --- |
+| `pale` | The wash that shows her outline | center x, y, radius x, y, strength |
+| `halo` | A brighter part, behind her head and wherever black clothes would be lost | the same |
+| `stain` | Red, or pink in cybergoth mode | the same |
+| `acid` | The neon, in cybergoth mode only | the same |
+| `…_runs` | Drips from each of those | x, y, length, width |
+| `…_flecks` | Spatter | center, spread, count, largest size |
+| `…_wide` | More, only on `/astrid` | the same as the one it's added to |
+
+For a new outfit, start with `STANDING | {…}` and change what's different: a new `seed`, `pale` under her head and widest clothes, a `halo` wherever she's hard to see, and `stain` and `acid` in the empty space beside her. Move the `…_runs` and `…_flecks` along with the puddles they come from.
+
+A puddle's shape comes from `stain`: noise pushed through a threshold, with a crisp rim where paint gathered. A lower threshold in `paint_fog` makes puddles larger, and changing `seed` gives different ones in the same places.
+
+## The paint around articles, fragments, and atoms
+
+`SPLASHES` has three, and each page always gets the same one, by its URL. They go across the top and down both margins, with the story between them. Places are center x, y, and radii, as fractions of the *width*, on a canvas that's 1 wide and 1.5 tall:
+
+* `pale`: the smoke. Keep it away from the middle, below the headline.
+* `blooms`: where water pushed it out into a ring (center and size).
+* `stain` and `acid`: small accents. Keep them clear of the headline at the top left.
+
+They're painted as many thin glazes (`glaze`), each a little smaller and off to one side. That's what makes them look like paint and not blurry circles, so add layers before adding contrast.
+
+### When it looks like outer space
+
+This happened several times. Pale clouds, wispy veins, bright rings, and white flecks on black are a nebula. Splashes have their own inks for this reason (`GOTH_SPLASH` and `CYBERGOTH_SPLASH`), and objects do in cybergoth mode (`CYBERGOTH_THING`):
+
+* `smoke`: how light the paint can get. Lower the last two colors first.
+* `flecks`: how much spatter there is. Few is best, since they're the stars.
+* `veins`: how strong the veins and rings are.
+* `bare`: how much of the thinnest paint is left off, for more plain black.
+* `glow`: how much color spills onto what's around it, in cybergoth mode.
+
+Keep violet and blue out of `smoke`, and lean toward gray and black.
+
+## How strong the paint is on a page
+
+That's CSS, and doesn't need anything repainted. In `theme_dead.css`, from "The rest of the site" on:
+
+* `.shutter_page::before` is the art at the top of a page: its `opacity`, its size (`--dead-page-art-width`), and a `mask` that fades it out before there's text over it. There are more rules for `[data-dead-art="splash"]` and `[data-dead-art="astrid"]`.
+* The black behind what there is to read is on `.shutter_story`, `.shutter_wire`, and `.shutter_mount_caption`. If paint makes text harder to read, change this and not the art.
+* The colors of text and labels are variables at the top, and aren't connected to the inks in the script. Change them together.

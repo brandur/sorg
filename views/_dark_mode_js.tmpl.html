@@ -32,6 +32,13 @@ const THEME_CLASS_ALL = Object.freeze([
 ])
 
 function setDocumentClasses(...classes) {
+    // The Dead Letters theme has no light mode. It has cybergoth mode instead,
+    // which is every bit as dark, so it needs everything else's dark styles.
+    if (document.documentElement.classList.contains('theme_dead')) {
+        document.documentElement.classList.toggle('cybergoth', classes.includes(THEME_CLASS_LIGHT))
+        classes = classes.map((c) => c === THEME_CLASS_LIGHT ? THEME_CLASS_DARK : c)
+    }
+
     THEME_CLASS_ALL.forEach((themeClass) => {
         if (classes.includes(themeClass)) {
             document.documentElement.classList.add(themeClass)

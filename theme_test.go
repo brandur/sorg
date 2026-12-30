@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -109,5 +110,99 @@ func TestShutterArt(t *testing.T) {
 		file := "images/themes/shutter/lady-full" + size + ".webp"
 		require.FileExists(t, "content/"+file)
 		require.Contains(t, string(css), "url('/assets/"+file+"')")
+	}
+}
+
+// Everything that the Dead Letters theme asks for is there.
+func TestDeadAssets(t *testing.T) {
+	t.Parallel()
+
+	assetRE := regexp.MustCompile(`/assets/((?:fonts|images)/[a-z0-9_/-]+\.(?:avif|webp|woff2))`)
+	for _, file := range []string{
+		"content/stylesheets/theme_dead.css",
+		"layouts/themes/dead.tmpl.html",
+		"pages/astrid.tmpl.html",
+		"views/themes/dead/index.tmpl.html",
+	} {
+		data, err := os.ReadFile(file)
+		require.NoError(t, err)
+
+		matches := assetRE.FindAllStringSubmatch(string(data), -1)
+		require.NotEmpty(t, matches)
+		for _, match := range matches {
+			require.FileExists(t, "content/"+match[1])
+		}
+	}
+}
+
+// Every page's art, which it names once for both themes, has to have been painted
+// for this one too, in both modes and for phones.
+func TestDeadArt(t *testing.T) {
+	t.Parallel()
+
+	var (
+		artRE = regexp.MustCompile(`(?:define|block) "shutter_art" \.?-?}}([a-z-]+){{`)
+		names = map[string]struct{}{"splash-1": {}, "splash-2": {}, "splash-3": {}}
+	)
+	for _, pattern := range []string{"layouts/*.html", "layouts/*/*.html", "pages/*.html", "views/*/*.html", "views/*/*/*.html"} {
+		files, err := filepath.Glob(pattern)
+		require.NoError(t, err)
+
+		for _, file := range files {
+			data, err := os.ReadFile(file)
+			require.NoError(t, err)
+
+			for _, match := range artRE.FindAllStringSubmatch(string(data), -1) {
+				// The other theme's showcases are never in this one.
+				if match[1] != "plain" && !strings.HasSuffix(match[1], "-remaster") {
+					names[match[1]] = struct{}{}
+				}
+			}
+		}
+	}
+	require.Greater(t, len(names), 3)
+
+	for name := range names {
+		for _, suffix := range []string{"goth", "goth-small", "cyber", "cyber-small"} {
+			require.FileExists(t, "content/images/themes/dead/"+name+"-"+suffix+".webp")
+			require.FileExists(t, "content/images/themes/dead/"+name+"-"+suffix+".avif")
+		}
+	}
+}
+
+// Every outfit that Astrid can wear has all of its art, and is on the cover,
+// /astrid, and the toggle between them.
+func TestDeadOutfits(t *testing.T) {
+	t.Parallel()
+
+	head, err := os.ReadFile("views/_dead_head.tmpl.html")
+	require.NoError(t, err)
+
+	lists := regexp.MustCompile(`outfits = { goth: \[(.+)\], cyber: \[(.+)\] }`).FindStringSubmatch(string(head))
+	require.Len(t, lists, 3)
+
+	for outfit := range strings.SplitSeq(lists[1]+", "+lists[2], ", ") {
+		outfit = strings.Trim(outfit, "'")
+
+		for _, version := range []string{"", "-eyes", "-face", "-fine", "-fog", "-fog-wide", "-full"} {
+			for _, size := range []string{"", "-small"} {
+				require.FileExists(t, "content/images/themes/dead/"+outfit+version+size+".webp")
+				require.FileExists(t, "content/images/themes/dead/"+outfit+version+size+".avif")
+			}
+		}
+
+		for file, text := range map[string]string{
+			"content/stylesheets/theme_dead.css": `[data-outfit="` + outfit + `"]`,
+			"pages/astrid.tmpl.html":             `data-outfit="` + outfit + `"`,
+			"views/_dead_booth.tmpl.html":        outfit + "-small.webp",
+			"views/_dead_end.tmpl.html":          `data-outfit="` + outfit + `"`,
+			"views/_dead_eyes.tmpl.html":         `data-outfit="` + outfit + `"`,
+			"views/_dead_outfits.tmpl.html":      `value="` + outfit + `"`,
+			"views/themes/dead/index.tmpl.html":  `data-outfit="` + outfit + `"`,
+		} {
+			data, err := os.ReadFile(file)
+			require.NoError(t, err)
+			require.Contains(t, string(data), text, file)
+		}
 	}
 }

@@ -1,0 +1,70 @@
+{{- /*
+    Layout for the Dead Letters theme. Pages define "dead_content", and are put
+    together from the pieces in content/stylesheets/theme_dead.css. See
+    docs/themes.md.
+*/ -}}
+{{- template "layouts/main.tmpl.html" . -}}
+
+{{- define "html_class" -}}theme_dead{{- end -}}
+
+{{- define "before_stylesheets" -}}
+{{- template "views/_themes_head.tmpl.html" . -}}
+<meta name="theme-color" content="#0b0a0c">
+<link rel="preload" href="/assets/fonts/unifraktur/latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/league_gothic/latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/special_elite/latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/im_fell/latin.woff2" as="font" type="font/woff2" crossorigin>
+{{- /* The page's art, without the outfit in front. */}}
+<meta name="dead-art" content="{{block "dead_art" .}}{{end}}">
+<script>
+    // Each mode and outfit has its own art (views/_dead_head.tmpl.html picks them).
+    // It's all lazy so that only one's is downloaded, so preload the one that's
+    // wanted.
+    (function() {
+        var root = document.documentElement;
+        var outfit = root.classList.contains('cybergoth') ? root.dataset.deadCyber : root.dataset.deadGoth;
+        var suffix = window.matchMedia('(max-width: 767px)').matches ? '-small.avif' : '.avif';
+        document.querySelector('meta[name="dead-art"]').content.split(' ').forEach(function(name) {
+            var link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = 'image';
+            link.type = 'image/avif'; // browsers that can't show one skip it, and get the WebP later
+            link.fetchPriority = name.indexOf('fog') === 0 ? 'auto' : 'high';
+            link.href = '/assets/images/themes/dead/' + outfit + (name === 'cover' ? '' : '-' + name) + suffix;
+            document.head.appendChild(link);
+        });
+    })();
+</script>
+{{- end -}}
+
+{{- define "javascripts" -}}
+{{- end -}}
+
+{{- define "stylesheets" -}}
+<link href="/assets/{{.Release}}/stylesheets/theme_dead.css" media="screen" rel="stylesheet" type="text/css">
+{{- end -}}
+
+{{- define "content" -}}
+<div class="dead_page">
+    {{- template "views/_nav.tmpl.html" . -}}
+
+    <main>
+        {{block "dead_content" .}}{{end}}
+    </main>
+</div>
+
+<script>
+    // Loads the other mode's art when someone's about to switch.
+    ['pointerover', 'focusin'].forEach(function(event) {
+        document.addEventListener(event, function(e) {
+            if (!e.target.closest || !e.target.closest('.theme_toggle')) return;
+            var root = document.documentElement;
+            [root.dataset.deadGoth, root.dataset.deadCyber].forEach(function(outfit) {
+                document.querySelectorAll('.dead_cover > picture[data-outfit="' + outfit + '"]:not([hidden]) img').forEach(function(image) {
+                    image.loading = 'eager';
+                });
+            });
+        });
+    });
+</script>
+{{- end -}}

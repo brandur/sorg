@@ -7,7 +7,7 @@ The John Muir Trail{{.TitleSuffix}}
 {{- end -}}
 
 {{- define "before_stylesheets" -}}
-{{- template "views/_shutter_head.tmpl.html" . -}}
+{{- template "views/_themes_head.tmpl.html" . -}}
 {{- end -}}
 
 {{- define "stylesheets" -}}
@@ -22,6 +22,7 @@ The John Muir Trail{{.TitleSuffix}}
 <div class="shutter_flush my-16">
     <div class="shutter_hero mx-auto prose prose-lg">
         {{template "views/_shutter_kicker.tmpl.html" "The walking papers"}}
+        {{template "views/_dead_kicker.tmpl.html" "The long walk"}}
         <h1 class="shutter_headline shutter_headline_long text-center text-base text-proseLinks dark:text-proseInvertLinks">The John Muir Trail</h1>
     </div>
 
@@ -51,5 +52,7 @@ The John Muir Trail{{.TitleSuffix}}
     </div>
 </div>
 </main>
+
+{{template "views/_dead_eyes.tmpl.html" "She only hikes at night."}}
 
 {{- end -}}

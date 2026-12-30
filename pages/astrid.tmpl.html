@@ -1,0 +1,253 @@
+{{- template "layouts/themes/dead.tmpl.html" . -}}
+
+{{- define "title" -}}Astrid{{.TitleSuffix}}{{- end -}}
+
+{{- /* Preloaded, so it has to be the version below that isn't hidden: "cover" is the loose wash. */ -}}
+{{- define "dead_art" -}}fog-wide cover{{- end -}}
+
+{{- /* Not linked from anywhere: it's found by searching, or on /dead by clicking her moon pendant, or her goggles if she has them. */ -}}
+{{- define "dead_content" -}}
+
+<div class="dead_cover dead_poster">
+    {{- /* Three versions of each outfit, all in exactly the same place. What's hidden is
+         lazy, so it's only downloaded once it's wanted. */}}
+    <picture class="dead_fog dead_only_goth" data-outfit="girl">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/girl-fog-wide-small.webp">
+        <img src="/assets/images/themes/dead/girl-fog-wide.webp" width="1550" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="girl" data-astrid="wash">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/girl-small.webp">
+        <img src="/assets/images/themes/dead/girl.webp" width="1900" height="3300" loading="lazy" alt="Astrid in a black velvet dress, as a loose ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="girl" data-astrid="fine" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/girl-fine-small.webp">
+        <img src="/assets/images/themes/dead/girl-fine.webp" width="2470" height="4290" loading="lazy" alt="Astrid in a black velvet dress, as a finely painted ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="girl" data-astrid="full" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/girl-full-small.webp">
+        <img src="/assets/images/themes/dead/girl-full.webp" width="2470" height="4290" loading="lazy" alt="Astrid in a black velvet dress, in full color.">
+    </picture>
+    <picture class="dead_fog dead_only_goth" data-outfit="victorian">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/victorian-fog-wide-small.webp">
+        <img src="/assets/images/themes/dead/victorian-fog-wide.webp" width="1550" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="victorian" data-astrid="wash">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/victorian-small.webp">
+        <img src="/assets/images/themes/dead/victorian.webp" width="1900" height="3300" loading="lazy" alt="Astrid in a Victorian gown, as a loose ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="victorian" data-astrid="fine" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/victorian-fine-small.webp">
+        <img src="/assets/images/themes/dead/victorian-fine.webp" width="2470" height="4290" loading="lazy" alt="Astrid in a Victorian gown, as a finely painted ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="victorian" data-astrid="full" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/victorian-full-small.webp">
+        <img src="/assets/images/themes/dead/victorian-full.webp" width="2470" height="4290" loading="lazy" alt="Astrid in a Victorian gown, in full color.">
+    </picture>
+    <picture class="dead_fog dead_only_goth" data-outfit="nocturne">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/nocturne-fog-wide-small.webp">
+        <img src="/assets/images/themes/dead/nocturne-fog-wide.webp" width="1550" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="nocturne" data-astrid="wash">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/nocturne-small.webp">
+        <img src="/assets/images/themes/dead/nocturne.webp" width="1900" height="3300" loading="lazy" alt="Astrid in a black velvet evening gown, as a loose ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="nocturne" data-astrid="fine" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/nocturne-fine-small.webp">
+        <img src="/assets/images/themes/dead/nocturne-fine.webp" width="2470" height="4290" loading="lazy" alt="Astrid in a black velvet evening gown, as a finely painted ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="nocturne" data-astrid="full" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/nocturne-full-small.webp">
+        <img src="/assets/images/themes/dead/nocturne-full.webp" width="2470" height="4290" loading="lazy" alt="Astrid in a black velvet evening gown, in full color.">
+    </picture>
+    <picture class="dead_fog dead_only_goth" data-outfit="plaid">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/plaid-fog-wide-small.webp">
+        <img src="/assets/images/themes/dead/plaid-fog-wide.webp" width="1550" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="plaid" data-astrid="wash">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/plaid-small.webp">
+        <img src="/assets/images/themes/dead/plaid.webp" width="1900" height="3300" loading="lazy" alt="Astrid in a plaid skirt, as a loose ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="plaid" data-astrid="fine" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/plaid-fine-small.webp">
+        <img src="/assets/images/themes/dead/plaid-fine.webp" width="2470" height="4290" loading="lazy" alt="Astrid in a plaid skirt, as a finely painted ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="plaid" data-astrid="full" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/plaid-full-small.webp">
+        <img src="/assets/images/themes/dead/plaid-full.webp" width="2470" height="4290" loading="lazy" alt="Astrid in a plaid skirt, in full color.">
+    </picture>
+    <picture class="dead_fog dead_only_goth" data-outfit="ballet">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/ballet-fog-wide-small.webp">
+        <img src="/assets/images/themes/dead/ballet-fog-wide.webp" width="1550" height="1200" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="ballet" data-astrid="wash">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/ballet-small.webp">
+        <img src="/assets/images/themes/dead/ballet.webp" width="1900" height="2400" loading="lazy" alt="Astrid in a black leotard, as a loose ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="ballet" data-astrid="fine" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/ballet-fine-small.webp">
+        <img src="/assets/images/themes/dead/ballet-fine.webp" width="2470" height="3120" loading="lazy" alt="Astrid in a black leotard, as a finely painted ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_goth" data-outfit="ballet" data-astrid="full" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/ballet-full-small.webp">
+        <img src="/assets/images/themes/dead/ballet-full.webp" width="2470" height="3120" loading="lazy" alt="Astrid in a black leotard, in full color.">
+    </picture>
+    <picture class="dead_fog dead_only_cyber" data-outfit="cyber">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cyber-fog-wide-small.webp">
+        <img src="/assets/images/themes/dead/cyber-fog-wide.webp" width="1550" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="cyber" data-astrid="wash">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cyber-small.webp">
+        <img src="/assets/images/themes/dead/cyber.webp" width="1900" height="3300" loading="lazy" alt="Astrid as a cybergoth in lime, as a loose ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="cyber" data-astrid="fine" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cyber-fine-small.webp">
+        <img src="/assets/images/themes/dead/cyber-fine.webp" width="2470" height="4290" loading="lazy" alt="Astrid as a cybergoth in lime, as a finely painted ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="cyber" data-astrid="full" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cyber-full-small.webp">
+        <img src="/assets/images/themes/dead/cyber-full.webp" width="2470" height="4290" loading="lazy" alt="Astrid as a cybergoth in lime, in full color.">
+    </picture>
+    <picture class="dead_fog dead_only_cyber" data-outfit="cyan">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cyan-fog-wide-small.webp">
+        <img src="/assets/images/themes/dead/cyan-fog-wide.webp" width="1550" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="cyan" data-astrid="wash">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cyan-small.webp">
+        <img src="/assets/images/themes/dead/cyan.webp" width="1900" height="3300" loading="lazy" alt="Astrid as a cybergoth in cyan, as a loose ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="cyan" data-astrid="fine" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cyan-fine-small.webp">
+        <img src="/assets/images/themes/dead/cyan-fine.webp" width="2470" height="4290" loading="lazy" alt="Astrid as a cybergoth in cyan, as a finely painted ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="cyan" data-astrid="full" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cyan-full-small.webp">
+        <img src="/assets/images/themes/dead/cyan-full.webp" width="2470" height="4290" loading="lazy" alt="Astrid as a cybergoth in cyan, in full color.">
+    </picture>
+    <picture class="dead_fog dead_only_cyber" data-outfit="glacier">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/glacier-fog-wide-small.webp">
+        <img src="/assets/images/themes/dead/glacier-fog-wide.webp" width="1550" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="glacier" data-astrid="wash">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/glacier-small.webp">
+        <img src="/assets/images/themes/dead/glacier.webp" width="1900" height="3300" loading="lazy" alt="Astrid as a cybergoth in silver and mint, as a loose ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="glacier" data-astrid="fine" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/glacier-fine-small.webp">
+        <img src="/assets/images/themes/dead/glacier-fine.webp" width="2470" height="4290" loading="lazy" alt="Astrid as a cybergoth in silver and mint, as a finely painted ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="glacier" data-astrid="full" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/glacier-full-small.webp">
+        <img src="/assets/images/themes/dead/glacier-full.webp" width="2470" height="4290" loading="lazy" alt="Astrid as a cybergoth in silver and mint, in full color.">
+    </picture>
+    <picture class="dead_fog dead_only_cyber" data-outfit="cobalt">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cobalt-fog-wide-small.webp">
+        <img src="/assets/images/themes/dead/cobalt-fog-wide.webp" width="1550" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="cobalt" data-astrid="wash">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cobalt-small.webp">
+        <img src="/assets/images/themes/dead/cobalt.webp" width="1900" height="3300" loading="lazy" alt="Astrid as a cybergoth in cobalt, as a loose ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="cobalt" data-astrid="fine" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cobalt-fine-small.webp">
+        <img src="/assets/images/themes/dead/cobalt-fine.webp" width="2470" height="4290" loading="lazy" alt="Astrid as a cybergoth in cobalt, as a finely painted ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="cobalt" data-astrid="full" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/cobalt-full-small.webp">
+        <img src="/assets/images/themes/dead/cobalt-full.webp" width="2470" height="4290" loading="lazy" alt="Astrid as a cybergoth in cobalt, in full color.">
+    </picture>
+    <picture class="dead_fog dead_only_cyber" data-outfit="ultraviolet">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/ultraviolet-fog-wide-small.webp">
+        <img src="/assets/images/themes/dead/ultraviolet-fog-wide.webp" width="1550" height="1650" loading="lazy" alt="">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="ultraviolet" data-astrid="wash">
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/ultraviolet-small.webp">
+        <img src="/assets/images/themes/dead/ultraviolet.webp" width="1900" height="3300" loading="lazy" alt="Astrid as a cybergoth in ultraviolet, as a loose ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="ultraviolet" data-astrid="fine" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/ultraviolet-fine-small.webp">
+        <img src="/assets/images/themes/dead/ultraviolet-fine.webp" width="2470" height="4290" loading="lazy" alt="Astrid as a cybergoth in ultraviolet, as a finely painted ink wash.">
+    </picture>
+    <picture class="dead_girl dead_only_cyber" data-outfit="ultraviolet" data-astrid="full" hidden>
+        <source media="(max-width: 767px)" srcset="/assets/images/themes/dead/ultraviolet-full-small.webp">
+        <img src="/assets/images/themes/dead/ultraviolet-full.webp" width="2470" height="4290" loading="lazy" alt="Astrid as a cybergoth in ultraviolet, in full color.">
+    </picture>
+
+    <section class="dead_hero">
+        <div class="dead_sign">
+            <h1 class="dead_masthead"><span>Astrid</span></h1>
+        </div>
+
+        <div class="dead_introduction">
+            <div class="dead_controls">
+                <div class="dead_control">
+                    <span data-search-skip>Paint</span>
+                    {{- /* Hidden until the script below makes it work. */}}
+                    <div class="dead_toggle" role="radiogroup" aria-label="Version of Astrid" data-astrid-toggle hidden>
+                        <label title="Loose wash">
+                            <input value="wash" name="dead_astrid" type="radio" aria-label="Loose wash" checked>
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.4" d="M8 1.8C10 5 12.4 7.3 12.4 10a4.4 4.4 0 0 1-8.8 0C3.6 7.3 6 5 8 1.8z"></path></svg>
+                        </label>
+                        <label title="Fine wash">
+                            <input value="fine" name="dead_astrid" type="radio" aria-label="Fine wash">
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.4" d="M8 1.8C10 5 12.4 7.3 12.4 10a4.4 4.4 0 0 1-8.8 0C3.6 7.3 6 5 8 1.8z"></path><path stroke="none" d="M3.6 9.3h8.8V10a4.4 4.4 0 0 1-8.8 0z"></path></svg>
+                        </label>
+                        <label title="Full color">
+                            <input value="full" name="dead_astrid" type="radio" aria-label="Full color">
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><path stroke-width="1.4" d="M8 1.8C10 5 12.4 7.3 12.4 10a4.4 4.4 0 0 1-8.8 0C3.6 7.3 6 5 8 1.8z"></path></svg>
+                        </label>
+                    </div>
+                </div>
+                <div class="dead_control">
+                    <span data-search-skip>Guise</span>
+                    {{template "views/_dead_outfits.tmpl.html"}}
+                </div>
+            </div>
+            <p>Every magazine needs a face. This is Astrid, our model for <a href="/dead">Dead Letters</a>, the site’s after-dark edition. She’s never been seen before sundown.</p>
+            <p>The first toggle takes her from ethereal to corporeal: the loose wash from the cover, then a finer one, then her original render in full color. She prefers the ethereal. The second changes her outfit. <span class="dead_only_goth" data-search-skip>She keeps a whole other wardrobe for when the lights come on.</span><span class="dead_only_cyber" data-search-skip>She keeps a whole other wardrobe for when the lights go out.</span></p>
+            <p class="sr-only dead_only_goth" data-outfit="girl">Astrid is a goth woman with piled-up blonde hair tied with a black bow, piercing blue eyes, winged eyeliner, and red lips. She’s smiling with a hand on her hip, in a choker with a crescent moon, a laced black velvet dress with slashed sleeves and a red lining, and tall platform boots, in front of a wash of pale and blood-red paint.</p>
+            <p class="sr-only dead_only_goth" data-outfit="victorian">In her second outfit, Astrid is in a black Victorian gown with lace sleeves and gloves, a high ruffled collar with a cameo, and a draped skirt with a long train, which she’s lifting to show her buckled platform sandals.</p>
+            <p class="sr-only dead_only_goth" data-outfit="nocturne">In her third, her hair is down in long waves under a silver headband, and she’s touching her shoulder, in an off-the-shoulder black velvet evening gown with a high slit and a train, sheer sleeves that hang nearly to the floor, embroidered with moths and lilies, a silver chain around her waist, a choker with a crescent moon, and platform stilettos.</p>
+            <p class="sr-only dead_only_goth" data-outfit="plaid">In her fourth, her hair is up again, and she’s raising a hand to her chin, in a black top, a red plaid skirt, long black socks, and buckled Mary Janes with enormous platforms.</p>
+            <p class="sr-only dead_only_goth" data-outfit="ballet">In her fifth, she’s sitting on the floor with an arm resting on her knee, in a black long-sleeved leotard and dark tights.</p>
+            <p class="sr-only dead_only_cyber" data-outfit="cyber">In cybergoth mode, Astrid has lime, black, and blonde dreadlocks, and electric blue eyes. She’s smiling and lifting a pair of lime goggles, with her other hand in her pocket, in a black leather jacket over a lime top with a biohazard symbol, a leather skirt, and buckled boots with enormous platforms, in front of a wash of violet, pink, and lime paint.</p>
+            <p class="sr-only dead_only_cyber" data-outfit="cyan">In her second cybergoth outfit, her dreadlocks are cyan, and she’s looking over her shoulder with a hand on her hip, in a black corset and skirt with white piping, long buckled gloves, cyan tights, and buckled platform boots.</p>
+            <p class="sr-only dead_only_cyber" data-outfit="glacier">In her third, they’re silver, white, and pale mint, and she’s standing with her feet apart, holding out a handful of them, in goggles, a black bomber jacket over a bodysuit, torn tights, and buckled boots with enormous platforms.</p>
+            <p class="sr-only dead_only_cyber" data-outfit="cobalt">In her fourth, they’re cobalt blue, and she’s standing with her feet apart and a hand raised to her goggles, in a black corset and a short pleated skirt over torn tights, fishnet sleeves, and boots with cobalt piping and enormous platforms.</p>
+            <p class="sr-only dead_only_cyber" data-outfit="ultraviolet">In her fifth, they’re violet, and she’s dancing with one hand in the air and the other on her hip, in goggles, a zipped black vinyl top, vinyl shorts with a holographic panel, a belt with a pouch, fishnets under long black socks, and buckled boots with enormous platforms that glow violet.</p>
+        </div>
+    </section>
+</div>
+
+{{- /* Makes the toggle work. Like /lady's, it isn't remembered. */}}
+<script>
+    (function() {
+        var toggle = document.querySelector('[data-astrid-toggle]');
+        var versions = document.querySelectorAll('[data-astrid]');
+
+        // Loads a version while it's still hidden, so that switching is instant.
+        function load(name) {
+            var root = document.documentElement;
+            var outfit = root.classList.contains('cybergoth') ? root.dataset.deadCyber : root.dataset.deadGoth;
+            var image = document.querySelector('[data-outfit="' + outfit + '"][data-astrid="' + name + '"] img');
+            image.loading = 'eager';
+            return image.decode().catch(function() {});
+        }
+
+        toggle.querySelectorAll('input').forEach(function(input) {
+            input.checked = input.value === 'wash'; // browsers may restore another on reload
+            input.parentElement.addEventListener('pointerenter', function() { load(input.value); });
+            input.addEventListener('change', function() {
+                load(input.value).then(function() {
+                    // Unless it's been switched again in the meantime.
+                    if (!input.checked) return;
+                    versions.forEach(function(version) {
+                        version.hidden = version.dataset.astrid !== input.value;
+                    });
+                });
+            });
+        });
+        toggle.hidden = false;
+    })();
+</script>
+
+{{- end -}}

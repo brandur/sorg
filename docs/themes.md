@@ -134,7 +134,7 @@ A new page that uses the `atoms` or `sequences` layout gets the paper, type, and
 * **A list by year:** `shutter_index` for articles and fragments, or `shutter_log` for denser ones like `/twitter`.
 * **Beside a story:** `shutter_story` around the story and what's next to it, and `shutter_colophon` on its title, date, and so on, for rules with a diamond where they cross.
 * **Text:** `shutter_prose` around text that's sans-serif on the normal site but should be set like an article's.
-* **Below a story:** `shutter_endnote` on each block, for a rule with a diamond, and `data-shutter-label` on the `container` in it, for a label like "Notes".
+* **Below a story:** `shutter_endnote` on each block, for a rule with a diamond, and `data-shutter-label` on the `container` in it, for a label like "Notes". Add `data-dead-label` for a different one in Dead Letters, and `data-dead-cyber-label` for one in its cybergoth mode.
 * **Photos:** `shutter_print` around one at the top of a piece (with `--shutter-photo-width` in the CSS if it shouldn't fill the window), or `shutter_prints` around a column of them, for a mat and an inked line.
 
 Anything that should only be seen in the theme has Tailwind's `hidden` class, which the theme's CSS overrides, and `data-search-skip`, so that it's not in search. The `hidden` attribute can't be overridden.
@@ -144,3 +144,94 @@ Classes that start with `shutter_` do nothing without the theme. Tailwind's util
 On `/stats`, the series colors are the theme's own, and were checked for color blindness and contrast on both papers, so change them together.
 
 When checking a page, look at it in light and dark mode at 390, 800, 1300, and 1700px wide, and further down the page, where the figure should be gone.
+
+## Dead Letters
+
+A goth and industrial magazine at `/dead`: black, bone, and one red, put together at a photocopier after midnight. Despite the name, it has nothing to do with mail. Visiting it, or `/astrid`, or any page with `?dead` in its URL, turns it on for the rest of the site, like `/shutter` does. It's in search by a short description (`deadDescription`). Some of its better ideas are easy to miss, so they're listed in `dead_letters_quirks.md`.
+
+* `layouts/themes/dead.tmpl.html`: the layout, with the usual nav and search.
+* `views/themes/dead/index.tmpl.html`: the page, with the home page's locals.
+* `content/stylesheets/theme_dead.css`: everything it's made of, for the covers and every other page, described at the top. It's plain CSS.
+* `content/images/themes/dead/`: the art, which is generated. See below.
+* `originals/themes/dead/`: the drawings and fonts it's made from, which aren't published: two drawings of each outfit, one for the cover and a much larger one for `/astrid`. Only what a script reads is kept here.
+* `content/fonts/`: UnifrakturCook for the masthead, IM Fell DW Pica for text, League Gothic for headings, and Special Elite (Apache License) for typewriting. The rest are under the Open Font License. They're only the Latin subsets, and Special Elite has no †.
+
+### Dead Letters on other pages
+
+`views/_dead_head.tmpl.html` turns the theme on and off in the visitor's browser (`dead` in local storage), and dresses up normal pages by adding `theme_dead` to `<html>` and loading `theme_dead.css`. It's included by `views/_themes_head.tmpl.html`, along with the Sequences & Shutter one. Only one theme is ever on: the last one asked for wins. The × in the nav goes back to the normal site without leaving the page.
+
+* **Markup:** pages are marked up once, for both themes, with the `shutter_` classes described above. The Dead Letters styles for them are in `theme_dead.css` from "The rest of the site" on. What only this theme shows is `hidden` and starts with `dead_`: a kicker over each title (`views/_dead_kicker.tmpl.html`), `dead_dek`, and Astrid (see "Astrid on other pages").
+* **Art:** a page's `shutter_art` picks its art here too, as `<name>-goth` and `<name>-cyber`, with a `-small` version of each for phones. A page without one gets Astrid, and `plain`, for single pieces, gets one of three paintings with nothing in them but paint, always the same one for the same URL. It goes across the top of the page and down both margins, and is kept dark enough to read next to. A new `shutter_art` needs to be added to `THINGS` in the art script (`TestDeadArt` checks).
+* **Legibility:** people come to read, so articles, fragments, and newsletters keep the site's own serif, with no paint behind it. Strange type is for titles and labels, and photos keep their own colors, except thumbnails on `/articles` in goth mode, which get theirs when pointed at.
+* **Articles and fragments:** the lines beside a story are thin so that it's easy to read, and in pairs, on the columns with `dead_beside`. Two things cross them: a beam under the date in `dead_vitals` (which replaces the rest of `shutter_colophon`), which makes a tall cross of them, and each `<hr>`, a brushstroke that stains the first line for a way down. Stained glass, blackletter dates, and running paint were tried, and were too much. Phones have none of it but the brushstrokes.
+* **Atoms:** the list of them is a wall of flyers. Every other one is on a crooked sheet of paper, and its border is more worn the further down it is. There are three: a brushstroke, a mourning border like a funeral card's, and scratches in a negative, made with a pin. In cybergoth mode, the last two are a neon tube and hazard tape. They're all traces of how something was made, and not pictures of goth things: barbed wire and stitches were tried, and were too much. To add one, add a rule like the others' in `theme_dead.css`, and change the `6n` in all of them. Only the paper is tilted, never the text.
+* **Stats:** chart colors are separate for each mode, and were checked together for color blindness and contrast.
+
+### Cybergoth mode
+
+There's no light mode. Choosing it in the nav's toggle, where the sun is a radiation warning, gets cybergoth mode instead: the same page under a blacklight, in neon, with Astrid dressed for it. The preference is the same one as on the rest of the site, so someone whose system or toggle is on light sees it without choosing it.
+
+* `views/_dark_mode_js.tmpl.html` puts `cybergoth` on `<html>` wherever the site would be light, along with `dark`, because it's just as dark and needs Tailwind's dark styles.
+* The colors are a second set of variables in `theme_dead.css`, and what's more than a color is under "Cybergoth mode" near its end.
+* Photos keep their own colors, and are only tinted when hovered over. In goth mode they're black and white, without so much contrast that they lose detail. Keep both easy to look at.
+* `dead_only_goth` and `dead_only_cyber` are classes for what's only on the page in one mode, like the art and a few words.
+* Both modes' art is in the page, but it's lazy, so what isn't shown isn't downloaded. The script in the layout's `<head>` preloads the right ones, which a page names in `dead_art`.
+
+The cover is in layers, from back to front: a pale wash (`girl-fog.webp`), the masthead, and the figure (`girl.webp`). Being behind her is why the masthead is text and she's a separate image. The wash is what makes someone in black visible on a black page. Check that she doesn't hide too much of the masthead after changing the size or place of either, at 390, 800, 1024, 1440, and 1920px wide.
+
+The nav has the theme's name in place of "brandur.org", and a small × that goes to the normal home page (`data-dead-exit`, like the stamp at the bottom of the cover). It also turns off the Sequences & Shutter theme, which would otherwise send `/` to `/shutter`.
+
+### Outfits
+
+Astrid has a few outfits for each mode. A toggle on the cover, where Sequences & Shutter has its lady and gentleman, and another on `/astrid` switch between them (`views/_dead_outfits.tmpl.html`). What's picked is remembered for each mode in the visitor's browser (`dead_goth` and `dead_cyber` in local storage), and is what she wears everywhere.
+
+| Mode | Name | |
+| --- | --- | --- |
+| Goth | `girl` | Velvet dress, the default |
+| Goth | `victorian` | Victorian gown with a train |
+| Goth | `nocturne` | Velvet evening gown with moths on its sleeves |
+| Goth | `plaid` | Plaid skirt and Mary Janes |
+| Goth | `ballet` | Leotard, sitting on the floor |
+| Cybergoth | `cyber` | Lime dreads and goggles, the default |
+| Cybergoth | `cyan` | Cyan dreads and a corset |
+| Cybergoth | `glacier` | Silver and mint dreads, and a bomber jacket |
+| Cybergoth | `cobalt` | Cobalt dreads and torn tights |
+| Cybergoth | `ultraviolet` | Violet dreads, vinyl, and glowing platforms |
+
+`views/_dead_head.tmpl.html` puts the current ones on `<html>` as `data-dead-goth` and `data-dead-cyber`, and `theme_dead.css` hides anything whose `data-outfit` is another's. To add one, see "A new outfit" in `dead_letters_art.md`.
+
+### /astrid
+
+All of Astrid, who's on the cover, larger and with paint across the page. It isn't linked from anywhere, but clicking her moon pendant on the cover goes there (or her cameo or goggles, in the outfits with those), and it's in search. Along with the one for outfits, and like on `/lady`, a toggle switches between three versions of her, and isn't remembered:
+
+* `girl`, the default: the painting that's on the cover.
+* `girl-fine`: painted from the larger drawing, with smaller brushes.
+* `girl-full`: that drawing in its own colors.
+
+The other outfits have the same three.
+
+All three have the same proportions, with her in the same place, so they swap without moving. Behind them is a wash that's wider than the cover's (`girl-fog-wide`), and each outfit has its own.
+
+### Astrid on other pages
+
+Pages with no art of their own, like `/about`, have her at the top. On the rest, she's only where the reading stops, so that she's never beside what someone's reading. None of them link to `/astrid`, which is meant to be found:
+
+* **A cameo** (`views/_dead_end.tmpl.html`) at the end of a single piece: an article, sequence, or newsletter issue (but not its email). Fragments and single atoms don't have her, because many are too short for it. A fragment ends with a small dagger after its last word instead.
+* **Her eyes** (`views/_dead_eyes.tmpl.html`), on a strip torn from a photocopied flyer, at the foot of a list or a page that has other art. It's given a line of type to go under it, which should be about that page. All of her is below that, and then the toggle for her outfits, which changes what she's wearing everywhere.
+* **A photo booth** (`views/_dead_booth.tmpl.html`) under photos and sequences, with a full-length frame for each of the mode's outfits.
+
+The first two are in the outfit she's wearing. A new page should have one of them, unless she's already at its top.
+
+### Keeping it fast
+
+The theme is almost all pictures and distressed type, so these keep pages light:
+
+* Every painting has an AVIF next to its WebP, at about a third of the size. Templates only name the WebP, and the build adds the AVIF (`picture.go`). What CSS and scripts ask for has to name both: `views/_dead_head.tmpl.html`, `layouts/themes/dead.tmpl.html` (which only preloads the AVIF), and `--dead-blot` in `theme_dead.css`.
+* The textures on every page (`grain.webp` and `wear.webp`) only have a few levels of transparency, which halves them. Don't do that to soft paint, which gets visible bands.
+* Each font is in two files, and accents are in the second, which most pages never download. `scripts/theme_dead_fonts.py` makes them from `originals/themes/dead/fonts/`, and prints what to put in `unicode-range`.
+* The fonts have stand-ins of the same size (`Stand-In` in `theme_dead.css`), so that text doesn't move when the real ones arrive.
+* Only the outfit and mode that are showing are downloaded. Give any new art `loading="lazy"`, and a `width` and `height`.
+
+### Remaking the Dead Letters art
+
+`scripts/theme_dead_art.py` repaints the drawings as ink washes. See `dead_letters_art.md` for how to add an outfit, and change Astrid's eyes, the watercolor effect, and the paint behind everything.

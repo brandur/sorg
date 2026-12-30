@@ -1,0 +1,146 @@
+{{- /*
+    Puts a page in the Dead Letters theme for visitors who came by /dead, /astrid,
+    or a link with ?dead, until they leave it with the × in the nav (see
+    docs/themes.md). Goes in <head> before any stylesheets.
+
+    It comes before views/_shutter_head.tmpl.html, which it decides for: only one
+    of the two themes is ever on, and the last one asked for wins.
+*/ -}}
+<script>
+    (function() {
+        var root = document.documentElement;
+        var isCover = root.classList.contains('theme_dead'); // /dead and /astrid, which always have the theme
+
+        function isOn() {
+            return localStorage.getItem('dead') === 'on';
+        }
+
+        function turnOn() {
+            localStorage.setItem('dead', 'on');
+            localStorage.removeItem('shutter');
+        }
+
+        // Back to the normal site, without reloading or losing one's place.
+        function leave() {
+            localStorage.removeItem('dead');
+            root.classList.remove('theme_dead', 'cybergoth');
+            document.querySelectorAll('[data-dead-stylesheet]').forEach(function(element) { element.remove(); });
+            nameModes({ light: 'Light', dark: 'Dark' });
+            setThemeFromLocalStorageOrMediaPreference(); // light mode is light again
+        }
+
+        // What the light and dark toggle does (see _dark_mode_js.tmpl.html).
+        function nameModes(names) {
+            document.querySelectorAll('.theme_toggle label').forEach(function(label) {
+                var name = names[label.querySelector('input').value];
+                if (!name) return;
+                label.title = name;
+                label.querySelector('.sr-only').textContent = name;
+            });
+        }
+
+        // Going back or forward can bring back a page as it was before the
+        // theme was turned on or off.
+        window.addEventListener('pageshow', function(e) {
+            if (!e.persisted) return;
+            if (isCover) {
+                turnOn();
+            } else if (isOn() !== root.classList.contains('theme_dead')) {
+                isOn() ? window.location.reload() : leave();
+            }
+        });
+
+        // Like ?shutter, it's then taken out of the address.
+        var url = new URL(window.location.href);
+        if (url.searchParams.has('shutter') || root.classList.contains('theme_shutter')) {
+            localStorage.removeItem('dead');
+        } else if (url.searchParams.has('dead')) {
+            turnOn();
+            url.searchParams.delete('dead');
+            history.replaceState(history.state, '', url);
+        }
+
+        if (isCover) {
+            turnOn();
+        } else if (!isOn()) {
+            return;
+        } else if (window.location.pathname === '/') {
+            window.location.replace('/dead');
+            return;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() { nameModes({ light: 'Cybergoth', dark: 'Goth' }); });
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('[data-dead-exit]')) return;
+            localStorage.removeItem('dead');
+            if (!isCover) {
+                e.preventDefault();
+                leave();
+            }
+        });
+
+        // Light mode is cybergoth mode here. This is set again, and changed, by
+        // _dark_mode_js.tmpl.html, but that's too late to preload the right art.
+        var theme = localStorage.getItem('theme');
+        var isCyber = theme === 'light' || (theme !== 'dark' && window.matchMedia('(prefers-color-scheme: light)').matches);
+        root.classList.toggle('cybergoth', isCyber);
+
+        // What Astrid's wearing in each mode: what was last picked on the cover or
+        // /astrid (see _dead_outfits.tmpl.html), or else the first. They're the
+        // names of her art, and theme_dead.css and theme_test.go list them too.
+        window.deadOutfits = function() {
+            var outfits = { goth: ['girl', 'victorian', 'nocturne', 'plaid', 'ballet'], cyber: ['cyber', 'cyan', 'glacier', 'cobalt', 'ultraviolet'] };
+            Object.keys(outfits).forEach(function(mode) {
+                var picked = localStorage.getItem('dead_' + mode);
+                root.setAttribute('data-dead-' + mode, outfits[mode].indexOf(picked) === -1 ? outfits[mode][0] : picked);
+            });
+        };
+        window.deadOutfits();
+
+        // The covers have their own art and stylesheet.
+        if (isCover) return;
+
+        // The same names as the other theme's art: an object for a section, none
+        // for a page with nothing of its own, which gets Astrid, or "plain" for a
+        // single piece, which gets one of three splashes, always the same one.
+        var art = root.dataset.shutterArt || 'astrid';
+        if (art === 'plain') {
+            var sum = 0;
+            for (var i = 0; i < window.location.pathname.length; i++) sum += window.location.pathname.charCodeAt(i);
+            art = 'splash-' + (sum % 3 + 1);
+        }
+        root.dataset.deadArt = art.replace(/-\d$/, '');
+
+        // For theme_dead.css, which only uses the current mode's, so only that's
+        // downloaded.
+        // They're AVIFs, with the WebPs for browsers that can't show one.
+        var hasTypes = window.CSS && CSS.supports('background-image', 'image-set(url("a.avif") type("image/avif"))');
+        var suffix = window.matchMedia('(max-width: 767px)').matches ? '-small' : '';
+        function files(mode) {
+            var outfit = root.getAttribute('data-dead-' + mode);
+            var names = art === 'astrid' ? [outfit, outfit + '-fog'] : [art + '-' + mode];
+            return names.map(function(name) { return '/assets/images/themes/dead/' + name + suffix; });
+        }
+        ['goth', 'cyber'].forEach(function(mode) {
+            root.style.setProperty('--dead-art-' + mode, files(mode).map(function(file) {
+                return hasTypes ?
+                    'image-set(url("' + file + '.avif") type("image/avif"), url("' + file + '.webp") type("image/webp"))' :
+                    'url("' + file + '.webp")';
+            }).join(', '));
+        });
+
+        root.classList.add('theme_dead');
+        // Written into the page so that the browser waits for the stylesheet, and
+        // the normal page is never seen.
+        document.write('<link href="/assets/' + {{.Release}} + '/stylesheets/theme_dead.css" rel="stylesheet" data-dead-stylesheet>' +
+            '<link rel="preload" href="/assets/fonts/league_gothic/latin.woff2" as="font" type="font/woff2" crossorigin data-dead-stylesheet>' +
+            '<link rel="preload" href="/assets/fonts/unifraktur/latin.woff2" as="font" type="font/woff2" crossorigin data-dead-stylesheet>' +
+            '<link rel="preload" href="/assets/fonts/special_elite/latin.woff2" as="font" type="font/woff2" crossorigin data-dead-stylesheet>' +
+            '<meta name="theme-color" content="#0b0a0c" data-dead-stylesheet>' +
+            files(isCyber ? 'cyber' : 'goth').map(function(file, i) {
+                return '<link rel="preload" href="' + file + (hasTypes ? '.avif" type="image/avif"' : '.webp"') +
+                    ' as="image"' + (i === 0 ? ' fetchpriority="high"' : '') + ' data-dead-stylesheet>';
+            }).join(''));
+    })();
+</script>

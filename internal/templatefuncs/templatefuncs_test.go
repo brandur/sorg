@@ -89,6 +89,11 @@ func TestFormatTime(t *testing.T) {
 	assert.Equal(t, "July 3, 2016 12:34", FormatTime(testTime, "January 2, 2006 15:04"))
 }
 
+func TestFormatTimeLocalShort(t *testing.T) {
+	// Still the day before in local time.
+	assert.Equal(t, "Dec\u00a028,\u00a02026", formatTimeLocalShort(time.Date(2026, 12, 29, 6, 3, 48, 0, time.UTC)))
+}
+
 func TestHTMLImageRender(t *testing.T) {
 	t.Run("Basic", func(t *testing.T) {
 		img := HTMLImage{Src: "src", Alt: "alt"}

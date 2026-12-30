@@ -30,6 +30,7 @@
 {{end}}
 <div class="nanoglyph_section">
     {{.Issue.Content}}
+    {{if not .InEmail}}{{template "views/_dead_end.tmpl.html"}}{{end}}
     <div id="footer">
         <div id="about">
             <p>
