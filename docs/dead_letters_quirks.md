@@ -2,7 +2,7 @@
 
 Small ideas in the Dead Letters theme that are easy to miss, or to forget were on purpose. For how it all works, see "Dead Letters" in `themes.md`.
 
-* **Atoms have half-lives.** On `/atoms`, every other atom is a flyer bordered in brushstrokes, barbed wire, or sutures, and the borders decay the further down they are. By the bottom of the archive, they're faint and mostly flakes.
+* **Atoms have half-lives.** On `/atoms`, every other atom is a flyer with a border that decays the further down it is. By the bottom of the archive, they're faint and flaking. One is a mourning border from a funeral card, and another is scratched into a negative with a pin. In cybergoth mode, the neon tube has a stretch that's burnt out.
 * **Three ways in to `/astrid`.** No page links there in words. On the cover, it's the moon pendant around Astrid's neck, or her cameo in the Victorian gown, or the goggles in her lime cybergoth outfit. It's also in search, for anyone who thinks to look for her.
 * **There's no light mode.** The sun in the nav's toggle is a radiation warning, and choosing it turns on a blacklight. The masthead flickers on like a neon sign.
 * **Her eyes are the only blue in goth mode.** Apart from photos in posts, everything else is black, bone, and one red. Even on the torn strips at the foot of pages, which are photocopied down to black dots, the blue survives.

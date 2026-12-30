@@ -2222,9 +2222,8 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     --dead-sheet: min(100vw - 1.25rem, 1220px);
 }
 
-/* A sheet, and its border, which is one color with a drawing of a border for a
-   mask: a strip for each side, all of it worn. Strips are repeated along a side,
-   except for brushstrokes, which are stretched to all of it. */
+/* A sheet, and its border, which unless it's drawn some other way below is one
+   color with a strip of something for each side as a mask, all of it worn. */
 .theme_dead .shutter_wire:nth-child(odd of .shutter_wire):has(+ hr)::before,
 .theme_dead .shutter_wire:nth-child(odd of .shutter_wire):has(+ hr)::after {
     content: '';
@@ -2260,31 +2259,55 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     --dead-edge-color: var(--dead-red);
 }
 
-/* Barbed wire. */
+/* A mourning border, like on a funeral card: a heavy rule with a hairline inside
+   it. Its corners have to meet, so it's not in strips. */
 .theme_dead .shutter_wire:nth-child(6n + 3 of .shutter_wire) {
     --dead-tilt: 0.3deg;
-    --dead-across: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 26' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath stroke-width='1.7' d='M0 13q11-4.5 22 0t22 0 22 0 22 0M0 13q11 4.5 22 0t22 0 22 0 22 0'/%3E%3Cpath stroke-width='1.9' d='M35 2l15 21M53 3L36 24M40 8.500l-1.500 9M44 8.500l-1 9M48.500 8.500l-1 9'/%3E%3C/svg%3E");
-    --dead-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 88' fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cg transform='matrix(0 1 1 0 0 0)'%3E%3Cpath stroke-width='1.7' d='M0 13q11-4.5 22 0t22 0 22 0 22 0M0 13q11 4.5 22 0t22 0 22 0 22 0'/%3E%3Cpath stroke-width='1.9' d='M35 2l15 21M53 3L36 24M40 8.500l-1.500 9M44 8.500l-1 9M48.500 8.500l-1 9'/%3E%3C/g%3E%3C/svg%3E");
-    --dead-edge: 26px;
-    --dead-edge-length: 88px;
-    --dead-edge-color: var(--dead-ash);
+    --dead-edge: 0px;
 }
 
-/* Sewn on. */
+.theme_dead .shutter_wire:nth-child(6n + 3 of .shutter_wire):has(+ hr)::after {
+    background: none;
+    box-shadow: inset 0 0 0 6px var(--dead-ash), inset 0 0 0 11px var(--dead-coal), inset 0 0 0 12.5px var(--dead-ash);
+    mask: var(--dead-wear) 0 0 / var(--dead-flakes, 1100px);
+}
+
+/* Scratches in a negative, made along a ruler with a pin: a few for each side,
+   which go past the corners. They're thin shapes instead of lines, so that they
+   taper, and can be stretched to any length without getting thicker. They're only
+   fainter with age, because a scratch doesn't flake. */
 .theme_dead .shutter_wire:nth-child(6n + 5 of .shutter_wire) {
     --dead-tilt: -0.2deg;
-    --dead-across: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22' stroke='%23000' stroke-linecap='round'%3E%3Cpath stroke-width='2' d='M11 3l7 16'/%3E%3Cpath stroke-width='4.500' d='M11 3h0M18 19h0'/%3E%3C/svg%3E");
-    --dead-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 30' stroke='%23000' stroke-linecap='round'%3E%3Cpath stroke-width='2' d='M3 18l16-7'/%3E%3Cpath stroke-width='4.500' d='M3 18h0M19 11h0'/%3E%3C/svg%3E");
-    --dead-edge: 22px;
-    --dead-edge-length: 30px;
+    --dead-edge: 84px;
+    --dead-edge-length: 100%;
     --dead-edge-color: var(--dead-bone);
 }
 
-/* In neon, like on the cover, and with hazard tape instead of thread. */
-.theme_dead.cybergoth .shutter_wire:nth-child(6n + 3 of .shutter_wire) {
-    --dead-edge-color: var(--dead-cyan);
+.theme_dead:not(.cybergoth) .shutter_wire:nth-child(6n + 5 of .shutter_wire):has(+ hr)::after {
+    mask-image:
+        linear-gradient(#000, #000),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 84' preserveAspectRatio='none'%3E%3Cpath d='M11.5 42.8L80 41.7L148.5 41.7L217.1 41.4L285.6 42.5L217.1 43.8L148.5 43.7L80 43.8zM310.2 42.5L478.8 41.3L647.5 40.8L816.1 40.7L984.7 41.2L816.1 42.5L647.5 43L478.8 43.1zM5.8 49.1L153.1 46.5L300.4 44.6L447.8 43.1L595.1 42.3L447.8 44.3L300.4 46L153.1 47.7zM609.4 42.1L698.7 40.8L788 40L877.4 39.5L966.7 39.5L877.4 40.6L788 41.3L698.7 42zM2.2 31.7L70.5 32.4L138.8 33.4L207.1 34.6L275.4 36.2L207.1 35.3L138.8 34.1L70.5 33zM291.9 36.5L379.1 37.8L466.3 39.5L553.4 41.3L640.6 43.8L553.4 42.3L466.3 40.4L379.1 38.5zM472.3 45.1L530.9 45.6L589.5 46.6L648.1 47.7L706.7 49.1L648.1 48.4L589.5 47.4L530.9 46.5zM714.1 49.3L782.9 50.3L851.7 51.5L920.6 53L989.4 54.9L920.6 53.8L851.7 52.4L782.9 50.9z'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 84' preserveAspectRatio='none'%3E%3Cpath d='M18 42.7L258.3 41.9L498.7 41.7L739.1 40.9L979.5 41.4L739.1 43.3L498.7 43.4L258.3 43.7zM22.7 49.7L177.5 47L332.3 45L487 43.2L641.8 42.2L487 44.5L332.3 46.1L177.5 48.1zM666.4 42L737.1 40.8L807.7 40L878.4 39.4L949.1 39.6L878.4 40.9L807.7 41.5L737.1 41.9zM68.9 28.8L190.8 30.7L312.7 33.4L434.6 36.3L556.5 40L434.6 37.3L312.7 34.3L190.8 31.6zM562.8 40.2L603.6 40.8L644.4 42L685.1 43.3L725.9 44.9L685.1 44L644.4 43L603.6 41.8zM400.8 45.6L510.8 47.8L620.7 50.3L730.7 52.8L840.7 55.7L730.7 53.5L620.7 50.9L510.8 48.4zM846.5 55.8L880 56.2L913.6 56.9L947.1 57.8L980.7 58.9L947.1 58.4L913.6 57.8L880 57z'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 1000' preserveAspectRatio='none'%3E%3Cpath d='M42.5 2.2L41.1 250.8L41.2 499.3L41.4 747.9L42.7 996.4L43.3 747.9L43.1 499.3L43.4 250.8zM48.2 25.7L46 202.3L44.3 378.8L42.5 555.4L41.1 731.9L43.6 555.4L45.5 378.8L47.3 202.3zM40.8 757.2L39.5 814.3L38.8 871.3L38.3 928.4L38.1 985.4L39.3 928.4L40.1 871.3L40.8 814.3zM32.8 8.7L33.2 67.5L34.3 126.4L35.3 185.3L36.5 244.2L36 185.3L35.2 126.4L34.3 67.5zM36.8 262.2L38.4 403.1L40.3 544.1L42.1 685.1L44.3 826.1L43.1 685.1L41.3 544.1L39.3 403.1zM44.7 415.5L46.7 516.4L48.9 617.4L51.1 718.3L53.6 819.3L51.9 718.3L49.8 617.4L47.5 516.4zM53.9 831.8L54.4 873.5L55 915.2L55.9 956.9L57.1 998.5L56.8 956.9L56 915.2L55 873.5z'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 1000' preserveAspectRatio='none'%3E%3Cpath d='M42.3 10.7L40.9 184.8L40.4 358.8L40.5 532.9L41.4 706.9L42.3 532.9L42.6 358.8L42.8 184.8zM41.5 717.7L40.7 782.8L40.6 847.8L41 912.9L41.9 977.9L42.4 912.9L42.6 847.8L42.3 782.8zM33.2 21.9L34.8 192.6L37.2 363.3L39.4 534L42.3 704.7L40.7 534L38.4 363.3L36.1 192.6zM42.5 723.6L42.8 787.1L43.7 850.5L44.4 914L45.9 977.4L45.7 914L44.8 850.5L43.9 787.1zM52 21.8L50.4 144.5L48.8 267.2L47 389.9L45.6 512.7L48.1 389.9L49.7 267.2L51.1 144.5zM45.5 519.8L43.9 589.7L42.7 659.6L41.4 729.6L40.3 799.5L42 729.6L43.4 659.6L44.8 589.7zM38.8 504.6L36.9 572.2L35.3 639.7L33.9 707.3L33.2 774.8L34.9 707.3L36.1 639.7L37.5 572.2zM33 787.1L31.8 838.9L31.2 890.7L30.7 942.5L30.6 994.2L31.4 942.5L32.1 890.7L32.7 838.9z'/%3E%3C/svg%3E");
 }
 
+/* In cybergoth mode, the hairline's a neon tube, with a stretch of it burnt out. */
+.theme_dead.cybergoth .shutter_wire:nth-child(6n + 3 of .shutter_wire):has(+ hr)::before {
+    border: 1px solid color-mix(in srgb, var(--dead-cyan) 28%, transparent);
+    border-radius: 9px;
+    box-shadow: 0 0 22px color-mix(in srgb, var(--dead-cyan) calc(26% * var(--dead-left, 1)), transparent);
+}
+
+.theme_dead.cybergoth .shutter_wire:nth-child(6n + 3 of .shutter_wire):has(+ hr)::after {
+    border: 2.5px solid color-mix(in srgb, var(--dead-cyan) 82%, #fff);
+    border-radius: 9px;
+    box-shadow: inset 0 0 14px color-mix(in srgb, var(--dead-cyan) 45%, transparent), inset 0 0 0 1px var(--dead-cyan);
+    mask: linear-gradient(#000, #000) 71% 0 / clamp(60px, 12%, 130px) 4px no-repeat, linear-gradient(#000, #000);
+    mask-composite: exclude;
+}
+
+/* And instead of scratches, there's hazard tape. */
 .theme_dead.cybergoth .shutter_wire:nth-child(6n + 5 of .shutter_wire) {
     --dead-across: repeating-linear-gradient(-45deg, #000 0 10px, transparent 10px 20px);
     --dead-down: var(--dead-across);
