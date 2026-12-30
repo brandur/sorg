@@ -416,7 +416,7 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
 .shutter_poster .shutter_page {
     --shutter-art-width: 168vw;
     --shutter-figure-strength: 1;
-    --shutter-poster-top: calc(var(--shutter-nav-height) + 7.5rem);
+    --shutter-poster-top: calc(var(--shutter-nav-height) + 13rem); /* below the text */
 
     min-height: calc(var(--shutter-poster-top) + var(--shutter-art-width) * 1.4125 - var(--shutter-nav-height));
     padding-bottom: 0;
