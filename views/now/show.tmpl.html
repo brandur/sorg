@@ -6,6 +6,8 @@
 
 {{- template "layouts/atoms.tmpl.html" . -}}
 
+{{- define "shutter_art" -}}airliner{{- end -}}
+
 {{- define "title" -}}Now{{if not .IsIndex}}: {{.Entry.Date.Format "Jan 2, 2006"}}{{end}}{{.TitleSuffix}}{{- end -}}
 
 {{- define "now_archive_row_class" -}}flex items-baseline py-1{{- end -}}
@@ -15,9 +17,10 @@
 
 {{- define "atoms_content" -}}
 
-<div class="mb-12 mt-0 md:mb-24 md:mt-16 px-4">
-    <div class="my-16">
-        <h1 class="font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
+<div class="shutter_flush mb-12 mt-0 md:mb-24 md:mt-16 px-4">
+    <div class="shutter_hero my-16">
+        {{template "views/_shutter_kicker.tmpl.html" "Plate VII · The foreign desk"}}
+        <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
             <a href="/now">Now</a>
         </h1>
 

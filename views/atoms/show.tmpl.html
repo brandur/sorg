@@ -1,8 +1,21 @@
 {{- template "layouts/atoms.tmpl.html" . -}}
 
+{{- define "shutter_art" -}}plain{{- end -}}
+
 {{- define "title" -}}{{.Title}}{{.TitleSuffix}}{{- end -}}
 
 {{- define "atoms_content" -}}
+
+{{- /* Only shown in the Sequences & Shutter theme. */}}
+<div class="shutter_hero hidden" data-search-skip>
+    <p class="shutter_meta"><a href="/atoms">Plate II · The wire desk</a></p>
+    {{- if .Atom.Title}}
+    <p class="shutter_headline shutter_headline_long">{{.Atom.Title}}</p>
+    {{- else}}
+    <p class="shutter_headline">Atom No. {{.AtomNumber}}</p>
+    {{- end}}
+    <p class="shutter_dek">By wire, {{FormatTime .Atom.PublishedAt "Jan 2, 2006"}} at {{FormatTime .Atom.PublishedAt "15:04"}} {{TimeZoneAbbr .Atom.PublishedAt}}.</p>
+</div>
 
 {{- template "views/atoms/_atom.tmpl.html" (Map (MapVal "Atom" .Atom)) -}}
 
@@ -14,8 +27,8 @@
     {{- end -}}
 </p>
 
-<div class="border-t pb-20 p-8 w-vp dark:border-night-700">
-    <div class="container max-w-[550px] mx-auto">
+<div class="shutter_endnote border-t pb-20 p-8 w-vp dark:border-night-700">
+    <div class="container max-w-[550px] mx-auto" data-shutter-label="Bylines &amp; Corrections">
         <div class="italic max-w-none
             prose prose-sm dark:prose-invert
             prose-a:border-b prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline

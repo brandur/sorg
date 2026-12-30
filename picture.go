@@ -119,8 +119,8 @@ func addPicturesToHTML(data []byte, exists func(file string) bool) ([]byte, erro
 
 			case "img":
 				if srcset := avifSrcset(token, exists); srcset != "" && !inPicture {
-					fmt.Fprintf(out, `<picture><source type="image/avif" srcset="%s">%s</picture>`,
-						html.EscapeString(srcset), raw)
+					fmt.Fprintf(out, `<picture><source type="image/avif" srcset="%s"%s>%s</picture>`,
+						html.EscapeString(srcset), sizesAttr(token), raw)
 					continue
 				}
 			}
@@ -171,6 +171,17 @@ func avifSrcset(img nethtml.Token, exists func(file string) bool) string {
 		candidates = append(candidates, strings.Join(fields, " "))
 	}
 	return strings.Join(candidates, ", ")
+}
+
+// sizesAttr returns an `<img>`'s `sizes`, if it has any, for its `<source>`,
+// which would otherwise be taken to be as wide as the window.
+func sizesAttr(img nethtml.Token) string {
+	for _, attr := range img.Attr {
+		if attr.Key == "sizes" {
+			return fmt.Sprintf(` sizes="%s"`, html.EscapeString(attr.Val))
+		}
+	}
+	return ""
 }
 
 // avifName returns the name or URL of a photo's AVIF version. It returns false

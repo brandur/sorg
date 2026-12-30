@@ -4,8 +4,9 @@
 
 {{- define "atoms_content" -}}
 
-<div class="mb-12 mt-0 md:mb-24 md:mt-16 px-4">
-    <h1 class="font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
+<div class="shutter_hero mb-12 mt-0 md:mb-24 md:mt-16 px-4">
+    {{template "views/_shutter_kicker.tmpl.html" "The book review"}}
+    <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
         Reading
     </h1>
 
@@ -23,7 +24,7 @@
     </div>
 </div>
 
-<div class="container max-w-[1150px] mx-auto mt-8 px-8">
+<div class="shutter_log shutter_log_books container max-w-[1150px] mx-auto mt-8 px-8">
     <div class="md:flex">
         <div> <!-- needed for sticky -->
             <div class="font-mono my-1 leading-normal text-md text-proseLinks tracking-tighter dark:text-proseInvertLinks md:sticky md:text-right md:top-5">

@@ -1,0 +1,193 @@
+{{- template "layouts/themes/shutter.tmpl.html" . -}}
+
+{{- define "title" -}}Sequences &amp; Shutter{{.TitleSuffix}}{{- end -}}
+
+{{- define "shutter_content" -}}
+
+<section class="shutter_hero">
+    <div class="shutter_meta">
+        {{- if .Sequence}}
+        <a href="/sequences/{{.Sequence.Slug}}">Vol. {{.Sequence.Slug}}</a>
+        <span aria-hidden="true">·</span>
+        {{- end}}
+        2¢
+        {{- /* Hidden until the script below makes it work. */}}
+        <div class="shutter_toggle" role="radiogroup" aria-label="Photographer" data-shutter-toggle hidden>
+            <label title="Lady">
+                <input value="lady" name="shutter_character" type="radio" aria-label="Lady">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.7 7c0-2.3 1.3-3.7 3.3-3.7s3.3 1.4 3.3 3.7c0 2.1-1.5 3.7-3.3 3.7S4.7 9.1 4.7 7z"></path><path d="M4.8 6.9c1.7-.2 2.9-.9 3.5-2.1.5 1.1 1.5 1.9 2.9 2.1"></path><path d="M6.4 3.6C5.6 2.5 6.3 1 8 1s2.4 1.5 1.6 2.6"></path><path d="M6.9 10.3v1.2c0 .7-3.3.7-3.9 3.2M9.1 10.3v1.2c0 .7 3.3.7 3.9 3.2"></path></svg>
+            </label>
+            <label title="Gentleman">
+                <input value="gentleman" name="shutter_character" type="radio" aria-label="Gentleman">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.9 5.5V3.1c0-1.3 1.6-1.3 3.1-.5 1.5-.8 3.1-.8 3.1.5v2.4"></path><path d="M2.4 5.7h11.2M5.3 6v1.6c0 1.7 1.2 2.8 2.7 2.8s2.7-1.1 2.7-2.8V6"></path><path d="M2.7 14.7c.5-1.9 2.5-2.7 5.3-2.7s4.8.8 5.3 2.7"></path></svg>
+            </label>
+        </div>
+    </div>
+    <h1 class="shutter_headline">Sequences &amp;&nbsp;Shutter</h1>
+    <p>The world’s finest gazette of the typeset word and the silver print. The sun never sets on our <a href="/atoms">atoms</a> desk, where short dispatches arrive by wire from parts unknown. The <a href="/now">now page</a> reports monthly on our itinerant editor’s whereabouts, and <a href="/newsletter">a newsletter</a> goes to press as often as the staff can manage (maybe twice a year).</p>
+</section>
+
+{{- /* Makes the toggle work. See also views/_shutter_head.tmpl.html. */}}
+<script>
+    (function() {
+        var root = document.documentElement;
+        var toggle = document.querySelector('[data-shutter-toggle]');
+        if (!window.shutterArt) return;
+
+        // Loads a character's art, so that switching isn't blank.
+        function load(character) {
+            return Promise.all(window.shutterArt(character).map(function(src) {
+                var image = new Image();
+                image.src = src;
+                return image.decode().catch(function() {});
+            }));
+        }
+
+        toggle.querySelectorAll('input').forEach(function(input) {
+            input.checked = input.value === root.dataset.shutterArt;
+            input.parentElement.addEventListener('pointerenter', function() { load(input.value); });
+            input.addEventListener('change', function() {
+                localStorage.setItem('shutter_character', input.value);
+                load(input.value).then(function() {
+                    // Unless it's been switched back in the meantime.
+                    if (input.checked) {
+                        root.dataset.shutterArt = input.value;
+                    }
+                });
+            });
+        });
+
+        // An easter egg: double-clicking the lady goes to /lady. Counts clicks
+        // because touchscreens don't all have a dblclick event.
+        var lastClick = -Infinity;
+        toggle.querySelector('input[value="lady"]').addEventListener('click', function(e) {
+            if (e.timeStamp - lastClick < 400) {
+                window.location.href = '/lady';
+            }
+            lastClick = e.timeStamp;
+        });
+
+        // Another: clicking her camera takes a photo, with a flash that's still
+        // fading on /lady. She's a background image, so this is by where the
+        // click is. The camera's place is in widths of the art, which is 1.37
+        // times as tall and against the right edge (see theme_shutter.css).
+        // Not on document, because Safari on iOS doesn't send it taps on things
+        // that aren't links.
+        var page = document.querySelector('.shutter_page');
+        page.addEventListener('click', function(e) {
+            if (root.dataset.shutterArt !== 'lady' || e.target.closest('a, button, input, label')) return;
+
+            var art = getComputedStyle(page, '::after');
+            var artWidth = parseFloat(art.height) / 1.37;
+            var fromRight = (root.clientWidth - e.pageX) / artWidth;
+            var fromTop = (e.pageY - parseFloat(art.top)) / artWidth;
+            if (fromRight < 0.32 || fromRight > 0.411 || fromTop < 0.482 || fromTop > 0.548) return;
+
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                window.location.href = '/lady';
+                return;
+            }
+
+            var flash = document.createElement('div');
+            flash.className = 'shutter_flash';
+            document.body.appendChild(flash);
+            sessionStorage.setItem('shutter_flash', 'on');
+            setTimeout(function() { window.location.href = '/lady'; }, 120);
+            // In case of coming back to the page as it was.
+            window.addEventListener('pagehide', function() { flash.remove(); }, { once: true });
+        });
+
+        toggle.hidden = false;
+    })();
+</script>
+
+<div class="shutter_columns">
+    <section>
+        <h2 class="shutter_heading">Recent writing</h2>
+
+        {{- range .RecentWritings -}}
+        <article class="shutter_item">
+            <div class="shutter_meta">
+                <a href="{{.KindURL}}">{{.Kind}}</a>
+                <span aria-hidden="true">·</span>
+                <time datetime="{{.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocal .PublishedAt}}</time>
+            </div>
+            <h3 class="shutter_title"><a href="{{.URL}}">{{.Title}}</a></h3>
+            <div class="shutter_text">{{.Hook}}</div>
+        </article>
+        {{- end -}}
+
+        <p class="shutter_more">
+            <a href="/articles">Articles ⭢</a>
+            <a href="/fragments">Fragments ⭢</a>
+            <a href="/nanoglyphs">Nanoglyphs ⭢</a>
+        </p>
+    </section>
+
+    {{- if .RecentAtoms -}}
+    <section>
+        <h2 class="shutter_heading">Recent atoms</h2>
+
+        {{- range .RecentAtoms -}}
+        <article class="shutter_item" data-home-atom>
+            <div class="shutter_meta">
+                <a href="/atoms/{{.Slug}}"><time datetime="{{.PublishedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{FormatTimeLocal .PublishedAt}}</time></a>
+                {{- if .Photos -}}
+                <span aria-hidden="true">·</span>
+                {{len .Photos}} {{if eq (len .Photos) 1}}photo{{else}}photos{{end}}
+                {{- end -}}
+                {{- if .Videos -}}
+                <span aria-hidden="true">·</span>
+                {{if eq (len .Videos) 1}}video{{else}}{{len .Videos}} videos{{end}}
+                {{- end -}}
+            </div>
+
+            {{- if .Photos -}}
+            {{- $photo := index .Photos 0 -}}
+            {{- /* Three times the size that it's shown at already, so there's no @2x. */ -}}
+            <a class="shutter_thumbnail" href="/atoms/{{.Slug}}">
+                <img loading="lazy" alt="" src="/photographs/atoms/{{.Slug}}/{{$photo.Slug}}{{$photo.TargetExt}}">
+            </a>
+            {{- end -}}
+
+            <div class="shutter_item_body">
+                {{- if .Title -}}
+                <h3 class="shutter_title"><a href="/atoms/{{.Slug}}">{{.Title}}</a></h3>
+                {{- end -}}
+                <div data-home-atom-body class="home-atom-clamp shutter_text shutter_text_clamped">{{.DescriptionHTML}}</div>
+                <a href="/atoms/{{.Slug}}" data-home-atom-more class="shutter_continue">Continue reading ⭢</a>
+            </div>
+        </article>
+        {{- end -}}
+
+        <p class="shutter_more"><a href="/atoms">More atoms ⭢</a></p>
+    </section>
+
+    {{template "views/_home_atom_clamp.tmpl.html" .}}
+    {{- end -}}
+</div>
+
+{{- if .Sequence -}}
+{{- $photo := index .Sequence.Photos 0 -}}
+<section class="shutter_sequence">
+    <div class="shutter_plate">
+        <h2 class="shutter_label"><a href="/sequences">Latest sequence</a></h2>
+        <a class="shutter_plate_photo" href="/sequences/{{.Sequence.Slug}}">
+            <img src="/photographs/sequences/{{$photo.Slug}}_large{{$photo.TargetExt}}" srcset="/photographs/sequences/{{$photo.Slug}}_large@2x{{$photo.TargetExt}} 3000w, /photographs/sequences/{{$photo.Slug}}_large{{$photo.TargetExt}} 1500w" sizes="(min-width: 1264px) 1140px, 90vw" alt="{{.Sequence.Title}}" loading="lazy">
+        </a>
+        <div class="shutter_caption">
+            <div>
+                <h3 class="shutter_title"><a href="/sequences/{{.Sequence.Slug}}">{{.Sequence.Title}}</a></h3>
+                <div class="shutter_meta">
+                    <a href="/sequences/{{.Sequence.Slug}}">No. {{.Sequence.Slug}}</a>
+                    <span aria-hidden="true">·</span>
+                    <time datetime="{{.Sequence.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocal .Sequence.PublishedAt}}</time>
+                </div>
+            </div>
+            <div class="shutter_text">{{.Sequence.DescriptionHTML}}</div>
+        </div>
+    </div>
+</section>
+{{- end -}}
+
+{{- end -}}

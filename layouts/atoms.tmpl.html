@@ -1,5 +1,9 @@
 {{- template "layouts/main.tmpl.html" . -}}
 
+{{- define "before_stylesheets" -}}
+{{- template "views/_shutter_head.tmpl.html" . -}}
+{{- end -}}
+
 {{- define "javascripts" -}}
 {{- end -}}
 
@@ -12,7 +16,7 @@ min-h-screen{{- end -}}
 {{- define "content" -}}
 {{- template "views/_nav.tmpl.html" . -}}
 
-<div class="">
+<main class="shutter_page">
     {{block "atoms_content" .}}{{end}}
-</div>
+</main>
 {{- end -}}

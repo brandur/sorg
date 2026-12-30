@@ -1,10 +1,12 @@
 {{- template "layouts/nanoglyphs.tmpl.html" . -}}
 
+{{- define "shutter_art" -}}plain{{- end -}}
+
 {{- define "title" -}}{{.Issue.Title}}{{.TitleSuffix}}{{- end -}}
 
 {{- define "content" -}}
 
-<div class="nanoglyph_section">
+<div class="nanoglyph_section{{if not .InEmail}} shutter_hero{{end}}">
     <div id="header">
         <p id="issue">
             <a href="{{.URLPrefix}}/nanoglyphs/{{.Issue.Slug}}">{{.Issue.Number}}</a>

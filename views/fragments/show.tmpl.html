@@ -1,14 +1,21 @@
 {{- template "layouts/atoms.tmpl.html" . -}}
 
+{{- define "shutter_art" -}}plain{{- end -}}
+
 {{- define "title" -}}{{.Fragment.Title}}{{.TitleSuffix}}{{- end -}}
 
 {{- define "atoms_content" -}}
 
-<div class="mb-8 mt-0 px-4 md:mb-14 md:mt-16">
+<div class="shutter_hero mb-8 mt-0 px-4 md:mb-14 md:mt-16">
     <div class="container max-w-[800px] mx-auto">
-        <h1 class="font-normal font-serif leading-[1.1] my-8 text-balance text-center text-4xl text-proseLinks tracking-tight dark:text-proseInvertLinks md:text-5xl">
+        {{- /* The first and last are only shown in the Sequences & Shutter theme. */}}
+        <div class="shutter_meta hidden" data-search-skip>Plate III · {{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
+        <h1 class="shutter_headline shutter_headline_long font-normal font-serif leading-[1.1] my-8 text-balance text-center text-4xl text-proseLinks tracking-tight dark:text-proseInvertLinks md:text-5xl">
             {{.Fragment.Title}}
         </h1>
+        {{- if ne .Fragment.Hook "UNWRITTEN. This should not appear on the front page."}}
+        <p class="shutter_dek hidden" data-search-skip>{{.Fragment.Hook}}</p>
+        {{- end}}
     </div>
 
     {{if ne .Fragment.Hook "UNWRITTEN. This should not appear on the front page."}}
@@ -23,7 +30,7 @@
 </div>
 
 {{if or (ne .Fragment.Image "") (ne .Fragment.ImageURL "")}}
-<div>
+<div class="shutter_print">
     <div class="max-w-[1000px] mx-auto mb-12 -mt-2 md:mb-16 md:mt-0">
         {{if .Fragment.ImageURL}}
             {{$localImage := print "/photographs/fragments/" .Fragment.Slug "/vista.jpg"}}
@@ -35,10 +42,10 @@
 </div>
 {{end}}
 
-<div class="container max-w-[750px] mx-auto mt-8 px-8">
+<div class="shutter_story container max-w-[750px] mx-auto mt-8 px-8">
     <div class="md:flex">
         <div class="basis-[115px] flex-grow-0 flex-shrink-0 hidden md:block"> <!-- needed for sticky -->
-            <div class="my-1 leading-normal text-proseBody text-xs tracking-tighter sticky text-right top-5 dark:text-proseInvertBody">
+            <div class="shutter_colophon my-1 leading-normal text-proseBody text-xs tracking-tighter sticky text-right top-5 dark:text-proseInvertBody">
                 <div class="border-b px-4 pb-4 dark:border-night-700">
                     <div class="font-bold mb-0.5 text-proseLinks dark:text-proseInvertLinks">Fragment</div>
                     <div>
@@ -59,7 +66,7 @@
             </div>
         </div>
 
-        <div class="font-bold my-1 text-proseLinks text-sm dark:text-proseInvertLinks md:hidden">{{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
+        <div class="shutter_story_date font-bold my-1 text-proseLinks text-sm dark:text-proseInvertLinks md:hidden">{{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
 
         <div class="pb-8 dark:border-night-700 md:border-l md:grow md:min-w-0 md:pl-8">
             <div class="fragment_content hyphens-auto
@@ -84,13 +91,15 @@
                 ">
                 {{.Fragment.Content}}
             </div>
+
+            {{template "views/_shutter_thirty.tmpl.html"}}
         </div>
     </div>
 </div>
 
 {{if .Fragment.Footnotes}}
-<div class="border-t p-8 w-vp dark:border-night-700">
-    <div class="container max-w-[550px] mx-auto">
+<div class="shutter_endnote border-t p-8 w-vp dark:border-night-700">
+    <div class="container max-w-[550px] mx-auto" data-shutter-label="Notes">
         <div class="hyphens-auto
                 max-w-none
                 prose prose-sm dark:prose-invert
@@ -106,8 +115,8 @@
 </div>
 {{end}}
 
-<div class="border-t pb-20 p-8 w-vp dark:border-night-700">
-    <div class="container max-w-[550px] mx-auto">
+<div class="shutter_endnote border-t pb-20 p-8 w-vp dark:border-night-700">
+    <div class="container max-w-[550px] mx-auto" data-shutter-label="Bylines &amp; Corrections">
         <div class="italic max-w-none
             prose prose-sm dark:prose-invert
             prose-a:border-b prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline

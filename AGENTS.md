@@ -88,6 +88,14 @@ How it works (implemented in `internal/newsletter/newsletter.go`, with download 
 
 Older issues still use entries in `_other_meta.toml`, which keep working.
 
+## Themes
+
+A theme is a special edition of some of the site's pages, in `views/themes/<theme>/`, which mirrors `views/`: a file there is rendered in place of the view with the same path, with the same locals (`themedView` in `theme.go`). `THEME` turns one on for the whole site (default `none`). The only theme is `shutter` (Sequences & Shutter), whose home page is also always rendered at `/shutter`, whatever `THEME` is (`renderHome` in `build.go`). The two home page views are separate, so a change to a page's content or locals must be made in both.
+
+Every other page has one version. Visiting `/shutter`, or any page with `?shutter` in its URL, turns the theme on in the visitor's browser until they click the × in the nav, and `views/_shutter_head.tmpl.html` then dresses each page up with `content/stylesheets/theme_shutter.css`. Classes that start with `shutter_` in ordinary templates are for it, and do nothing otherwise. A new page should have `shutter_hero` around its introduction and `shutter_headline` on its title, and look right both with and without the theme. See `docs/themes.md`.
+
+The Sequences & Shutter theme's characters (`THEME_CHARACTER`, `lady` or `gentleman`, which visitors can also switch between) are generated: `scripts/theme_shutter_art.py` makes `content/images/themes/shutter/` from the drawings in `originals/themes/shutter/`. Don't edit the WebPs by hand. See "Remaking the art" in `docs/themes.md`.
+
 ## Third parties
 
 Pages don't load anything from other domains: no scripts, stylesheets, fonts, images, or embeds. `make build` fails if one does, naming the page and URL, so CI can't deploy it (`checkThirdParty` in `third_party.go`). `brandur.org` and its subdomains are allowed, and so are ordinary links. The development loop doesn't check. A URL that a script puts together as it runs isn't caught, and neither are feeds or emails, which aren't checked.

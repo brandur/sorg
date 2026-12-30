@@ -1,11 +1,14 @@
 {{- template "layouts/atoms.tmpl.html" . -}}
 
+{{- define "shutter_art" -}}rotary-press{{- end -}}
+
 {{- define "title" -}}Articles{{.TitleSuffix}}{{- end -}}
 
 {{- define "atoms_content" -}}
 
-<div class="mb-12 mt-0 md:mb-24 md:mt-16 px-4">
-    <h1 class="font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
+<div class="shutter_hero mb-12 mt-0 md:mb-24 md:mt-16 px-4">
+    {{template "views/_shutter_kicker.tmpl.html" "Plate I · The press room"}}
+    <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
         Articles
     </h1>
 
@@ -22,7 +25,7 @@
     </div>
 </div>
 
-<div class="container max-w-[800px] mx-auto mt-8 px-8">
+<div class="shutter_index container max-w-[800px] mx-auto mt-8 px-8">
     <div class="md:flex">
         <div> <!-- needed for sticky -->
             <div class="font-mono my-1 leading-normal text-md text-proseLinks tracking-tighter dark:text-proseInvertLinks md:sticky md:text-right md:top-5">
@@ -43,7 +46,7 @@
 
             <ul class="clear-both mb-9">
                 {{- range .Items -}}
-                <li class="clear-both mb-9 mt-1.5 text-md text-proseBody dark:text-proseInvertBody">
+                <li class="shutter_index_story clear-both mb-9 mt-1.5 text-md text-proseBody dark:text-proseInvertBody">
                     {{if .HookImageURL}}
                     <a href="/{{.Slug}}">
                         <img src="{{.HookImageURL}}" srcset="{{To2X .HookImageURL}} 2x, {{.HookImageURL}} 1x"

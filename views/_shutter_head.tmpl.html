@@ -1,0 +1,101 @@
+{{- /*
+    Puts a page in the Sequences & Shutter theme for visitors who came by
+    /shutter or a link with ?shutter, until they leave it with the × in the nav (see docs/themes.md).
+    Goes in <head> before any stylesheets, which later scripts would wait for.
+    For everyone else, it does nothing and nothing else is loaded.
+
+    The art is the largest thing on a page and its images are backgrounds, which
+    browsers don't find until all the stylesheets are in, so the right ones are
+    preloaded here. They must match what theme_shutter.css picks.
+*/ -}}
+<script>
+    (function() {
+        var root = document.documentElement;
+        var isCover = root.classList.contains('theme_shutter'); // /shutter, which always has the theme
+
+        function isOn() {
+            return localStorage.getItem('shutter') === 'on';
+        }
+
+        // Back to the normal site, without reloading or losing one's place.
+        function leave() {
+            localStorage.removeItem('shutter');
+            root.classList.remove('theme_shutter');
+            document.querySelectorAll('[data-shutter-stylesheet]').forEach(function(link) { link.remove(); });
+        }
+
+        // Going back or forward can bring back a page as it was before the
+        // theme was turned on or off.
+        window.addEventListener('pageshow', function(e) {
+            if (!e.persisted) return;
+            if (isCover) {
+                localStorage.setItem('shutter', 'on');
+            } else if (isOn() !== root.classList.contains('theme_shutter')) {
+                isOn() ? window.location.reload() : leave();
+            }
+        });
+
+        // A link to any page with ?shutter turns the theme on like the cover
+        // does. It's then taken out of the address, because otherwise the theme
+        // would be back on reloading after leaving it.
+        var url = new URL(window.location.href);
+        if (url.searchParams.has('shutter')) {
+            localStorage.setItem('shutter', 'on');
+            url.searchParams.delete('shutter');
+            history.replaceState(history.state, '', url);
+        }
+
+        if (isCover) {
+            localStorage.setItem('shutter', 'on');
+        } else if (!isOn()) {
+            return;
+        } else if (window.location.pathname === '/') {
+            window.location.replace('/shutter');
+            return;
+        }
+
+        // A drawing's two images: the figure, and the dots behind it. Pages that
+        // are mostly text have plain dots, and no figure.
+        window.shutterArt = function(name) {
+            var theme = localStorage.getItem('theme'); // see _dark_mode_js.tmpl.html
+            var isDark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            var suffix = (isDark ? '-dark' : '-light') +
+                (window.matchMedia('(max-width: 767px)').matches ? '-small' : '') + '.webp';
+            return (name === 'plain' ? [] : [name + suffix]).concat(name + '-dots' + suffix).map(function(file) {
+                return '/assets/images/themes/shutter/' + file;
+            });
+        };
+
+        // Pages without art of their own get whoever's on the cover: the one in
+        // ?character=, or else the one last picked there, or else the lady.
+        root.dataset.shutterArt = root.dataset.shutterArt ||
+            [new URLSearchParams(window.location.search).get('character'), localStorage.getItem('shutter_character')].find(function(c) {
+                return ['gentleman', 'lady'].includes(c);
+            }) || {{.ThemeCharacter}};
+
+        window.shutterArt(root.dataset.shutterArt).forEach(function(href) {
+            var link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = 'image';
+            link.href = href;
+            document.head.appendChild(link);
+        });
+
+        // Written into the page, because unlike a link that's added to it, the
+        // browser waits for it, so the normal page is never seen.
+        if (!isCover) {
+            root.classList.add('theme_shutter');
+            document.write('<link rel="preload" href="/assets/fonts/sansita/latin.woff2" as="font" type="font/woff2" crossorigin>' +
+                '<link href="/assets/' + {{.Release}} + '/stylesheets/theme_shutter.css" rel="stylesheet" data-shutter-stylesheet>');
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('[data-shutter-exit]')) return;
+            localStorage.removeItem('shutter');
+            if (!isCover) {
+                e.preventDefault();
+                leave();
+            }
+        });
+    })();
+</script>

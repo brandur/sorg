@@ -1,6 +1,6 @@
 <!doctype html>
 
-<html lang="en">
+<html lang="en"{{if not .InEmail}} data-shutter-art="{{block "shutter_art" .}}carrier-pigeon{{end}}"{{end}}>
 
 <head>
     <meta charset="utf-8">
@@ -12,6 +12,8 @@
         {{Favicon "passages" "jpg"}}
 
         <link href="/passages.atom" rel="alternate" title="Passages & Glass{{.TitleSuffix}}" type="application/atom+xml">
+
+        {{template "views/_shutter_head.tmpl.html" .}}
 
         <!-- for use with the header only -->
         {{template "views/_tailwind_stylesheets.tmpl.html" .}}
@@ -373,7 +375,7 @@
         {{- template "views/_nav.tmpl.html" . -}}
     {{end}}
 
-    <div class="passages_content">
+    <div class="passages_content{{if not .InEmail}} shutter_page{{end}}">
         {{block "content" .}}{{end}}
     </div>
 

@@ -169,6 +169,7 @@ func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 		docs = append(docs, chunk(src)...)
 	}
 	docs = append(docs, chunk(featherSearchSource())...)
+	docs = append(docs, chunk(shutterSearchSource())...)
 	docs = append(docs, chunk(statsSearchSource())...)
 	for _, src := range pageSources {
 		pageDocs := chunk(src)
@@ -201,6 +202,18 @@ func featherSearchSource() *search.Source {
 		Title: "Featherweight edition",
 		URL:   "/feather",
 		Text:  featherDescription,
+	}
+}
+
+// shutterSearchSource is /shutter, the home page as a magazine. Like
+// /feather, it's rendered with the home page.
+func shutterSearchSource() *search.Source {
+	return &search.Source{
+		Type:  search.TypePage,
+		Slug:  "shutter",
+		Title: "Sequences & Shutter",
+		URL:   "/shutter",
+		Text:  shutterDescription,
 	}
 }
 

@@ -68,6 +68,11 @@ const (
 	// searchable on its own.
 	featherDescription = "Featherweight version of brandur.org. Single HTML page. No external assets."
 
+	// shutterDescription describes /shutter in search, where it's indexed by
+	// this alone for the same reason.
+	shutterDescription = "Sequences & Shutter, the magazine edition of brandur.org. " +
+		"The world’s finest gazette of the typeset word and the silver print, in a vintage 1950s newspaper style."
+
 	// Maximum length of an atom's rendered description, as specified by
 	// Spring '83, even though they're also posted off Spring '83. Atoms with
 	// LengthExempted can be longer.
@@ -498,7 +503,7 @@ func build(c *builder.Context) []error {
 		}
 
 		c.AddJob("atom: "+atom.Slug, func() (bool, error) {
-			return renderAtom(ctx, c, atom, i, atomsChanged)
+			return renderAtom(ctx, c, atom, i, len(atoms), atomsChanged)
 		})
 
 		for _, photo := range atom.Photos {
@@ -1558,7 +1563,7 @@ func renderArticlesIndex(ctx context.Context, c *builder.Context, articles []*Ar
 		path.Join(c.TargetDir, "articles/index.html"), locals)
 }
 
-func renderAtom(ctx context.Context, c *builder.Context, atom *Atom, atomIndex int,
+func renderAtom(ctx context.Context, c *builder.Context, atom *Atom, atomIndex, numAtoms int,
 	atomsChanged bool,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/atoms/show.tmpl.html"
@@ -1587,6 +1592,7 @@ func renderAtom(ctx context.Context, c *builder.Context, atom *Atom, atomIndex i
 	locals := getLocals(map[string]any{
 		"Atom":        atom,
 		"AtomIndex":   atomIndex,
+		"AtomNumber":  numAtoms - atomIndex, // counted from the oldest, so that it doesn't change
 		"IndexMax":    maxAtomsIndex,
 		"Title":       atom.title(),
 		"TwitterCard": card,
@@ -1802,9 +1808,10 @@ func renderHome(ctx context.Context, c *builder.Context,
 	var (
 		sourceTmpl        = common.ViewsDir + "/index.tmpl.html"
 		featherSourceTmpl = common.ViewsDir + "/feather.tmpl.html"
+		shutterSourceTmpl = common.ViewsDir + "/themes/shutter/index.tmpl.html"
 	)
 
-	viewsChanged := viewChanged(c, sourceTmpl) || viewChanged(c, featherSourceTmpl)
+	viewsChanged := viewChanged(c, sourceTmpl) || viewChanged(c, featherSourceTmpl) || viewChanged(c, shutterSourceTmpl)
 	if !articlesChanged && !atomsChanged && !fragmentsChanged && !nanoglyphsChanged && !photosChanged &&
 		!sequencesChanged && !viewsChanged {
 		return false, nil
@@ -1860,6 +1867,10 @@ func renderHome(ctx context.Context, c *builder.Context,
 		sequence = sequences[0]
 	}
 
+	if err := checkThemeCharacter(conf.ThemeCharacter); err != nil {
+		return true, err
+	}
+
 	locals := getLocals(map[string]any{
 		"RecentAtoms":    atoms[:min(len(atoms), homeNumAtoms)], // stored newest first
 		"RecentWritings": writings[:min(len(writings), homeNumWritings)],
@@ -1868,6 +1879,13 @@ func renderHome(ctx context.Context, c *builder.Context,
 
 	if err := dependencies.renderGoTemplate(ctx, c, sourceTmpl,
 		path.Join(c.TargetDir, "index.html"), locals); err != nil {
+		return true, err
+	}
+
+	// /shutter is the home page in the Sequences & Shutter theme, whether
+	// or not the rest of the site is (see docs/themes.md).
+	if err := dependencies.renderGoTemplate(ctx, c, shutterSourceTmpl,
+		path.Join(c.TargetDir, "shutter"), locals); err != nil {
 		return true, err
 	}
 
@@ -2416,14 +2434,15 @@ func findImage(sourceDir, dir, name string) string {
 // includes a few "special" values that are globally relevant to all templates.
 func getLocals(locals map[string]any) map[string]any {
 	defaults := map[string]any{
-		"AbsoluteURL":  conf.AbsoluteURL,
-		"LocalDev":     conf.LocalDev,
-		"LocalFonts":   conf.LocalFonts,
-		"Release":      Release,
-		"SearchAPIURL": conf.SearchAPIURL,
-		"TitleSuffix":  common.TitleSuffix,
-		"TwitterCard":  nil,
-		"TwitterInfo":  common.TwitterInfo,
+		"AbsoluteURL":    conf.AbsoluteURL,
+		"LocalDev":       conf.LocalDev,
+		"LocalFonts":     conf.LocalFonts,
+		"Release":        Release,
+		"SearchAPIURL":   conf.SearchAPIURL,
+		"ThemeCharacter": conf.ThemeCharacter,
+		"TitleSuffix":    common.TitleSuffix,
+		"TwitterCard":    nil,
+		"TwitterInfo":    common.TwitterInfo,
 	}
 
 	maps.Copy(defaults, locals)

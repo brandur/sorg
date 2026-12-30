@@ -1,5 +1,7 @@
 {{- template "layouts/atoms.tmpl.html" . -}}
 
+{{- define "shutter_art" -}}mainframe{{- end -}}
+
 {{- define "title" -}}Stats{{.TitleSuffix}}{{- end -}}
 
 {{- define "stats_tables_class" -}}
@@ -131,8 +133,9 @@ p.stats-caption, .stats-tables p.stats-caption {
 .stats-tables h2#visitors { margin-top: 0; }
 </style>
 
-<div class="mb-12 mt-0 md:mb-24 md:mt-16 px-4">
-    <h1 class="font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
+<div class="shutter_hero mb-12 mt-0 md:mb-24 md:mt-16 px-4">
+    {{template "views/_shutter_kicker.tmpl.html" "Plate VI · The counting house"}}
+    <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
         Stats
     </h1>
 

@@ -1,10 +1,19 @@
 {{- template "layouts/sequences.tmpl.html" . -}}
 
+{{- define "shutter_art" -}}plain{{- end -}}
+
 {{- define "title" -}}{{.Title}}{{.TitleSuffix}}{{- end -}}
 
 {{- define "sequences_content" -}}
 
-<p class="font-bold my-8 text-center text-proseLinks text-xs tracking-tighter uppercase dark:text-proseInvertLinks">
+{{- /* Only shown in the Sequences & Shutter theme. */}}
+<div class="shutter_hero hidden" data-search-skip>
+    <p class="shutter_meta"><a href="/sequences">Plate V · The darkroom</a></p>
+    <p class="shutter_headline shutter_headline_long">{{.Entry.Title}}</p>
+    <p class="shutter_dek">Printed {{FormatTime .Entry.PublishedAt "January 2, 2006"}}.</p>
+</div>
+
+<p class="shutter_plate_number font-bold my-8 text-center text-proseLinks text-xs tracking-tighter uppercase dark:text-proseInvertLinks">
   {{.Entry.Slug}}
 </p>
 

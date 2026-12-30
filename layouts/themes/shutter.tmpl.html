@@ -1,0 +1,28 @@
+{{- /*
+    Layout for the Sequences & Shutter theme, inspired by the ad in /atoms/hgsz7nc. Pages
+    define "shutter_content", and are put together from the pieces in
+    content/stylesheets/theme_shutter.css. See docs/themes.md.
+*/ -}}
+{{- template "layouts/main.tmpl.html" . -}}
+
+{{- define "html_class" -}}theme_shutter shutter_cover{{- end -}}
+
+{{- define "before_stylesheets" -}}
+{{- template "views/_shutter_head.tmpl.html" . -}}
+{{- end -}}
+
+{{- define "javascripts" -}}
+{{- end -}}
+
+{{- define "stylesheets" -}}
+<link rel="preload" href="/assets/fonts/sansita/latin.woff2" as="font" type="font/woff2" crossorigin>
+<link href="/assets/{{.Release}}/stylesheets/theme_shutter.css" media="screen" rel="stylesheet" type="text/css">
+{{- end -}}
+
+{{- define "content" -}}
+{{- template "views/_nav.tmpl.html" . -}}
+
+<main class="shutter_page">
+    {{block "shutter_content" .}}{{end}}
+</main>
+{{- end -}}

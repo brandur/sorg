@@ -10,10 +10,11 @@
 
 {{- define "atoms_content" -}}
 
-<div id="search_page" class="mt-0 px-4 pb-24 md:mt-16 md:px-8">
+<div id="search_page" class="shutter_flush mt-0 px-4 pb-24 md:mt-16 md:px-8">
     <div class="mx-auto max-w-[840px] xl:max-w-[1160px]">
-        <header class="my-16 text-center">
-            <h1 class="font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
+        <header class="shutter_hero my-16 text-center">
+            {{template "views/_shutter_kicker.tmpl.html" "The morgue · Every back issue"}}
+            <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
                 Search
             </h1>
             {{- /* Same intro styling as pages like /uses. */ -}}

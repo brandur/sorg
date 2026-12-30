@@ -381,6 +381,16 @@ type Conf struct {
 	// TargetDir is the target location where the site will be built to.
 	TargetDir string `env:"TARGET_DIR,default=./public"`
 
+	// Theme is the special edition that pages are dressed up in, which is
+	// the name of a directory in views/themes. Only pages that it has a view
+	// for change. "none" turns themes off. /shutter is in the shutter theme
+	// regardless. See docs/themes.md.
+	Theme string `env:"THEME,default=none"`
+
+	// ThemeCharacter is who's in the Sequences & Shutter theme's art: "lady" or
+	// "gentleman". See docs/themes.md.
+	ThemeCharacter string `env:"THEME_CHARACTER,default=lady"`
+
 	// Verbose is whether the program will print debug output as it's running.
 	Verbose bool `env:"VERBOSE,default=false"`
 

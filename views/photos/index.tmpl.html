@@ -1,6 +1,12 @@
 {{- template "layouts/main.tmpl.html" . -}}
 
+{{- define "shutter_art" -}}filmstrip{{- end -}}
+
 {{- define "title" -}}Photos{{.TitleSuffix}}{{- end -}}
+
+{{- define "before_stylesheets" -}}
+{{- template "views/_shutter_head.tmpl.html" . -}}
+{{- end -}}
 
 {{- define "body_style" -}}bg-white dark:bg-black{{- end -}}
 
@@ -8,8 +14,10 @@
 
 {{- template "views/_nav.tmpl.html" . -}}
 
-<div class="mb-24 mt-16 px-4">
-    <h1 class="font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
+<main class="shutter_page">
+<div class="shutter_hero mb-24 mt-16 px-4">
+    {{template "views/_shutter_kicker.tmpl.html" "Plate V · The print archive"}}
+    <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
         Photos
     </h1>
 
@@ -26,7 +34,7 @@
     </div>
 </div>
 
-<div class="flex flex-col gap-2 items-center md:gap-8">
+<div class="shutter_prints flex flex-col gap-2 items-center md:gap-8">
     {{range $i, $photo := .Photos}}
         <div id="{{.Slug}}" class="">
             <a href="#{{$photo.Slug}}">
@@ -35,5 +43,6 @@
         </div>
     {{- end -}}
 </div>
+</main>
 
 {{- end -}}

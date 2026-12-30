@@ -38,6 +38,10 @@ func TestAddPicturesToHTML(t *testing.T) {
 		{"Escaped", `<img src="/photographs/a%26b&amp;c.jpg">`, avif + `"/photographs/a%26b&amp;c.avif"><img src="/photographs/a%26b&amp;c.jpg"></picture>`},
 
 		{"Missing", `<img src="/photographs/missing.jpg">`, ""},
+		{
+			"Sizes", `<img src="/photographs/a.jpg" srcset="/photographs/a@2x.jpg 3000w, /photographs/a.jpg 1500w" sizes="90vw">`,
+			avif + `"/photographs/a@2x.avif 3000w, /photographs/a.avif 1500w" sizes="90vw"><img src="/photographs/a.jpg" srcset="/photographs/a@2x.jpg 3000w, /photographs/a.jpg 1500w" sizes="90vw"></picture>`,
+		},
 		{"MissingOne", `<img src="/photographs/a.jpg" srcset="/photographs/missing@2x.jpg 2x, /photographs/a.jpg 1x">`, ""},
 		{"PNG", `<img src="/photographs/a.png">`, ""},
 		{"NotPhoto", `<img src="/assets/images/photographs/a.jpg">`, ""},
