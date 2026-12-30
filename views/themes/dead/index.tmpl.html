@@ -124,7 +124,7 @@
 {{- if .Sequence -}}
 {{- $photo := index .Sequence.Photos 0 -}}
 <section class="dead_sequence">
-    <h2 class="dead_heading"><span>Last seen</span> <small>Latest sequence</small></h2>
+    <h2 class="dead_heading"><a href="/sequences"><span>Last seen</span></a> <small>Latest sequence</small></h2>
     <a class="dead_photo" href="/sequences/{{.Sequence.Slug}}">
         <img src="/photographs/sequences/{{$photo.Slug}}_large{{$photo.TargetExt}}" srcset="/photographs/sequences/{{$photo.Slug}}_large@2x{{$photo.TargetExt}} 3000w, /photographs/sequences/{{$photo.Slug}}_large{{$photo.TargetExt}} 1500w" sizes="100vw" alt="{{.Sequence.Title}}" loading="lazy">
     </a>
@@ -141,7 +141,7 @@
 
 {{- if .RecentAtoms -}}
 <section class="dead_atoms">
-    <h2 class="dead_heading"><span>Half-lives</span> <small>Recent atoms</small></h2>
+    <h2 class="dead_heading"><a href="/atoms"><span>Half-lives</span></a> <small>Recent atoms</small></h2>
 
     <div class="dead_flyers">
         {{- range .RecentAtoms -}}

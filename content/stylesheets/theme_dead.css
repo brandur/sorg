@@ -667,6 +667,15 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     mask: url('/assets/images/themes/dead/wear.webp') -340px -210px / 760px;
 }
 
+/* Some go to the rest of what's under them, but don't make a point of it. */
+.dead_heading a span {
+    display: block;
+}
+
+.dead_heading a:hover span {
+    background: color-mix(in srgb, var(--dead-paper) 82%, var(--dead-black));
+}
+
 /* No two are worn in the same places. */
 .dead_sequence .dead_heading span {
     -webkit-mask-position: -60px -20px;
