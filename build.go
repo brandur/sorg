@@ -503,7 +503,7 @@ func build(c *builder.Context) []error {
 		}
 
 		c.AddJob("atom: "+atom.Slug, func() (bool, error) {
-			return renderAtom(ctx, c, atom, i, atomsChanged)
+			return renderAtom(ctx, c, atom, i, len(atoms), atomsChanged)
 		})
 
 		for _, photo := range atom.Photos {
@@ -1563,7 +1563,7 @@ func renderArticlesIndex(ctx context.Context, c *builder.Context, articles []*Ar
 		path.Join(c.TargetDir, "articles/index.html"), locals)
 }
 
-func renderAtom(ctx context.Context, c *builder.Context, atom *Atom, atomIndex int,
+func renderAtom(ctx context.Context, c *builder.Context, atom *Atom, atomIndex, numAtoms int,
 	atomsChanged bool,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/atoms/show.tmpl.html"
@@ -1592,6 +1592,7 @@ func renderAtom(ctx context.Context, c *builder.Context, atom *Atom, atomIndex i
 	locals := getLocals(map[string]any{
 		"Atom":        atom,
 		"AtomIndex":   atomIndex,
+		"AtomNumber":  numAtoms - atomIndex, // counted from the oldest, so that it doesn't change
 		"IndexMax":    maxAtomsIndex,
 		"Title":       atom.title(),
 		"TwitterCard": card,

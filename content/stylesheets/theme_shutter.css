@@ -274,6 +274,8 @@ html[data-shutter-art="carrier-pigeon"] .shutter_page { --shutter-figure: url('/
 html.dark[data-shutter-art="carrier-pigeon"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/carrier-pigeon-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/carrier-pigeon-dots-dark.webp'); }
 html[data-shutter-art="filmstrip"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/filmstrip-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/filmstrip-dots-light.webp'); }
 html.dark[data-shutter-art="filmstrip"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/filmstrip-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/filmstrip-dots-dark.webp'); }
+html[data-shutter-art="john-muir-trail"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/john-muir-trail-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/john-muir-trail-dots-light.webp'); }
+html.dark[data-shutter-art="john-muir-trail"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/john-muir-trail-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/john-muir-trail-dots-dark.webp'); }
 html[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-light.webp'); }
 html.dark[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-dark.webp'); }
 html[data-shutter-art="notebook"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/notebook-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/notebook-dots-light.webp'); }
@@ -298,6 +300,8 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
     html.dark[data-shutter-art="carrier-pigeon"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/carrier-pigeon-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/carrier-pigeon-dots-dark-small.webp'); }
     html[data-shutter-art="filmstrip"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/filmstrip-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/filmstrip-dots-light-small.webp'); }
     html.dark[data-shutter-art="filmstrip"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/filmstrip-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/filmstrip-dots-dark-small.webp'); }
+    html[data-shutter-art="john-muir-trail"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/john-muir-trail-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/john-muir-trail-dots-light-small.webp'); }
+    html.dark[data-shutter-art="john-muir-trail"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/john-muir-trail-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/john-muir-trail-dots-dark-small.webp'); }
     html[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-light-small.webp'); }
     html.dark[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-dark-small.webp'); }
     html[data-shutter-art="notebook"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/notebook-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/notebook-dots-light-small.webp'); }
@@ -875,6 +879,17 @@ html.dark .shutter_toggle svg {
     }
 }
 
+/* A landscape has no outline to know it by, so it's a bit stronger. */
+.theme_shutter[data-shutter-art="john-muir-trail"] .shutter_page {
+    --shutter-figure-strength: 0.3;
+}
+
+@media (min-width: 768px) {
+    .theme_shutter[data-shutter-art="john-muir-trail"] .shutter_page {
+        --shutter-figure-strength: 0.52;
+    }
+}
+
 /* Both layers fade from below the introduction, where there's small text to read
    over them, and the figure goes completely, unlike the cover's. This is on top
    of its usual fade. */
@@ -943,6 +958,7 @@ html.dark .shutter_toggle svg {
 /* Introductions are centered on the normal site. */
 .theme_shutter:not(.shutter_cover) .shutter_hero {
     display: flex; /* some are hidden without the theme */
+    max-width: none; /* some are as narrow as text, which their margin is part of */
     flex-direction: column;
     margin: 0 0 var(--shutter-hero-bottom);
     text-align: left;
@@ -981,6 +997,7 @@ html.dark .shutter_toggle svg {
 }
 
 .theme_shutter:not(.shutter_cover) .shutter_hero p.shutter_meta {
+    line-height: 1.3; /* for when it wraps */
     margin: 0 0 0.4rem;
 }
 
@@ -1078,6 +1095,16 @@ html.dark .shutter_toggle svg {
     --tw-prose-code: var(--shutter-ink);
     --tw-prose-th-borders: var(--shutter-line);
     --tw-prose-td-borders: var(--shutter-line);
+}
+
+/* Text that's sans-serif on the normal site, set like an article's. */
+.theme_shutter .shutter_prose :is(p, li, figcaption) {
+    font-family: var(--font-serif);
+    line-height: 1.75;
+}
+
+.theme_shutter .shutter_prose :is(p, li, figcaption) a:not(:has(> :is(img, picture))) {
+    border-bottom: 1px solid;
 }
 
 :root.theme_shutter .prose :is(p, li, dd, figcaption, td) a:not(:has(> :is(img, picture))) {
@@ -1411,13 +1438,6 @@ html.dark .shutter_toggle svg {
     border-top: 2px dotted var(--shutter-line);
 }
 
-/* The first one's rule goes all the way across, and the rest are as wide as the
-   text. */
-.theme_shutter .shutter_endnote + .shutter_endnote::before {
-    width: min(100% - 2 * var(--shutter-margin), 650px);
-    margin: 0 auto;
-}
-
 .theme_shutter .shutter_endnote::after,
 .theme_shutter .shutter_story :is(.md\:border-l, .border-l)::after {
     content: '';
@@ -1745,6 +1765,18 @@ html.dark .shutter_toggle svg {
     font-size: 0.7rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+}
+
+/* It's the headline on an atom's own page. */
+.theme_shutter .shutter_hero + .shutter_wire .shutter_wire_title {
+    display: none;
+}
+
+/* On an atom's own page, that's already right above it on phones. */
+@media (max-width: 767px) {
+    .theme_shutter .shutter_hero + .shutter_wire .font-bold.text-xs {
+        display: none;
+    }
 }
 
 .theme_shutter .shutter_wire :is(.mb-2 > a > picture > img, .mb-2 > a > img, video) {

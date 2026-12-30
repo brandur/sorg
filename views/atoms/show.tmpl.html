@@ -9,8 +9,12 @@
 {{- /* Only shown in the Sequences & Shutter theme. */}}
 <div class="shutter_hero hidden" data-search-skip>
     <p class="shutter_meta"><a href="/atoms">Section B · The wire desk</a></p>
-    <p class="shutter_headline">By wire</p>
-    <p class="shutter_dek">Received {{FormatTime .Atom.PublishedAt "January 2, 2006"}} at {{FormatTime .Atom.PublishedAt "15:04"}} {{TimeZoneAbbr .Atom.PublishedAt}}.</p>
+    {{- if .Atom.Title}}
+    <p class="shutter_headline shutter_headline_long">{{.Atom.Title}}</p>
+    {{- else}}
+    <p class="shutter_headline">Atom No. {{.AtomNumber}}</p>
+    {{- end}}
+    <p class="shutter_dek">By wire, {{FormatTime .Atom.PublishedAt "Jan 2, 2006"}} at {{FormatTime .Atom.PublishedAt "15:04"}} {{TimeZoneAbbr .Atom.PublishedAt}}.</p>
 </div>
 
 {{- template "views/atoms/_atom.tmpl.html" (Map (MapVal "Atom" .Atom)) -}}

@@ -79,7 +79,7 @@ func TestShutterArt(t *testing.T) {
 			art[match[1]] = struct{}{}
 		}
 	}
-	require.Len(t, art, 9)
+	require.Len(t, art, 10)
 	for _, character := range themeCharacters {
 		art[character] = struct{}{}
 	}

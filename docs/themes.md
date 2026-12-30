@@ -86,6 +86,7 @@ The originals, which were made with an image model and traced to SVG:
 | `notebook.{svg,png}` | `/fragments` |
 | `carrier-pigeon.{svg,png}` | `/newsletter`, and the lists of Nanoglyph and Passages issues |
 | `filmstrip.{svg,png}` | `/sequences` and `/photos` |
+| `john-muir-trail.{svg,png}` | `/john-muir-trail` |
 | `mainframe.{svg,png}` | `/stats` |
 | `airliner.{svg,png}` | `/now` |
 | `atomic-laptop.{svg,png}` | `/uses` |
@@ -97,7 +98,7 @@ The script reads the SVGs. The PNGs are for looking at, or for giving to an imag
 To change how the art looks:
 
 * **How faded it is:** `--shutter-figure-strength` in the CSS for all of it. Pages other than the cover have a lower one, along with `--shutter-dots-strength` for the red field, and lower still on phones. There the art is only a background: it's as large as the cover's, but no room is left for it, so that the text comes first.
-* **How sharp the objects are:** `THING_BLUR` and `THING_PITCH` in the script. They're drawn with hard outlines, which looked like cartoons next to the characters, so they're blurred and then printed only as large dots, with no solid ink or cut-out silhouette. Fading them alone didn't help.
+* **How sharp the objects are:** `THING_BLUR` and `THING_PITCH` in the script. They're drawn with hard outlines, which looked like cartoons next to the characters, so they're blurred and then printed only as large dots, with no solid ink or cut-out silhouette. Fading them alone didn't help. A drawing that's then hard to make out, like the mountain, can have its own `blur`, `pitch`, and `colors` in `CHARACTERS`, and `feather` fades out its sides if it's cut off there.
 * **Where a character is:** `left`, `top`, and `glow` in `CHARACTERS`. Keep the camera clear of the headline from 768px wide up.
 * **The red field:** `draw_dots`. Keep it faint under the nav and behind the lists.
 
@@ -119,6 +120,7 @@ A new page that uses the `atoms` or `sequences` layout gets the paper, type, and
 * **A line above the title:** `{{template "views/_shutter_kicker.tmpl.html" "Section A · The press room"}}`. The nav's pages are sections A to I.
 * **A list by year:** `shutter_index` for articles and fragments, or `shutter_log` for denser ones like `/twitter`.
 * **Beside a story:** `shutter_story` around the story and what's next to it, and `shutter_colophon` on its title, date, and so on, for rules with a diamond where they cross.
+* **Text:** `shutter_prose` around text that's sans-serif on the normal site but should be set like an article's.
 * **Below a story:** `shutter_endnote` on each block, for a rule with a diamond, and `data-shutter-label` on the `container` in it, for a label like "Notes".
 * **Photos:** `shutter_print` around one at the top of a piece, or `shutter_prints` around a column of them, for a mat and an inked line.
 

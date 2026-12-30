@@ -93,15 +93,22 @@ class Character:
     dark_grays: bool = False  # keep dark grays (like a big camera) dark
     thing: bool = False       # not a person: see separate_thing
     browns: bool = False      # browns are ink on paper, rather than skin
+    scenery: bool = False     # a landscape: see separate_scenery
+    blur: float = THING_BLUR    # for a thing, if it needs to be more distinct
+    pitch: float = THING_PITCH
+    colors: int = FIGURE_COLORS
+    feather: tuple = (0, 0)   # how much of its left and right to fade out, 0 to 1
 
     def separate(self, color):
+        if self.scenery:
+            return separate_scenery(color)
         return separate_thing(color, self.browns) if self.thing else separate(color, self.dark_grays)
 
 
-def thing(source, width, ratio, left, top, browns=False):
+def thing(source, width, ratio, left, top, **kwargs):
     """An object, `width` CSS pixels wide, with the red behind its middle."""
     size = (width * FIGURE_SCALE, round(width * ratio) * FIGURE_SCALE)
-    return Character(source, size, left, top, glow=width // 2, thing=True, browns=browns)
+    return Character(source, size, left, top, glow=width // 2, thing=True, **kwargs)
 
 
 CHARACTERS = {
@@ -115,6 +122,9 @@ CHARACTERS = {
     "atomic-laptop": thing("atomic-laptop.svg", 690, 2 / 3, left=-706, top=26),
     "carrier-pigeon": thing("carrier-pigeon.svg", 708, 2 / 3, left=-716, top=10),
     "filmstrip": thing("filmstrip.svg", 640, 3 / 2, left=-650, top=0),
+    # It ends in a straight cut on its right, which is just off the page.
+    "john-muir-trail": thing("john-muir-trail.svg", 740, 2 / 3, left=-715, top=-20, scenery=True,
+                             blur=2.7, pitch=5.9, colors=24, feather=(.12, 0)),
     "mainframe": thing("mainframe.svg", 570, 1, left=-600, top=0),
     "notebook": thing("notebook.svg", 560, 1, left=-606, top=2, browns=True),
     "rotary-press": thing("rotary-press.svg", 580, 1, left=-606, top=0),
@@ -178,6 +188,20 @@ def separate_thing(color, browns):
     return separate(color, dark_grays=True)
 
 
+def separate_scenery(color):
+    """The same for a landscape, whose rocks and trees are every sort of green,
+    gray, and brown: they're ink by how dark they are, and only the bright
+    oranges of a sun or a tent are red.
+    """
+    r, g, b = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    hue, sat, val = colorsys.rgb_to_hsv(r, g, b)
+    light = .3 * r + .59 * g + .11 * b
+
+    if hue * 360 < 25 and sat > .9:
+        return (.3 if val < .8 else 0), 1
+    return (1 if light < .13 else max(0, 1 - 1.5 * light)), 0
+
+
 COLOR = re.compile(r'#[0-9a-fA-F]{6}(?=")')
 
 
@@ -217,10 +241,17 @@ def smoothstep(a, b, x):
     return t * t * (3 - 2 * t)
 
 
-def soften(tone):
-    """Blurs an object's tones. See THING_BLUR."""
+def soften(tone, character):
+    """Blurs an object's tones, and fades its sides. See THING_BLUR."""
     image = Image.fromarray((tone * 255).astype("uint8"))
-    return np.asarray(image.filter(ImageFilter.GaussianBlur(THING_BLUR * FIGURE_SCALE)), float) / 255
+    tone = np.asarray(image.filter(ImageFilter.GaussianBlur(character.blur * FIGURE_SCALE)), float) / 255
+    x = np.linspace(0, 1, tone.shape[1])
+    left, right = character.feather
+    if left:
+        tone = tone * smoothstep(0, left, x)
+    if right:
+        tone = tone * smoothstep(0, right, 1 - x)
+    return tone
 
 
 def screen(tone, pitch=FIGURE_PITCH):
@@ -287,16 +318,16 @@ def screen_character(drawn):
     return screen(drawn["ink"]), screen(drawn["red"]), {mode: drawn["mask"] for mode in MODES}
 
 
-def screen_thing(drawn):
+def screen_thing(drawn, character):
     """The same for an object, which has no silhouette, only its dots.
 
     In light mode those are its ink. In dark mode the ink is as dark as the page,
     so they're its paper instead.
     """
-    ink, red, mask = (soften(drawn[n]) for n in ("ink", "red", "mask"))
-    red_dots = screen(red * THING_SOLID, THING_PITCH)
-    ink_dots = screen(ink * THING_SOLID, THING_PITCH)
-    paper_dots = screen(np.clip(mask - ink - red, 0, 1) * THING_SOLID, THING_PITCH)
+    ink, red, mask = (soften(drawn[n], character) for n in ("ink", "red", "mask"))
+    red_dots = screen(red * THING_SOLID, character.pitch)
+    ink_dots = screen(ink * THING_SOLID, character.pitch)
+    paper_dots = screen(np.clip(mask - ink - red, 0, 1) * THING_SOLID, character.pitch)
     return ink_dots, red_dots, {
         "light": np.maximum(ink_dots, red_dots),
         "dark": np.maximum(paper_dots, red_dots),
@@ -319,7 +350,7 @@ def fade_css():
     return ", ".join("rgb(0 0 0 / %.3g) %.4g%%" % (fade(u), (u + ABOVE) / HEIGHT * 100) for u in stops)
 
 
-def composite_figure(mode, ink, red, mask):
+def composite_figure(mode, ink, red, mask, colors):
     paper, ink_color, red_color = (np.array(c, float) for c in (mode.paper, mode.ink, mode.red))
     ink, red = ink[..., None], red[..., None]
     figure = paper * (1 - red) + red_color * red
@@ -327,7 +358,7 @@ def composite_figure(mode, ink, red, mask):
     figure = np.where(mask[..., None] > 0, figure, paper)
     image = Image.fromarray(np.dstack([figure, mask * 255]).astype("uint8"), "RGBA")
     # A few inks and the shades between them, which is most of why it's small.
-    return imagequant.quantize_pil_image(image, dithering_level=0, max_colors=FIGURE_COLORS).convert("RGBA")
+    return imagequant.quantize_pil_image(image, dithering_level=0, max_colors=colors).convert("RGBA")
 
 
 def composite_dots(mode, field):
@@ -381,9 +412,9 @@ def main():
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             drawn = draw(character, Path(tmp))
         x, y = WIDTH + character.left, ABOVE + character.top
-        ink, red, masks = screen_thing(drawn) if character.thing else screen_character(drawn)
+        ink, red, masks = screen_thing(drawn, character) if character.thing else screen_character(drawn)
         ink, red = place(ink, x, y), place(red, x, y)
-        mask = place(soften(drawn["mask"]) if character.thing else drawn["mask"], x, y)
+        mask = place(soften(drawn["mask"], character) if character.thing else drawn["mask"], x, y)
         field, dissolve = draw_dots(-character.left - character.glow)
         u = np.arange(HEIGHT * OUT_SCALE)[:, None] / OUT_SCALE - ABOVE
         cover = THING_COVER if character.thing else 1
@@ -394,7 +425,7 @@ def main():
             layers = (ink, red, mask, field)
             for suffix, (ink_, red_, mask_, field_) in {"": layers, "-small": map(halve, layers)}.items():
                 for path, image in {
-                    f"{name}-{mode_name}{suffix}.webp": composite_figure(mode, ink_, red_, mask_),
+                    f"{name}-{mode_name}{suffix}.webp": composite_figure(mode, ink_, red_, mask_, character.colors),
                     f"{name}-dots-{mode_name}{suffix}.webp": composite_dots(mode, field_),
                 }.items():
                     save(image, args.out / path)
