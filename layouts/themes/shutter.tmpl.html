@@ -5,75 +5,10 @@
 */ -}}
 {{- template "layouts/main.tmpl.html" . -}}
 
-{{- /*
-    Who's in the art: the one in ?character=, or else the one last picked with a
-    [data-shutter-toggle], or else the build's. It's the largest thing on the
-    page and its images are backgrounds, which browsers don't find until all the
-    stylesheets are in, so the right ones are preloaded here. They must match
-    what theme_shutter.css picks.
-*/ -}}
+{{- define "html_class" -}}theme_shutter shutter_cover{{- end -}}
+
 {{- define "before_stylesheets" -}}
-<script>
-    (function() {
-        var root = document.documentElement;
-        var characters = ['gentleman', 'lady'];
-
-        function isDark() {
-            var theme = localStorage.getItem('theme'); // see _dark_mode_js.tmpl.html
-            return theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        }
-
-        // A character's two images: the figure, and the dots behind it.
-        function art(character) {
-            var suffix = (isDark() ? '-dark' : '-light') +
-                (window.matchMedia('(max-width: 767px)').matches ? '-small' : '') + '.webp';
-            return [character, character + '-dots'].map(function(name) {
-                return '/assets/images/themes/shutter/' + name + suffix;
-            });
-        }
-
-        // Loads a character's art, so that switching isn't blank.
-        function load(character) {
-            return Promise.all(art(character).map(function(src) {
-                var image = new Image();
-                image.src = src;
-                return image.decode().catch(function() {});
-            }));
-        }
-
-        var picked = [new URLSearchParams(window.location.search).get('character'), localStorage.getItem('shutter_character')].find(function(c) {
-            return characters.includes(c);
-        });
-        root.dataset.character = picked || {{.ThemeCharacter}};
-
-        art(root.dataset.character).forEach(function(href) {
-            var link = document.createElement('link');
-            link.rel = 'preload';
-            link.as = 'image';
-            link.href = href;
-            document.head.appendChild(link);
-        });
-
-        document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('[data-shutter-toggle]').forEach(function(toggle) {
-                toggle.querySelectorAll('input').forEach(function(input) {
-                    input.checked = input.value === root.dataset.character;
-                    input.parentElement.addEventListener('pointerenter', function() { load(input.value); });
-                    input.addEventListener('change', function() {
-                        localStorage.setItem('shutter_character', input.value);
-                        load(input.value).then(function() {
-                            // Unless it's been switched back in the meantime.
-                            if (input.checked) {
-                                root.dataset.character = input.value;
-                            }
-                        });
-                    });
-                });
-                toggle.hidden = false;
-            });
-        });
-    })();
-</script>
+{{- template "views/_shutter_head.tmpl.html" . -}}
 {{- end -}}
 
 {{- define "javascripts" -}}
@@ -84,22 +19,8 @@
 <link href="/assets/{{.Release}}/stylesheets/theme_shutter.css" media="screen" rel="stylesheet" type="text/css">
 {{- end -}}
 
-{{- define "body_style" -}}theme_shutter{{- end -}}
-
-{{- /* Replaces "brandur.org" in the nav, with a way back to it. */ -}}
-{{- define "nav_name" -}}
-<div class="shutter_nav_name">
-    <a class="nav_item" href="/shutter">Sequences &amp; Shutter</a>
-    <a class="shutter_nav_exit" href="/" title="Back to brandur.org" aria-label="Back to brandur.org">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>
-    </a>
-</div>
-{{- end -}}
-
 {{- define "content" -}}
-<div class="shutter_nav">
-    {{- template "views/_nav.tmpl.html" . -}}
-</div>
+{{- template "views/_nav.tmpl.html" . -}}
 
 <main class="shutter_page">
     {{block "shutter_content" .}}{{end}}

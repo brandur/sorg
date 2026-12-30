@@ -1,14 +1,21 @@
 {{- template "layouts/atoms.tmpl.html" . -}}
 
+{{- define "shutter_art" -}}plain{{- end -}}
+
 {{- define "title" -}}{{.Article.Title}}{{.TitleSuffix}}{{- end -}}
 
 {{- define "atoms_content" -}}
 
-<div class="mb-12 mt-0 px-4 md:mb-24 md:mt-16">
+<div class="shutter_hero mb-12 mt-0 px-4 md:mb-24 md:mt-16">
     <div class="container max-w-[950px] mx-auto">
-        <h1 class="font-semibold font-sans leading-none my-8 text-center text-6xl text-proseLinks tracking-tighter dark:text-proseInvertLinks md:font-normal md:text-8xl">
+        {{- /* The first and last are only shown in the Sequences & Shutter theme. */}}
+        <div class="shutter_meta hidden" data-search-skip>Section A · {{with .Article.Location}}{{.}} · {{end}}{{FormatTime .Article.PublishedAt "Jan 2, 2006"}}</div>
+        <h1 class="shutter_headline shutter_headline_long font-semibold font-sans leading-none my-8 text-center text-6xl text-proseLinks tracking-tighter dark:text-proseInvertLinks md:font-normal md:text-8xl">
             {{.Article.Title}}
         </h1>
+        {{- if ne .Article.Hook "UNWRITTEN. This should not appear on the front page."}}
+        <p class="shutter_dek hidden" data-search-skip>{{.Article.Hook}}</p>
+        {{- end}}
     </div>
 
     {{if ne .Article.Hook "UNWRITTEN. This should not appear on the front page."}}
@@ -23,17 +30,17 @@
 </div>
 
 {{if ne .Article.Image ""}}
-<div>
+<div class="shutter_print">
     <div class="mx-auto my-12 md:my-16">
         <img class="w-full" src="{{.Article.Image}}" srcset="{{To2X .Article.Image}} 2x, {{.Article.Image}} 1x">
     </div>
 </div>
 {{end}}
 
-<div class="container max-w-[900px] mx-auto mt-8 px-4 xl:max-w-[1125px]">
+<div class="shutter_story container max-w-[900px] mx-auto mt-8 px-4 xl:max-w-[1125px]">
     <div class="md:flex">
         <div class="basis-[170px] flex-grow-0 flex-shrink-0 hidden md:block"> <!-- needed for sticky -->
-            <div class="leading-normal text-xs tracking-tighter sticky text-center text-proseBody top-5 dark:text-proseInvertBody">
+            <div class="shutter_colophon leading-normal text-xs tracking-tighter sticky text-center text-proseBody top-5 dark:text-proseInvertBody">
                 <div class="border-b px-4 pb-4 dark:border-night-700">
                     <div class="font-bold mb-0.5 text-proseLinks dark:text-proseInvertLinks">Article</div>
                     <div>
@@ -83,7 +90,7 @@
             </div>
         </div>
 
-        <div class="font-bold my-1 text-proseLinks text-sm dark:text-proseInvertLinks md:hidden">{{FormatTime .Article.PublishedAt "Jan 2, 2006"}}</div>
+        <div class="shutter_story_date font-bold my-1 text-proseLinks text-sm dark:text-proseInvertLinks md:hidden">{{FormatTime .Article.PublishedAt "Jan 2, 2006"}}</div>
 
         <div class="pb-8 md:border-l md:grow md:min-w-0 dark:border-night-700 md:pl-8 xl:pr-8">
             {{if ne .Article.TOC ""}}
@@ -157,8 +164,8 @@
 </div>
 
 {{if .Article.Footnotes}}
-<div class="border-t p-8 w-vp dark:border-night-700">
-    <div class="container max-w-[650px] mx-auto">
+<div class="shutter_endnote border-t p-8 w-vp dark:border-night-700">
+    <div class="container max-w-[650px] mx-auto" data-shutter-label="Notes">
         <div class="hyphens-auto
                 max-w-none
                 prose prose-sm dark:prose-invert
@@ -175,8 +182,8 @@
 {{end}}
 
 {{if .Article.Attributions}}
-<div class="border-t p-8 w-vp dark:border-night-700">
-    <div class="container max-w-[650px] mx-auto">
+<div class="shutter_endnote border-t p-8 w-vp dark:border-night-700">
+    <div class="container max-w-[650px] mx-auto" data-shutter-label="Credits">
         <div class="hyphens-auto
                 max-w-none
                 prose prose-sm dark:prose-invert
@@ -194,8 +201,8 @@
 </div>
 {{end}}
 
-<div class="border-t pb-20 p-8 w-vp dark:border-night-700">
-    <div class="container max-w-[650px] mx-auto">
+<div class="shutter_endnote border-t pb-20 p-8 w-vp dark:border-night-700">
+    <div class="container max-w-[650px] mx-auto" data-shutter-label="Corrections">
         <div class="hyphens-auto
             italic
             max-w-none

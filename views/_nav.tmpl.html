@@ -1,13 +1,19 @@
 {{- /* Stacked (name, nav, toggle) until there's room for everything on one
      line, at lg. */ -}}
-<div data-search-skip class="flex flex-col lg:flex-row
+<div data-search-skip class="shutter_nav flex flex-col lg:flex-row
             font-sans font-semibold text-xs
             py-4 lg:py-6">
     <div class="flex justify-center
                 py-1 lg:pl-6 lg:pr-4
                 lg:w-36">
-        {{- /* Themes can replace this. */}}
-        {{block "nav_name" .}}<a class="font-extrabold nav_item text-black hover:text-slate-500 text-xs tracking-tighter dark:text-night-200 dark:hover:text-night-400" href="/">brandur.org</a>{{end}}
+        <a class="nav_home font-extrabold nav_item text-black hover:text-slate-500 text-xs tracking-tighter dark:text-night-200 dark:hover:text-night-400" href="/">brandur.org</a>
+        {{- /* In the Sequences & Shutter theme, its name and a way out of it. */}}
+        <div class="shutter_nav_name hidden">
+            <a class="nav_item" href="/shutter">Sequences &amp; Shutter</a>
+            <a class="shutter_nav_exit" href="/" title="Back to brandur.org" aria-label="Back to brandur.org" data-shutter-exit>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>
+            </a>
+        </div>
     </div>
     <div class="flex justify-center
                 flex-1

@@ -1,5 +1,7 @@
 {{- template "layouts/atoms.tmpl.html" . -}}
 
+{{- define "shutter_art" -}}teletype{{- end -}}
+
 {{- define "title" -}}{{if .Top}}Top Tweets — {{end}}Twitter{{.TitleSuffix}}{{- end -}}
 
 {{- define "javascripts" -}}
@@ -7,8 +9,9 @@
 
 {{- define "atoms_content" -}}
 
-<div class="mb-10 mt-0 md:mb-14 md:mt-16 px-4">
-    <h1 class="font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
+<div class="shutter_hero mb-10 mt-0 md:mb-14 md:mt-16 px-4">
+    {{template "views/_shutter_kicker.tmpl.html" "Section B · Wires of yesteryear"}}
+    <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
         Twitter
     </h1>
 
@@ -345,7 +348,7 @@
 })();
 </script>
 
-<div class="container max-w-[750px] mx-auto mt-8 px-8">
+<div class="shutter_log container max-w-[750px] mx-auto mt-8 px-8">
     {{- /*
         On narrow screens, where the sidebar is hidden, years sit in a bar
         that sticks to the top of the window, with the year being read in

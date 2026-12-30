@@ -4,6 +4,10 @@
 The John Muir Trail{{.TitleSuffix}}
 {{- end -}}
 
+{{- define "before_stylesheets" -}}
+{{- template "views/_shutter_head.tmpl.html" . -}}
+{{- end -}}
+
 {{- define "stylesheets" -}}
 {{- end -}}
 
@@ -12,9 +16,11 @@ The John Muir Trail{{.TitleSuffix}}
 {{- define "content" -}}
 {{- template "views/_nav.tmpl.html" . -}}
 
-<div class="my-16">
-    <div class="mx-auto prose prose-lg">
-        <h1 class="text-center text-base text-proseLinks dark:text-proseInvertLinks">The John Muir Trail</h1>
+<main class="shutter_page">
+<div class="shutter_flush my-16">
+    <div class="shutter_hero mx-auto prose prose-lg">
+        {{template "views/_shutter_kicker.tmpl.html" "The travel pages"}}
+        <h1 class="shutter_headline shutter_headline_long text-center text-base text-proseLinks dark:text-proseInvertLinks">The John Muir Trail</h1>
     </div>
 
     <div class="mx-auto
@@ -42,5 +48,6 @@ The John Muir Trail{{.TitleSuffix}}
         {{IncludeMarkdown "content/markdown/john-muir-trail/main.md"}}
     </div>
 </div>
+</main>
 
 {{- end -}}

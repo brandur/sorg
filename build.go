@@ -1874,7 +1874,6 @@ func renderHome(ctx context.Context, c *builder.Context,
 		"RecentAtoms":    atoms[:min(len(atoms), homeNumAtoms)], // stored newest first
 		"RecentWritings": writings[:min(len(writings), homeNumWritings)],
 		"Sequence":       sequence,
-		"ThemeCharacter": conf.ThemeCharacter,
 	})
 
 	if err := dependencies.renderGoTemplate(ctx, c, sourceTmpl,
@@ -2434,14 +2433,15 @@ func findImage(sourceDir, dir, name string) string {
 // includes a few "special" values that are globally relevant to all templates.
 func getLocals(locals map[string]any) map[string]any {
 	defaults := map[string]any{
-		"AbsoluteURL":  conf.AbsoluteURL,
-		"LocalDev":     conf.LocalDev,
-		"LocalFonts":   conf.LocalFonts,
-		"Release":      Release,
-		"SearchAPIURL": conf.SearchAPIURL,
-		"TitleSuffix":  common.TitleSuffix,
-		"TwitterCard":  nil,
-		"TwitterInfo":  common.TwitterInfo,
+		"AbsoluteURL":    conf.AbsoluteURL,
+		"LocalDev":       conf.LocalDev,
+		"LocalFonts":     conf.LocalFonts,
+		"Release":        Release,
+		"SearchAPIURL":   conf.SearchAPIURL,
+		"ThemeCharacter": conf.ThemeCharacter,
+		"TitleSuffix":    common.TitleSuffix,
+		"TwitterCard":    nil,
+		"TwitterInfo":    common.TwitterInfo,
 	}
 
 	maps.Copy(defaults, locals)

@@ -1,4 +1,4 @@
-<div id="{{.Entry.Slug}}" class="container photographs max-w-[1300px] mx-auto">
+<div id="{{.Entry.Slug}}" class="shutter_mount container photographs max-w-[1300px] mx-auto">
 
     {{- $maxWidthClass := "" -}}
     {{- if and (eq (len .Entry.Photos) 1) (index .Entry.Photos 0).Portrait -}}
@@ -64,7 +64,7 @@
     </div>
 </div>
 
-<div class="container max-w-[900px] mx-auto my-8 px-4">
+<div class="shutter_mount_caption container max-w-[900px] mx-auto my-8 px-4">
     <div class="hyphens-auto
             max-w-none
             prose prose-md dark:prose-invert

@@ -1,6 +1,9 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
+	"regexp"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -51,4 +54,52 @@ func TestThemedView(t *testing.T) {
 
 	_, err := themedView("shuttr", home)
 	require.ErrorContains(t, err, `error finding theme "shuttr"`)
+}
+
+// Every page's art needs all its files, and rules in the CSS that pick the same
+// ones as the script that preloads them (views/_shutter_head.tmpl.html).
+func TestShutterArt(t *testing.T) {
+	t.Parallel()
+
+	var templates []string
+	for _, pattern := range []string{"layouts/*.html", "pages/*.html", "views/*/*.html"} {
+		matches, err := filepath.Glob(pattern)
+		require.NoError(t, err)
+		templates = append(templates, matches...)
+	}
+
+	var (
+		art   = map[string]struct{}{}
+		artRE = regexp.MustCompile(`(?:define|block) "shutter_art" (?:\. ?)?-?}}([a-z-]+){{`)
+	)
+	for _, template := range templates {
+		data, err := os.ReadFile(template)
+		require.NoError(t, err)
+		for _, match := range artRE.FindAllStringSubmatch(string(data), -1) {
+			art[match[1]] = struct{}{}
+		}
+	}
+	require.Len(t, art, 9)
+	for _, character := range themeCharacters {
+		art[character] = struct{}{}
+	}
+
+	css, err := os.ReadFile("content/stylesheets/theme_shutter.css")
+	require.NoError(t, err)
+
+	for name := range art {
+		layers := []string{"", "-dots"}
+		if name == "plain" { // nothing in front of the dots
+			layers = []string{"-dots"}
+		}
+		for _, layer := range layers {
+			for _, mode := range []string{"-light", "-dark"} {
+				for _, size := range []string{"", "-small"} {
+					file := "images/themes/shutter/" + name + layer + mode + size + ".webp"
+					require.FileExists(t, "content/"+file)
+					require.Contains(t, string(css), "url('/assets/"+file+"')")
+				}
+			}
+		}
+	}
 }

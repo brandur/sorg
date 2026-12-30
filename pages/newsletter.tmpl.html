@@ -1,12 +1,15 @@
 {{- template "layouts/atoms.tmpl.html" . -}}
  
+{{- define "shutter_art" -}}carrier-pigeon{{- end -}}
+
 {{- define "title" -}}Newsletters: Nanoglyph{{.TitleSuffix}}{{- end -}}
 
 {{- define "atoms_content" -}}
 
-<div class="mb-12 mt-0 md:mb-24 md:mt-16 px-4">
-    <div class="my-16">
-        <h1 class="font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
+<div class="shutter_flush mb-12 mt-0 md:mb-24 md:mt-16 px-4">
+    <div class="shutter_hero my-16">
+        {{template "views/_shutter_kicker.tmpl.html" "Section D · Circulation dept."}}
+        <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
             Newsletters
         </h1>
 
@@ -40,7 +43,7 @@
             <h2 id="#nanoglyph">Nanoglyph</h2>
         </a>
 
-        <form method="post" action="https://nanoglyph-signup.brandur.org/submit">
+        <form class="shutter_coupon" method="post" action="https://nanoglyph-signup.brandur.org/submit">
             <input type="email" name="email" placeholder="Email" class="align-bottom border border-black h-10 px-2 dark:placeholder:text-night-500 dark:text-black">
             <input type="hidden" name="really_simple_protection" value="The wheel turns.">
             <input type="submit" value="Subscribe to Nanoglyph" class="bg-black h-10 mx-1 px-5 text-xs text-white uppercase dark:bg-night-700 dark:text-white">

@@ -1,22 +1,28 @@
 /*
- * The Sequences & Shutter theme, inspired by the 1950s-style ad in /atoms/hgsz7nc: two
- * inks on cream paper, and a character made of halftone dots. Loaded only by
- * layouts/themes/shutter.tmpl.html. See docs/themes.md.
+ * The Sequences & Shutter theme, inspired by the 1950s-style ad in
+ * /atoms/hgsz7nc: two inks on cream paper, and art made of halftone dots.
+ * Loaded by /shutter, and by every other page for visitors who came by there
+ * (views/_shutter_head.tmpl.html). See docs/themes.md.
  *
- * It's plain CSS made of pieces that any page can use, rather than Tailwind:
+ * It's plain CSS rather than Tailwind, in three parts:
  *
- *   .shutter_hero      an introduction next to the character, whose dots trail off
- *                 into whatever comes after it. The only place with halftone,
- *                 which is too much anywhere else.
- *   .shutter_headline  a page's title
- *   .shutter_heading   a section's title
- *   .shutter_columns   two columns of sections
- *   .shutter_item      a piece of writing, with .shutter_meta, .shutter_title, and .shutter_text
- *   .shutter_more      a row of links to more
- *   .shutter_plate     a photo mounted like one in an old magazine, with an .shutter_label
- *                 and .shutter_caption
- *
- * At the end, it also dresses up the search popup.
+ *   1. Pieces that any page can use:
+ *        .shutter_hero      an introduction next to the page's art, whose dots
+ *                           trail off into whatever comes after it. The only
+ *                           place with halftone, which is too much elsewhere.
+ *        .shutter_headline  a page's title
+ *        .shutter_heading   a section's title
+ *        .shutter_columns   two columns of sections
+ *        .shutter_item      a piece of writing, with .shutter_meta,
+ *                           .shutter_title, and .shutter_text
+ *        .shutter_more      a row of links to more
+ *        .shutter_plate     a photo mounted like one in an old magazine, with a
+ *                           .shutter_label and .shutter_caption
+ *   2. What dresses up the site's normal pages, whose markup is Tailwind's. Its
+ *      utilities are in a cascade layer, so anything here beats them. The
+ *      site's other stylesheets aren't in one, and are loaded after this, so
+ *      what overrides those starts with :root to be more specific.
+ *   3. The search popup.
  */
 
 @font-face {
@@ -46,6 +52,42 @@
     --shutter-figure-strength: 0.82;
     --shutter-display: 800 1rem/1.15 'Sansita', 'Arial Black', sans-serif;
 
+    --shutter-ink-soft: color-mix(in srgb, var(--shutter-ink) 80%, var(--shutter-sheet));
+    --shutter-tint: color-mix(in srgb, var(--shutter-ink) 11%, var(--shutter-sheet));
+
+    /* The colors that the site's pages use: slate in light mode, and night in
+       dark. */
+    --color-white: var(--shutter-sheet);
+    --color-gray-200: var(--shutter-line);
+    --color-proseBody: var(--shutter-ink);
+    --color-proseLinks: var(--shutter-ink);
+    --color-proseInvertBody: var(--shutter-ink);
+    --color-proseInvertLinks: var(--shutter-ink);
+
+    --color-slate-50: var(--shutter-paper);
+    --color-slate-200: var(--shutter-line);
+    --color-slate-300: var(--shutter-line);
+    --color-slate-400: var(--shutter-dim);
+    --color-slate-500: var(--shutter-dim);
+    --color-slate-600: var(--shutter-ink-soft);
+    --color-slate-700: var(--shutter-ink-soft);
+    --color-slate-800: var(--shutter-ink);
+    --color-slate-900: var(--shutter-ink);
+
+    --color-night-100: var(--shutter-ink);
+    --color-night-200: var(--shutter-ink);
+    --color-night-300: var(--shutter-ink-soft);
+    --color-night-400: var(--shutter-dim);
+    --color-night-500: var(--shutter-dim);
+    --color-night-600: var(--shutter-line);
+    --color-night-700: var(--shutter-line);
+    --color-night-800: var(--shutter-sheet);
+    --color-night-900: var(--shutter-paper);
+
+    background: var(--shutter-paper);
+}
+
+:root.theme_shutter body {
     position: relative;
     min-height: 100vh;
     overflow-x: clip;
@@ -53,7 +95,7 @@
     color: var(--shutter-ink);
 }
 
-html.dark .theme_shutter {
+html.dark.theme_shutter {
     --shutter-paper: #14211f;
     --shutter-ink: #e9dcc0;
     --shutter-dim: #a3a28e;
@@ -72,6 +114,11 @@ html.dark .theme_shutter {
 .theme_shutter :is(a, button):focus-visible {
     outline: 2px solid var(--shutter-red);
     outline-offset: 3px;
+}
+
+/* Its name and a way out of it, in place of brandur.org. */
+.theme_shutter .nav_home {
+    display: none;
 }
 
 .shutter_nav {
@@ -212,48 +259,60 @@ html.dark .shutter_nav_exit svg {
     --shutter-nav-height: 8.75rem; /* stacked until lg, with space below it on phones */
 }
 
-/* The lady is the default, and the gentleman takes her place. The layout
-   preloads these, so it has to pick the same ones. */
-.shutter_page {
-    --shutter-figure: url('/assets/images/themes/shutter/lady-light.webp');
-    --shutter-dots: url('/assets/images/themes/shutter/lady-dots-light.webp');
-}
-
-html.dark .shutter_page {
-    --shutter-figure: url('/assets/images/themes/shutter/lady-dark.webp');
-    --shutter-dots: url('/assets/images/themes/shutter/lady-dots-dark.webp');
-}
-
-html[data-character="gentleman"] .shutter_page {
-    --shutter-figure: url('/assets/images/themes/shutter/gentleman-light.webp');
-    --shutter-dots: url('/assets/images/themes/shutter/gentleman-dots-light.webp');
-}
-
-html.dark[data-character="gentleman"] .shutter_page {
-    --shutter-figure: url('/assets/images/themes/shutter/gentleman-dark.webp');
-    --shutter-dots: url('/assets/images/themes/shutter/gentleman-dots-dark.webp');
-}
+/* Which art, from data-shutter-art on <html>. The lady is the default.
+   views/_shutter_head.tmpl.html preloads these, so it has to pick the same
+   ones. */
+.shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-dots-light.webp'); }
+html.dark .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-dots-dark.webp'); }
+html[data-shutter-art="gentleman"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/gentleman-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/gentleman-dots-light.webp'); }
+html.dark[data-shutter-art="gentleman"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/gentleman-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/gentleman-dots-dark.webp'); }
+html[data-shutter-art="airliner"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/airliner-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/airliner-dots-light.webp'); }
+html.dark[data-shutter-art="airliner"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/airliner-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/airliner-dots-dark.webp'); }
+html[data-shutter-art="atomic-laptop"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/atomic-laptop-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/atomic-laptop-dots-light.webp'); }
+html.dark[data-shutter-art="atomic-laptop"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/atomic-laptop-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/atomic-laptop-dots-dark.webp'); }
+html[data-shutter-art="carrier-pigeon"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/carrier-pigeon-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/carrier-pigeon-dots-light.webp'); }
+html.dark[data-shutter-art="carrier-pigeon"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/carrier-pigeon-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/carrier-pigeon-dots-dark.webp'); }
+html[data-shutter-art="filmstrip"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/filmstrip-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/filmstrip-dots-light.webp'); }
+html.dark[data-shutter-art="filmstrip"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/filmstrip-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/filmstrip-dots-dark.webp'); }
+html[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-light.webp'); }
+html.dark[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-dark.webp'); }
+html[data-shutter-art="notebook"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/notebook-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/notebook-dots-light.webp'); }
+html.dark[data-shutter-art="notebook"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/notebook-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/notebook-dots-dark.webp'); }
+html[data-shutter-art="rotary-press"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/rotary-press-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/rotary-press-dots-light.webp'); }
+html.dark[data-shutter-art="rotary-press"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/rotary-press-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/rotary-press-dots-dark.webp'); }
+html[data-shutter-art="teletype"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/teletype-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/teletype-dots-light.webp'); }
+html.dark[data-shutter-art="teletype"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/teletype-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/teletype-dots-dark.webp'); }
+html[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets/images/themes/shutter/plain-dots-light.webp'); }
+html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets/images/themes/shutter/plain-dots-dark.webp'); }
 
 @media (max-width: 767px) {
-    .shutter_page {
-        --shutter-figure: url('/assets/images/themes/shutter/lady-light-small.webp');
-        --shutter-dots: url('/assets/images/themes/shutter/lady-dots-light-small.webp');
-    }
+    .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-dots-light-small.webp'); }
+    html.dark .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-dots-dark-small.webp'); }
+    html[data-shutter-art="gentleman"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/gentleman-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/gentleman-dots-light-small.webp'); }
+    html.dark[data-shutter-art="gentleman"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/gentleman-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/gentleman-dots-dark-small.webp'); }
+    html[data-shutter-art="airliner"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/airliner-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/airliner-dots-light-small.webp'); }
+    html.dark[data-shutter-art="airliner"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/airliner-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/airliner-dots-dark-small.webp'); }
+    html[data-shutter-art="atomic-laptop"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/atomic-laptop-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/atomic-laptop-dots-light-small.webp'); }
+    html.dark[data-shutter-art="atomic-laptop"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/atomic-laptop-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/atomic-laptop-dots-dark-small.webp'); }
+    html[data-shutter-art="carrier-pigeon"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/carrier-pigeon-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/carrier-pigeon-dots-light-small.webp'); }
+    html.dark[data-shutter-art="carrier-pigeon"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/carrier-pigeon-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/carrier-pigeon-dots-dark-small.webp'); }
+    html[data-shutter-art="filmstrip"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/filmstrip-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/filmstrip-dots-light-small.webp'); }
+    html.dark[data-shutter-art="filmstrip"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/filmstrip-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/filmstrip-dots-dark-small.webp'); }
+    html[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-light-small.webp'); }
+    html.dark[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-dark-small.webp'); }
+    html[data-shutter-art="notebook"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/notebook-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/notebook-dots-light-small.webp'); }
+    html.dark[data-shutter-art="notebook"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/notebook-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/notebook-dots-dark-small.webp'); }
+    html[data-shutter-art="rotary-press"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/rotary-press-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/rotary-press-dots-light-small.webp'); }
+    html.dark[data-shutter-art="rotary-press"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/rotary-press-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/rotary-press-dots-dark-small.webp'); }
+    html[data-shutter-art="teletype"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/teletype-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/teletype-dots-light-small.webp'); }
+    html.dark[data-shutter-art="teletype"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/teletype-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/teletype-dots-dark-small.webp'); }
+    html[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets/images/themes/shutter/plain-dots-light-small.webp'); }
+    html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets/images/themes/shutter/plain-dots-dark-small.webp'); }
+}
 
-    html.dark .shutter_page {
-        --shutter-figure: url('/assets/images/themes/shutter/lady-dark-small.webp');
-        --shutter-dots: url('/assets/images/themes/shutter/lady-dots-dark-small.webp');
-    }
-
-    html[data-character="gentleman"] .shutter_page {
-        --shutter-figure: url('/assets/images/themes/shutter/gentleman-light-small.webp');
-        --shutter-dots: url('/assets/images/themes/shutter/gentleman-dots-light-small.webp');
-    }
-
-    html.dark[data-character="gentleman"] .shutter_page {
-        --shutter-figure: url('/assets/images/themes/shutter/gentleman-dark-small.webp');
-        --shutter-dots: url('/assets/images/themes/shutter/gentleman-dots-dark-small.webp');
-    }
+/* Some pages have photos that are wider than a phone. */
+.theme_shutter:not(.shutter_cover) .shutter_page {
+    overflow-x: clip;
 }
 
 .shutter_page {
@@ -275,6 +334,7 @@ html.dark[data-character="gentleman"] .shutter_page {
     width: 100%;
     height: calc(var(--shutter-art-width) * 1.37);
     background: var(--shutter-dots) right top / var(--shutter-art-width) auto no-repeat;
+    opacity: var(--shutter-dots-strength, 1);
     pointer-events: none;
 }
 
@@ -283,7 +343,8 @@ html.dark[data-character="gentleman"] .shutter_page {
 .shutter_page::after {
     background-image: var(--shutter-figure);
     opacity: var(--shutter-figure-strength);
-    mask-image: linear-gradient(rgb(0 0 0 / 1) 41.61%, rgb(0 0 0 / 0.979) 42.82%, rgb(0 0 0 / 0.923) 44.04%, rgb(0 0 0 / 0.841) 45.26%, rgb(0 0 0 / 0.741) 46.47%, rgb(0 0 0 / 0.631) 47.69%, rgb(0 0 0 / 0.522) 48.91%, rgb(0 0 0 / 0.422) 50.12%, rgb(0 0 0 / 0.34) 51.34%, rgb(0 0 0 / 0.284) 52.55%, rgb(0 0 0 / 0.263) 53.77%, rgb(0 0 0 / 0.258) 57.42%, rgb(0 0 0 / 0.244) 62.29%, rgb(0 0 0 / 0.223) 67.15%, rgb(0 0 0 / 0.199) 72.02%, rgb(0 0 0 / 0.174) 76.89%, rgb(0 0 0 / 0.15) 81.75%, rgb(0 0 0 / 0.13) 86.62%, rgb(0 0 0 / 0.116) 91.48%, rgb(0 0 0 / 0.11) 96.35%);
+    --shutter-fade: linear-gradient(rgb(0 0 0 / 1) 41.61%, rgb(0 0 0 / 0.979) 42.82%, rgb(0 0 0 / 0.923) 44.04%, rgb(0 0 0 / 0.841) 45.26%, rgb(0 0 0 / 0.741) 46.47%, rgb(0 0 0 / 0.631) 47.69%, rgb(0 0 0 / 0.522) 48.91%, rgb(0 0 0 / 0.422) 50.12%, rgb(0 0 0 / 0.34) 51.34%, rgb(0 0 0 / 0.284) 52.55%, rgb(0 0 0 / 0.263) 53.77%, rgb(0 0 0 / 0.258) 57.42%, rgb(0 0 0 / 0.244) 62.29%, rgb(0 0 0 / 0.223) 67.15%, rgb(0 0 0 / 0.199) 72.02%, rgb(0 0 0 / 0.174) 76.89%, rgb(0 0 0 / 0.15) 81.75%, rgb(0 0 0 / 0.13) 86.62%, rgb(0 0 0 / 0.116) 91.48%, rgb(0 0 0 / 0.11) 96.35%);
+    mask-image: var(--shutter-fade);
 }
 
 .shutter_hero {
@@ -787,38 +848,1239 @@ html.dark .shutter_toggle svg {
 }
 
 /*
- * Search popup, from views/_search.tmpl.html and search.js. Its colors are all
- * Tailwind's variables, so it's mostly printed in the theme's inks by changing
- * them: slate in light mode, and night in dark.
+ * The site's other pages
+ */
+
+/* The text is what matters here, so no room is left for the art like on the
+   cover. It's as large, but only a background, and fainter to be read over. */
+.theme_shutter:not(.shutter_cover) .shutter_page {
+    --shutter-dots-strength: 0.4;
+    --shutter-figure-strength: 0.24;
+    --shutter-hero-top: 0.5rem;
+    --shutter-title: clamp(2.75rem, 4.6vw, 4rem);
+    --shutter-title-long: clamp(2.1rem, 3.7vw, 3.1rem);
+}
+
+.theme_shutter:not(.shutter_cover) .shutter_page .shutter_hero {
+    min-height: 0;
+    padding-top: var(--shutter-hero-top);
+}
+
+@media (min-width: 768px) {
+    .theme_shutter:not(.shutter_cover) .shutter_page {
+        --shutter-dots-strength: 0.6;
+        --shutter-figure-strength: 0.42;
+        --shutter-hero-top: 1.75rem;
+    }
+}
+
+/* Both layers fade from below the introduction, where there's small text to read
+   over them, and the figure goes completely, unlike the cover's. This is on top
+   of its usual fade. */
+.theme_shutter:not(.shutter_cover) .shutter_page::before {
+    mask-image: linear-gradient(#000 32%, rgb(0 0 0 / 0.4) 44%);
+}
+
+.theme_shutter:not(.shutter_cover) .shutter_page::after {
+    --shutter-fade-out: linear-gradient(#000 32%, rgb(0 0 0 / 0.5) 40%, transparent 66%);
+
+    mask-image: var(--shutter-fade), var(--shutter-fade-out);
+    mask-composite: intersect;
+}
+
+/* A single article, fragment, atom, sequence, or newsletter issue has only
+   dots, and only behind its headline: they're the headline's, so that they end
+   where the story starts, however tall it is. */
+.theme_shutter[data-shutter-art="plain"] .shutter_page::before,
+.theme_shutter[data-shutter-art="plain"] .shutter_page::after {
+    display: none;
+}
+
+.theme_shutter[data-shutter-art="plain"] .shutter_hero::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: calc(-1 * var(--shutter-nav-height));
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: var(--shutter-dots) right calc(var(--shutter-nav-height) - var(--shutter-art-width) * 0.32) / var(--shutter-art-width) auto no-repeat;
+    opacity: var(--shutter-dots-strength);
+    mask-image: linear-gradient(#000 40%, transparent);
+    pointer-events: none;
+}
+
+/* Pages that put their introduction and content in one padded box. */
+.theme_shutter .shutter_flush {
+    margin: 0;
+    padding: 0 0 4rem;
+}
+
+.theme_shutter .shutter_flush > :not(.shutter_hero) {
+    padding-right: 1rem;
+    padding-left: 1rem;
+}
+
+/* The whole of a page that's only a few lines, kept clear of the art. */
+.theme_shutter .shutter_flush > .shutter_beside {
+    width: auto;
+    margin: 0 var(--shutter-margin);
+    padding: 0;
+}
+
+@media (min-width: 768px) {
+    .theme_shutter .shutter_flush > .shutter_beside {
+        max-width: min(46vw, 34rem);
+    }
+}
+
+/* A sequence's own page has its title and date at the top. */
+.theme_shutter .shutter_hero:has(.shutter_dek) ~ .shutter_mount_caption :is(a:has(> h2), .not-prose) {
+    display: none;
+}
+
+/* Introductions are centered on the normal site. */
+.theme_shutter:not(.shutter_cover) .shutter_hero {
+    display: flex; /* some are hidden without the theme */
+    flex-direction: column;
+    margin: 0 0 2rem;
+    text-align: left;
+}
+
+.theme_shutter:not(.shutter_cover) .shutter_hero .container {
+    width: auto;
+    max-width: none;
+    margin: 0;
+}
+
+.theme_shutter:not(.shutter_cover) .shutter_hero :is(h1, p) {
+    margin-bottom: 0;
+    text-align: left;
+}
+
+.theme_shutter:not(.shutter_cover) .shutter_hero h1 {
+    margin-top: 0;
+}
+
+.theme_shutter:not(.shutter_cover) .shutter_hero .prose {
+    font-size: 1rem;
+}
+
+.theme_shutter:not(.shutter_cover) .shutter_hero p {
+    font-style: normal;
+}
+
+.theme_shutter:not(.shutter_cover) .shutter_hero .feed_icon {
+    white-space: nowrap;
+}
+
+.theme_shutter:not(.shutter_cover) .shutter_hero p.shutter_meta {
+    margin: 0 0 0.4rem;
+}
+
+.theme_shutter:not(.shutter_cover) .shutter_hero .shutter_meta a {
+    border: 0;
+    font-weight: inherit;
+}
+
+.theme_shutter:not(.shutter_cover) .shutter_hero p.shutter_headline {
+    margin: 0;
+}
+
+.theme_shutter:not(.shutter_cover) .shutter_hero .prose p:first-child {
+    margin-top: 1rem;
+}
+
+.theme_shutter:not(.shutter_cover) .shutter_headline {
+    font-size: var(--shutter-title);
+    line-height: 0.95;
+}
+
+.theme_shutter:not(.shutter_cover) .shutter_headline.shutter_headline_long {
+    font-size: var(--shutter-title-long);
+    line-height: 1.02;
+    text-wrap: balance;
+}
+
+/* What the piece is about, under its headline. */
+.theme_shutter:not(.shutter_cover) .shutter_hero p.shutter_dek {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-style: italic;
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+
+@media (min-width: 768px) {
+    .theme_shutter:not(.shutter_cover) .shutter_hero .shutter_headline {
+        max-width: min(62vw, 52rem);
+    }
+
+    .theme_shutter:not(.shutter_cover) .shutter_hero :is(.prose, p:not(.shutter_headline)) {
+        max-width: min(60vw, 38rem);
+    }
+}
+
+/* Rules between things are dotted, like the ones on the cover. */
+.theme_shutter .shutter_page :is(div, hr, li, section, aside, nav) {
+    --tw-border-style: dotted;
+}
+
+.theme_shutter .shutter_page > hr {
+    position: relative;
+    height: 0;
+    border: 0;
+    border-top: 2px dotted var(--shutter-line);
+}
+
+.theme_shutter .shutter_page > hr::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    background: var(--shutter-red);
+    transform: rotate(45deg);
+}
+
+/* Text */
+
+:root.theme_shutter .prose {
+    --tw-prose-body: var(--shutter-ink);
+    --tw-prose-headings: var(--shutter-ink);
+    --tw-prose-lead: var(--shutter-ink);
+    --tw-prose-links: var(--shutter-ink);
+    --tw-prose-bold: var(--shutter-ink);
+    --tw-prose-counters: var(--shutter-red);
+    --tw-prose-bullets: var(--shutter-dot);
+    --tw-prose-hr: var(--shutter-line);
+    --tw-prose-quotes: var(--shutter-ink);
+    --tw-prose-quote-borders: var(--shutter-dot);
+    --tw-prose-captions: var(--shutter-dim);
+    --tw-prose-code: var(--shutter-ink);
+    --tw-prose-th-borders: var(--shutter-line);
+    --tw-prose-td-borders: var(--shutter-line);
+}
+
+:root.theme_shutter .prose :is(p, li, dd, figcaption, td) a:not(:has(> :is(img, picture))) {
+    border-bottom-color: var(--shutter-dot);
+    font-family: inherit;
+}
+
+:root.theme_shutter .prose :is(p, li, dd, figcaption, td, h1, h2, h3, h4) a:hover {
+    color: var(--shutter-red);
+}
+
+:root.theme_shutter .prose :is(h1, h2, h3, h4) {
+    font: var(--shutter-display);
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+}
+
+:root.theme_shutter .prose :is(h2, h3, h4) a {
+    font-family: inherit;
+    font-weight: inherit;
+}
+
+:root.theme_shutter .prose h2 {
+    margin-top: 2em;
+    color: var(--shutter-red);
+    font-size: 1.6em;
+}
+
+:root.theme_shutter .prose h2 a {
+    color: inherit;
+}
+
+:root.theme_shutter .prose h3 {
+    font-size: 1.25em;
+}
+
+:root.theme_shutter .prose h4 {
+    font-size: 1.1em;
+}
+
+:root.theme_shutter .prose blockquote {
+    border-left: 3px solid var(--shutter-dot);
+}
+
+:root.theme_shutter .prose hr {
+    position: relative;
+    overflow: visible;
+    height: 0;
+    border: 0;
+    border-top: 2px dotted var(--shutter-line);
+}
+
+:root.theme_shutter .prose hr::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    background: var(--shutter-red);
+    transform: rotate(45deg);
+}
+
+/* Photos get the inked line and sliver of paper that the cover's has. */
+:root.theme_shutter .prose img:not([src$=".svg"]) {
+    padding: 4px;
+    border: 2px solid var(--shutter-ink);
+    border-radius: 0;
+    background: var(--shutter-sheet);
+}
+
+:root.theme_shutter :is(.prose, .nanoglyph_content, .passages_content) pre.chroma {
+    border-color: var(--shutter-line);
+    border-radius: 0;
+    background: var(--shutter-sheet);
+}
+
+:root.theme_shutter :not(pre) > code {
+    border-radius: 2px;
+}
+
+/* Between rules like those of an almanac: heavy, then light. */
+:root.theme_shutter .prose table {
+    border-top: 3px double var(--shutter-ink);
+    border-bottom: 2px solid var(--shutter-ink);
+}
+
+:root.theme_shutter .prose thead {
+    border-bottom: 1px solid var(--shutter-ink);
+}
+
+:root.theme_shutter .prose thead th {
+    color: var(--shutter-dim);
+}
+
+:root.theme_shutter .prose tbody tr {
+    border-bottom: 1px dotted var(--shutter-line);
+}
+
+/* A label between two lines, like the one over /now's archive. */
+.theme_shutter .bg-gradient-to-r,
+.theme_shutter .bg-gradient-to-l {
+    height: 0;
+    border-top: 2px dotted var(--shutter-line);
+    background: none;
+}
+
+/*
+ * Articles and fragments
+ */
+
+/* The photo at the top, mounted like the cover's and nearly as wide as the
+   window: an article's or fragment's, a newsletter's, or the one that starts a
+   page like /now. */
+.shutter_print,
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) :is(.nanoglyph_section_highlight, .passages_section_highlight),
+:root.theme_shutter .prose > div[class*="w-[calc(100%+2rem)]"]:first-child {
+    --shutter-print-width: min(100vw - 2 * clamp(0.75rem, 1.5vw, 1.25rem), 1600px);
+
+    width: var(--shutter-print-width);
+    max-width: none;
+    margin: 0 0 4rem calc(50% - var(--shutter-print-width) / 2);
+    padding: clamp(0.75rem, 2.4vw, 2.25rem);
+    background: var(--shutter-sheet);
+    box-shadow: 0 2px 10px rgb(60 35 10 / 0.08), 0 10px 32px rgb(60 35 10 / 0.15);
+}
+
+:root.theme_shutter .prose > div[class*="w-[calc(100%+2rem)]"]:first-child :is(picture, img) {
+    margin: 0;
+}
+
+.theme_shutter .shutter_print > div {
+    max-width: none;
+    margin: 0;
+}
+
+.theme_shutter .shutter_print img {
+    padding: 5px;
+    border: 2px solid var(--shutter-ink);
+    border-radius: 0;
+}
+
+:root.theme_shutter .article-content > p:first-child::first-letter {
+    padding-top: 0.06em;
+    padding-right: 0.09em;
+    color: var(--shutter-red);
+    font-family: 'Sansita', serif;
+    font-size: 5.6em;
+    font-weight: 800;
+    line-height: 0.72;
+}
+
+/* It's already over the headline. */
+.theme_shutter .shutter_story_date {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .theme_shutter .shutter_story {
+        padding-right: var(--shutter-margin);
+        padding-left: var(--shutter-margin);
+    }
+}
+
+/* Without a photo between them, a story needs more room below its headline. */
+.theme_shutter .shutter_hero + .shutter_story {
+    margin-top: clamp(3.25rem, 6vw, 5rem);
+}
+
+/* What's beside a story: its title, date, and place, against the rule down its
+   side. Like the cover's rules, theirs stop short of a printer's ornament where
+   they'd cross it. */
+.theme_shutter .shutter_colophon {
+    margin: 0;
+    color: var(--shutter-ink);
+    font-family: var(--font-serif);
+    font-size: 0.85rem;
+    letter-spacing: 0;
+    line-height: 1.4;
+    text-align: right;
+    text-wrap: balance;
+}
+
+.theme_shutter .shutter_colophon .flex,
+.theme_shutter .shutter_colophon .flex > div {
+    display: block;
+    height: auto;
+    border: 0;
+    text-align: right;
+}
+
+.theme_shutter .shutter_colophon .px-4 {
+    position: relative;
+    padding: 0 1.25rem 2.25rem 0;
+    border: 0;
+}
+
+.theme_shutter .shutter_colophon > .px-4:not(:last-child)::before,
+.theme_shutter .shutter_colophon .flex .px-4::before {
+    content: '';
+    position: absolute;
+    right: 0.8rem;
+    bottom: 1.1rem;
+    width: 5.5rem;
+    border-top: 2px dotted var(--shutter-line);
+}
+
+.theme_shutter .shutter_colophon > .px-4:not(:last-child)::after,
+.theme_shutter .shutter_colophon .flex .px-4::after {
+    content: '';
+    position: absolute;
+    right: -4px;
+    bottom: calc(1.1rem - 2px);
+    width: 6px;
+    height: 6px;
+    background: var(--shutter-red);
+    box-shadow: 0 0 0 5px var(--shutter-paper); /* a gap in the rule */
+    transform: rotate(45deg);
+}
+
+/* The labels. */
+.theme_shutter .shutter_colophon .px-4 > .font-bold,
+.theme_shutter .toc::before {
+    margin-bottom: 0.3rem;
+    color: var(--shutter-red);
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.theme_shutter .toc::before {
+    content: 'Inside' / '';
+    display: block;
+    margin-bottom: 0.6rem;
+}
+
+.theme_shutter .shutter_colophon > :first-child a {
+    font: var(--shutter-display);
+    font-size: 0.95rem;
+    text-wrap: balance;
+}
+
+.theme_shutter .shutter_colophon > :first-child a > span {
+    display: none; /* an emoji of a link */
+}
+
+.theme_shutter .shutter_colophon a:hover {
+    color: var(--shutter-red);
+}
+
+@media (min-width: 768px) {
+    .theme_shutter .shutter_story :is(.md\:border-l, .border-l) {
+        border-left: 2px dotted var(--shutter-line);
+    }
+}
+
+/* How newspapers mark the end of a story. */
+.theme_shutter .shutter_story :is(.article-content, .fragment_content)::after {
+    content: '— 30 —' / '';
+    display: block;
+    margin-top: 3rem;
+    color: var(--shutter-red);
+    font: var(--shutter-display);
+    text-align: center;
+}
+
+/* What's below a story: notes, credits, and corrections, each under a rule with
+   an ornament in its middle. */
+.theme_shutter .shutter_endnote {
+    position: relative;
+    border: 0;
+}
+
+.theme_shutter .shutter_endnote::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    right: 0;
+    left: 0;
+    width: min(100% - 2 * var(--shutter-margin), 650px);
+    margin: 0 auto;
+    border-top: 2px dotted var(--shutter-line);
+}
+
+.theme_shutter .shutter_endnote::after,
+.theme_shutter .shutter_story :is(.md\:border-l, .border-l)::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    background: var(--shutter-red);
+    box-shadow: 0 0 0 5px var(--shutter-paper); /* a gap in the rule */
+    transform: rotate(45deg);
+}
+
+.theme_shutter .shutter_endnote > .container::before {
+    content: attr(data-shutter-label);
+    display: block;
+    margin-bottom: 0.6rem;
+    color: var(--shutter-red);
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* The first one's rule goes all the way across, and its ornaments are where the
+   rules beside the story come down to it. */
+.theme_shutter .shutter_story + .shutter_endnote::before {
+    width: auto;
+}
+
+.theme_shutter .shutter_story :is(.md\:border-l, .border-l) {
+    position: relative;
+}
+
+.theme_shutter .shutter_story :is(.md\:border-l, .border-l)::after {
+    z-index: 1; /* over the rule */
+    top: auto;
+    bottom: -3px;
+    left: -4px;
+}
+
+@media (min-width: 768px) {
+    .theme_shutter .shutter_story + .shutter_endnote::after {
+        display: none;
+    }
+}
+
+@media (max-width: 767px) {
+    .theme_shutter .shutter_story :is(.md\:border-l, .border-l)::after {
+        display: none;
+    }
+}
+
+:root.theme_shutter .toc a {
+    color: var(--shutter-ink);
+}
+
+:root.theme_shutter .toc ol ol a {
+    color: var(--shutter-dim);
+}
+
+:root.theme_shutter .toc a:hover {
+    color: var(--shutter-red);
+}
+
+:root.theme_shutter .fragment_content :not(pre) > code {
+    background: color-mix(in srgb, var(--shutter-ink) 9%, transparent);
+}
+
+:root.theme_shutter .fragment_content figcaption {
+    color: var(--shutter-dim);
+}
+
+/*
+ * Lists of articles and fragments, in columns by year
+ */
+
+.theme_shutter .shutter_index {
+    max-width: none;
+    padding: 0 var(--shutter-margin);
+}
+
+.theme_shutter .shutter_index h2 {
+    padding-bottom: 0.4rem;
+    border-bottom: 3px double var(--shutter-ink);
+    color: var(--shutter-red);
+    font: var(--shutter-display);
+    font-size: 2.1rem;
+}
+
+.theme_shutter .shutter_index ul + h2 {
+    margin-top: 3.5rem;
+}
+
+.theme_shutter .shutter_index div:has(> h2) {
+    border-left: 0;
+}
+
+/* The years to jump to. */
+.theme_shutter .shutter_index .font-mono {
+    margin-top: 0.6rem;
+    color: var(--shutter-dim);
+    font: var(--shutter-display);
+}
+
+.theme_shutter .shutter_index .font-mono a:hover {
+    color: var(--shutter-red);
+}
+
+.theme_shutter .shutter_index a:is(.border-b-slate-200) {
+    border-bottom: 0;
+}
+
+.theme_shutter .shutter_index li a:hover {
+    color: var(--shutter-red);
+}
+
+.shutter_index_story {
+    position: relative;
+}
+
+.theme_shutter .shutter_index .shutter_index_story {
+    display: flow-root;
+    margin: 0;
+    padding: 1.5rem 0;
+    border-top: 2px dotted var(--shutter-line);
+}
+
+.theme_shutter .shutter_index h2 + ul > .shutter_index_story:first-child {
+    border-top: 0;
+}
+
+.theme_shutter .shutter_index_story > div {
+    display: flex;
+    flex-direction: column-reverse;
+    margin-bottom: 0.4rem;
+}
+
+.theme_shutter .shutter_index_story > div a {
+    text-wrap: balance;
+    font: var(--shutter-display);
+    font-size: 1.4rem;
+    line-height: 1.2;
+}
+
+.theme_shutter .shutter_index_story > div span {
+    margin: 0 0 0.4rem;
+    color: var(--shutter-dim);
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.theme_shutter .shutter_index_story img {
+    float: right;
+    width: 7rem;
+    margin: 0.3rem 0 0.5rem 1.25rem;
+    padding: 3px;
+    border: 1px solid var(--shutter-ink);
+    border-radius: 0;
+}
+
+@media (min-width: 1024px) {
+    .theme_shutter .shutter_index ul:has(> .shutter_index_story) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 4rem;
+    }
+
+    .theme_shutter .shutter_index h2 + ul > .shutter_index_story:nth-child(2) {
+        border-top: 0;
+    }
+
+    /* A rule down the middle. */
+    .shutter_index_story:nth-child(even)::after {
+        content: '';
+        position: absolute;
+        top: 1.5rem;
+        bottom: 1.5rem;
+        left: calc(-2rem - 1px);
+        border-left: 2px dotted var(--shutter-line);
+    }
+}
+
+/* Small notices, packed in like classified ads. */
+.theme_shutter .shutter_index ul:has(> .shutter_index_line) {
+    margin-top: 1rem;
+    column-width: 20rem;
+    column-gap: 3rem;
+    column-rule: 2px dotted var(--shutter-line);
+}
+
+.theme_shutter .shutter_index .shutter_index_line {
+    margin: 0;
+    padding: 0.4rem 0;
+    break-inside: avoid;
+    line-height: 1.35;
+}
+
+.theme_shutter .shutter_index_line a {
+    font-family: var(--font-serif);
+    font-weight: 700;
+}
+
+.theme_shutter .shutter_index_line span {
+    color: var(--shutter-dim);
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+/*
+ * Logs by year: /reading and /twitter
+ */
+
+.theme_shutter .shutter_log h2 {
+    color: var(--shutter-red);
+    font: var(--shutter-display);
+    font-size: 2.1rem;
+}
+
+.theme_shutter .shutter_log h3 {
+    color: var(--shutter-ink);
+    font: var(--shutter-display);
+}
+
+/* The years to jump to. */
+.theme_shutter .shutter_log .font-mono {
+    color: var(--shutter-dim);
+    font: var(--shutter-display);
+    letter-spacing: 0;
+}
+
+.theme_shutter .shutter_log .font-mono a:is(:hover, [aria-current='true']) {
+    color: var(--shutter-red);
+}
+
+.theme_shutter .shutter_log nav.font-mono {
+    background: var(--shutter-paper);
+}
+
+.theme_shutter .shutter_log_books {
+    max-width: none;
+    padding: 0 var(--shutter-margin);
+}
+
+.theme_shutter .shutter_log_books div:has(> h2) {
+    padding-bottom: 0.4rem;
+    border-bottom: 3px double var(--shutter-ink);
+}
+
+.theme_shutter .shutter_log_books div:has(> div > h2) {
+    border-left: 0;
+}
+
+.theme_shutter .shutter_log_books :is(div:has(> h2), ul > div) {
+    padding-left: 0;
+}
+
+.theme_shutter .shutter_log_books div:has(> h2):first-child {
+    padding-top: 0;
+}
+
+/* A book's title, and its stars. */
+.theme_shutter .shutter_log_books .font-semibold {
+    font: var(--shutter-display);
+    font-size: 1.1rem;
+    text-wrap: balance;
+}
+
+.theme_shutter .shutter_log_books .basis-\[80px\] {
+    padding-top: 0.2rem;
+    color: var(--shutter-red);
+}
+
+/*
+ * Photos
+ */
+
+.theme_shutter .shutter_prints {
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    padding: 0 clamp(0.75rem, 1.5vw, 1.25rem);
+}
+
+.theme_shutter .shutter_prints > div {
+    max-width: min(100%, 1600px);
+    padding: clamp(0.75rem, 2.4vw, 2.25rem);
+    background: var(--shutter-sheet);
+    box-shadow: 0 2px 10px rgb(60 35 10 / 0.08), 0 10px 32px rgb(60 35 10 / 0.15);
+}
+
+.theme_shutter .shutter_prints img {
+    padding: 5px;
+    border: 2px solid var(--shutter-ink);
+}
+
+/*
+ * Atoms
+ */
+
+.theme_shutter #contribution-grid {
+    margin-bottom: 0;
+}
+
+/* Each day's square is a halftone dot, larger the more was published. */
+.theme_shutter #contribution-grid .contrib-cell {
+    --shutter-tone: 0;
+
+    border-radius: 0;
+    background: radial-gradient(circle closest-side, var(--shutter-dot) calc(var(--shutter-tone) * 100% - 6%), transparent calc(var(--shutter-tone) * 100% + 6%));
+}
+
+.theme_shutter #contribution-grid .contrib-empty { background: radial-gradient(circle closest-side, var(--shutter-line) 14%, transparent 26%); }
+.theme_shutter #contribution-grid .bg-emerald-200 { --shutter-tone: 0.48; }
+.theme_shutter #contribution-grid .bg-emerald-400 { --shutter-tone: 0.7; }
+.theme_shutter #contribution-grid .bg-emerald-500 { --shutter-tone: 0.9; }
+.theme_shutter #contribution-grid .bg-emerald-700 { --shutter-tone: 1.16; }
+
+.theme_shutter #contribution-grid .contrib-cell:hover {
+    outline: 1px solid var(--shutter-ink);
+}
+
+/* When it came over the wire. */
+.shutter_wire .font-bold.text-xs {
+    color: var(--shutter-dim);
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.theme_shutter .shutter_wire :is(.mb-2 > a > picture > img, .mb-2 > a > img, video) {
+    padding: 5px;
+    border: 2px solid var(--shutter-ink);
+    border-radius: 0;
+    background: var(--shutter-sheet);
+}
+
+/*
+ * Sequences and photos
+ */
+
+/* A number on a slanted block of ink, pinned over the photo's top edge. */
+.theme_shutter .shutter_plate_number {
+    position: relative;
+    z-index: 1;
+    width: fit-content;
+    margin: 0 auto -0.85rem;
+    padding: 0.3em 1em 0.36em;
+    background: none;
+    color: var(--shutter-paper);
+    font: var(--shutter-display);
+    font-size: 1.4rem;
+    transform: rotate(-2.5deg);
+}
+
+.theme_shutter .shutter_plate_number::before,
+.theme_shutter .shutter_plate_number::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--shutter-dot);
+    transform: translate(0.28em, 0.22em) skewX(-14deg);
+}
+
+.theme_shutter .shutter_plate_number::after {
+    background: var(--shutter-ink);
+    transform: skewX(-14deg);
+}
+
+.theme_shutter .shutter_mount {
+    width: auto;
+    max-width: 1264px;
+    padding: clamp(0.9rem, 3vw, 2.5rem);
+    background: var(--shutter-sheet);
+    box-shadow: 0 2px 10px rgb(60 35 10 / 0.08), 0 10px 32px rgb(60 35 10 / 0.15);
+}
+
+@media (min-width: 640px) {
+    .theme_shutter .shutter_mount {
+        margin-right: max(1rem, calc((100vw - 1264px) / 2));
+        margin-left: max(1rem, calc((100vw - 1264px) / 2));
+    }
+}
+
+.theme_shutter .shutter_mount > div {
+    padding: 5px;
+    border: 2px solid var(--shutter-ink);
+}
+
+.theme_shutter .shutter_mount_caption {
+    max-width: 900px;
+}
+
+.theme_shutter .shutter_mount_caption h2 {
+    font-size: 1.9rem;
+}
+
+/*
+ * Newsletter
+ */
+
+/* A coupon to clip and mail. */
+.shutter_coupon {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 2.25rem 0;
+    padding: 2rem 1.5rem 1.5rem;
+    border: 2px dashed var(--shutter-ink);
+    background: var(--shutter-sheet);
+}
+
+.shutter_coupon::before {
+    content: '✂︎' / '';
+    position: absolute;
+    top: -0.82em;
+    left: 1.25rem;
+    padding: 0 0.2em;
+    background: linear-gradient(var(--shutter-paper) 50%, var(--shutter-sheet) 50%);
+    font-size: 1.4rem;
+    line-height: 1.6;
+}
+
+.shutter_coupon::after {
+    content: 'Clip and mail today. No stamp needed. Pigeon not included.';
+    flex-basis: 100%;
+    color: var(--shutter-dim);
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+.theme_shutter .shutter_coupon input {
+    height: 2.75rem;
+    margin: 0;
+    border: 2px solid var(--shutter-ink);
+    border-radius: 0;
+}
+
+.theme_shutter .shutter_coupon input[type="email"] {
+    flex: 1 1 14rem;
+    min-width: 0;
+    background: var(--shutter-paper);
+    color: var(--shutter-ink);
+}
+
+.theme_shutter .shutter_coupon input[type="submit"] {
+    border-color: #b8181c;
+    background: #b8181c;
+    color: #fef8e8;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+}
+
+.theme_shutter .shutter_coupon input[type="submit"]:hover {
+    border-color: var(--shutter-ink);
+}
+
+/*
+ * Stats
+ */
+
+/* Checked together for color blindness and contrast on both papers, like the
+   normal page's, so change them together. */
+:root.theme_shutter .viz-all { --viz: #62665a; }
+:root.theme_shutter .viz-human { --viz: #c4241c; }
+:root.theme_shutter .viz-feed { --viz: #b67b00; }
+:root.theme_shutter .viz-bot { --viz: #0080a0; }
+:root.dark.theme_shutter .viz-all { --viz: #a3a28e; }
+:root.dark.theme_shutter .viz-human { --viz: #d0382b; }
+:root.dark.theme_shutter .viz-feed { --viz: #bd9014; }
+:root.dark.theme_shutter .viz-bot { --viz: #009ab5; }
+
+:root.theme_shutter .viz-dot {
+    border-color: var(--shutter-paper);
+}
+
+:root.theme_shutter .viz-tip {
+    border: 1px solid var(--shutter-ink);
+    border-radius: 0;
+    background: var(--shutter-sheet);
+    color: var(--shutter-ink);
+}
+
+:root.theme_shutter :is(p.stats-caption, .stats-tables p.stats-caption) {
+    color: var(--shutter-dim);
+}
+
+.theme_shutter .stats-nav {
+    width: 100%;
+    max-width: none;
+    margin-top: 2rem;
+    padding: 0.9rem 1.25rem;
+    border: 1px solid var(--shutter-ink);
+    background: var(--shutter-sheet); /* over the art */
+    box-shadow: 4px 4px 0 var(--shutter-dot);
+}
+
+.theme_shutter .stats-nav > a {
+    color: var(--shutter-ink);
+}
+
+.theme_shutter .stats-nav > a:hover {
+    color: var(--shutter-red);
+}
+
+:root.theme_shutter .stats-tables h2 {
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.theme_shutter .shutter_page figcaption {
+    letter-spacing: 0;
+}
+
+.theme_shutter .shutter_page figure:has(> .viz-chart) > figcaption {
+    font: var(--shutter-display);
+    font-size: 1.15rem;
+}
+
+.theme_shutter .shutter_page figure:has(> .viz-chart) > figcaption .font-normal {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+}
+
+/*
+ * The /search page
+ */
+
+.theme_shutter #search_page [data-search-input] {
+    border: 2px solid var(--shutter-ink);
+    border-radius: 0;
+    background: var(--shutter-sheet);
+    box-shadow: 6px 6px 0 var(--shutter-dot);
+    caret-color: var(--shutter-red);
+    font-family: 'Sansita', sans-serif;
+    font-weight: 800;
+}
+
+.theme_shutter #search_page > div {
+    max-width: none;
+}
+
+.theme_shutter #search_page > div > :not(.shutter_hero) {
+    margin-right: var(--shutter-margin);
+    margin-left: var(--shutter-margin);
+}
+
+.theme_shutter #search_page [data-search-results] :is(h2, h3) {
+    font: var(--shutter-display);
+    font-size: 1.4rem;
+}
+
+.theme_shutter #search_page mark {
+    border-radius: 0;
+    background: color-mix(in srgb, var(--shutter-dot) 22%, transparent);
+    color: inherit;
+}
+
+.theme_shutter #search_page aside h2 {
+    color: var(--shutter-red);
+    font: var(--shutter-display);
+    font-size: 1.4rem;
+}
+
+/*
+ * Newsletter issues, whose own styles are in their layouts
+ */
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) {
+    color: var(--shutter-ink);
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 400;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) :is(h1, h2, h3, h4) {
+    color: var(--shutter-ink);
+    font-family: 'Sansita', sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) h1 {
+    color: var(--shutter-red);
+    text-wrap: balance;
+}
+
+/* The issue's title, next to the pigeon. */
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero {
+    max-width: none;
+    margin: 0 0 2rem;
+    padding: var(--shutter-hero-top) var(--shutter-margin) 0;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero :is(#header, #issue, #nanoglyph, #passages) {
+    display: flex;
+    gap: 0.5em;
+    margin: 0;
+    color: var(--shutter-dim);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero :is(#issue, #nanoglyph, #passages) a {
+    border: 0;
+    color: inherit;
+    font-weight: 600;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero h1 {
+    margin: 0.4rem 0 0;
+    font-size: var(--shutter-title-long);
+    line-height: 1.02;
+    text-align: left;
+}
+
+/* The lists of issues have no title but the newsletter's name. */
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero:has(.issue-list) {
+    display: block;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero:has(.issue-list) #header {
+    display: block;
+    margin-bottom: 3rem;
+    color: inherit;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero:has(.issue-list) #header > p {
+    max-width: 31rem;
+    font-size: 1rem;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero:has(.issue-list) #header > :is(#nanoglyph, #passages) {
+    color: var(--shutter-red);
+    font: var(--shutter-display);
+    font-size: var(--shutter-title);
+    letter-spacing: -0.015em;
+    line-height: 0.95;
+    text-transform: none;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero #subscribe {
+    margin: 0;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero #subscribe input[type="email"] {
+    border: 2px solid var(--shutter-ink);
+    background: var(--shutter-sheet);
+    color: var(--shutter-ink);
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero #subscribe input[type="submit"] {
+    border-color: #b8181c !important; /* over the layout's, in dark mode */
+    background: #b8181c !important;
+    color: #fef8e8 !important;
+    font-weight: 700;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero .published-date {
+    color: var(--shutter-dim);
+    font-size: 13px;
+}
+
+@media (min-width: 768px) {
+    :root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero h1 {
+        max-width: min(62vw, 52rem);
+    }
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) h2 {
+    color: var(--shutter-red);
+    font-size: 25px;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) h3 {
+    font-size: 20px;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) :is(a, a:hover, a:visited) {
+    border-color: var(--shutter-dot);
+    color: inherit;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) strong {
+    color: inherit;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) :not(pre) > code {
+    background: color-mix(in srgb, var(--shutter-ink) 9%, transparent);
+    color: inherit;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) blockquote {
+    border-color: var(--shutter-dot);
+    color: inherit;
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) hr {
+    border-top: 2px dotted var(--shutter-line);
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) li::marker {
+    color: var(--shutter-red);
+}
+
+:root.theme_shutter :is(.nanoglyph_content, .passages_content) img:not([src$=".svg"], [style]) {
+    padding: 5px;
+    border: 2px solid var(--shutter-ink);
+    background: var(--shutter-sheet);
+}
+
+/*
+ * Search popup, from views/_search.tmpl.html and search.js.
  */
 
 .theme_shutter #search_modal {
-    --shutter-ink-soft: color-mix(in srgb, var(--shutter-ink) 80%, var(--shutter-sheet));
-    --shutter-tint: color-mix(in srgb, var(--shutter-ink) 11%, var(--shutter-sheet));
-
-    --color-white: var(--shutter-sheet);
-    --color-proseLinks: var(--shutter-ink);
-    --color-proseInvertLinks: var(--shutter-ink);
-
-    --color-slate-50: var(--shutter-paper);
     --color-slate-200: var(--shutter-tint);
-    --color-slate-300: var(--shutter-line);
-    --color-slate-400: var(--shutter-dim);
-    --color-slate-500: var(--shutter-dim);
-    --color-slate-600: var(--shutter-ink-soft);
-    --color-slate-700: var(--shutter-ink-soft);
-    --color-slate-800: var(--shutter-ink);
-    --color-slate-900: var(--shutter-ink);
-
-    --color-night-100: var(--shutter-ink);
-    --color-night-200: var(--shutter-ink);
-    --color-night-300: var(--shutter-ink-soft);
-    --color-night-400: var(--shutter-dim);
-    --color-night-500: var(--shutter-dim);
-    --color-night-600: var(--shutter-line);
     --color-night-700: var(--shutter-tint);
-    --color-night-800: var(--shutter-sheet);
-    --color-night-900: var(--shutter-paper);
 }
 
 /* A card over a second, off-register block of ink, like .shutter_label. */

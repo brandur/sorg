@@ -11,7 +11,7 @@
         <span aria-hidden="true">·</span>
         {{- end}}
         2¢
-        {{- /* Hidden until the layout's script makes it work. */}}
+        {{- /* Hidden until the script below makes it work. */}}
         <div class="shutter_toggle" role="radiogroup" aria-label="Photographer" data-shutter-toggle hidden>
             <label title="Lady">
                 <input value="lady" name="shutter_character" type="radio" aria-label="Lady">
@@ -26,6 +26,39 @@
     <h1 class="shutter_headline">Sequences &amp;&nbsp;Shutter</h1>
     <p>The world’s finest gazette of the typeset word and the silver print. The sun never sets on our <a href="/atoms">atoms</a> desk, where short dispatches arrive by wire from parts unknown. The <a href="/now">now page</a> reports monthly on our itinerant editor’s whereabouts, and <a href="/newsletter">a newsletter</a> goes to press as often as the staff can manage (maybe twice a year).</p>
 </section>
+
+{{- /* Makes the toggle work. See also views/_shutter_head.tmpl.html. */}}
+<script>
+    (function() {
+        var root = document.documentElement;
+        var toggle = document.querySelector('[data-shutter-toggle]');
+        if (!window.shutterArt) return;
+
+        // Loads a character's art, so that switching isn't blank.
+        function load(character) {
+            return Promise.all(window.shutterArt(character).map(function(src) {
+                var image = new Image();
+                image.src = src;
+                return image.decode().catch(function() {});
+            }));
+        }
+
+        toggle.querySelectorAll('input').forEach(function(input) {
+            input.checked = input.value === root.dataset.shutterArt;
+            input.parentElement.addEventListener('pointerenter', function() { load(input.value); });
+            input.addEventListener('change', function() {
+                localStorage.setItem('shutter_character', input.value);
+                load(input.value).then(function() {
+                    // Unless it's been switched back in the meantime.
+                    if (input.checked) {
+                        root.dataset.shutterArt = input.value;
+                    }
+                });
+            });
+        });
+        toggle.hidden = false;
+    })();
+</script>
 
 <div class="shutter_columns">
     <section>

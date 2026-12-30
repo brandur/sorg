@@ -4,8 +4,9 @@
 
 {{- define "sequences_content" -}}
 
-<div class="mb-24 mt-16 px-4">
-    <h1 class="font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
+<div class="shutter_hero mb-24 mt-16 px-4">
+    {{template "views/_shutter_kicker.tmpl.html" "Section E · The darkroom"}}
+    <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
         Sequences
     </h1>
 
@@ -27,7 +28,7 @@
 
 {{- range .Entries -}}
 
-<p class="font-bold my-8 text-center text-proseLinks text-xs tracking-tighter uppercase dark:text-proseInvertLinks">
+<p class="shutter_plate_number font-bold my-8 text-center text-proseLinks text-xs tracking-tighter uppercase dark:text-proseInvertLinks">
     <a href="/sequences/{{.Slug}}">{{.Slug}}</a>
 </p>
 

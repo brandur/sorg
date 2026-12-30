@@ -4,11 +4,12 @@
 # dependencies = ["imagequant", "numpy", "pillow"]
 # ///
 """
-Makes the halftone characters behind the Sequences & Shutter theme's home page
-(content/images/themes/shutter) from the drawings in originals/themes/shutter. See "Remaking the art" in
-docs/themes.md.
+Makes the halftone art behind the Sequences & Shutter theme's pages
+(content/images/themes/shutter) from the drawings in originals/themes/shutter:
+the two characters on the home page, and an object for each section of the
+site. See "Remaking the art" in docs/themes.md.
 
-    uv run scripts/theme_shutter_art.py                    # all characters
+    uv run scripts/theme_shutter_art.py                    # all of it
     uv run scripts/theme_shutter_art.py gentleman          # just one
     uv run scripts/theme_shutter_art.py --out /tmp/art     # elsewhere, to compare
 
@@ -20,17 +21,19 @@ How it works:
      amount of red, giving a gray SVG for each, plus a black silhouette (mask).
   2. Draw each at 4 pixels per CSS pixel with Chrome.
   3. Screen: tones become small dots on a 45 degree grid. Solid ink stays solid,
-     so lines and faces are sharp.
+     so lines and faces are sharp. Objects are blurred first, and are only dots.
   4. Color: the figure in the theme's inks, and a field of larger red dots to go
      behind it. They're separate images because only the figure is faded, from
      muted at the top to a ghost behind the lists, which the CSS does.
 
-For each character and mode, that makes:
+For each drawing and mode, that makes:
 
     lady-light.webp         the figure, unfaded
     lady-light-small.webp   and at half the size, for phones
     lady-dots-light.webp    the field behind it
     lady-dots-light-small.webp
+
+There's also "plain", which is only the field, for pages that are mostly text.
 """
 
 import argparse
@@ -44,7 +47,7 @@ from pathlib import Path
 
 import imagequant
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 ORIGINALS = ROOT / "originals/themes/shutter"
@@ -66,6 +69,16 @@ FIGURE_PITCH = 3.7  # between dots in the figure, finer to keep its features
 
 FIGURE_COLORS = 12  # fewer makes smaller files, but loses the reds below about 10
 
+# Objects are drawn with hard outlines, which look like cartoons next to the
+# characters. So they're blurred, and then made only of dots, which are larger.
+THING_BLUR = 3.6    # how much, in CSS pixels
+THING_PITCH = 6.8   # between dots
+THING_SOLID = .86   # the darkest tone, short of solid so that it's still dots
+THING_COVER = .55   # how much of the field an object hides, so that it sinks into it
+
+PLAIN = "plain"   # the name of a field with nothing in front of it
+PLAIN_GLOW = 250  # where its red is strongest, from the right edge
+
 GHOST = .263  # the figure's strength behind the lists, relative to the top
 
 
@@ -78,6 +91,17 @@ class Character:
     glow: int          # from its left edge to the middle of the red behind its head
     mirror: bool = False
     dark_grays: bool = False  # keep dark grays (like a big camera) dark
+    thing: bool = False       # not a person: see separate_thing
+    browns: bool = False      # browns are ink on paper, rather than skin
+
+    def separate(self, color):
+        return separate_thing(color, self.browns) if self.thing else separate(color, self.dark_grays)
+
+
+def thing(source, width, ratio, left, top, browns=False):
+    """An object, `width` CSS pixels wide, with the red behind its middle."""
+    size = (width * FIGURE_SCALE, round(width * ratio) * FIGURE_SCALE)
+    return Character(source, size, left, top, glow=width // 2, thing=True, browns=browns)
 
 
 CHARACTERS = {
@@ -85,6 +109,16 @@ CHARACTERS = {
     # Mirrored to aim his camera at the headline. His back leg runs off the right.
     "gentleman": Character("gentleman-action.svg", (3796, 4160), left=-612, top=-2, glow=330,
                            mirror=True, dark_grays=True),
+
+    # Each faces left, toward its page's title.
+    "airliner": thing("airliner.svg", 700, 1, left=-712, top=-66),
+    "atomic-laptop": thing("atomic-laptop.svg", 690, 2 / 3, left=-706, top=26),
+    "carrier-pigeon": thing("carrier-pigeon.svg", 708, 2 / 3, left=-716, top=10),
+    "filmstrip": thing("filmstrip.svg", 640, 3 / 2, left=-650, top=0),
+    "mainframe": thing("mainframe.svg", 570, 1, left=-600, top=0),
+    "notebook": thing("notebook.svg", 560, 1, left=-606, top=2, browns=True),
+    "rotary-press": thing("rotary-press.svg", 580, 1, left=-606, top=0),
+    "teletype": thing("teletype.svg", 590, 1, left=-616, top=-4),
 }
 
 
@@ -127,6 +161,23 @@ def separate(color, dark_grays):
     return max(0, .36 - light) * 2.2, max(0, min(.62, (.72 - light) * 1.05))  # skin
 
 
+def separate_thing(color, browns):
+    """The same for the objects, which share a palette of their own.
+
+    They have far more dark teal than the characters, and glowing screens and
+    metal, so teal goes from nearly solid to none by how light it is.
+    """
+    r, g, b = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    hue, sat, _ = colorsys.rgb_to_hsv(r, g, b)
+    light = .3 * r + .59 * g + .11 * b
+
+    if 80 < hue * 360 < 220 and sat > .25 and light >= .13:
+        return max(0, min(.8, 1.02 - 1.35 * light)), 0
+    if browns and 15 < hue * 360 < 50 and sat < .68 and light >= .13:
+        return max(0, .66 - light) * 2, 0
+    return separate(color, dark_grays=True)
+
+
 COLOR = re.compile(r'#[0-9a-fA-F]{6}(?=")')
 
 
@@ -143,8 +194,8 @@ def draw(character, tmp):
         return "#%02x%02x%02x" % ((round(255 * (1 - amount)),) * 3)
 
     layers = {
-        "ink": lambda c: gray(separate(c, character.dark_grays)[0]),
-        "red": lambda c: gray(separate(c, character.dark_grays)[1]),
+        "ink": lambda c: gray(character.separate(c)[0]),
+        "red": lambda c: gray(character.separate(c)[1]),
         "mask": lambda c: "#000000",
     }
     drawn = {}
@@ -166,10 +217,16 @@ def smoothstep(a, b, x):
     return t * t * (3 - 2 * t)
 
 
-def screen(tone):
+def soften(tone):
+    """Blurs an object's tones. See THING_BLUR."""
+    image = Image.fromarray((tone * 255).astype("uint8"))
+    return np.asarray(image.filter(ImageFilter.GaussianBlur(THING_BLUR * FIGURE_SCALE)), float) / 255
+
+
+def screen(tone, pitch=FIGURE_PITCH):
     """Turns tones into dots, leaving solids solid."""
     y, x = np.mgrid[0:tone.shape[0], 0:tone.shape[1]] / FIGURE_SCALE
-    pitch = FIGURE_PITCH * .7071
+    pitch *= .7071
     a, b = (x + y) / 2**.5 / pitch, (x - y) / 2**.5 / pitch
     threshold = .5 - .25 * (np.cos(2 * np.pi * a) + np.cos(2 * np.pi * b))
     # Ranked, so that a tone of 30% covers 30%.
@@ -225,6 +282,27 @@ def draw_dots(glow):
     return [np.asarray(l.resize(finished, Image.BOX), float) / 255 for l in (field, dissolve)]
 
 
+def screen_character(drawn):
+    """The ink and red to print, and what's opaque in each mode."""
+    return screen(drawn["ink"]), screen(drawn["red"]), {mode: drawn["mask"] for mode in MODES}
+
+
+def screen_thing(drawn):
+    """The same for an object, which has no silhouette, only its dots.
+
+    In light mode those are its ink. In dark mode the ink is as dark as the page,
+    so they're its paper instead.
+    """
+    ink, red, mask = (soften(drawn[n]) for n in ("ink", "red", "mask"))
+    red_dots = screen(red * THING_SOLID, THING_PITCH)
+    ink_dots = screen(ink * THING_SOLID, THING_PITCH)
+    paper_dots = screen(np.clip(mask - ink - red, 0, 1) * THING_SOLID, THING_PITCH)
+    return ink_dots, red_dots, {
+        "light": np.maximum(ink_dots, red_dots),
+        "dark": np.maximum(paper_dots, red_dots),
+    }
+
+
 def fade(u):
     """The figure's strength from its head down, relative to the top.
 
@@ -262,49 +340,64 @@ def halve(layer):
     return layer.reshape(layer.shape[0] // 2, 2, layer.shape[1] // 2, 2).mean((1, 3))
 
 
+def save(image, path):
+    # Lossy WebPs and AVIFs are larger because of all the dots.
+    image.save(path, lossless=True, quality=100, method=6)
+    print(f"{path} ({path.stat().st_size // 1000} KB)")
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Makes the Sequences & Shutter theme's halftone characters.")
-    parser.add_argument("characters", nargs="*", help=f"any of: {', '.join(CHARACTERS)} (default: all)")
+    names = [*CHARACTERS, PLAIN]
+    parser = argparse.ArgumentParser(description="Makes the Sequences & Shutter theme's halftone art.")
+    parser.add_argument("characters", nargs="*", help=f"any of: {', '.join(names)} (default: all)")
     parser.add_argument("--out", type=Path, default=OUT_DIR, help="directory to write to")
     parser.add_argument("--fade", action="store_true", help="only print the fade as stops of a CSS gradient")
     parser.add_argument("--colors", action="store_true", help="only print what each color becomes")
     args = parser.parse_args()
     for name in args.characters:
-        if name not in CHARACTERS:
-            parser.error(f"unknown character {name!r} (should be one of: {', '.join(CHARACTERS)})")
+        if name not in names:
+            parser.error(f"unknown character {name!r} (should be one of: {', '.join(names)})")
 
     if args.fade:
         print(fade_css())
         return
 
     args.out.mkdir(parents=True, exist_ok=True)
-    for name in args.characters or CHARACTERS:
+    for name in args.characters or names:
+        if name == PLAIN:
+            if not args.colors:
+                field, _ = draw_dots(PLAIN_GLOW)
+                for suffix, field_ in {"": field, "-small": halve(field)}.items():
+                    for mode_name, mode in MODES.items():
+                        save(composite_dots(mode, field_), args.out / f"{name}-dots-{mode_name}{suffix}.webp")
+            continue
+
         character = CHARACTERS[name]
         if args.colors:
             for color in sorted(set(COLOR.findall((ORIGINALS / character.source).read_text()))):
-                print(name, color, "ink %.2f red %.2f" % separate(color, character.dark_grays))
+                print(name, color, "ink %.2f red %.2f" % character.separate(color))
             continue
 
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             drawn = draw(character, Path(tmp))
         x, y = WIDTH + character.left, ABOVE + character.top
-        ink, red = (place(screen(drawn[n]), x, y) for n in ("ink", "red"))
-        mask = place(drawn["mask"], x, y)
+        ink, red, masks = screen_thing(drawn) if character.thing else screen_character(drawn)
+        ink, red = place(ink, x, y), place(red, x, y)
+        mask = place(soften(drawn["mask"]) if character.thing else drawn["mask"], x, y)
         field, dissolve = draw_dots(-character.left - character.glow)
         u = np.arange(HEIGHT * OUT_SCALE)[:, None] / OUT_SCALE - ABOVE
-        field = field * (1 - mask * fade(u))
-        mask = mask * np.where(u < 330, 1, dissolve)
+        cover = THING_COVER if character.thing else 1
+        field = field * (1 - mask * fade(u) * cover)
 
-        layers = (ink, red, mask, field)
-        for suffix, (ink, red, mask, field) in {"": layers, "-small": map(halve, layers)}.items():
-            for mode_name, mode in MODES.items():
+        for mode_name, mode in MODES.items():
+            mask = place(masks[mode_name], x, y) * np.where(u < 330, 1, dissolve)
+            layers = (ink, red, mask, field)
+            for suffix, (ink_, red_, mask_, field_) in {"": layers, "-small": map(halve, layers)}.items():
                 for path, image in {
-                    f"{name}-{mode_name}{suffix}.webp": composite_figure(mode, ink, red, mask),
-                    f"{name}-dots-{mode_name}{suffix}.webp": composite_dots(mode, field),
+                    f"{name}-{mode_name}{suffix}.webp": composite_figure(mode, ink_, red_, mask_),
+                    f"{name}-dots-{mode_name}{suffix}.webp": composite_dots(mode, field_),
                 }.items():
-                    # Lossy WebPs and AVIFs are larger because of all the dots.
-                    image.save(args.out / path, lossless=True, quality=100, method=6)
-                    print(f"{args.out / path} ({(args.out / path).stat().st_size // 1000} KB)")
+                    save(image, args.out / path)
 
 
 if __name__ == "__main__":

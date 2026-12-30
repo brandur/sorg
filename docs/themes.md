@@ -5,7 +5,7 @@ A theme dresses up some of the site's pages as a special edition. It's a directo
     views/index.tmpl.html                      # normal home page
     views/themes/shutter/index.tmpl.html    # home page in the Sequences & Shutter theme
 
-This happens in `themedView` (`theme.go`), which every rendered view goes through, so theming another page needs no Go code. Pages in `pages/` can't be themed.
+This is how a theme replaces a page's markup. It happens in `themedView` (`theme.go`), which every rendered view goes through, so theming another page needs no Go code. Pages in `pages/` can't be themed.
 
 ## Choosing one
 
@@ -17,25 +17,31 @@ Production uses the default in `main.go`, which is `none`.
 
 ## /shutter
 
-The home page in the Sequences & Shutter theme is always at `/shutter`, whatever `THEME` is, like `/feather` is the plain version. `renderHome` (`build.go`) renders it from the theme's view, with the home page's locals. It's in search by a short description (`shutterDescription`). It's an ordinary page otherwise: its links go to the normal site.
+The home page in the Sequences & Shutter theme is always at `/shutter`, whatever `THEME` is, like `/feather` is the plain version. It's the edition's cover. `renderHome` (`build.go`) renders it from the theme's view, with the home page's locals. It's in search by a short description (`shutterDescription`).
 
-In the nav, the theme's layout replaces "brandur.org" with the edition's name, linked to `/shutter`, and a small × that goes back to `/` (the `nav_name` block in `views/_nav.tmpl.html`).
+### The rest of the site
 
-Following links from there and staying in the theme isn't supported yet. It'd need themed versions of the pages it links to.
+Someone who visits `/shutter` gets the theme on every page from then on, until they leave it with the small × next to its name in the nav. There's only one version of each page, and it's dressed up in the browser:
+
+* `/shutter` puts `shutter` = `on` in local storage.
+* `views/_shutter_head.tmpl.html` is an inline script at the top of every page's `<head>`. When the theme is on, it adds the class `theme_shutter` to `<html>`, writes a link to `theme_shutter.css` into the page, which the browser waits for so that the normal page is never seen, and preloads the page's art. It also sends `/` to `/shutter`. Everyone else only pays for the script itself.
+* The × removes the class and the stylesheet, so the page goes back to normal in place. On `/shutter`, it goes to `/`.
+
+It covers every page with the site's nav, including newsletter issues on the web. Newsletter emails and pages with designs of their own (`/belize`, the quotes, `/feather`) don't have it.
 
 ## Sequences & Shutter
 
-Inspired by the 1950s-style ad in [atom `hgsz7nc`](https://brandur.org/atoms/hgsz7nc): two inks on cream paper, and a character made of halftone dots that trail off down the page. Only the home page has it so far, which is at `/shutter`. That one field of dots is the only halftone, because more of it is overwhelming.
+Inspired by the 1950s-style ad in [atom `hgsz7nc`](https://brandur.org/atoms/hgsz7nc): two inks on cream paper, and a character made of halftone dots that trail off down the page. Each page has one field of dots, at the top. More halftone than that is overwhelming.
 
-* `layouts/themes/shutter.tmpl.html`: the layout, with the usual nav and search. Pages define `shutter_content`.
-* `content/stylesheets/theme_shutter.css`: the pieces that pages are made of (hero, headings, a mounted photo, lists, and so on), listed at the top. It's plain CSS and only loaded by the layout. Colors and art are variables on `.theme_shutter`, with a second set for dark mode.
-* `content/images/themes/shutter/`: the characters. Each is two images, a figure (`lady-light.webp`) and the field of dots behind it (`lady-dots-light.webp`), for each of light and dark mode, and again at half the size for phones (`-small`). They're full-length drawings of photographers made with an image model, whose colors were separated into the theme's two inks: solid for lines and small dots for tones. They're a background more than a feature, so the figure is a little faded at the top, and a ghost behind the lists, all the way down to their shoes. The art is 1200 by 1644 and drawn at twice that, and the CSS puts it behind the page, where the top goes under the nav and the rest under the hero and lists.
+* `layouts/themes/shutter.tmpl.html`: the cover's layout, with the usual nav and search.
+* `content/stylesheets/theme_shutter.css`: the pieces that pages are made of (hero, headings, a mounted photo, lists, and so on), and what dresses up the site's other pages, described at the top. It's plain CSS. Colors and art are variables on `.theme_shutter`, with a second set for dark mode.
+* `content/images/themes/shutter/`: the art, which is two characters and an object for each section of the site. Each is two images, a figure (`lady-light.webp`) and the field of dots behind it (`lady-dots-light.webp`), for each of light and dark mode, and again at half the size for phones (`-small`). They're full-length drawings of photographers made with an image model, whose colors were separated into the theme's two inks: solid for lines and small dots for tones. They're a background more than a feature, so the figure is a little faded at the top, and a ghost behind the lists, all the way down to their shoes. The art is 1200 by 1644 and drawn at twice that, and the CSS puts it behind the page, where the top goes under the nav and the rest under the hero and lists.
 * `originals/themes/shutter/`: the drawings that the characters are made from, which aren't published. See "Remaking the art".
 * `content/fonts/sansita/`: the display font, which is under the Open Font License.
 
 The dots' colors are part of the art, so changing the variables in the CSS doesn't change them: change `MODES` in the script that makes it too.
 
-It also dresses up the search popup, mostly by changing the Tailwind color variables that the popup uses, at the end of the stylesheet. The /search page isn't themed.
+It also dresses up the search popup, mostly by changing the Tailwind color variables that the popup uses, at the end of the stylesheet. 
 
 ### Speed
 
@@ -43,24 +49,24 @@ The art is by far the largest thing on the page, so most of what keeps it fast i
 
 * The figure is only faded by the CSS (`mask-image` and `opacity`). Unfaded, it's a dozen flat colors, which lossless WebP makes tiny. With the fade in the image, it was over twice the size, and with fewer colors, the fade had visible steps. AVIF and lossy WebP are no smaller, because of all the hard-edged dots.
 * Phones get art at half the size.
-* A script at the top of the layout, before any stylesheets, preloads the two images that the visitor's character, mode, and window need. Browsers otherwise don't find a background until all the stylesheets are in. It has to pick the same ones as the CSS, or both are downloaded. They're not preloaded with high priority, which would hold up the stylesheets and so the first paint.
+* `views/_shutter_head.tmpl.html`, before any stylesheets, preloads the two images that the visitor's character, mode, and window need. Browsers otherwise don't find a background until all the stylesheets are in. It has to pick the same ones as the CSS, or both are downloaded. They're not preloaded with high priority, which would hold up the stylesheets and so the first paint.
 * The sequence's photo has a `sizes`, so phones don't get the 3000px version.
 
 ### Characters
 
-`THEME_CHARACTER` picks who's on the page: `lady` (the default, in `main.go`) or `gentleman`:
+The characters are on the cover, and on pages without art of their own, like `/about`. `THEME_CHARACTER` picks who it is: `lady` (the default, in `main.go`) or `gentleman`:
 
     THEME_CHARACTER=gentleman make dev
 
-Visitors can switch with the small toggle above the headline, and their browser remembers it (`shutter_character` in local storage). `?character=gentleman` or `?character=lady` in the URL comes before that, but only for that page view. The script for the toggle (`data-shutter-toggle`) is in the layout.
+Visitors can switch with the small toggle above the headline, and their browser remembers it (`shutter_character` in local storage). `?character=gentleman` or `?character=lady` in the URL comes before that, but only for that page view. The script for the toggle (`data-shutter-toggle`) is in the cover's view.
 
-To add another, make its art (see below), and add its name to `themeCharacters` in `theme.go`, the script in the layout, the toggle in the home page, and rules for it in `theme_shutter.css`.
+To add another, make its art (see below), and add its name to `themeCharacters` in `theme.go`, `views/_shutter_head.tmpl.html`, the toggle on the cover, and rules for it in `theme_shutter.css`.
 
 ### Remaking the art
 
-`scripts/theme_shutter_art.py` turns the drawings into the finished art. It needs Google Chrome and [uv](https://docs.astral.sh/uv/), which installs its Python packages, and takes about half a minute:
+`scripts/theme_shutter_art.py` turns the drawings into the finished art. It needs Google Chrome and [uv](https://docs.astral.sh/uv/), which installs its Python packages, and takes a couple of minutes for all of it:
 
-    uv run scripts/theme_shutter_art.py                  # all characters
+    uv run scripts/theme_shutter_art.py                  # all of it
     uv run scripts/theme_shutter_art.py gentleman        # one of them
     uv run scripts/theme_shutter_art.py --out tmp/art    # somewhere else, to compare
 
@@ -75,12 +81,23 @@ The originals, which were made with an image model and traced to SVG:
 | `photographer-v4.{svg,png}` | `lady` |
 | `gentleman-action.{svg,png}` | `gentleman`, mirrored so that his camera points at the headline |
 | `gentleman.{svg,png}` | Nothing yet: the same man standing, without a camera |
+| `rotary-press.{svg,png}` | `/articles` |
+| `teletype.{svg,png}` | `/atoms` and old tweets |
+| `notebook.{svg,png}` | `/fragments` |
+| `carrier-pigeon.{svg,png}` | `/newsletter`, and the lists of Nanoglyph and Passages issues |
+| `filmstrip.{svg,png}` | `/sequences` and `/photos` |
+| `mainframe.{svg,png}` | `/stats` |
+| `airliner.{svg,png}` | `/now` |
+| `atomic-laptop.{svg,png}` | `/uses` |
+
+Single articles, fragments, atoms, sequences, and newsletter issues have no drawing, because it was behind their text or hidden by their photo. They have a field of dots by itself (`plain`), only behind the headline.
 
 The script reads the SVGs. The PNGs are for looking at, or for giving to an image model to make another in the same style.
 
 To change how the art looks:
 
-* **How faded it is:** `--shutter-figure-strength` in the CSS for all of it. For the fade down to the lists, change `GHOST` or `fade` in the script, run it, and paste what it prints with `--fade` into the CSS's `mask-image`, since the dots behind the figure allow for it. This took a few rounds to get right. The feet should never fade out entirely, and the text over them has to be easy to read in both modes.
+* **How faded it is:** `--shutter-figure-strength` in the CSS for all of it. Pages other than the cover have a lower one, along with `--shutter-dots-strength` for the red field, and lower still on phones. There the art is only a background: it's as large as the cover's, but no room is left for it, so that the text comes first.
+* **How sharp the objects are:** `THING_BLUR` and `THING_PITCH` in the script. They're drawn with hard outlines, which looked like cartoons next to the characters, so they're blurred and then printed only as large dots, with no solid ink or cut-out silhouette. Fading them alone didn't help.
 * **Where a character is:** `left`, `top`, and `glow` in `CHARACTERS`. Keep the camera clear of the headline from 768px wide up.
 * **The red field:** `draw_dots`. Keep it faint under the nav and behind the lists.
 
@@ -88,22 +105,27 @@ To convert another drawing:
 
 1. Use a full-length SVG with flat colors, a transparent background, and `fill="#rrggbb"` attributes, like the others. Put it in `originals/themes/shutter/`.
 2. Add it to `CHARACTERS`. `size` is four times its size on the page, in its own proportions: the lady is 1250px tall, and the gentleman is 1040px, crouching.
-3. Run the script with `--colors` to see how much ink and red each color becomes, and adjust `separate` if it has colors that the others don't. Check that faces stay light, and that dark things like a camera don't turn gray.
-4. Follow "Characters" above to add it to the page. Look at it in light and dark mode, at 390, 800, 1300, and 1440px wide.
+3. Run the script with `--colors` to see how much ink and red each color becomes, and adjust `separate` (or `separate_thing`, for objects) if it has colors that the others don't. Check that faces stay light, and that dark things like a camera don't turn gray.
+4. Follow "Characters" above for a character, or "Other pages" below for an object. Look at it in light and dark mode, at 390, 800, 1300, and 1440px wide.
 
 A browser may hold on to old art after it's remade, so use a fresh profile or a hard reload when checking.
 
 ### Other pages
 
-To theme another page, like the list of articles, add `views/themes/shutter/articles/index.tmpl.html`:
+A new page that uses the `atoms` or `sequences` layout gets the paper, type, and colors without doing anything. To give it the rest:
 
-    {{- template "layouts/themes/shutter.tmpl.html" . -}}
+* **Art:** `{{- define "shutter_art" -}}airliner{{- end -}}` at the top of its template, which ends up in `data-shutter-art` on `<html>`. Without it, it gets the lady (or the gentleman, for anyone who's picked him). Use `plain` for a page that's mostly text. New art also needs rules in `theme_shutter.css`, next to the others, which `TestShutterArt` checks.
+* **An introduction over the art:** the class `shutter_hero` around the title and what follows it, and `shutter_headline` on the title, or also `shutter_headline_long` if it's more than a word or two. If they're in a padded box with the page's content, put `shutter_flush` on the box. The art fades from below it, so a page without one has its small text over the strongest part.
+* **A line above the title:** `{{template "views/_shutter_kicker.tmpl.html" "Section A · The press room"}}`. The nav's pages are sections A to I.
+* **A list by year:** `shutter_index` for articles and fragments, or `shutter_log` for denser ones like `/twitter`.
+* **Beside a story:** `shutter_story` around the story and what's next to it, and `shutter_colophon` on its title, date, and so on, for rules with a diamond where they cross.
+* **Below a story:** `shutter_endnote` on each block, for a rule with a diamond, and `data-shutter-label` on the `container` in it, for a label like "Notes".
+* **Photos:** `shutter_print` around one at the top of a piece, or `shutter_prints` around a column of them, for a mat and an inked line.
 
-    {{- define "title" -}}Articles{{.TitleSuffix}}{{- end -}}
+Anything that should only be seen in the theme has Tailwind's `hidden` class, which the theme's CSS overrides, and `data-search-skip`, so that it's not in search. The `hidden` attribute can't be overridden.
 
-    {{- define "shutter_content" -}}
-    <h1 class="shutter_headline">Articles</h1>
-    ...
-    {{- end -}}
+Classes that start with `shutter_` do nothing without the theme. Tailwind's utilities are in a cascade layer, so any rule in `theme_shutter.css` beats them, but `tailwind_custom.css` isn't in one, and overriding it takes a selector that starts with `:root.theme_shutter`.
 
-A running `make dev` notices changes to a themed view, but needs a restart to notice a new one.
+On `/stats`, the series colors are the theme's own, and were checked for color blindness and contrast on both papers, so change them together.
+
+When checking a page, look at it in light and dark mode at 390, 800, 1300, and 1700px wide, and further down the page, where the figure should be gone.
