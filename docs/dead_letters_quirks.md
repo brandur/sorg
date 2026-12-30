@@ -8,6 +8,7 @@ Small ideas in the Dead Letters theme that are easy to miss, or to forget were o
 * **Her eyes are the only blue in goth mode.** Apart from photos in posts, everything else is black, bone, and one red. Even on the torn strips at the foot of pages, which are photocopied down to black dots, the blue survives.
 * **She has something to say about each page.** The line under her eyes is written for that page: "Found you." on search, "She doesn't show up in the logs." on stats. Under photos she's in a photo booth instead, because "She doesn't show up in mirrors. Film's fine."
 * **She stays dressed.** Pick an outfit anywhere and she wears it on every page. It's remembered separately for each mode.
+* **There's a lantern on the John Muir Trail.** Light it, and she's dressed for a night hike everywhere, with a lace parasol for a trekking pole. Hers burns red because it's the only color she has, and because that's what night hikers use to keep their eyes adjusted to the dark.
 * **The year in blood.** On `/atoms`, each day in the calendar is a drop, and it's bigger the more was published.
 * **Stats is "LeStats".** For the vampire.
 * **The pigeon is a raven.** The newsletter's bird is the carrier pigeon from Sequences & Shutter, in enough black ink to pass for one.

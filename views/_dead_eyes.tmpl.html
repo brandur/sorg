@@ -1,11 +1,12 @@
 {{- /* The foot of a page in the Dead Letters theme: Astrid's eyes on a strip torn from
-   a flyer, over a line of type, then all of her below it, and the toggle for what she's
+   a flyer, over a line of type (and anything a page puts in "dead_eyes_extra"), then all of her below it, and the toggle for what she's
    wearing (see "Astrid on other pages" in docs/themes.md). */ -}}
 <div class="dead_foot hidden" data-search-skip>
     <div class="dead_eyes">
         <img src="/assets/images/themes/dead/girl-eyes.webp" width="1200" height="290" class="dead_only_goth" data-outfit="girl" srcset="/assets/images/themes/dead/girl-eyes-small.webp 600w, /assets/images/themes/dead/girl-eyes.webp 1200w" sizes="(max-width: 700px) 90vw, 608px" loading="lazy" alt="">
         <img src="/assets/images/themes/dead/victorian-eyes.webp" width="1200" height="290" class="dead_only_goth" data-outfit="victorian" srcset="/assets/images/themes/dead/victorian-eyes-small.webp 600w, /assets/images/themes/dead/victorian-eyes.webp 1200w" sizes="(max-width: 700px) 90vw, 608px" loading="lazy" alt="">
         <img src="/assets/images/themes/dead/nocturne-eyes.webp" width="1200" height="290" class="dead_only_goth" data-outfit="nocturne" srcset="/assets/images/themes/dead/nocturne-eyes-small.webp 600w, /assets/images/themes/dead/nocturne-eyes.webp 1200w" sizes="(max-width: 700px) 90vw, 608px" loading="lazy" alt="">
+        <img src="/assets/images/themes/dead/hiker-eyes.webp" width="1200" height="290" class="dead_only_goth" data-outfit="hiker" srcset="/assets/images/themes/dead/hiker-eyes-small.webp 600w, /assets/images/themes/dead/hiker-eyes.webp 1200w" sizes="(max-width: 700px) 90vw, 608px" loading="lazy" alt="">
         <img src="/assets/images/themes/dead/plaid-eyes.webp" width="1200" height="290" class="dead_only_goth" data-outfit="plaid" srcset="/assets/images/themes/dead/plaid-eyes-small.webp 600w, /assets/images/themes/dead/plaid-eyes.webp 1200w" sizes="(max-width: 700px) 90vw, 608px" loading="lazy" alt="">
         <img src="/assets/images/themes/dead/ballet-eyes.webp" width="1200" height="290" class="dead_only_goth" data-outfit="ballet" srcset="/assets/images/themes/dead/ballet-eyes-small.webp 600w, /assets/images/themes/dead/ballet-eyes.webp 1200w" sizes="(max-width: 700px) 90vw, 608px" loading="lazy" alt="">
         <img src="/assets/images/themes/dead/cyber-eyes.webp" width="1200" height="290" class="dead_only_cyber" data-outfit="cyber" srcset="/assets/images/themes/dead/cyber-eyes-small.webp 600w, /assets/images/themes/dead/cyber-eyes.webp 1200w" sizes="(max-width: 700px) 90vw, 608px" loading="lazy" alt="">
@@ -14,6 +15,7 @@
         <img src="/assets/images/themes/dead/cobalt-eyes.webp" width="1200" height="290" class="dead_only_cyber" data-outfit="cobalt" srcset="/assets/images/themes/dead/cobalt-eyes-small.webp 600w, /assets/images/themes/dead/cobalt-eyes.webp 1200w" sizes="(max-width: 700px) 90vw, 608px" loading="lazy" alt="">
         <img src="/assets/images/themes/dead/ultraviolet-eyes.webp" width="1200" height="290" class="dead_only_cyber" data-outfit="ultraviolet" srcset="/assets/images/themes/dead/ultraviolet-eyes-small.webp 600w, /assets/images/themes/dead/ultraviolet-eyes.webp 1200w" sizes="(max-width: 700px) 90vw, 608px" loading="lazy" alt="">
         <span>{{.}}</span>
+        {{- block "dead_eyes_extra" .}}{{end}}
     </div>
     <div class="dead_look">
         <img src="/assets/images/themes/dead/girl-fog-small.webp" width="950" height="1650" class="dead_look_fog dead_only_goth" data-outfit="girl" loading="lazy" alt="">
@@ -22,6 +24,8 @@
         <img src="/assets/images/themes/dead/victorian-small.webp" width="950" height="1650" class="dead_only_goth" data-outfit="victorian" loading="lazy" alt="">
         <img src="/assets/images/themes/dead/nocturne-fog-small.webp" width="950" height="1650" class="dead_look_fog dead_only_goth" data-outfit="nocturne" loading="lazy" alt="">
         <img src="/assets/images/themes/dead/nocturne-small.webp" width="950" height="1650" class="dead_only_goth" data-outfit="nocturne" loading="lazy" alt="">
+        <img src="/assets/images/themes/dead/hiker-fog-small.webp" width="950" height="1650" class="dead_look_fog dead_only_goth" data-outfit="hiker" loading="lazy" alt="">
+        <img src="/assets/images/themes/dead/hiker-small.webp" width="950" height="1650" class="dead_only_goth" data-outfit="hiker" loading="lazy" alt="">
         <img src="/assets/images/themes/dead/plaid-fog-small.webp" width="950" height="1650" class="dead_look_fog dead_only_goth" data-outfit="plaid" loading="lazy" alt="">
         <img src="/assets/images/themes/dead/plaid-small.webp" width="950" height="1650" class="dead_only_goth" data-outfit="plaid" loading="lazy" alt="">
         <img src="/assets/images/themes/dead/ballet-fog-small.webp" width="950" height="1200" class="dead_look_fog dead_only_goth" data-outfit="ballet" loading="lazy" alt="">

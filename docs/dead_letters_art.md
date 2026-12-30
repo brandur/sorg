@@ -61,6 +61,7 @@ Add a dictionary with what the two share, like `COBALT`, and `<name>` and `<name
 * `drips`: ink running from her clothes, as x and y on the figure, length, and width. Start them at hems, sleeves, and hands.
 * `fringe`: raise it if there's a halo of odd colors around her, which is from a drawing with a bad edge.
 * `satin`: paints a wine-colored lining red, everywhere below this height. `nocturne` has one down her sleeves and train.
+* `lamp`: paints the light in a lantern red, given the center and radii of its glass (`hiker`).
 * `lids`: keeps blue off her eyelids, if there's any skin between her lashes and the top of her irises.
 * `folds`: raise it if a plain black dress comes out as one flat shape (2 for `nocturne`).
 * `plaid`, `tights`, and `lining` are each for a problem that one outfit had. See their comments in `Painting`.

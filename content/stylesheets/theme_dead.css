@@ -246,6 +246,12 @@
     --dead-face-x: 0.537;
 }
 
+.theme_dead:not(.cybergoth)[data-dead-goth="hiker"] {
+    --dead-pendant-x: 0.501;
+    --dead-pendant-y: 0.37;
+    --dead-face-x: 0.539;
+}
+
 .theme_dead:not(.cybergoth)[data-dead-goth="plaid"] {
     --dead-pendant-x: 0.482;
     --dead-pendant-y: 0.387;
@@ -283,6 +289,11 @@
 /* These take up more room to her left, where they'd hide the end of the
    masthead. */
 @media (min-width: 768px) {
+    .theme_dead:not(.cybergoth)[data-dead-goth="hiker"] {
+        --dead-art-width: clamp(400px, 52vw, 820px);
+        --dead-art-left: calc(100% - var(--dead-art-width) * 0.96 - max(-3.5rem, 50vw - 850px));
+    }
+
     .theme_dead:not(.cybergoth)[data-dead-goth="nocturne"] {
         --dead-art-width: clamp(430px, 59vw, 930px);
         --dead-art-left: calc(100% - var(--dead-art-width) * 0.93 - max(-3.5rem, 50vw - 850px));
@@ -323,6 +334,7 @@
 .theme_dead[data-dead-goth]:not([data-dead-goth="girl"]) [data-outfit="girl"],
 .theme_dead:not([data-dead-goth="victorian"]) [data-outfit="victorian"],
 .theme_dead:not([data-dead-goth="nocturne"]) [data-outfit="nocturne"],
+.theme_dead:not([data-dead-goth="hiker"]) [data-outfit="hiker"],
 .theme_dead:not([data-dead-goth="plaid"]) [data-outfit="plaid"],
 .theme_dead:not([data-dead-goth="ballet"]) [data-outfit="ballet"],
 .theme_dead[data-dead-cyber]:not([data-dead-cyber="cyber"]) [data-outfit="cyber"],
@@ -1000,6 +1012,11 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
         --dead-art-left: calc(66vw - var(--dead-art-width) * var(--dead-face-x));
     }
 
+    /* Lower, so that her hat isn't over the masthead. */
+    .theme_dead:not(.cybergoth)[data-dead-goth="hiker"] {
+        --dead-art-top: 8.25rem;
+    }
+
     .dead_cover {
         min-height: 0;
     }
@@ -1051,6 +1068,14 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     --dead-art-left: calc(100% - var(--dead-art-width) - max(-2.5rem, 50vw - 800px));
 
     min-height: calc(var(--dead-art-width) * var(--dead-art-ratio) - 3rem);
+}
+
+/* Smaller and further over, since her rucksack and lantern would be on the text. */
+@media (min-width: 768px) {
+    .theme_dead:not(.cybergoth)[data-dead-goth="hiker"] .dead_poster {
+        --dead-art-width: clamp(480px, 68vw, 1100px);
+        --dead-art-left: calc(100% - var(--dead-art-width) * 0.94 - max(-2.5rem, 50vw - 800px));
+    }
 }
 
 /* It's 3100 wide to the figure's 1900, with 1000 of that to the left. See WIDE
@@ -1187,7 +1212,7 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     }
 
     /* And with her sleeves out. */
-    .theme_dead:not(.cybergoth)[data-dead-goth="nocturne"] .dead_poster {
+    .theme_dead:not(.cybergoth):is([data-dead-goth="nocturne"], [data-dead-goth="hiker"]) .dead_poster {
         --dead-art-width: 132vw;
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.507);
     }
@@ -2187,6 +2212,85 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     margin-top: 1.1rem;
     font: 0.85rem / 1.4 var(--dead-type);
     color: var(--dead-ash);
+}
+
+/* The lantern under her eyes on one page, which burns red while it's lit. */
+.theme_dead .dead_lantern {
+    display: block;
+    width: 3.5rem;
+    margin: 1.4rem auto -1.4rem;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    background: none;
+    color: var(--dead-ash);
+    cursor: pointer;
+    transform-origin: 50% 4%;
+    transition: color 0.4s;
+}
+
+.theme_dead .dead_lantern[hidden] {
+    display: none;
+}
+
+.theme_dead .dead_lantern:focus-visible {
+    outline: 1px solid var(--dead-bone);
+}
+
+.theme_dead .dead_lantern svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.theme_dead :is(.dead_lantern_glass, .dead_lantern_flame) {
+    fill: var(--dead-red);
+    stroke: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+
+.theme_dead .dead_lantern_flame {
+    fill: var(--dead-bone);
+    transform-origin: 50% 66%;
+}
+
+.theme_dead[data-dead-goth="hiker"] .dead_lantern {
+    color: var(--dead-bone);
+}
+
+.theme_dead[data-dead-goth="hiker"] .dead_lantern svg {
+    filter: drop-shadow(0 0 0.9rem var(--dead-red));
+}
+
+.theme_dead[data-dead-goth="hiker"] :is(.dead_lantern_glass, .dead_lantern_flame) {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .theme_dead .dead_lantern:hover {
+        animation: dead-lantern-sway 1.6s ease-in-out;
+    }
+
+    .theme_dead[data-dead-goth="hiker"] .dead_lantern_flame {
+        animation: dead-lantern-flame 2.7s ease-in-out infinite;
+    }
+}
+
+@keyframes dead-lantern-sway {
+    20% { transform: rotate(5deg); }
+    45% { transform: rotate(-3.5deg); }
+    70% { transform: rotate(1.5deg); }
+}
+
+@keyframes dead-lantern-flame {
+    0%, 100% { transform: scaleY(1); }
+    22% { transform: scaleY(0.86); }
+    37% { transform: scaleY(1.07); }
+    61% { transform: scaleY(0.92); }
+    78% { transform: scaleY(1.04); }
 }
 
 .theme_dead .dead_booth_strip {

@@ -15,6 +15,10 @@ The John Muir Trail{{.TitleSuffix}}
 
 {{- define "body_style" -}}bg-white dark:bg-black{{- end -}}
 
+{{- define "dead_eyes_extra" -}}
+{{template "views/_dead_lantern.tmpl.html"}}
+{{- end -}}
+
 {{- define "content" -}}
 {{- template "views/_nav.tmpl.html" . -}}
 

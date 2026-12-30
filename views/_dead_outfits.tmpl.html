@@ -76,6 +76,7 @@
                 input.parentElement.addEventListener('pointerenter', function() { load(input.value); });
                 input.addEventListener('change', function() {
                     localStorage.setItem('dead_' + toggle.dataset.outfits, input.value);
+                    if (toggle.dataset.outfits === 'goth') localStorage.removeItem('dead_lantern'); // which puts it out
                     load(input.value).then(function() {
                         // Unless it's been switched again in the meantime.
                         if (!input.checked) return;
@@ -95,7 +96,9 @@
             if (!e.persisted || !window.deadOutfits) return; // which there isn't without the theme
             window.deadOutfits();
             toggles.forEach(function(toggle) {
-                toggle.querySelector('input[value="' + root.dataset[toggle.dataset.outfits === 'cyber' ? 'deadCyber' : 'deadGoth'] + '"]').checked = true;
+                toggle.querySelectorAll('input').forEach(function(input) {
+                    input.checked = input.value === root.dataset[toggle.dataset.outfits === 'cyber' ? 'deadCyber' : 'deadGoth'];
+                });
             });
         });
     })();

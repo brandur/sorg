@@ -1,0 +1,57 @@
+{{- /*
+    A lantern in the Dead Letters theme that changes what Astrid's wearing, to an
+    outfit that isn't in the toggle, on every page and until it's clicked again or
+    she's dressed in something else. Nothing says so. It's for goth mode only.
+
+    views/_dead_head.tmpl.html reads what's stored here. What was picked in the
+    toggle isn't touched, so that she goes back to it when the light's out.
+
+    Hidden until the script makes it work.
+*/ -}}
+<button class="dead_lantern dead_only_goth" type="button" value="hiker" aria-label="Lantern" aria-pressed="false" hidden>
+    <svg viewBox="0 0 32 50" fill="none" stroke-width="1.3" aria-hidden="true">
+        <path class="dead_lantern_glass" d="M10.5 20.5h11c2.2 4.5 2.2 12 0 16.5h-11c-2.2-4.5-2.2-12 0-16.5z"></path>
+        <path class="dead_lantern_flame" d="M16 24.5c.6 2.6 2.7 4 2.7 6.7 0 1.9-1.2 3.3-2.7 3.3s-2.7-1.4-2.7-3.3c0-2.7 2.1-4.1 2.7-6.7z"></path>
+        <path d="M6.5 21C4.5 9 9 2 16 2s11.5 7 9.5 19M13.5 8.5h5M13 11.5h6l1.5 4.5h-9zM9.5 16h13l1 4.5h-15zM10.5 20.5c-2.2 4.5-2.2 12 0 16.5M21.5 20.5c2.2 4.5 2.2 12 0 16.5M8.5 37h15l2 6h-19zM5.5 43h21M6.5 21v17.5M25.5 21v17.5M9.4 24.5 22.6 34M22.6 24.5 9.4 34"></path>
+    </svg>
+</button>
+
+<script>
+    (function() {
+        var root = document.documentElement;
+        var lantern = document.querySelector('.dead_lantern');
+
+        // Loads what she's about to wear while it's still hidden.
+        function load(outfit) {
+            return Promise.all(Array.from(document.querySelectorAll('.dead_foot img[data-outfit="' + outfit + '"]')).map(function(image) {
+                image.loading = 'eager';
+                return image.decode().catch(function() {});
+            }));
+        }
+
+        function show() {
+            lantern.setAttribute('aria-pressed', root.dataset.deadGoth === lantern.value);
+        }
+
+        lantern.addEventListener('pointerenter', function() { load(lantern.value); });
+        lantern.addEventListener('click', function() {
+            var isLit = localStorage.getItem('dead_lantern') === 'lit';
+            if (isLit) {
+                localStorage.removeItem('dead_lantern');
+            } else {
+                localStorage.setItem('dead_lantern', 'lit');
+            }
+            load(isLit ? localStorage.getItem('dead_goth') || 'girl' : lantern.value).then(function() {
+                window.deadOutfits();
+                document.querySelectorAll('input[name="dead_goth"]').forEach(function(input) {
+                    input.checked = input.value === root.dataset.deadGoth;
+                });
+            });
+        });
+
+        // She may also be changed by the toggle, or by going back to this page.
+        new MutationObserver(show).observe(root, { attributes: true, attributeFilter: ['data-dead-goth'] });
+        show();
+        lantern.hidden = false;
+    })();
+</script>

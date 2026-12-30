@@ -41,7 +41,7 @@ It makes:
     (and each at a smaller size, for phones, as -small)
     cyber*.webp         all of the same for cybergoth mode, in neon
     victorian*.webp, plaid*.webp, ballet*.webp, cyan*.webp, glacier*.webp,
-    cobalt*.webp, ultraviolet*.webp, nocturne*.webp  and for her other outfits
+    cobalt*.webp, ultraviolet*.webp, nocturne*.webp, hiker*.webp  and for her other outfits
 
 For the rest of the site, each as -goth and -cyber:
 
@@ -195,6 +195,7 @@ class Painting:
     lip_red: float = .2  # how red lips are, at least; more for a drawing with rosier skin
     lining: bool = False  # she's in the dress with a red lining
     satin: float = None  # below this, anything wine-colored is painted red, for a gown lined with it
+    lamp: tuple = None  # center and radii of a lantern's glass, whose light is painted red
     lids: bool = False  # her eyelids show above her lashes, so keep the blue off of them
     folds: float = 0   # how much more light to put on the folds of plain black clothes
     plaid: tuple = None  # top and bottom of a plaid skirt, whose colored threads are painted red
@@ -222,6 +223,9 @@ VICTORIAN = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (180, 150), "face
              "drips": ((505, 1300, 420, 9), (1440, 1160, 520, 10), (1485, 1160, 260, 7), (330, 2180, 420, 8), (235, 2540, 330, 8), (90, 2790, 190, 8), (1480, 2380, 480, 10))}
 NOCTURNE = {"inks": GOTH, "crop": True, "lip_red": .33, "height": 2760, "at": (150, 290), "face": (.548, .09), "satin": .42, "folds": 2, "lids": True,
             "drips": ((170, 1440, 420, 7), (365, 2160, 380, 8), (1290, 2440, 380, 9), (1505, 1920, 520, 9), (1130, 1500, 460, 8), (400, 2740, 110, 7), (930, 2745, 140, 8), (1400, 2740, 100, 6))}
+# Everything oxblood on her is red: the cord on her hat, ribbons, and laces.
+HIKER = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (190, 160), "face": (.537, .112), "satin": .01, "lids": True, "lamp": (.058, .413, .046, .032),
+         "drips": ((95, 1330, 420, 9), (330, 1390, 300, 8), (560, 1530, 420, 8), (880, 1480, 380, 9), (1010, 1370, 260, 7), (1420, 2020, 420, 8), (240, 2760, 160, 7), (1010, 2880, 120, 7))}
 PLAID = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (455, 150), "face": (.527, .142), "chest": (.535, .243, .2, .035), "plaid": (.345, .535),
          "drips": ((110, 1530, 420, 9), (300, 1540, 260, 7), (560, 1555, 520, 10), (820, 1530, 640, 11), (930, 1470, 330, 7), (40, 1600, 300, 6))}
 BALLET = {"inks": GOTH, "crop": True, "lip_red": .33, "canvas": (1900, 2400), "height": 1353, "at": (330, 300), "face": (.294, .285),
@@ -257,6 +261,10 @@ PAINTINGS = {
                          eyes=[(.5255, .0712, .0083), (.5765, .0825, .0062)], **NOCTURNE),
     "nocturne-fine": Painting("astrid-nocturne-showcase-4096.webp", lips=(.5415, .1056),
                               eyes=[(.5264, .0711, .0078), (.5770, .0819, .0062)], **NOCTURNE, **LARGE),
+    "hiker": Painting("astrid-hiker.png", lips=(.5265, .1320),
+                      eyes=[(.5122, .0983, .0064), (.5642, .1087, .0062)], **HIKER),
+    "hiker-fine": Painting("astrid-hiker-showcase-4096.webp", lips=(.5265, .1320),
+                           eyes=[(.5087, .0986, .0070), (.5630, .1093, .0064)], **HIKER, **LARGE),
     "plaid": Painting("astrid-plaid-mary-janes-v2.png", lips=(.509, .1573),
                       eyes=[(.4880, .1281, .0087), (.5665, .1377, .0082)], **PLAID),
     "plaid-fine": Painting("astrid-plaid-mary-janes-v2-showcase-4096.webp", lips=(.504, .1584),
@@ -490,6 +498,10 @@ def paint_figure(painting):
     red = smoothstep(painting.lip_red, painting.lip_red + .12, redness) * lips + smoothstep(.0, .05, redness * (1 - skin)) * lining
     if painting.satin:  # which has no less blue than green, unlike skin
         red = np.maximum(red, smoothstep(.07, .15, redness) * smoothstep(-.005, .02, b - g) * smoothstep(-.01, .01, y / shape[0] - painting.satin))
+    if painting.lamp:  # whatever's warm in it, but not its frame
+        glass = 1 - smoothstep(.8, 1.05, np.hypot((x / shape[1] - painting.lamp[0]) / painting.lamp[2],
+                                                  (y / shape[0] - painting.lamp[1]) / painting.lamp[3]))
+        red = np.maximum(red, smoothstep(.12, .3, r - b) * smoothstep(.2, .4, light) * glass)
     if painting.plaid:  # its threads are plum, which has more blue than green, unlike skin
         skirt = smoothstep(-.004, .004, y / shape[0] - painting.plaid[0]) * (1 - smoothstep(-.004, .004, y / shape[0] - painting.plaid[1]))
         red = np.maximum(red, smoothstep(.03, .12, np.minimum(r, b * 1.25) - g) * skirt * .9)
@@ -758,6 +770,19 @@ STANDING_NOCTURNE = STANDING | {
     "stain_runs_wide": [(1850, 2400, 600, 12), (1950, 2350, 800, 9), (1780, 2320, 420, 7)],
     "stain_flecks": [((430, 760), (310, 340), 190, 15)],
     "stain_flecks_wide": [((1900, 2250), (240, 320), 130, 14)],
+}
+# There's paint behind her rucksack and parasol, and the red's over her lantern, as
+# if it's what is lighting it.
+STANDING_HIKER = STANDING | {
+    "seed": 1600,
+    "pale": [(1060, 760, 740, 720, 1), (960, 1800, 820, 900, .92), (1000, 2850, 800, 330, .8)],
+    "halo": [(1090, 640, 520, 460, 1), (880, 2150, 380, 480, .8), (1600, 1900, 230, 520, .8)],
+    "stain": [(380, 1330, 290, 320, 1), (300, 1000, 190, 220, .8)],
+    "stain_wide": [(1880, 2250, 240, 320, .9)],
+    "stain_runs": [(250, 1580, 520, 9), (350, 1640, 940, 14), (450, 1600, 460, 8), (180, 1500, 420, 7)],
+    "stain_runs_wide": [(1830, 2400, 600, 12), (1930, 2350, 800, 9), (1760, 2320, 420, 7)],
+    "stain_flecks": [((370, 1260), (310, 340), 190, 15)],
+    "stain_flecks_wide": [((1880, 2250), (240, 320), 130, 14)],
 }
 # The red starts on her other side, by her raised hand.
 STANDING_PLAID = STANDING | {
@@ -1337,6 +1362,7 @@ def main():
 
     art = {name: (lambda painting=painting: paint(painting), 86) for name, painting in PAINTINGS.items()}
     for name, inks, plan in (("girl", GOTH, STANDING), ("victorian", GOTH, STANDING_VICTORIAN), ("nocturne", GOTH, STANDING_NOCTURNE),
+                             ("hiker", GOTH, STANDING_HIKER),
                              ("plaid", GOTH, STANDING_PLAID), ("ballet", GOTH, SEATED),
                              ("cyber", CYBERGOTH, STANDING), ("cyan", CYBERGOTH_CYAN, STANDING_CYAN),
                              ("glacier", CYBERGOTH_GLACIER, STANDING_GLACIER),

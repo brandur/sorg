@@ -95,6 +95,8 @@
                 var picked = localStorage.getItem('dead_' + mode);
                 root.setAttribute('data-dead-' + mode, outfits[mode].indexOf(picked) === -1 ? outfits[mode][0] : picked);
             });
+            // One that isn't in the toggle (see _dead_lantern.tmpl.html).
+            if (localStorage.getItem('dead_lantern') === 'lit') root.setAttribute('data-dead-goth', 'hiker');
         };
         window.deadOutfits();
 
