@@ -424,15 +424,12 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
 .shutter_poster .shutter_page {
     --shutter-art-width: 168vw;
     --shutter-figure-strength: 1;
-    --shutter-poster-top: calc(var(--shutter-nav-height) + 13rem); /* below the text */
 
-    min-height: calc(var(--shutter-poster-top) + var(--shutter-art-width) * 1.4125 - var(--shutter-nav-height));
     padding-bottom: 0;
 }
 
 .shutter_poster .shutter_page::before,
 .shutter_poster .shutter_page::after {
-    top: var(--shutter-poster-top);
     height: calc(var(--shutter-art-width) * 1.4125);
     mask-image: none;
 }
@@ -442,15 +439,39 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
     padding-top: 1rem;
 }
 
+/* Both layers of the art go in the row after the text, however long it is. */
+@media (max-width: 767px) {
+    .shutter_poster .shutter_page {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shutter_poster .shutter_page::before,
+    .shutter_poster .shutter_page::after {
+        position: relative;
+        grid-area: 2 / 1;
+        top: 0;
+        margin-top: -0.75rem; /* there's space above her in the art */
+    }
+}
+
 @media (min-width: 768px) {
     .shutter_poster .shutter_page {
         --shutter-art-width: min(100vw, 1700px);
         --shutter-poster-top: calc(var(--shutter-nav-height) - 4.25rem); /* below the nav while it's stacked */
+
+        min-height: calc(var(--shutter-poster-top) + var(--shutter-art-width) * 1.4125 - var(--shutter-nav-height));
+    }
+
+    .shutter_poster .shutter_page::before,
+    .shutter_poster .shutter_page::after {
+        top: var(--shutter-poster-top);
     }
 
     .shutter_poster .shutter_page {
         --shutter-poster-text-top: clamp(2rem, 9vw, 9rem); /* below the nav */
         --shutter-poster-text-width: min(30vw, 24rem);
+        --shutter-poster-text-middle: 11rem; /* below its top, which is less when it's wider */
     }
 
     .shutter_poster .shutter_hero {
@@ -464,10 +485,16 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
     /* The dots thin out behind the text, so that it's easy to read. */
     .shutter_poster .shutter_page::before {
         mask-image: radial-gradient(
-            ellipse calc(var(--shutter-poster-text-width) * 1.15) 17rem
+            ellipse calc(var(--shutter-poster-text-width) * 1.15) calc(var(--shutter-poster-text-middle) + 13rem)
             at calc(var(--shutter-margin) + var(--shutter-poster-text-width) * 0.45)
-               calc(var(--shutter-nav-height) + var(--shutter-poster-text-top) - var(--shutter-poster-top) + 5rem),
+               calc(var(--shutter-nav-height) + var(--shutter-poster-text-top) - var(--shutter-poster-top) + var(--shutter-poster-text-middle)),
             rgb(0 0 0 / 0.1) 40%, rgb(0 0 0 / 0.2) 55%, rgb(0 0 0 / 0.55) 75%, rgb(0 0 0 / 0.87) 90%, #000);
+    }
+}
+
+@media (min-width: 1200px) {
+    .shutter_poster .shutter_page {
+        --shutter-poster-text-middle: 7.5rem;
     }
 }
 
