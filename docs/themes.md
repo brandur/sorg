@@ -64,9 +64,15 @@ To add another, make its art (see below), and add its name to `themeCharacters` 
 
 ### /lady
 
-All of the lady, larger than on the cover, not faded, and with dots across the page. It isn't linked from anywhere, but it's in search, which finds it by the hidden description in `pages/lady.tmpl.html`. That's also the alt text, since she's a background image. Like the cover, it always has the theme, and turns it on for the rest of the site.
+All of the lady, larger than on the cover, not faded, and with dots across the page. It isn't linked from anywhere, but double-clicking the lady in the cover's toggle goes there, and it's in search, which finds it by the hidden description in `pages/lady.tmpl.html`. That's also the alt text, since she's a background image. Like the cover, it always has the theme, and turns it on for the rest of the site.
 
-Its art (`lady-poster`) has a shape of its own: `POSTER_SIZE` in the script, whose proportions (1.4125) are also in the `.shutter_poster` rules in `theme_shutter.css`, so that the page is as tall as she is.
+A toggle above the headline switches between three versions of her, and isn't remembered:
+
+* `lady-poster`: the drawing that's on the cover.
+* `lady-remaster`, the default: a painting of the same pose, in the same two inks. Its colors run into each other, so `separate_painting` in the script turns them into ink and red instead of `separate`.
+* `lady-full`: the painting in its own colors, over the remaster's dots, which is meant to be jarring. It's the only art that isn't in two inks, and it's the same in light and dark mode.
+
+The art has a shape of its own: `POSTER_SIZE` in the script, whose proportions (1.4125) are also in the `.shutter_poster` rules in `theme_shutter.css`, so that the page is as tall as she is.
 
 ### Remaking the art
 
@@ -85,6 +91,7 @@ The originals, which were made with an image model and traced to SVG:
 | Drawing | Used for |
 | --- | --- |
 | `photographer-v4.{svg,png}` | `lady`, and `lady-poster` for `/lady` |
+| `photographer-remaster-*` | `lady-remaster` and `lady-full` for `/lady`: a more detailed painting of her, whose master is the PNG. The WebPs are smaller copies, which nothing uses |
 | `gentleman-action.{svg,png}` | `gentleman`, mirrored so that his camera points at the headline |
 | `gentleman.{svg,png}` | Nothing yet: the same man standing, without a camera |
 | `rotary-press.{svg,png}` | `/articles` |

@@ -276,8 +276,12 @@ html[data-shutter-art="filmstrip"] .shutter_page { --shutter-figure: url('/asset
 html.dark[data-shutter-art="filmstrip"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/filmstrip-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/filmstrip-dots-dark.webp'); }
 html[data-shutter-art="john-muir-trail"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/john-muir-trail-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/john-muir-trail-dots-light.webp'); }
 html.dark[data-shutter-art="john-muir-trail"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/john-muir-trail-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/john-muir-trail-dots-dark.webp'); }
+html[data-shutter-art="lady-full"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-full.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-remaster-dots-light.webp'); }
+html.dark[data-shutter-art="lady-full"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-full.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-remaster-dots-dark.webp'); }
 html[data-shutter-art="lady-poster"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-poster-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-poster-dots-light.webp'); }
 html.dark[data-shutter-art="lady-poster"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-poster-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-poster-dots-dark.webp'); }
+html[data-shutter-art="lady-remaster"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-remaster-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-remaster-dots-light.webp'); }
+html.dark[data-shutter-art="lady-remaster"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-remaster-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-remaster-dots-dark.webp'); }
 html[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-light.webp'); }
 html.dark[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-dark.webp'); }
 html[data-shutter-art="notebook"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/notebook-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/notebook-dots-light.webp'); }
@@ -304,8 +308,12 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
     html.dark[data-shutter-art="filmstrip"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/filmstrip-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/filmstrip-dots-dark-small.webp'); }
     html[data-shutter-art="john-muir-trail"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/john-muir-trail-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/john-muir-trail-dots-light-small.webp'); }
     html.dark[data-shutter-art="john-muir-trail"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/john-muir-trail-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/john-muir-trail-dots-dark-small.webp'); }
+    html[data-shutter-art="lady-full"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-full-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-remaster-dots-light-small.webp'); }
+    html.dark[data-shutter-art="lady-full"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-full-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-remaster-dots-dark-small.webp'); }
     html[data-shutter-art="lady-poster"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-poster-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-poster-dots-light-small.webp'); }
     html.dark[data-shutter-art="lady-poster"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-poster-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-poster-dots-dark-small.webp'); }
+    html[data-shutter-art="lady-remaster"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-remaster-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-remaster-dots-light-small.webp'); }
+    html.dark[data-shutter-art="lady-remaster"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/lady-remaster-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/lady-remaster-dots-dark-small.webp'); }
     html[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-light-small.webp'); }
     html.dark[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-dark-small.webp'); }
     html[data-shutter-art="notebook"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/notebook-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/notebook-dots-light-small.webp'); }
@@ -440,12 +448,26 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
         --shutter-poster-top: calc(var(--shutter-nav-height) - 4.25rem); /* below the nav while it's stacked */
     }
 
+    .shutter_poster .shutter_page {
+        --shutter-poster-text-top: clamp(2rem, 9vw, 9rem); /* below the nav */
+        --shutter-poster-text-width: min(30vw, 24rem);
+    }
+
     .shutter_poster .shutter_hero {
-        padding-top: clamp(2rem, 9vw, 9rem);
+        padding-top: var(--shutter-poster-text-top);
     }
 
     .shutter_poster .shutter_hero p {
-        max-width: min(30vw, 24rem);
+        max-width: var(--shutter-poster-text-width);
+    }
+
+    /* The dots thin out behind the text, so that it's easy to read. */
+    .shutter_poster .shutter_page::before {
+        mask-image: radial-gradient(
+            ellipse calc(var(--shutter-poster-text-width) * 1.15) 17rem
+            at calc(var(--shutter-margin) + var(--shutter-poster-text-width) * 0.45)
+               calc(var(--shutter-nav-height) + var(--shutter-poster-text-top) - var(--shutter-poster-top) + 5rem),
+            rgb(0 0 0 / 0.1) 40%, rgb(0 0 0 / 0.2) 55%, rgb(0 0 0 / 0.55) 75%, rgb(0 0 0 / 0.87) 90%, #000);
     }
 }
 
@@ -705,7 +727,7 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
     --shutter-toggle-cell: 24px;
 
     display: grid;
-    grid-template-columns: repeat(2, var(--shutter-toggle-cell));
+    grid-auto-columns: var(--shutter-toggle-cell);
     margin-left: 0.2em;
     padding: 1px;
     border: 1px solid var(--shutter-line);
@@ -725,9 +747,8 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
     transition: transform 180ms ease;
 }
 
-.shutter_toggle:has(input[value="gentleman"]:checked)::before {
-    transform: translateX(var(--shutter-toggle-cell));
-}
+.shutter_toggle:has(label:nth-of-type(2) input:checked)::before { transform: translateX(var(--shutter-toggle-cell)); }
+.shutter_toggle:has(label:nth-of-type(3) input:checked)::before { transform: translateX(calc(2 * var(--shutter-toggle-cell))); }
 
 .shutter_toggle label {
     position: relative;
@@ -736,11 +757,13 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
     place-items: center;
     height: 19px;
     cursor: pointer;
+    touch-action: manipulation; /* two taps shouldn't zoom */
     transition: color 150ms ease;
 }
 
 .shutter_toggle label:nth-of-type(1) { grid-column: 1; }
 .shutter_toggle label:nth-of-type(2) { grid-column: 2; }
+.shutter_toggle label:nth-of-type(3) { grid-column: 3; }
 
 .shutter_toggle label:is(:hover, :has(input:checked)) {
     color: var(--shutter-ink);

@@ -2,19 +2,73 @@
 
 {{- define "html_class" -}}theme_shutter shutter_cover shutter_poster{{- end -}}
 
-{{- define "shutter_art" -}}lady-poster{{- end -}}
+{{- define "shutter_art" -}}lady-remaster{{- end -}}
 
 {{- define "title" -}}The Lady{{.TitleSuffix}}{{- end -}}
 
-{{- /* Not linked from anywhere, only found by searching. */ -}}
+{{- /* Not linked from anywhere: it's found by searching, or by double-clicking the lady in the cover's toggle. */ -}}
 {{- define "shutter_content" -}}
 
 <section class="shutter_hero">
-    <div class="shutter_meta">Plate X · Our staff photographer</div>
+    <div class="shutter_meta">
+        Plate X · Our staff photographer
+        {{- /* Hidden until the script below makes it work. */}}
+        <div class="shutter_toggle" role="radiogroup" aria-label="Version of the lady" data-shutter-toggle hidden>
+            <label title="First edition">
+                <input value="lady-poster" name="shutter_lady" type="radio" aria-label="First edition">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="2.1"></circle><circle cx="11" cy="5" r="2.1"></circle><circle cx="5" cy="11" r="2.1"></circle><circle cx="11" cy="11" r="2.1"></circle></g></svg>
+            </label>
+            <label title="Remastered">
+                <input value="lady-remaster" name="shutter_lady" type="radio" aria-label="Remastered">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="3.5" cy="3.5" r="1.3"></circle><circle cx="8" cy="3.5" r="1.3"></circle><circle cx="12.5" cy="3.5" r="1.3"></circle><circle cx="3.5" cy="8" r="1.3"></circle><circle cx="8" cy="8" r="1.3"></circle><circle cx="12.5" cy="8" r="1.3"></circle><circle cx="3.5" cy="12.5" r="1.3"></circle><circle cx="8" cy="12.5" r="1.3"></circle><circle cx="12.5" cy="12.5" r="1.3"></circle></g></svg>
+            </label>
+            <label title="Full color">
+                <input value="lady-full" name="shutter_lady" type="radio" aria-label="Full color">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="8" cy="8" r="5.6"></circle></g></svg>
+            </label>
+        </div>
+    </div>
     <h1 class="shutter_headline">The Lady</h1>
     <p>Some art assets turn out too well not to dedicate a page to. This is the lady, staff photographer for <a href="/shutter">Sequences &amp; Shutter</a>, our 50s gazette edition.</p>
     {{- /* She's a background image, so this is her alt text, and what search finds her by. */}}
     <p class="sr-only">The photographer from the cover of Sequences &amp; Shutter: a 1950s-style halftone illustration of a smiling woman with curly, pinned-up hair, holding a vintage film camera. She’s in a halter dress with a red belt and red high heels, with one foot kicked up behind her.</p>
 </section>
+
+{{- /* Makes the toggle work. It isn't remembered, so that the full color version
+       is always a surprise. */}}
+<script>
+    (function() {
+        var root = document.documentElement;
+        var toggle = document.querySelector('[data-shutter-toggle]');
+        if (!window.shutterArt) return;
+
+        // Loads a version's art, so that switching is instant.
+        function load(version) {
+            var files = window.shutterArt(version);
+            if (version === 'lady-full') { // the same in light and dark mode, over the remaster's dots
+                files = [files[0].replace(/-(light|dark)/, ''), window.shutterArt('lady-remaster')[1]];
+            }
+            return Promise.all(files.map(function(src) {
+                var image = new Image();
+                image.src = src;
+                return image.decode().catch(function() {});
+            }));
+        }
+
+        toggle.querySelectorAll('input').forEach(function(input) {
+            input.checked = input.value === root.dataset.shutterArt;
+            input.parentElement.addEventListener('pointerenter', function() { load(input.value); });
+            input.addEventListener('change', function() {
+                load(input.value).then(function() {
+                    // Unless it's been switched again in the meantime.
+                    if (input.checked) {
+                        root.dataset.shutterArt = input.value;
+                    }
+                });
+            });
+        });
+        toggle.hidden = false;
+    })();
+</script>
 
 {{- end -}}

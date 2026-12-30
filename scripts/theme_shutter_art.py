@@ -34,7 +34,9 @@ For each drawing and mode, that makes:
     lady-dots-light-small.webp
 
 There's also "plain", which is only the field, for pages that are mostly text,
-and "lady-poster", which is all of the lady at a larger size, for /lady.
+and three of all of the lady at a larger size, for /lady: "lady-poster",
+"lady-remaster", which is from a more detailed painting of her, and "lady-full",
+which is that painting in its own colors, without any of this done to it.
 """
 
 import argparse
@@ -83,9 +85,14 @@ PLAIN_GLOW = 250  # where its red is strongest, from the right edge
 # The poster has a shape of its own, which theme_shutter.css also assumes: see
 # .shutter_poster.
 POSTER = "lady-poster"
+REMASTER = "lady-remaster"
+FULL = "lady-full"             # goes over the remaster's field
 POSTER_SIZE = (1600, 2260)     # in CSS pixels, like WIDTH and HEIGHT
 POSTER_FIGURE = (920, 2068)    # the lady, in the drawing's proportions
 POSTER_AT = (640, 100)         # her top left corner
+REMASTER_SOURCE = "photographer-remaster-master.png"  # already FIGURE_SCALE times its size on the page
+REMASTER_AT = (644, 118)       # lines her up with the other one
+FULL_SMALL_WIDTH = 2000        # larger than other small art, to be sharp on phones
 POSTER_FIGURE_PITCH = 4.6      # between her dots
 POSTER_FIELD_PITCH = 7         # and the field's
 
@@ -323,6 +330,35 @@ def draw_dots(glow):
     return [np.asarray(l.resize(finished, Image.BOX), float) / 255 for l in (field, dissolve)]
 
 
+def separate_painting(image):
+    """What separate does, but for every pixel of a painting. Its colors run into
+    each other, so the rules do too, or there'd be specks along their edges.
+    """
+    rgb = np.asarray(image.convert("RGB"), np.float32) / 255
+    hue, sat, val = np.moveaxis(np.asarray(image.convert("RGB").convert("HSV"), np.float32) / 255, -1, 0)
+    hue = (hue * 360 + 180) % 360 - 180  # so that reds are around 0
+    light = rgb @ np.array([.3, .59, .11], np.float32)
+
+    # Skin, stockings, and everything not below.
+    ink = np.clip((.42 - light) * 2.3, 0, 1)
+    red = np.clip((.74 - light) * 1.05, 0, .62)
+
+    def mix(weight, ink_, red_):
+        nonlocal ink, red
+        ink, red = ink + (ink_ - ink) * weight, red + (red_ - red) * weight
+
+    hair = smoothstep(26, 31, hue) * (1 - smoothstep(50, 60, hue)) * smoothstep(.4, .55, sat)
+    mix(hair, np.clip(.62 - light, 0, 1) * 2.1, np.clip(.78 - light, 0, 1) * .7)
+    camera = 1 - smoothstep(.2, .34, sat)
+    mix(camera, np.clip(.75 - light, 0, 1) * 1.2, 0)
+    dress = smoothstep(130, 155, abs(hue)) * smoothstep(.25, .4, sat)
+    mix(dress, np.clip(.98 - 1.35 * light, 0, .9), 0)
+    shoes = (1 - smoothstep(11, 17, abs(hue))) * smoothstep(.68, .82, sat) * smoothstep(.2, .35, val)
+    mix(shoes, np.clip(.62 - val, 0, 1) * 1.4, 1)
+    mix(1 - smoothstep(.1, .19, light), 1, 0)  # linework
+    return ink, red
+
+
 def draw_poster_dots():
     """The poster's field, which goes all the way across and down."""
     width, height = POSTER_SIZE
@@ -348,14 +384,35 @@ def draw_poster_dots():
     return np.asarray(field.resize((width * OUT_SCALE, height * OUT_SCALE), Image.BOX), float) / 255
 
 
-def make_poster():
-    """The layers of the poster: ink, red, mask, and field. Nothing's faded."""
-    lady = replace(CHARACTERS["lady"], size=tuple(n * FIGURE_SCALE for n in POSTER_FIGURE))
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        drawn = draw(lady, Path(tmp))
-    ink, red, mask = (place(layer, *POSTER_AT, POSTER_SIZE) for layer in (
-        screen(drawn["ink"], POSTER_FIGURE_PITCH), screen(drawn["red"], POSTER_FIGURE_PITCH), drawn["mask"]))
+def make_poster(name):
+    """The layers of a poster: ink, red, mask, and field. Nothing's faded."""
+    if name == POSTER:
+        lady = replace(CHARACTERS["lady"], size=tuple(n * FIGURE_SCALE for n in POSTER_FIGURE))
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            drawn = draw(lady, Path(tmp))
+        ink, red, mask, at = drawn["ink"], drawn["red"], drawn["mask"], POSTER_AT
+    else:
+        painting = Image.open(ORIGINALS / REMASTER_SOURCE)
+        ink, red = separate_painting(painting)
+        mask, at = np.asarray(painting.getchannel("A"), float) / 255, REMASTER_AT
+    ink, red, mask = (place(layer, *at, POSTER_SIZE) for layer in (
+        screen(ink, POSTER_FIGURE_PITCH), screen(red, POSTER_FIGURE_PITCH), mask))
     return ink, red, mask, draw_poster_dots() * (1 - mask)
+
+
+def save_full(out):
+    """The painting as it is, only shrunk and put where the remaster is."""
+    painting = Image.open(ORIGINALS / REMASTER_SOURCE).convert("RGBa")  # or its edges would darken
+    shrink = FIGURE_SCALE // OUT_SCALE
+    painting = painting.resize((painting.width // shrink, painting.height // shrink), Image.LANCZOS)
+    width, height = (n * OUT_SCALE for n in POSTER_SIZE)
+    full = Image.new("RGBa", (width, height))
+    full.paste(painting, tuple(n * OUT_SCALE for n in REMASTER_AT))
+    small = full.resize((FULL_SMALL_WIDTH, FULL_SMALL_WIDTH * height // width), Image.LANCZOS)
+    for suffix, image in {"": full, "-small": small}.items():
+        path = out / f"{FULL}{suffix}.webp"
+        image.convert("RGBA").save(path, quality=92, alpha_quality=100, method=6)
+        print(f"{path} ({path.stat().st_size // 1000} KB)")
 
 
 def screen_character(drawn):
@@ -423,7 +480,7 @@ def save(image, path):
 
 
 def main():
-    names = [*CHARACTERS, PLAIN, POSTER]
+    names = [*CHARACTERS, PLAIN, POSTER, REMASTER, FULL]
     parser = argparse.ArgumentParser(description="Makes the Sequences & Shutter theme's halftone art.")
     parser.add_argument("characters", nargs="*", help=f"any of: {', '.join(names)} (default: all)")
     parser.add_argument("--out", type=Path, default=OUT_DIR, help="directory to write to")
@@ -448,9 +505,14 @@ def main():
                         save(composite_dots(mode, field_), args.out / f"{name}-dots-{mode_name}{suffix}.webp")
             continue
 
-        if name == POSTER:
+        if name == FULL:
             if not args.colors:
-                layers = make_poster()
+                save_full(args.out)
+            continue
+
+        if name in (POSTER, REMASTER):
+            if not args.colors:
+                layers = make_poster(name)
                 for suffix, (ink, red, mask, field) in {"": layers, "-small": map(halve, layers)}.items():
                     for mode_name, mode in MODES.items():
                         save(composite_figure(mode, ink, red, mask, FIGURE_COLORS), args.out / f"{name}-{mode_name}{suffix}.webp")

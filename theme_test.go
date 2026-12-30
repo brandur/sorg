@@ -83,6 +83,7 @@ func TestShutterArt(t *testing.T) {
 	for _, character := range themeCharacters {
 		art[character] = struct{}{}
 	}
+	art["lady-poster"] = struct{}{} // from the toggle on /lady
 
 	css, err := os.ReadFile("content/stylesheets/theme_shutter.css")
 	require.NoError(t, err)
@@ -101,5 +102,12 @@ func TestShutterArt(t *testing.T) {
 				}
 			}
 		}
+	}
+
+	// Also from that toggle, and the same in light and dark mode.
+	for _, size := range []string{"", "-small"} {
+		file := "images/themes/shutter/lady-full" + size + ".webp"
+		require.FileExists(t, "content/"+file)
+		require.Contains(t, string(css), "url('/assets/"+file+"')")
 	}
 }

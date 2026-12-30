@@ -56,6 +56,17 @@
                 });
             });
         });
+
+        // An easter egg: double-clicking the lady goes to /lady. Counts clicks
+        // because touchscreens don't all have a dblclick event.
+        var lastClick = -Infinity;
+        toggle.querySelector('input[value="lady"]').addEventListener('click', function(e) {
+            if (e.timeStamp - lastClick < 400) {
+                window.location.href = '/lady';
+            }
+            lastClick = e.timeStamp;
+        });
+
         toggle.hidden = false;
     })();
 </script>
