@@ -1,0 +1,66 @@
+{{- /*
+    Makes the whole of each .dead_flyer on the Dead Letters home page clickable,
+    going to the atom that its [data-flyer-link] does. A link stretched over the
+    box would do it too, but then its text couldn't be selected.
+*/ -}}
+<script>
+    (function() {
+        var DOUBLE_CLICK_MS = 300;
+
+        // Whether a point is on an element's text, and not just next to it.
+        function onText(element, x, y) {
+            var range = document.createRange();
+            range.selectNodeContents(element);
+            return Array.prototype.some.call(range.getClientRects(), function(rect) {
+                return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+            });
+        }
+
+        function hasSelection() {
+            var selection = window.getSelection();
+            return !!selection && !selection.isCollapsed;
+        }
+
+        document.querySelectorAll('.dead_flyer').forEach(function(flyer) {
+            var link = flyer.querySelector('[data-flyer-link]');
+            var hadSelection = false;
+            var timer;
+
+            function isOurs(event) {
+                return !event.defaultPrevented && !event.target.closest('a, button, video, audio, summary');
+            }
+
+            flyer.addEventListener('mousedown', function(event) {
+                clearTimeout(timer); // the second click of a double-click
+                // A click that's only to clear a selection shouldn't go anywhere.
+                if (event.button === 0) hadSelection = hasSelection();
+            });
+
+            flyer.addEventListener('click', function(event) {
+                if (!isOurs(event) || event.detail > 1 || event.shiftKey || event.altKey) return;
+                if (hadSelection || hasSelection()) return;
+
+                if (event.metaKey || event.ctrlKey) {
+                    window.open(link.href, '_blank', 'noopener');
+                    return;
+                }
+
+                function go() {
+                    if (!hasSelection()) window.location.href = link.href;
+                }
+
+                // On text, wait to see whether it's a double-click to select a word.
+                if (event.pointerType !== 'touch' && onText(event.target, event.clientX, event.clientY)) {
+                    timer = setTimeout(go, DOUBLE_CLICK_MS);
+                } else {
+                    go();
+                }
+            });
+
+            // A middle click opens a new tab, like on a link.
+            flyer.addEventListener('auxclick', function(event) {
+                if (event.button === 1 && isOurs(event)) window.open(link.href, '_blank', 'noopener');
+            });
+        });
+    })();
+</script>

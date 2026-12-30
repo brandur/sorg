@@ -154,7 +154,7 @@
             {{- end -}}
 
             <div class="dead_meta">
-                <a href="/atoms/{{.Slug}}"><time datetime="{{.PublishedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{FormatTimeLocalShort .PublishedAt}}</time></a>
+                <a href="/atoms/{{.Slug}}" data-flyer-link><time datetime="{{.PublishedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{FormatTimeLocalShort .PublishedAt}}</time></a>
                 {{- if .Photos -}}
                 <span aria-hidden="true">†</span>
                 {{len .Photos}} {{if eq (len .Photos) 1}}photo{{else}}photos{{end}}
@@ -177,6 +177,7 @@
     <p class="dead_more"><a href="/atoms">More atoms</a></p>
 
     {{template "views/_home_atom_clamp.tmpl.html" .}}
+    {{template "views/_dead_flyer_click.tmpl.html" .}}
 </section>
 {{- end -}}
 

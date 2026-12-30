@@ -901,6 +901,12 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     padding: 1.25rem;
     border: 1px solid var(--dead-line);
     background: var(--dead-coal);
+    cursor: pointer; /* all of it's clickable: _dead_flyer_click.tmpl.html */
+    transition: background-color 0.2s;
+}
+
+.dead_flyer:hover {
+    background-color: color-mix(in srgb, var(--dead-coal), white 4%);
 }
 
 .dead_flyer:nth-child(3n + 1) { rotate: -0.7deg; }
