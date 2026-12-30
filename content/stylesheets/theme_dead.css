@@ -1052,11 +1052,41 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     align-items: center;
 }
 
-.dead_poster .dead_meta + .dead_meta {
-    margin-top: 0.4rem;
+/* Her toggles on /astrid, a row for each: what it changes, its buttons, and the
+   name of the one that's on, all in columns. */
+.dead_controls {
+    --dead-control-label: 4.2rem;
+
+    max-width: 25rem;
+    margin-bottom: 1.4rem;
+    border-bottom: 1px solid var(--dead-line);
+    font: 0.8rem / 1.5 var(--dead-type);
+    letter-spacing: 0.02em;
+    color: var(--dead-ash);
 }
 
-/* How finely she's painted. */
+.dead_control {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--dead-control-label) 1fr;
+    align-items: center;
+    justify-items: start;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--dead-line);
+}
+
+.dead_control .dead_toggle label {
+    position: static; /* so that the name is placed from the row */
+}
+
+.dead_control .dead_toggle label:has(input:checked)::after {
+    content: attr(title);
+    position: absolute;
+    left: calc(var(--dead-control-label) + 4 * 2.1rem + 1.1rem); /* after the widest toggle */
+    color: var(--dead-bone);
+    white-space: nowrap;
+}
+
 .dead_toggle {
     display: inline-flex;
     border: 1px solid var(--dead-line);
@@ -1108,7 +1138,7 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
 @media (max-width: 767px) {
     .dead_poster {
         --dead-art-width: 164vw;
-        --dead-art-top: 28rem;
+        --dead-art-top: 31rem;
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.545);
 
         min-height: calc(var(--dead-art-top) + var(--dead-art-width) * var(--dead-art-ratio) - 1rem);
@@ -1139,6 +1169,17 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     .dead_poster .dead_introduction {
         max-width: none;
         margin-top: 1rem;
+    }
+}
+
+/* The narrowest phones have no room for the names, and more lines of text. */
+@media (max-width: 359px) {
+    .dead_poster {
+        --dead-art-top: 35rem;
+    }
+
+    .dead_control .dead_toggle label:has(input:checked)::after {
+        content: none;
     }
 }
 

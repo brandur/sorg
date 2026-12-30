@@ -145,27 +145,29 @@
         </div>
 
         <div class="dead_introduction">
-            <div class="dead_meta">
-                <span data-search-skip>Cover girl</span>
-                {{- /* Hidden until the script below makes it work. */}}
-                <div class="dead_toggle" role="radiogroup" aria-label="Version of Astrid" data-astrid-toggle hidden>
-                    <label title="Loose wash">
-                        <input value="wash" name="dead_astrid" type="radio" aria-label="Loose wash" checked>
-                        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.4" d="M8 1.8C10 5 12.4 7.3 12.4 10a4.4 4.4 0 0 1-8.8 0C3.6 7.3 6 5 8 1.8z"></path></svg>
-                    </label>
-                    <label title="Fine wash">
-                        <input value="fine" name="dead_astrid" type="radio" aria-label="Fine wash">
-                        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.4" d="M8 1.8C10 5 12.4 7.3 12.4 10a4.4 4.4 0 0 1-8.8 0C3.6 7.3 6 5 8 1.8z"></path><path stroke="none" d="M3.6 9.3h8.8V10a4.4 4.4 0 0 1-8.8 0z"></path></svg>
-                    </label>
-                    <label title="Full color">
-                        <input value="full" name="dead_astrid" type="radio" aria-label="Full color">
-                        <svg viewBox="0 0 16 16" aria-hidden="true"><path stroke-width="1.4" d="M8 1.8C10 5 12.4 7.3 12.4 10a4.4 4.4 0 0 1-8.8 0C3.6 7.3 6 5 8 1.8z"></path></svg>
-                    </label>
+            <div class="dead_controls">
+                <div class="dead_control">
+                    <span data-search-skip>Paint</span>
+                    {{- /* Hidden until the script below makes it work. */}}
+                    <div class="dead_toggle" role="radiogroup" aria-label="Version of Astrid" data-astrid-toggle hidden>
+                        <label title="Loose wash">
+                            <input value="wash" name="dead_astrid" type="radio" aria-label="Loose wash" checked>
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.4" d="M8 1.8C10 5 12.4 7.3 12.4 10a4.4 4.4 0 0 1-8.8 0C3.6 7.3 6 5 8 1.8z"></path></svg>
+                        </label>
+                        <label title="Fine wash">
+                            <input value="fine" name="dead_astrid" type="radio" aria-label="Fine wash">
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.4" d="M8 1.8C10 5 12.4 7.3 12.4 10a4.4 4.4 0 0 1-8.8 0C3.6 7.3 6 5 8 1.8z"></path><path stroke="none" d="M3.6 9.3h8.8V10a4.4 4.4 0 0 1-8.8 0z"></path></svg>
+                        </label>
+                        <label title="Full color">
+                            <input value="full" name="dead_astrid" type="radio" aria-label="Full color">
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><path stroke-width="1.4" d="M8 1.8C10 5 12.4 7.3 12.4 10a4.4 4.4 0 0 1-8.8 0C3.6 7.3 6 5 8 1.8z"></path></svg>
+                        </label>
+                    </div>
                 </div>
-            </div>
-            <div class="dead_meta">
-                <span data-search-skip>Wardrobe</span>
-                {{template "views/_dead_outfits.tmpl.html"}}
+                <div class="dead_control">
+                    <span data-search-skip>Guise</span>
+                    {{template "views/_dead_outfits.tmpl.html"}}
+                </div>
             </div>
             <p>Every magazine needs a face. This is Astrid, our model for <a href="/dead">Dead Letters</a>, the site’s after-dark edition. She’s never been seen before sundown.</p>
             <p>The first toggle takes her from ethereal to corporeal: the loose wash from the cover, then a finer one, then her original render in full color. She prefers the ethereal. The second changes her outfit. <span class="dead_only_goth" data-search-skip>She keeps a whole other wardrobe for when the lights come on.</span><span class="dead_only_cyber" data-search-skip>She keeps a whole other wardrobe for when the lights go out.</span></p>
