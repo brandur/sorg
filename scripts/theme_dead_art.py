@@ -195,6 +195,7 @@ class Painting:
     lip_red: float = .2  # how red lips are, at least; more for a drawing with rosier skin
     lining: bool = False  # she's in the dress with a red lining
     satin: float = None  # below this, anything wine-colored is painted red, for a gown lined with it
+    lids: bool = False  # her eyelids show above her lashes, so keep the blue off of them
     folds: float = 0   # how much more light to put on the folds of plain black clothes
     plaid: tuple = None  # top and bottom of a plaid skirt, whose colored threads are painted red
     tights: tuple = None  # left and top of large, plain, dark ones, which are painted smoothly
@@ -219,7 +220,7 @@ LIPS_RADII = (62, 35)
 # first, except for the one that's seated, whose canvas is also shorter.
 VICTORIAN = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (180, 150), "face": (.692, .135),
              "drips": ((505, 1300, 420, 9), (1440, 1160, 520, 10), (1485, 1160, 260, 7), (330, 2180, 420, 8), (235, 2540, 330, 8), (90, 2790, 190, 8), (1480, 2380, 480, 10))}
-NOCTURNE = {"inks": GOTH, "crop": True, "lip_red": .33, "height": 2760, "at": (150, 290), "face": (.548, .09), "satin": .42, "folds": 2,
+NOCTURNE = {"inks": GOTH, "crop": True, "lip_red": .33, "height": 2760, "at": (150, 290), "face": (.548, .09), "satin": .42, "folds": 2, "lids": True,
             "drips": ((170, 1440, 420, 7), (365, 2160, 380, 8), (1290, 2440, 380, 9), (1505, 1920, 520, 9), (1130, 1500, 460, 8), (400, 2740, 110, 7), (930, 2745, 140, 8), (1400, 2740, 100, 6))}
 PLAID = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (455, 150), "face": (.527, .142), "chest": (.535, .243, .2, .035), "plaid": (.345, .535),
          "drips": ((110, 1530, 420, 9), (300, 1540, 260, 7), (560, 1555, 520, 10), (820, 1530, 640, 11), (930, 1470, 330, 7), (40, 1600, 300, 6))}
@@ -428,7 +429,7 @@ def place(layer, painting, mode="constant"):
     return np.pad(layer, ((top, height), (left, width)), mode=mode)[:height, :width]
 
 
-def paint_eyes(color, light, painting):
+def paint_eyes(color, light, warmth, painting):
     """Paints the irises a piercing blue, and with glow, lit up, straight from
     the drawing: they're only a few pixels across, so any brush at all would
     lose them.
@@ -448,6 +449,8 @@ def paint_eyes(color, light, painting):
         # Lit from below, with a dark ring around it. What's dark in the drawing
         # is the pupil or lashes, and what's white is a glint, so leave those.
         iris = (1 - smoothstep(.9, 1.08, distance)) * smoothstep(.07, .19, light)
+        if painting.lids:
+            iris = iris * (1 - smoothstep(.0, .06, warmth) * (dy < 0))
         glow = .5 + .3 * np.clip(dy / radius, -1, 1) + .55 * (light - .4)
         glow = glow * (1 - .6 * smoothstep(.7, 1, distance)) + .16 * np.exp(-((distance - .55) / .2)**2)
         glint = smoothstep(.74, .9, light)
@@ -573,7 +576,7 @@ def paint_figure(painting):
         painted_lime = np.clip(np.maximum(painted_lime, lime), 0, 1)[..., None]
         color = color * (1 - painted_lime) + ramp(np.clip(lime_tone, 0, 1), painting.inks.acid) * painted_lime
 
-    color = paint_eyes(color, light, painting)
+    color = paint_eyes(color, light, r - b, painting)
 
     # Onto the canvas.
     nearest = ndimage.distance_transform_edt(alpha < min(.5, painting.solid), return_distances=False, return_indices=True)
