@@ -64,7 +64,7 @@ To add another, make its art (see below), and add its name to `themeCharacters` 
 
 ### /lady
 
-All of the lady, larger than on the cover, not faded, and with dots across the page. It isn't linked from anywhere, but double-clicking the lady in the cover's toggle goes there, and it's in search, which finds it by the hidden description in `pages/lady.tmpl.html`. That's also the alt text, since she's a background image. Like the cover, it always has the theme, and turns it on for the rest of the site.
+All of the lady, larger than on the cover, not faded, and with dots across the page. It isn't linked from anywhere, but on the cover, clicking her camera (with a flash) or double-clicking her in the toggle goes there, and it's in search, which finds it by the hidden description in `pages/lady.tmpl.html`. That's also the alt text, since she's a background image. Like the cover, it always has the theme, and turns it on for the rest of the site.
 
 A toggle above the headline switches between three versions of her, and isn't remembered:
 

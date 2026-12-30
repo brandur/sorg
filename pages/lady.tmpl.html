@@ -6,8 +6,21 @@
 
 {{- define "title" -}}The Lady{{.TitleSuffix}}{{- end -}}
 
-{{- /* Not linked from anywhere: it's found by searching, or by double-clicking the lady in the cover's toggle. */ -}}
+{{- /* Not linked from anywhere: it's found by searching, or on the cover, by clicking her camera or double-clicking her in the toggle. */ -}}
 {{- define "shutter_content" -}}
+
+{{- /* The end of the flash from her camera on the cover. */}}
+<script>
+    (function() {
+        if (!sessionStorage.getItem('shutter_flash')) return;
+        sessionStorage.removeItem('shutter_flash');
+
+        var flash = document.createElement('div');
+        flash.className = 'shutter_flash shutter_flash_fading';
+        flash.addEventListener('animationend', function() { flash.remove(); });
+        document.body.appendChild(flash);
+    })();
+</script>
 
 <section class="shutter_hero">
     <div class="shutter_meta">

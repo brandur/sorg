@@ -67,6 +67,36 @@
             lastClick = e.timeStamp;
         });
 
+        // Another: clicking her camera takes a photo, with a flash that's still
+        // fading on /lady. She's a background image, so this is by where the
+        // click is. The camera's place is in widths of the art, which is 1.37
+        // times as tall and against the right edge (see theme_shutter.css).
+        // Not on document, because Safari on iOS doesn't send it taps on things
+        // that aren't links.
+        var page = document.querySelector('.shutter_page');
+        page.addEventListener('click', function(e) {
+            if (root.dataset.shutterArt !== 'lady' || e.target.closest('a, button, input, label')) return;
+
+            var art = getComputedStyle(page, '::after');
+            var artWidth = parseFloat(art.height) / 1.37;
+            var fromRight = (root.clientWidth - e.pageX) / artWidth;
+            var fromTop = (e.pageY - parseFloat(art.top)) / artWidth;
+            if (fromRight < 0.32 || fromRight > 0.411 || fromTop < 0.482 || fromTop > 0.548) return;
+
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                window.location.href = '/lady';
+                return;
+            }
+
+            var flash = document.createElement('div');
+            flash.className = 'shutter_flash';
+            document.body.appendChild(flash);
+            sessionStorage.setItem('shutter_flash', 'on');
+            setTimeout(function() { window.location.href = '/lady'; }, 120);
+            // In case of coming back to the page as it was.
+            window.addEventListener('pagehide', function() { flash.remove(); }, { once: true });
+        });
+
         toggle.hidden = false;
     })();
 </script>

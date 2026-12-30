@@ -471,6 +471,29 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
     }
 }
 
+/* It listens for clicks on her camera, which would otherwise make iOS flash all
+   of it gray on any tap. */
+.shutter_cover .shutter_page { -webkit-tap-highlight-color: transparent; }
+.shutter_cover .shutter_page a { -webkit-tap-highlight-color: rgb(0 0 0 / 0.18); }
+
+/* The flash of the lady's camera, from clicking it on the cover. */
+.shutter_flash {
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    background: #fff;
+    pointer-events: none;
+    animation: shutter_flash 60ms ease-out;
+}
+
+.shutter_flash_fading {
+    animation: shutter_flash 900ms 100ms ease-in reverse both;
+}
+
+@keyframes shutter_flash {
+    from { opacity: 0; }
+}
+
 /*
  * Photo
  */
