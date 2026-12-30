@@ -856,6 +856,7 @@ html.dark .shutter_toggle svg {
 .theme_shutter:not(.shutter_cover) .shutter_page {
     --shutter-dots-strength: 0.4;
     --shutter-figure-strength: 0.24;
+    --shutter-hero-bottom: clamp(3rem, 4.6vw, 3.75rem); /* room before what follows it */
     --shutter-hero-top: 0.5rem;
     --shutter-title: clamp(2.75rem, 4.6vw, 4rem);
     --shutter-title-long: clamp(2.1rem, 3.7vw, 3.1rem);
@@ -943,8 +944,13 @@ html.dark .shutter_toggle svg {
 .theme_shutter:not(.shutter_cover) .shutter_hero {
     display: flex; /* some are hidden without the theme */
     flex-direction: column;
-    margin: 0 0 2rem;
+    margin: 0 0 var(--shutter-hero-bottom);
     text-align: left;
+}
+
+/* These have padding of their own. */
+.theme_shutter:not(.shutter_cover) .shutter_hero:has(+ :is(.shutter_wire, .p-12)) {
+    --shutter-hero-bottom: 1.25rem;
 }
 
 .theme_shutter:not(.shutter_cover) .shutter_hero .container {
@@ -1043,6 +1049,16 @@ html.dark .shutter_toggle svg {
     height: 6px;
     background: var(--shutter-red);
     transform: rotate(45deg);
+}
+
+/* Rules stop short of an ornament by the same amount everywhere, which is a
+   ring of paper around it that covers them. */
+.theme_shutter .shutter_page > hr::after,
+.theme_shutter .prose hr::after,
+.theme_shutter .shutter_colophon .px-4::after,
+.theme_shutter .shutter_endnote::after,
+.theme_shutter .shutter_story :is(.md\:border-l, .border-l)::after {
+    box-shadow: 0 0 0 5px var(--shutter-paper);
 }
 
 /* Text */
@@ -1235,6 +1251,7 @@ html.dark .shutter_toggle svg {
    side. Like the cover's rules, theirs stop short of a printer's ornament where
    they'd cross it. */
 .theme_shutter .shutter_colophon {
+    z-index: 1; /* its ornaments go over the rule down the side */
     margin: 0;
     color: var(--shutter-ink);
     font-family: var(--font-serif);
@@ -1263,9 +1280,9 @@ html.dark .shutter_toggle svg {
 .theme_shutter .shutter_colophon .flex .px-4::before {
     content: '';
     position: absolute;
-    right: 0.8rem;
+    right: 0;
     bottom: 1.1rem;
-    width: 5.5rem;
+    width: 6.3rem;
     border-top: 2px dotted var(--shutter-line);
 }
 
@@ -1278,7 +1295,6 @@ html.dark .shutter_toggle svg {
     width: 6px;
     height: 6px;
     background: var(--shutter-red);
-    box-shadow: 0 0 0 5px var(--shutter-paper); /* a gap in the rule */
     transform: rotate(45deg);
 }
 
@@ -1320,14 +1336,63 @@ html.dark .shutter_toggle svg {
     }
 }
 
-/* How newspapers mark the end of a story. */
-.theme_shutter .shutter_story :is(.article-content, .fragment_content)::after {
-    content: '— 30 —' / '';
+/* How newspapers mark the end of a story, and a tooltip on what that is. It's
+   shown on hover, a tap, or focus. */
+.theme_shutter .shutter_thirty {
+    position: relative;
     display: block;
-    margin-top: 3rem;
+    width: fit-content;
+    margin: 3rem auto 0;
+}
+
+.theme_shutter .shutter_thirty button {
+    padding: 0.25rem 0.5rem;
     color: var(--shutter-red);
     font: var(--shutter-display);
-    text-align: center;
+    cursor: help;
+}
+
+.theme_shutter .shutter_thirty_tip {
+    position: absolute;
+    z-index: 10;
+    bottom: calc(100% + 0.4rem);
+    left: 50%;
+    width: min(19rem, 100vw - 2 * var(--shutter-margin));
+    padding: 0.8rem 1rem;
+    border: 2px solid var(--shutter-ink);
+    background: var(--shutter-sheet);
+    box-shadow: 0 6px 20px rgb(60 35 10 / 0.2);
+    color: var(--shutter-ink);
+    font-family: var(--font-serif);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-align: left;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-50%);
+    transition: opacity 0.15s, visibility 0.15s;
+}
+
+.theme_shutter .shutter_thirty:is(:hover, :focus-within) .shutter_thirty_tip {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* So that the pointer can get to it. */
+.theme_shutter .shutter_thirty_tip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 0.6rem;
+}
+
+.theme_shutter .shutter_thirty_title {
+    margin-bottom: 0.25rem;
+    color: var(--shutter-red);
+    font: var(--shutter-display);
+    font-size: 1.05rem;
 }
 
 /* What's below a story: notes, credits, and corrections, each under a rule with
@@ -1343,9 +1408,14 @@ html.dark .shutter_toggle svg {
     top: -1px;
     right: 0;
     left: 0;
+    border-top: 2px dotted var(--shutter-line);
+}
+
+/* The first one's rule goes all the way across, and the rest are as wide as the
+   text. */
+.theme_shutter .shutter_endnote + .shutter_endnote::before {
     width: min(100% - 2 * var(--shutter-margin), 650px);
     margin: 0 auto;
-    border-top: 2px dotted var(--shutter-line);
 }
 
 .theme_shutter .shutter_endnote::after,
@@ -1357,7 +1427,6 @@ html.dark .shutter_toggle svg {
     width: 6px;
     height: 6px;
     background: var(--shutter-red);
-    box-shadow: 0 0 0 5px var(--shutter-paper); /* a gap in the rule */
     transform: rotate(45deg);
 }
 
@@ -1373,12 +1442,8 @@ html.dark .shutter_toggle svg {
     text-transform: uppercase;
 }
 
-/* The first one's rule goes all the way across, and its ornaments are where the
-   rules beside the story come down to it. */
-.theme_shutter .shutter_story + .shutter_endnote::before {
-    width: auto;
-}
-
+/* Below a story with rules beside it, the first one's ornaments are where they
+   come down to it instead. */
 .theme_shutter .shutter_story :is(.md\:border-l, .border-l) {
     position: relative;
 }
@@ -1946,7 +2011,7 @@ html.dark .shutter_toggle svg {
 /* The issue's title, next to the pigeon. */
 :root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero {
     max-width: none;
-    margin: 0 0 2rem;
+    margin: 0 0 var(--shutter-hero-bottom);
     padding: var(--shutter-hero-top) var(--shutter-margin) 0;
 }
 

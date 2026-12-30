@@ -140,6 +140,8 @@
 
                 {{.Article.Content}}
             </div>
+
+            {{template "views/_shutter_thirty.tmpl.html"}}
         </div>
         {{if ne .Article.TOC ""}}
             <div class="basis-[190px] border-l flex-grow-0 flex-shrink-0 hidden dark:border-night-700 xl:block">
@@ -202,7 +204,7 @@
 {{end}}
 
 <div class="shutter_endnote border-t pb-20 p-8 w-vp dark:border-night-700">
-    <div class="container max-w-[650px] mx-auto" data-shutter-label="Corrections">
+    <div class="container max-w-[650px] mx-auto" data-shutter-label="Bylines &amp; Corrections">
         <div class="hyphens-auto
             italic
             max-w-none
