@@ -401,8 +401,17 @@
     mask: var(--dead-trefoil) center / contain no-repeat;
 }
 
+/* Its ring is the one for keyboard focus, which looks too good to only be seen
+   then, so with focus it's thicker. */
 .theme_dead.cybergoth .theme_toggle label:first-of-type:has(:checked) {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+    border-radius: 9px;
     color: var(--dead-wet);
+}
+
+.theme_dead.cybergoth .theme_toggle label:first-of-type:has(:focus-visible) {
+    outline-width: 4px;
 }
 
 /* The masthead in miniature, and a button to go back to the normal site. */
