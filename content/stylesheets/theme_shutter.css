@@ -1608,9 +1608,15 @@ html.dark .shutter_toggle svg {
     padding: 0 var(--shutter-margin);
 }
 
+/* A newspaper's heavy rule over a light one. Two of the same weight, as close as
+   a double border's, look like one thick line. */
+.theme_shutter :is(.shutter_index h2, .shutter_log_books div:has(> h2)) {
+    padding-bottom: calc(0.5rem + 6px);
+    border-bottom: 0;
+    background: linear-gradient(var(--shutter-ink) 2px, transparent 2px 5px, var(--shutter-ink) 5px) bottom / 100% 6px no-repeat;
+}
+
 .theme_shutter .shutter_index h2 {
-    padding-bottom: 0.4rem;
-    border-bottom: 3px double var(--shutter-ink);
     color: var(--shutter-red);
     font: var(--shutter-display);
     font-size: 2.1rem;
@@ -1772,11 +1778,6 @@ html.dark .shutter_toggle svg {
 .theme_shutter .shutter_log_books {
     max-width: none;
     padding: 0 var(--shutter-margin);
-}
-
-.theme_shutter .shutter_log_books div:has(> h2) {
-    padding-bottom: 0.4rem;
-    border-bottom: 3px double var(--shutter-ink);
 }
 
 .theme_shutter .shutter_log_books div:has(> div > h2) {
