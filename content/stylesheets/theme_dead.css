@@ -1823,6 +1823,15 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
         padding-right: 1.25rem;
         padding-left: 1.25rem;
     }
+
+    /* A fragment's hook is hidden here, so its text is right after its title. */
+    .theme_dead .shutter_hero:has(+ .shutter_story .fragment_content) {
+        margin-bottom: 1.5rem;
+    }
+
+    .theme_dead .shutter_hero + .shutter_story:has(.fragment_content) {
+        margin-top: 0;
+    }
 }
 
 /* Black letter on a blot of paint. */
