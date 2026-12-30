@@ -11,6 +11,36 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-30T12:51:22-06:00
+  description = """\
+Published fragment [It's time for a 2nd golden age of web design](/fragments/2nd-golden-age), on how the wildly creative CSS layouts of the 2000s gave way to plain text ~2012, and why it's time to go back.
+"""
+  [[atoms.photos]]
+    description = "Web Designer Wall in 2007 and 2026. Before: a cream page wrapped in hand-drawn flowers, vines, and ribbons in red, purple, and blue, with posts on lined notebook paper and tabs that look like taped-on scraps. After: a plain white page with a large sans-serif headline, 'Design ideas, tutorials and ready-made components for the web', and a blue search button."
+    original_image_url = "https://www.dropbox.com/scl/fi/8ie6tvxks31r3fho9uqyy/web-designer-wall.png?rlkey=agwjrhmorsgi8czxvxyrubay9&dl=1"
+    no_crop = true
+    override_ext = ".webp"
+    slug = "web-designer-wall"
+  [[atoms.photos]]
+    description = "24 ways in 2008 and 2026. Before: a huge red '24 WAYS to impress your friends' masthead under translucent, overlapping slate panels, with years along the top and the days of December down the side. After: the same article, 'Easing The Path from Design to Development', as large text on a pale pink page beneath a thin maroon bar."
+    original_image_url = "https://www.dropbox.com/scl/fi/54luusnpbvh6s1aqnfiq3/24-ways.png?rlkey=7lj9ymjd5q6jzghb6m4crsip2&dl=1"
+    no_crop = true
+    override_ext = ".webp"
+    slug = "24-ways"
+  [[atoms.photos]]
+    description = "A List Apart in 2006 and 2026. Before: a cream bookplate logo reading 'A List Apart, for people who make websites' with a black 'No. 221' seal, beside three finely ruled columns of serif type. After: a heavy black 'A LIST APART' wordmark over a single column of headlines and text on white."
+    original_image_url = "https://www.dropbox.com/scl/fi/ijwc15o7zmdac4qc96i1h/a-list-apart.png?rlkey=p9yg7iznsbfua9pjrmfpfgegh&dl=1"
+    no_crop = true
+    override_ext = ".webp"
+    slug = "a-list-apart"
+  [[atoms.photos]]
+    description = "Dustin Curtis's sites in 2009 and 2026. Before: 'A Tour of My Brain', a black page where eleven numbered MRI scans of a head curve around the text, growing as they go, under a glowing green 'MY RIGHT HEMISPHERE'. After: a white Svbtle blog with a round black X logo and a post titled 'Thoughts on thinking'."
+    original_image_url = "https://www.dropbox.com/scl/fi/qwm422c3o6vfx0o8u9ph0/dustin-curtis.png?rlkey=vp62sn79noxce2gck1q1o332m&dl=1"
+    no_crop = true
+    override_ext = ".webp"
+    slug = "dustin-curtis"
+
+[[atoms]]
   published_at = 2026-12-29T00:03:48-06:00
   description = """\
 Published fragment [The Violet Bestiary](/fragments/violet-bestiary), on launching [an homage](https://violet-bestiary.brandur.org/) to the Heroku fugu and the rest of the colorful cast of database characters.
