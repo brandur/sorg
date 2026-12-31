@@ -11,6 +11,42 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2026-12-31T09:32:05-06:00
+  description = """\
+> “Drive me back to the academy,” Buckman said. “I don’t think I can drive; I’m shaking too bad.” He felt something on his face; putting up his hand, he found that his chin was wet, “What’s this on me?” he said, amazed.
+>
+> “You’re crying,” Herb said.
+
+I don't expect anyone else to be impressed by this quote, but for me it's quintessential Philip K. Dick. It's concise. It's odd. Most authors could never have even conceived of such a passage, let alone written it.
+
+10+ years ago I added a little easter egg mini-site hosting it at [/crying](/crying). There was nothing special about it at all except that it was a bit of a flex to have a web site (still is I suppose, even with all the technology in the world at people's fingertips almost nobody does, but I digress).
+
+We have 2x Claude rate until January so I gave it a bit of an upgrade, with a backdrop evoking a futuristic city in a Philip K. Dick future. Characters in _Flow My Tears, the Policeman Said_ drive vehicles called "quibbles". They're never described exactly. In sections they're made to sound like a 70s sedan, but in addition to being able to drive down streets they _fly_. Dick tells us about a vertical takeoff system that paints them like Korben's taxi in _The Fifth Element_.
+
+Later in the book a destroyed quibble is compared to a "wounded, half-dissolved insect", leaving the reader not quite sure whether they'd look like the cars they're used to or not.
+
+Claude came up with the Japanese signs concept. They're various nods to Dick or just futuristic sounding businesses:
+
+* 人造羊 (*jinzō hitsuji*) = Artificial Sheep (homage to *Do Androids Dream of Electric Sheep?*)
+* 記憶屋 (*kiokuya*) = The Memory Shop (a nod to *We Can Remember It for You Wholesale*, which became *Total Recall*)
+* ネオン湯 (*neon yu*) = Neon Baths
+
+Check it out: [/crying](/crying). It's about a five second time commitment.
+"""
+  [[atoms.photos]]
+    description = "/crying in light mode: the quote from 'Flow My Tears, the Policeman Said' in large type, with a tear running down from 'You're crying,', beside a painted city at sunset. Flying cars stream between its towers in front of a huge yellow sun, past neon signs reading 'UBIK', 'TAVERNER', and others in Japanese."
+    original_image_url = "https://www.dropbox.com/scl/fi/sarvaty4taa46yg1y0wr3/crying-light.png?rlkey=9n5xc6unbq0yevvfzdrki7qe0&dl=1"
+    no_crop = true
+    override_ext = ".webp"
+    slug = "crying-light"
+  [[atoms.photos]]
+    description = "/crying in dark mode: the same quote and city on a rainy night. A pale moon hangs where the sun was, the flying cars have their lights on, and the neon signs glow pink, purple, and orange against dark blue towers."
+    original_image_url = "https://www.dropbox.com/scl/fi/b4v50nwx6fz56xu0fdzh5/crying-dark.png?rlkey=kaq9q0ohjg8leonenwv18c1ui&dl=1"
+    no_crop = true
+    override_ext = ".webp"
+    slug = "crying-dark"
+
+[[atoms]]
   published_at = 2026-12-30T12:51:22-06:00
   description = """\
 Published fragment [It's time for a 2nd golden age of web design](/fragments/2nd-golden-age), on how the wildly creative CSS layouts of the 2000s gave way to plain text ~2012, and why it's time to go back.
