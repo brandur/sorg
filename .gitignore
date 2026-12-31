@@ -21,3 +21,4 @@
 *.csv
 !/internal/stats/airports.csv
 *.af~lock~
+__pycache__/
