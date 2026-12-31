@@ -54,6 +54,10 @@ func TestAddPicturesToHTML(t *testing.T) {
 		},
 		{"InPictureWithTypes", `<picture><source type="image/webp" srcset="/photographs/b.webp"><img src="/photographs/a.jpg"></picture>`, ""},
 		{"InVideo", `<video><source src="/photographs/a.jpg"></video>`, ""},
+		{
+			"AfterVideo", `<video><source src="/videos/a.mp4" type="video/mp4"></video><img src="/photographs/a.jpg">`,
+			`<video><source src="/videos/a.mp4" type="video/mp4"></video>` + avif + `"/photographs/a.avif"><img src="/photographs/a.jpg"></picture>`,
+		},
 		{"InScript", `<script>const s = '<img src="/photographs/a.jpg">'</script>`, ""},
 		{"InComment", `<!-- <img src="/photographs/a.jpg"> -->`, ""},
 		{"InMeta", `<meta property="og:image" content="/photographs/a.jpg">`, ""},

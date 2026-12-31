@@ -140,9 +140,13 @@ func addPicturesToHTML(data []byte, exists func(path string) bool) ([]byte, erro
 				hasTypes = false
 
 			case "source", "img":
+				if token.Data == "source" && !inPicture { // like a video's
+					break
+				}
+
 				_, hasType := attr(token, "type")
-				hasTypes = hasTypes || hasType
-				if hasTypes || token.Data == "source" && !inPicture { // like a video's
+				hasTypes = inPicture && (hasTypes || hasType)
+				if hasTypes {
 					break
 				}
 
