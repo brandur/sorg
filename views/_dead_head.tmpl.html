@@ -51,10 +51,11 @@
         });
 
         // Goth outfits that are only in the toggle on a few pages, and while a charm
-        // somewhere is on (see _dead_charm_js.tmpl.html), and what that's stored as:
+        // somewhere is on (see _dead_charm_js.tmpl.html), or for the last one, once a
+        // code's been entered (see _dead_code_js.tmpl.html), and what that's stored as:
         // "unworn" if it's on but she's wearing something else, or anything else if
         // she's in it.
-        window.deadSecrets = { hiker: 'dead_lantern', academia: 'dead_logbook', attendant: 'dead_window', operator: 'dead_switchboard', atomic: 'dead_atom', keeper: 'dead_drawer', waitress: 'dead_martini', herald: 'dead_quill' };
+        window.deadSecrets = { hiker: 'dead_lantern', academia: 'dead_logbook', attendant: 'dead_window', operator: 'dead_switchboard', atomic: 'dead_atom', keeper: 'dead_drawer', waitress: 'dead_martini', herald: 'dead_quill', aurelia: 'dead_code' };
 
         // Like ?shutter, it's then taken out of the address. ?dead=reset also turns
         // off any charms, to test finding them.
@@ -125,6 +126,38 @@
         };
         window.deadOutfits();
 
+        // Which version of her /astrid shows: what was last picked there, or else the
+        // loose wash.
+        var paint = localStorage.getItem('dead_paint');
+        root.dataset.deadPaint = paint === 'fine' || paint === 'full' ? paint : 'wash';
+
+        // Loads an outfit while it's still hidden, so that switching is instant.
+        // On /astrid, only the version of it that would be shown.
+        window.deadLoad = function(outfit) {
+            var images = document.querySelectorAll(
+                '.dead_cover > picture[data-outfit="' + outfit + '"]:not([hidden]) img, .dead_foot img[data-outfit="' + outfit + '"]');
+            return Promise.all(Array.from(images).map(function(image) {
+                image.loading = 'eager';
+                return image.decode().catch(function() {});
+            }));
+        };
+
+        // Turns one of the secret ones on, and puts it on her, or off, and if she was
+        // in it, she goes back to what was last picked of the others. Returns whether
+        // it's now on.
+        window.deadToggleSecret = function(outfit) {
+            var turnOff = localStorage.getItem(window.deadSecrets[outfit]) !== null;
+            var next = outfit;
+            if (turnOff) {
+                localStorage.removeItem(window.deadSecrets[outfit]);
+                next = root.dataset.deadGoth === outfit ? localStorage.getItem('dead_goth') || 'girl' : root.dataset.deadGoth;
+            } else {
+                window.deadWearSecret(outfit);
+            }
+            window.deadLoad(next).then(window.deadOutfits);
+            return !turnOff;
+        };
+
         // The covers have their own art and stylesheet.
         if (isCover) return;
 
@@ -151,13 +184,18 @@
             var names = art === 'astrid' ? [outfit + girlSuffix, outfit + '-fog' + suffix] : [art + '-' + mode + suffix];
             return names.map(function(name) { return '/assets/images/themes/dead/' + name; });
         }
-        ['goth', 'cyber'].forEach(function(mode) {
-            root.style.setProperty('--dead-art-' + mode, files(mode).map(function(file) {
-                return hasTypes ?
-                    'image-set(url("' + file + '.avif") type("image/avif"), url("' + file + '.webp") type("image/webp"))' :
-                    'url("' + file + '.webp")';
-            }).join(', '));
-        });
+        function showArt() {
+            ['goth', 'cyber'].forEach(function(mode) {
+                root.style.setProperty('--dead-art-' + mode, files(mode).map(function(file) {
+                    return hasTypes ?
+                        'image-set(url("' + file + '.avif") type("image/avif"), url("' + file + '.webp") type("image/webp"))' :
+                        'url("' + file + '.webp")';
+                }).join(', '));
+            });
+        }
+        showArt();
+        // A code can change what she's wearing on any page.
+        if (art === 'astrid') new MutationObserver(showArt).observe(root, { attributes: true, attributeFilter: ['data-dead-goth'] });
 
         root.classList.add('theme_dead');
         // Written into the page so that the browser waits for the stylesheet, and
@@ -173,3 +211,4 @@
             }).join(''));
     })();
 </script>
+{{- template "views/_dead_code_js.tmpl.html" -}}

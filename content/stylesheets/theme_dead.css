@@ -294,6 +294,12 @@
     --dead-face-x: 0.525;
 }
 
+.theme_dead:not(.cybergoth)[data-dead-goth="aurelia"] {
+    --dead-pendant-x: 0.623; /* the stone in her collar, since she isn't wearing a moon */
+    --dead-pendant-y: 0.385;
+    --dead-face-x: 0.654;
+}
+
 .theme_dead:not(.cybergoth)[data-dead-goth="plaid"] {
     --dead-pendant-x: 0.482;
     --dead-pendant-y: 0.387;
@@ -336,9 +342,14 @@
         --dead-art-left: calc(100% - var(--dead-art-width) * 0.85 - max(-3.5rem, 50vw - 850px));
     }
 
-    /* Her wings are too wide to fit next to it, so one goes behind the end of it. */
-    .theme_dead:not(.cybergoth)[data-dead-goth="herald"] .dead_masthead {
+    /* Her wings, or her sword's, are too wide to fit next to it, so one goes behind the end of it. */
+    .theme_dead:not(.cybergoth):is([data-dead-goth="herald"], [data-dead-goth="aurelia"]) .dead_masthead {
         z-index: 2;
+    }
+
+    .theme_dead:not(.cybergoth)[data-dead-goth="aurelia"] {
+        --dead-art-width: clamp(420px, 54vw, 880px);
+        --dead-art-left: calc(100% - var(--dead-art-width) * 0.95 - max(-3.5rem, 50vw - 850px));
     }
 
     .theme_dead:not(.cybergoth)[data-dead-goth="waitress"] {
@@ -404,6 +415,7 @@
 .theme_dead:not([data-dead-goth="keeper"]) [data-outfit="keeper"],
 .theme_dead:not([data-dead-goth="waitress"]) [data-outfit="waitress"],
 .theme_dead:not([data-dead-goth="herald"]) [data-outfit="herald"],
+.theme_dead:not([data-dead-goth="aurelia"]) [data-outfit="aurelia"],
 .theme_dead:not([data-dead-goth="plaid"]) [data-outfit="plaid"],
 .theme_dead:not([data-dead-goth="ballet"]) [data-outfit="ballet"],
 .theme_dead[data-dead-cyber]:not([data-dead-cyber="cyber"]) [data-outfit="cyber"],
@@ -1147,6 +1159,11 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
         --dead-art-left: calc(100% - var(--dead-art-width) * 0.86 - max(-2.5rem, 50vw - 800px));
     }
 
+    .theme_dead:not(.cybergoth)[data-dead-goth="aurelia"] .dead_poster {
+        --dead-art-width: clamp(440px, 74vw - 96px, 1100px);
+        --dead-art-left: calc(100% - var(--dead-art-width) * 0.96 - max(-2.5rem, 50vw - 800px));
+    }
+
     .theme_dead:not(.cybergoth)[data-dead-goth="waitress"] .dead_poster {
         --dead-art-width: clamp(480px, 68vw, 1100px);
         --dead-art-left: calc(100% - var(--dead-art-width) * 0.92 - max(-2.5rem, 50vw - 800px));
@@ -1276,15 +1293,52 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     stroke-linejoin: round;
 }
 
+/* What's said when a code's entered (views/_dead_code_js.tmpl.html), on a scrap of
+   paper at the bottom of the window. */
+.theme_dead .dead_note {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    z-index: 50;
+    margin: 0;
+    padding: 0.55rem 1.1rem 0.4rem;
+    border: 1px solid var(--dead-line);
+    background: var(--dead-black);
+    color: var(--dead-bone);
+    font: 1rem / 1.4 var(--dead-type);
+    white-space: nowrap;
+    translate: -50%;
+    pointer-events: none;
+    animation: dead-note 4s ease-in both;
+}
+
+@keyframes dead-note {
+    0% { opacity: 0; }
+    5%, 75% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
 /* One more outfit for each charm that's on (see _dead_charm_js.tmpl.html), like
    ghosts next to the others. There's no room kept for them: the names move over.
    _dead_outfits.tmpl.html numbers the ones that are shown (--dead-secret, from 0),
    and counts them (--dead-secrets). */
 .dead_toggle .dead_secret {
+    width: var(--dead-secret-width);
     height: calc(1.7rem + 2px);
     margin-top: -1px; /* level with the toggle's border */
     border: 1px dashed rgb(from var(--dead-bone) r g b / 0.3);
     background: rgb(from var(--dead-bone) r g b / 0.04);
+}
+
+.theme_dead {
+    --dead-secret-width: 2.1rem;
+}
+
+/* The narrowest phones only have room for nine if they're smaller. */
+@media (max-width: 359px) {
+    .theme_dead[data-dead-secrets="9"] {
+        --dead-secret-width: 1.9rem;
+    }
 }
 
 .dead_secret[hidden] {
@@ -1302,7 +1356,7 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
 
 .dead_control .dead_toggle .dead_secret {
     top: var(--dead-secret-top);
-    left: calc(var(--dead-secret-left) + var(--dead-secret) * 2.1rem);
+    left: calc(var(--dead-secret-left) + var(--dead-secret) * var(--dead-secret-width));
     margin-top: 0;
 }
 
@@ -1312,11 +1366,11 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
 }
 
 .dead_foot_closet .dead_secret {
-    left: calc(100% + 0.5rem + var(--dead-secret) * 2.1rem);
+    left: calc(100% + 0.5rem + var(--dead-secret) * var(--dead-secret-width));
 }
 
 .dead_foot_closet .dead_toggle:has(.dead_secret:not([hidden])) {
-    translate: calc((0.5rem + var(--dead-secrets) * 2.1rem) / -2);
+    translate: calc((0.5rem + var(--dead-secrets) * var(--dead-secret-width)) / -2);
 }
 
 /* On the cover, they're off the end of it too, or under it on small screens. */
@@ -1325,13 +1379,13 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
 }
 
 .dead_meta .dead_toggle .dead_secret {
-    left: calc(100% + 0.5rem + var(--dead-secret) * 2.1rem);
+    left: calc(100% + 0.5rem + var(--dead-secret) * var(--dead-secret-width));
 }
 
 @media (max-width: 1279px) {
     .dead_meta .dead_toggle .dead_secret {
         top: calc(100% + 0.5rem);
-        left: calc(var(--dead-secret) * 2.1rem - 1px);
+        left: calc(var(--dead-secret) * var(--dead-secret-width) - 1px);
         margin-top: 0;
     }
 
@@ -1353,20 +1407,20 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     .dead_meta .dead_toggle .dead_secret {
         top: auto;
         bottom: 0;
-        left: calc(var(--dead-secret) * 2.1rem);
+        left: calc(var(--dead-secret) * var(--dead-secret-width));
     }
 }
 
 /* More than four don't fit next to the others on phones. They're centered under them. */
 @media (max-width: 519px) {
-    :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"]) .dead_foot_closet .dead_toggle:has(.dead_secret:not([hidden])) {
+    :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"]) .dead_foot_closet .dead_toggle:has(.dead_secret:not([hidden])) {
         translate: none;
         margin-bottom: calc(2.2rem + 2px);
     }
 
-    :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"]) .dead_foot_closet .dead_toggle .dead_secret {
+    :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"]) .dead_foot_closet .dead_toggle .dead_secret {
         top: calc(100% + 0.5rem);
-        left: calc((var(--dead-secret) - (var(--dead-secrets) - 5) / 2) * 2.1rem - 1px);
+        left: calc((5 * 2.1rem - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret) * var(--dead-secret-width) - 1px);
         margin-top: 0;
     }
 }
@@ -1403,13 +1457,13 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
 }
 
 .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
-    left: calc(100% + (var(--dead-secrets) - 1 - var(--dead-secret)) * 2.1rem + 0.8rem);
+    left: calc(100% + (var(--dead-secrets) - 1 - var(--dead-secret)) * var(--dead-secret-width) + 0.8rem);
 }
 
 .theme_dead:not(.cybergoth) .dead_controls:has(.dead_secret:not([hidden])) {
     --dead-secret-top: 0.7rem;
     --dead-secret-left: calc(var(--dead-control-end) + 0.5rem);
-    --dead-name-left: calc(var(--dead-control-end) + 1.3rem + var(--dead-secrets) * 2.1rem);
+    --dead-name-left: calc(var(--dead-control-end) + 1.3rem + var(--dead-secrets) * var(--dead-secret-width));
 }
 
 /* When there isn't room for them and a name too, they go on a line of their own. */
@@ -1467,6 +1521,13 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.5);
     }
 
+    /* And with a sword that's wider than she is. */
+    .theme_dead:not(.cybergoth)[data-dead-goth="aurelia"] .dead_poster {
+        --dead-art-width: 114vw;
+        --dead-art-top: 33rem;
+        --dead-art-left: calc(50% - var(--dead-art-width) * 0.5);
+    }
+
     /* Her ponytail is higher than the rest, and would be on the text. */
     .theme_dead:not(.cybergoth)[data-dead-goth="waitress"] .dead_poster {
         --dead-art-top: 34rem;
@@ -1500,9 +1561,27 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
 
 /* There's no room for a name after a line of six or more, so it's after the line above. */
 @media (max-width: 1023px) {
-    :is([data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
+    :is([data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
         top: calc(-1.75rem - 2px);
-        left: calc((5 - var(--dead-secret)) * 2.1rem + 0.8rem);
+        left: calc(5 * 2.1rem - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
+    }
+}
+
+@media (max-width: 1279px) {
+    [data-dead-secrets="9"] .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
+        top: calc(-1.75rem - 2px);
+        left: calc(5 * 2.1rem - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
+    }
+}
+
+/* Nine only fit if they start under the label. */
+@media (max-width: 399px) {
+    .theme_dead:not(.cybergoth)[data-dead-secrets="9"] .dead_controls:has(.dead_secret:not([hidden])) {
+        --dead-secret-left: 0px;
+    }
+
+    [data-dead-secrets="9"] .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
+        left: calc(var(--dead-control-label) + 5 * 2.1rem - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
     }
 }
 
@@ -1512,7 +1591,7 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
         --dead-art-top: 35rem;
     }
 
-    .theme_dead:not(.cybergoth):is([data-dead-goth="waitress"], [data-dead-goth="herald"]) .dead_poster {
+    .theme_dead:not(.cybergoth):is([data-dead-goth="waitress"], [data-dead-goth="herald"], [data-dead-goth="aurelia"]) .dead_poster {
         --dead-art-top: 38rem;
     }
 

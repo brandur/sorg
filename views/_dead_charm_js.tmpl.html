@@ -17,14 +17,6 @@
         var root = document.documentElement;
         var charm = document.querySelector('.dead_charm');
 
-        // Loads what she's about to wear while it's still hidden.
-        function load(outfit) {
-            return Promise.all(Array.from(document.querySelectorAll('.dead_foot img[data-outfit="' + outfit + '"]')).map(function(image) {
-                image.loading = 'eager';
-                return image.decode().catch(function() {});
-            }));
-        }
-
         function isOn() {
             return localStorage.getItem(window.deadSecrets[charm.value]) !== null;
         }
@@ -33,17 +25,8 @@
             charm.setAttribute('aria-pressed', isOn());
         }
 
-        charm.addEventListener('pointerenter', function() { load(charm.value); });
-        charm.addEventListener('click', function() {
-            var next = charm.value;
-            if (isOn()) {
-                localStorage.removeItem(window.deadSecrets[charm.value]);
-                next = root.dataset.deadGoth === charm.value ? localStorage.getItem('dead_goth') || 'girl' : root.dataset.deadGoth;
-            } else {
-                window.deadWearSecret(charm.value);
-            }
-            load(next).then(window.deadOutfits);
-        });
+        charm.addEventListener('pointerenter', function() { window.deadLoad(charm.value); });
+        charm.addEventListener('click', function() { window.deadToggleSecret(charm.value); });
 
         // She may also be changed by the toggle, or by going back to this page.
         new MutationObserver(show).observe(root, { attributes: true, attributeFilter: ['data-dead-goth'] });

@@ -28,6 +28,8 @@
             return window.matchMedia(media).matches ? '-small.avif' : '.avif';
         }
         document.querySelector('meta[name="dead-art"]').content.split(' ').forEach(function(name) {
+            // /astrid's versions of her, of which the loose wash is the cover's.
+            if (name === 'paint') name = root.dataset.deadPaint === 'wash' ? 'cover' : root.dataset.deadPaint;
             var link = document.createElement('link');
             link.rel = 'preload';
             link.as = 'image';

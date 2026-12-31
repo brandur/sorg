@@ -6,7 +6,8 @@
     data-outfit. Remembered in the visitor's browser, for the whole site.
 
     Given "secret", like on the cover, /astrid, and pages with a charm, there's one more for each
-    charm that's on (views/_dead_charm_js.tmpl.html).
+    charm that's on (views/_dead_charm_js.tmpl.html), and one for a code
+    (views/_dead_code_js.tmpl.html).
 
     Hidden until the script makes it work.
 */ -}}
@@ -64,6 +65,10 @@
         <input value="herald" name="dead_goth" type="radio" aria-label="Velvet and wings">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.2" d="M2.5 14L10 5.5M4.3 11.5C3.6 7 7 2.5 13.5 1.8c.2 5.5-2.7 9.4-9.2 9.7z"></path></svg>
     </label>
+    <label class="dead_secret" title="Aurelia" hidden>
+        <input value="aurelia" name="dead_goth" type="radio" aria-label="Battle armor and sword">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.2" d="M8 1.2l1.700 2.300v6.300H6.300V3.500zM8 4.200v5.600M3.200 8.600c.2 1 .9 1.200 1.900 1.200h5.800c1 0 1.700-.2 1.900-1.200M8 9.800v2.900M6.900 13.700a1.100 1.100 0 1 0 2.200 0 1.100 1.100 0 1 0-2.200 0"></path></svg>
+    </label>
     {{- end}}
 </div>
 <div class="dead_toggle dead_only_cyber" role="radiogroup" aria-label="Astrid’s outfit" data-outfits="cyber" hidden>
@@ -114,27 +119,16 @@
         // A charm on the page may also change it.
         new MutationObserver(show).observe(root, { attributes: true, attributeFilter: ['data-dead-goth'] });
 
-        // Loads an outfit while it's still hidden, so that switching is instant.
-        // On /astrid, only the version of it that would be shown.
-        function load(outfit) {
-            var images = document.querySelectorAll(
-                '.dead_cover > picture[data-outfit="' + outfit + '"]:not([hidden]) img, .dead_foot img[data-outfit="' + outfit + '"]');
-            return Promise.all(Array.from(images).map(function(image) {
-                image.loading = 'eager';
-                return image.decode().catch(function() {});
-            }));
-        }
-
         toggles.forEach(function(toggle) {
             var name = toggle.dataset.outfits === 'cyber' ? 'deadCyber' : 'deadGoth';
 
             toggle.querySelectorAll('input').forEach(function(input) {
-                input.parentElement.addEventListener('pointerenter', function() { load(input.value); });
+                input.parentElement.addEventListener('pointerenter', function() { window.deadLoad(input.value); });
                 input.addEventListener('change', function() {
                     var isSecret = input.parentElement.classList.contains('dead_secret');
                     if (!isSecret) localStorage.setItem('dead_' + toggle.dataset.outfits, input.value);
                     if (toggle.dataset.outfits === 'goth') window.deadWearSecret(isSecret ? input.value : null);
-                    load(input.value).then(function() {
+                    window.deadLoad(input.value).then(function() {
                         // Unless it's been switched again in the meantime.
                         if (!input.checked) return;
                         // Some of the art is shorter, so if the toggle's below

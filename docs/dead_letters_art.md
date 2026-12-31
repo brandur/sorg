@@ -65,6 +65,7 @@ Add a dictionary with what the two share, like `COBALT`, and `<name>` and `<name
 * `lamp`: paints the light in a lantern red, given the center and radii of its glass (`hiker`).
 * `scarlet`: does it for satin that's a brighter red too, along with anything else that color, like a cherry or the soles of her shoes (`waitress`). `satin` alone leaves it blotchy.
 * `chrome`: paints anything silver below this height as dark metal where only the brightest parts shine (`atomic`). Otherwise it's as pale as her skin, and she looks undressed.
+* `armor`: paints gold armor as dark, polished metal (`aurelia`). Gold is too close to blonde hair and tan skin to find by its color, so it's everything but for the outlines given for those, as fractions of the drawing like everything else. A second list has what's metal on top of them, like her collar.
 * `velvet`: how much to bring out the sheen of someone who's black all over (`herald`), who'd otherwise be a flat silhouette. She's meant to be nearly one, so what shows her is the paint behind her: `STANDING_HERALD` is brightest along the edges of her wings, she's smaller on the canvas to leave room for it, and `narrow` ends it in ragged edges before the canvas does.
 * `fair`: lightens hair above this height, for a drawing where it's a darker blonde (`herald`).
 * `emblem`: paints a black emblem on her clothes red, given its center and radii (`atomic`).

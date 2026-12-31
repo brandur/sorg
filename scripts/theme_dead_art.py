@@ -42,7 +42,7 @@ It makes:
     cyber*.webp         all of the same for cybergoth mode, in neon
     victorian*.webp, plaid*.webp, ballet*.webp, cyan*.webp, glacier*.webp,
     cobalt*.webp, ultraviolet*.webp, nocturne*.webp, hiker*.webp,
-    academia*.webp, attendant*.webp, operator*.webp, atomic*.webp, keeper*.webp, waitress*.webp, herald*.webp  and for her other outfits
+    academia*.webp, attendant*.webp, operator*.webp, atomic*.webp, keeper*.webp, waitress*.webp, herald*.webp, aurelia*.webp  and for her other outfits
 
 For the rest of the site, each as -goth and -cyber:
 
@@ -208,6 +208,7 @@ class Painting:
     tights: tuple = None  # left and top of large, plain, dark ones (and right, if there's a hand there), which are painted smoothly
     chrome: float = None  # below this, anything silver is dark, polished metal, so that it isn't mistaken for skin
     emblem: tuple = None  # center and radii of a black one on it, which is painted red
+    armor: tuple = None  # she's in it all over, and it's painted as dark, polished metal, but for these outlines of skin and hair, and then those of what's metal on them
     canvas: tuple = CANVAS
     height: int = FIGURE_HEIGHT  # of the figure
     at: tuple = FIGURE_AT
@@ -251,6 +252,20 @@ WAITRESS = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (450, 150), "face"
 HERALD = {"inks": GOTH, "crop": True, "lip_red": .33, "height": 2420, "at": (134, 380), "chest": (.51, .232, .11, .025), "velvet": .85, "fair": .085, "lids": True,
           "drips": ((70, 1520, 620, 9), (130, 1800, 420, 7), (230, 2070, 760, 11), (360, 2290, 520, 9), (460, 2420, 300, 7), (620, 2510, 420, 9), (680, 2500, 240, 7),
                     (1210, 2420, 360, 8), (1320, 2290, 620, 11), (1450, 2090, 460, 8), (1560, 1830, 780, 10), (1640, 1520, 520, 8))}
+# She's in gold armor all over, which is painted as black steel. What isn't armor is
+# her hair and skin (above her waist, under her arm, and her midriff).
+AURELIA_SKIN = (
+    ((0.362, 0), (0.812, 0), (1, 0.169), (1, 0.467), (0.931, 0.467), (0.906, 0.43), (0.872, 0.384), (0.841, 0.353), (0.831, 0.338), (0.816, 0.294), (0.828, 0.287), (0.834, 0.257), (0.819, 0.235), (0.775, 0.217), (0.738, 0.207), (0.7, 0.213), (0.719, 0.228), (0.75, 0.243), (0.772, 0.254), (0.75, 0.257), (0.703, 0.276), (0.681, 0.27), (0.644, 0.248), (0.594, 0.243), (0.575, 0.239), (0.553, 0.206), (0.541, 0.195), (0.519, 0.176), (0.481, 0.168), (0.438, 0.173), (0.406, 0.184), (0.372, 0.21), (0.362, 0.206)),
+    ((0.537, 0.217), (0.553, 0.228), (0.55, 0.25), (0.525, 0.274), (0.494, 0.272), (0.531, 0.254)),
+    ((0.406, 0.274), (0.45, 0.259), (0.487, 0.27), (0.519, 0.298), (0.553, 0.338), (0.512, 0.347), (0.431, 0.342), (0.406, 0.294)),
+    ((0.556, 0.336), (0.625, 0.32), (0.7, 0.317), (0.738, 0.331), (0.706, 0.368), (0.706, 0.397), (0.625, 0.417), (0.6, 0.397), (0.562, 0.375), (0.487, 0.368)),
+)
+AURELIA_TRIM = (  # the band in her hair, and her collar
+    ((0.564, 0.048), (0.578, 0.04), (0.65, 0.034), (0.67, 0.055), (0.578, 0.08)),
+    ((0.553, 0.178), (0.566, 0.172), (0.625, 0.191), (0.662, 0.187), (0.661, 0.212), (0.631, 0.214), (0.556, 0.195)),
+)
+AURELIA = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (100, 150), "face": (.672, .142), "chest": (.655, .236, .1, .03), "armor": (AURELIA_SKIN, AURELIA_TRIM), "satin": .01, "scarlet": True, "lids": True,
+           "drips": ((110, 1010, 420, 8), (560, 1010, 300, 7), (270, 2500, 300, 7), (640, 1480, 380, 8), (1240, 1500, 460, 9), (1560, 1720, 420, 8), (1660, 1720, 260, 7), (690, 2860, 160, 7), (1600, 2850, 160, 7))}
 PLAID = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (455, 150), "face": (.527, .142), "chest": (.535, .243, .2, .035), "plaid": (.345, .535),
          "drips": ((110, 1530, 420, 9), (300, 1540, 260, 7), (560, 1555, 520, 10), (820, 1530, 640, 11), (930, 1470, 330, 7), (40, 1600, 300, 6))}
 BALLET = {"inks": GOTH, "crop": True, "lip_red": .33, "canvas": (1900, 2400), "height": 1353, "at": (330, 300), "face": (.294, .285),
@@ -318,6 +333,10 @@ PAINTINGS = {
                        eyes=[(.5299, .1164, .0046), (.5766, .1279, .0040)], **HERALD),
     "herald-fine": Painting("astrid-herald-showcase-4096.webp", face=(.541, .132), lips=(.5390, .1596),
                             eyes=[(.5308, .1218, .0054), (.5760, .1328, .0046)], **HERALD, **LARGE),
+    "aurelia": Painting("astrid-aurelia.png", lips=(.6705, .1600),
+                        eyes=[(.6628, .1221, .0072), (.7098, .1326, .0068)], **AURELIA),
+    "aurelia-fine": Painting("astrid-aurelia-showcase-4096.webp", lips=(.6715, .1612),
+                             eyes=[(.6656, .1234, .0074), (.7118, .1333, .0068)], **AURELIA, **LARGE),
     "plaid": Painting("astrid-plaid-mary-janes-v2.png", lips=(.509, .1573),
                       eyes=[(.4880, .1281, .0087), (.5665, .1377, .0082)], **PLAID),
     "plaid-fine": Painting("astrid-plaid-mary-janes-v2-showcase-4096.webp", lips=(.504, .1584),
@@ -551,6 +570,15 @@ def paint_figure(painting):
     face_x, face_y, face_r = painting.face[0] * shape[1], painting.face[1] * shape[0], FACE_RADIUS * k
     face = 1 - smoothstep(.7, 1.35, np.hypot(x - face_x, (y - face_y) * .86) / face_r)
 
+    # Gold is too close to the color of blonde hair to tell them apart by it.
+    armor = np.zeros(shape)
+    if painting.armor:
+        outlines = Image.new("L", (shape[1], shape[0]), 255)
+        for polygons, fill in zip(painting.armor, (0, 255)):
+            for polygon in polygons:
+                ImageDraw.Draw(outlines).polygon([(px * shape[1], py * shape[0]) for px, py in polygon], fill=fill)
+        armor = blur(np.asarray(outlines, float) / 255, 3 * k)
+
     # What's red: the lips and the skirt's lining, but not skin, which is a
     # yellower and grayer red.
     redness = np.clip(r - 1.02 * np.maximum(g, b) - .07, 0, 1)
@@ -563,7 +591,7 @@ def paint_figure(painting):
     if painting.satin:  # which has no less blue than green, unlike skin
         red = np.maximum(red, smoothstep(.07, .15, redness) * smoothstep(-.005, .02, b - g) * smoothstep(-.01, .01, y / shape[0] - painting.satin))
     if painting.scarlet:  # skin this red has much less blue than green
-        red = np.maximum(red, smoothstep(.1, .22, redness) * smoothstep(-.09, -.05, b - g) * (1 - face))
+        red = np.maximum(red, smoothstep(.1, .22, redness) * smoothstep(-.09, -.05, b - g) * (1 - face * (1 - armor)))
     if painting.green:
         red = np.maximum(red, smoothstep(.006, .022, g - np.maximum(r, b)))
     if painting.lamp:  # whatever's warm in it, but not its frame
@@ -625,6 +653,16 @@ def paint_figure(painting):
         tone = tone * (1 - chrome) + polished * chrome
         tights = np.maximum(tights, chrome)
 
+    # The same for gold.
+    if painting.armor:
+        polished = np.interp(blur(light, 2 * f), [.06, .3, .5, .64, .76, .86, .96], [.02, .07, .16, .27, .46, .78, 1])
+        # Her midriff is one flat wash too, with only a little of its shading.
+        shading = np.clip(blur(light, 6 * k) - blur(light, 70 * k), -.2, .06)
+        bare = smoothstep(.31, .33, y / shape[0]) * (1 - smoothstep(.73, .75, x / shape[1])) * smoothstep(.5, .7, tone)
+        tone = tone * (1 - .75 * bare) + (.68 + shading) * .75 * bare
+        tone = tone * (1 - armor) + polished * armor
+        tights = np.maximum(tights, armor)
+
     # The chest is one flat wash, so that the face stays the brightest thing.
     if painting.chest:
         chest_x, chest_y, radius_x, radius_y = painting.chest
@@ -649,7 +687,7 @@ def paint_figure(painting):
     # Blooms, where water pushed the pigment away.
     blooms = noise(shape, 210 * k, 31, 5)
     rings = np.exp(-((blooms - .62) / .012)**2) + .6 * np.exp(-((blooms - .4) / .009)**2)
-    tone = tone - rings * .1 * smoothstep(.12, .4, tone) * (1 - face) * (1 - tights)
+    tone = tone - rings * (.1 if painting.armor is None else .025) * smoothstep(.12, .4, tone) * (1 - face) * (1 - tights)
 
     skips = smoothstep(.2, .5, noise(shape, 26 * k, 41))
     lines = np.maximum(pen(light, 1.7 * f, 75, .002) * face, pen(light, 2.6 * f, 60, .002) * (1 - face) * .8 * skips)
@@ -926,6 +964,15 @@ STANDING_HERALD = STANDING | {
     "stain": [(330, 760, 400, 420, 1.1), (250, 1250, 260, 420, .95)],
     "stain_runs": [(90, 1300, 820, 9), (180, 1500, 1240, 15), (290, 1400, 700, 9), (60, 1100, 520, 7), (380, 1200, 420, 7)],
     "stain_flecks": [((290, 760), (330, 420), 230, 16)],
+}
+# There's paint behind her sword too.
+STANDING_AURELIA = STANDING | {
+    "seed": 2400,
+    "pale": [(1100, 760, 760, 740, 1), (960, 1700, 900, 950, .95), (950, 2800, 860, 380, .85)],
+    "halo": [(1200, 620, 540, 460, 1), (430, 1250, 420, 420, .9), (420, 2150, 360, 520, .85), (1600, 1600, 260, 460, .85), (1150, 2750, 620, 330, .85)],
+    "stain": [(420, 620, 290, 310, 1), (300, 960, 180, 230, .8)],
+    "stain_runs": [(210, 880, 620, 9), (300, 1040, 1040, 14), (400, 930, 460, 8), (160, 800, 420, 7)],
+    "stain_flecks": [((360, 720), (290, 340), 190, 15)],
 }
 # There's paint behind all of her coat, which is wide, and black.
 STANDING_ACADEMIA = STANDING | {
@@ -1501,7 +1548,13 @@ def avif_quality(name):
         return 30
     if name.endswith("-eyes"):
         return 45
-    return 50 if "-fog" in name else 60
+    if "-fog" in name:
+        return 50
+    # Armor is so busy that it hides more, and with her sword, she's twice the size
+    # of the others.
+    if name in ("aurelia", "aurelia-fine"):
+        return 55
+    return 50 if name == "aurelia-full" else 60
 
 
 def main():
@@ -1531,7 +1584,7 @@ def main():
                              ("attendant", GOTH, STANDING_ATTENDANT), ("operator", GOTH, STANDING_OPERATOR),
                              ("atomic", GOTH, STANDING_ATOMIC), ("keeper", GOTH, STANDING_KEEPER),
                              ("waitress", GOTH, STANDING_WAITRESS),
-                             ("herald", GOTH, STANDING_HERALD),
+                             ("herald", GOTH, STANDING_HERALD), ("aurelia", GOTH, STANDING_AURELIA),
                              ("plaid", GOTH, STANDING_PLAID), ("ballet", GOTH, SEATED),
                              ("cyber", CYBERGOTH, STANDING), ("cyan", CYBERGOTH_CYAN, STANDING_CYAN),
                              ("glacier", CYBERGOTH_GLACIER, STANDING_GLACIER),

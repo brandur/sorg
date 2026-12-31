@@ -16,6 +16,7 @@ Small ideas in the Dead Letters theme that are easy to miss, or to forget were o
 * **There's a filing cabinet on `/articles`.** A newspaper's morgue is where it keeps its old stories. Open the drawer, and she's its keeper, with a key through her hair and more at her waist. It's the only outfit with more red than black.
 * **There's a cocktail on `/fragments`.** Fill the glass, and she's the waitress. The napkins on her tray have fragments written on them, and the one in her hand has had its title changed from "Late Shift" to "Last Call?"
 * **There's a feather on `/newsletter`.** It's a quill, and once it's writing, she's a herald, with the rest of the feathers. She's black on a black page, so it's the paint behind her that shows her, and it's brightest about where a halo would be.
+* **There's a code.** It's the Konami code, on any page. "She's armed," and in battle armor, with a sword nearly as tall as she is. The armor is gold in the drawing, and here it's black steel with red stones. Entering it again puts her at ease.
 * **The year in blood.** On `/atoms`, each day in the calendar is a drop, and it's bigger the more was published.
 * **Stats is "LeStats".** For the vampire.
 * **The pigeon is a raven.** The newsletter's bird is the carrier pigeon from Sequences & Shutter, in enough black ink to pass for one.

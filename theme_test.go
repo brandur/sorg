@@ -192,8 +192,8 @@ func TestDeadOutfits(t *testing.T) {
 		"waitress":  "views/_dead_martini.tmpl.html",
 	}
 
-	// The last eight are only for those who have found them, so they're not in the list.
-	for outfit := range strings.SplitSeq(lists[1]+", "+lists[2]+", 'hiker', 'academia', 'attendant', 'operator', 'atomic', 'keeper', 'waitress', 'herald'", ", ") {
+	// The last nine are only for those who have found them, so they're not in the list.
+	for outfit := range strings.SplitSeq(lists[1]+", "+lists[2]+", 'hiker', 'academia', 'attendant', 'operator', 'atomic', 'keeper', 'waitress', 'herald', 'aurelia'", ", ") {
 		outfit = strings.Trim(outfit, "'")
 
 		for _, version := range []string{"", "-eyes", "-face", "-fine", "-fog", "-fog-wide", "-full"} {
@@ -227,4 +227,10 @@ func TestDeadOutfits(t *testing.T) {
 		require.Contains(t, string(charm), `value="`+outfit+`"`)
 		require.Contains(t, string(head), outfit+": 'dead_")
 	}
+
+	// This one has a code instead of a charm.
+	code, err := os.ReadFile("views/_dead_code_js.tmpl.html")
+	require.NoError(t, err)
+	require.Contains(t, string(code), "deadToggleSecret('aurelia')")
+	require.Contains(t, string(head), "aurelia: 'dead_")
 }

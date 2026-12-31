@@ -208,6 +208,7 @@ Astrid has a few outfits for each mode. A toggle on the cover, where Sequences &
 | Goth | `keeper` | A silk blouse, a pencil skirt, and a filing cabinet, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `waitress` | A scarlet uniform, an apron, and a tray, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `herald` | Black velvet and wings, which aren’t in the toggle until they’re found (see "Secret outfits") |
+| Goth | `aurelia` | Battle armor and a sword, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `plaid` | Plaid skirt and Mary Janes |
 | Goth | `ballet` | Leotard, sitting on the floor |
 | Cybergoth | `cyber` | Lime dreads and goggles, the default |
@@ -220,7 +221,7 @@ Astrid has a few outfits for each mode. A toggle on the cover, where Sequences &
 
 #### Secret outfits
 
-Eight goth outfits aren't in the toggle. Each is put on by a charm, a small drawing under her eyes at the foot of one page, and nothing says so:
+Nine goth outfits aren't in the toggle, and nothing says so. Each of eight is put on by a charm, a small drawing under her eyes at the foot of one page:
 
 | Page | Under | Charm | Outfit | In local storage |
 | --- | --- | --- | --- | --- |
@@ -235,6 +236,8 @@ Eight goth outfits aren't in the toggle. Each is put on by a charm, a small draw
 
 Clicking one turns it on: she's dressed in its outfit on every page, and the outfit slides out of the toggle below it and the ones on `/astrid` and the home page, as a translucent box off the end of the others (`.dead_secret`). It isn't in the toggles on other pages. A charm stays on (the book open, the lantern lit) while she's changed into something else and back. Clicking it again turns it off, which takes its outfit out of the toggles, and if she's in it, she goes back to what was last picked of the others. Any number can be on, and their boxes are attached to each other. On `/astrid`, they go on a line of their own when there isn't room for them and a name: from three, or from two on narrow screens. On the home page, they go under the others on small screens. They're only in goth mode.
 
+The ninth, `aurelia`, has a code instead of a charm: the Konami code (↑ ↑ ↓ ↓ ← → ← → B A), entered on any page while the theme's on (`views/_dead_code_js.tmpl.html`, stored as `dead_code`). It works the same way otherwise, so entering it again turns it off. A note at the bottom of the window says which, since she may not be on that part of the page. In cybergoth mode, it changes to goth mode first, and only ever turns it on. It needs a keyboard, so it can't be found on a phone.
+
 `_dead_head.tmpl.html` has the list of them (`deadSecrets`), and what each is stored as: nothing when it's off, `unworn` when it's on but she's in something else, and otherwise (`worn`, or `lit` from before there was a second one) she's in it, which is put over what was picked in the toggle as `data-dead-goth`. While she's in one, nothing's selected in a toggle that doesn't have it, and photo booths have one more frame.
 
 To turn them all off for testing, visit any page with `?dead=reset`, like `/stats?dead=reset`. It keeps what was picked in the toggle.
@@ -245,7 +248,7 @@ Charms share a script (`views/_dead_charm_js.tmpl.html`), and get on a page thro
 
 ### /astrid
 
-All of Astrid, who's on the cover, larger and with paint across the page. It isn't linked from anywhere, but clicking her moon pendant on the cover goes there (or her cameo or goggles, in the outfits with those), and it's in search. Along with the one for outfits, and like on `/lady`, a toggle switches between three versions of her, and isn't remembered:
+All of Astrid, who's on the cover, larger and with paint across the page. It isn't linked from anywhere, but clicking her moon pendant on the cover goes there (or her cameo or goggles, in the outfits with those), and it's in search. Along with the one for outfits, and like on `/lady`, a toggle switches between three versions of her. Unlike there, it's remembered (`dead_paint`):
 
 * `girl`, the default: the painting that's on the cover.
 * `girl-fine`: painted from the larger drawing, with smaller brushes.
