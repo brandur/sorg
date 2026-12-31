@@ -22,7 +22,7 @@ He never tries to review code. The bots do some of that, but mainly he just ship
 
 A few minutes before, we were talking to the rest of his family about their private sports club, and how years later, it's still running software that crashes at the beginning of the week when new activity slots open up and a few hundred people try to use it at once.
 
-An expensive contract with software people has been in place for years, but as is typical for software, the fix is always a few months away (hypothesis: no LLMs in use). My friend and I were reasonably sure that given access to code and prod, we could have their multi-year perf quagmire sorted out in an afternoon. It doesn't matter that we haven't seen the code before or what the tech stack is.
+An expensive contract with software people has been in place for years, but as was typical for software, the fix is always a few months away (hypothesis: no LLMs in use). My friend and I were reasonably sure that given access to code and prod, we could have their multi-year perf quagmire sorted out in an afternoon. It doesn't matter that we haven't seen the code before or what the tech stack is.
 
 Software devs have lost our moat, but there is still a moat: a combination of being able to maintain a cohesive mental model of roughly what you're building (you don't even need all the details), enough grit to keep iterating until a product is polished (and by extension, taste and an eye for polish), and a basic interest in doing this stuff.
 
