@@ -1105,6 +1105,7 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
    name of the one that's on, all in columns. */
 .dead_controls {
     --dead-control-label: 4.2rem;
+    --dead-control-end: calc(var(--dead-control-label) + 5 * 2.1rem); /* of the widest toggle */
 
     max-width: 25rem;
     margin-bottom: 1.4rem;
@@ -1137,7 +1138,7 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
 .dead_control .dead_toggle label:has(input:checked)::after {
     content: attr(title);
     position: absolute;
-    left: calc(var(--dead-control-label) + 5 * 2.1rem + 1.1rem); /* after the widest toggle */
+    left: calc(var(--dead-control-end) + 1.1rem);
     color: var(--dead-bone);
     white-space: nowrap;
 }
@@ -1190,6 +1191,39 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     stroke-linejoin: round;
 }
 
+/* One more outfit for those who have found it (see _dead_lantern.tmpl.html), like
+   a ghost next to the others. There's no room kept for it: the names move over. */
+.dead_control .dead_toggle .dead_secret {
+    position: absolute;
+    left: calc(var(--dead-control-end) + 0.5rem);
+    height: calc(1.7rem + 2px);
+    margin-top: -1px; /* level with the toggle's border */
+    border: 1px dashed rgb(from var(--dead-bone) r g b / 0.3);
+    background: rgb(from var(--dead-bone) r g b / 0.04);
+}
+
+.dead_secret svg {
+    opacity: 0.45;
+    transition: opacity 0.3s;
+}
+
+.dead_secret:is(:hover, :has(input:checked)) svg {
+    opacity: 1;
+}
+
+.dead_control .dead_toggle .dead_secret:has(input:checked) {
+    background: rgb(from var(--dead-bone) r g b / 0.22);
+    color: var(--dead-bone);
+}
+
+.dead_control .dead_toggle .dead_secret:has(input:checked)::after {
+    left: calc(100% + 0.8rem);
+}
+
+.theme_dead:not(.cybergoth) .dead_controls:has(.dead_secret:not([hidden])) .dead_toggle label:not(.dead_secret)::after {
+    left: calc(var(--dead-control-end) + 0.5rem + 2.1rem + 0.8rem);
+}
+
 @media (max-width: 767px) {
     .dead_poster {
         --dead-art-width: 164vw;
@@ -1226,6 +1260,11 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     .theme_dead.cybergoth[data-dead-cyber="ultraviolet"] .dead_poster {
         --dead-art-width: 138vw;
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.52);
+    }
+
+    /* So that the names still fit next to one more outfit. */
+    .theme_dead:not(.cybergoth) .dead_controls:has(.dead_secret:not([hidden])) {
+        --dead-control-label: 3.1rem;
     }
 
     .dead_poster .dead_masthead {

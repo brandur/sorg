@@ -181,7 +181,8 @@ func TestDeadOutfits(t *testing.T) {
 	lists := regexp.MustCompile(`outfits = { goth: \[(.+)\], cyber: \[(.+)\] }`).FindStringSubmatch(string(head))
 	require.Len(t, lists, 3)
 
-	// The last is only worn while a lantern is lit, so it's not in the toggle.
+	// The last is only worn while a lantern is lit, so it's not in the
+	// list, and it's in the toggle only for those who have found it.
 	for outfit := range strings.SplitSeq(lists[1]+", "+lists[2]+", 'hiker'", ", ") {
 		outfit = strings.Trim(outfit, "'")
 
@@ -192,18 +193,13 @@ func TestDeadOutfits(t *testing.T) {
 			}
 		}
 
-		picker := "views/_dead_outfits.tmpl.html"
-		if outfit == "hiker" {
-			picker = "views/_dead_lantern.tmpl.html"
-		}
-
 		for file, text := range map[string]string{
 			"content/stylesheets/theme_dead.css": `[data-outfit="` + outfit + `"]`,
 			"pages/astrid.tmpl.html":             `data-outfit="` + outfit + `"`,
 			"views/_dead_booth.tmpl.html":        outfit + "-small.webp",
 			"views/_dead_end.tmpl.html":          `data-outfit="` + outfit + `"`,
 			"views/_dead_eyes.tmpl.html":         `data-outfit="` + outfit + `"`,
-			picker:                               `value="` + outfit + `"`,
+			"views/_dead_outfits.tmpl.html":      `value="` + outfit + `"`,
 			"views/themes/dead/index.tmpl.html":  `data-outfit="` + outfit + `"`,
 		} {
 			data, err := os.ReadFile(file)
@@ -211,4 +207,8 @@ func TestDeadOutfits(t *testing.T) {
 			require.Contains(t, string(data), text, file)
 		}
 	}
+
+	lantern, err := os.ReadFile("views/_dead_lantern.tmpl.html")
+	require.NoError(t, err)
+	require.Contains(t, string(lantern), `value="hiker"`)
 }

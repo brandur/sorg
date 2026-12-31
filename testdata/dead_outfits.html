@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<title>Tests for Astrid's outfits</title>
+<iframe width="1300" height="1000"></iframe>
+<script>
+    // Run in a browser by TestDeadOutfitsInBrowser in theme_browser_test.go, on
+    // the site's real pages, which are opened in the frame above. Each test
+    // starts with nothing in local storage, except goth mode and the theme.
+    const frame = document.querySelector('iframe');
+    const goth = ['girl', 'victorian', 'nocturne', 'plaid', 'ballet'];
+    const lanternPage = '/john-muir-trail';
+    const otherPage = '/uses';
+
+    const tests = {
+        async 'the secret outfit is hidden until the lantern is lit'() {
+            await open('/astrid');
+            await wearing('girl');
+            equal(shownInToggle(), goth);
+            equal(localStorage.getItem('dead_lantern_found'), null);
+        },
+
+        async 'lighting the lantern unlocks it'() {
+            await open(lanternPage);
+            await wearing('girl');
+            await lanternIs('false');
+            find('.dead_lantern').click();
+            await wearing('hiker');
+            await lanternIs('true');
+
+            await open('/astrid');
+            await wearing('hiker');
+            equal(shownInToggle(), [...goth, 'hiker']);
+            equal(picked(), ['hiker']);
+        },
+
+        async 'it stays unlocked when the lantern is put out'() {
+            await open(lanternPage);
+            find('.dead_lantern').click();
+            await wearing('hiker');
+            find('.dead_lantern').click();
+            await wearing('girl');
+            await lanternIs('false');
+
+            await open('/astrid');
+            await wearing('girl');
+            equal(shownInToggle(), [...goth, 'hiker']);
+            equal(picked(), ['girl']);
+        },
+
+        async 'putting the lantern out goes back to what was picked'() {
+            await open('/astrid');
+            pick('plaid');
+            await wearing('plaid');
+
+            await open(lanternPage);
+            await wearing('plaid');
+            find('.dead_lantern').click();
+            await wearing('hiker');
+            equal(picked(), []); // it isn't in this page's toggle
+            find('.dead_lantern').click();
+            await wearing('plaid');
+            equal(picked(), ['plaid']);
+        },
+
+        async 'picking it lights the lantern'() {
+            localStorage.setItem('dead_lantern_found', 'yes');
+            localStorage.setItem('dead_goth', 'plaid');
+            await open('/astrid');
+            pick('hiker');
+            await wearing('hiker');
+
+            await open(otherPage);
+            await wearing('hiker');
+            await open(lanternPage);
+            await wearing('hiker');
+            await lanternIs('true');
+            find('.dead_lantern').click();
+            await wearing('plaid');
+        },
+
+        async 'picking another outfit puts the lantern out'() {
+            localStorage.setItem('dead_lantern', 'lit');
+            await open('/astrid');
+            await wearing('hiker');
+            pick('ballet');
+            await wearing('ballet');
+            equal(shownInToggle(), [...goth, 'hiker']);
+
+            await open(lanternPage);
+            await wearing('ballet');
+            await lanternIs('false');
+        },
+
+        async 'picking another outfit where it is not in the toggle puts the lantern out'() {
+            localStorage.setItem('dead_lantern', 'lit');
+            await open(lanternPage);
+            await lanternIs('true');
+            pick('victorian');
+            await wearing('victorian');
+            await lanternIs('false');
+        },
+
+        async 'the last of two quick picks wins'() {
+            localStorage.setItem('dead_lantern_found', 'yes');
+            await open('/astrid');
+
+            // The first pick's art takes longer to load.
+            const image = frame.contentWindow.HTMLImageElement.prototype;
+            const decode = image.decode;
+            image.decode = function() {
+                return sleep(this.closest('[data-outfit="hiker"]') ? 200 : 0).then(() => decode.call(this));
+            };
+
+            pick('hiker');
+            pick('nocturne');
+            await wearing('nocturne');
+            await sleep(400);
+            await wearing('nocturne');
+            equal(localStorage.getItem('dead_lantern'), null);
+
+            pick('plaid');
+            pick('hiker');
+            await wearing('hiker');
+            equal(localStorage.getItem('dead_lantern'), 'lit');
+        },
+
+        // For lanterns that were lit before there was anything to unlock.
+        async 'a lantern that is already lit unlocks it on any page'() {
+            localStorage.setItem('dead_lantern', 'lit');
+            await open(otherPage);
+            await wearing('hiker');
+            localStorage.removeItem('dead_lantern');
+
+            await open('/astrid');
+            await wearing('girl');
+            equal(shownInToggle(), [...goth, 'hiker']);
+        },
+
+        async 'it is only in the toggle on /astrid'() {
+            localStorage.setItem('dead_lantern_found', 'yes');
+            for (const page of [lanternPage, otherPage]) {
+                await open(page);
+                await wearing('girl');
+                equal(shownInToggle(), goth);
+            }
+        },
+
+        async 'cybergoth mode has its own outfits, and leaves the lantern alone'() {
+            localStorage.setItem('theme', 'light');
+            localStorage.setItem('dead_lantern', 'lit');
+            await open(lanternPage);
+            await wearing('cyber');
+            equal(isShown(find('.dead_lantern')), false);
+
+            await open('/astrid');
+            await wearing('cyber');
+            equal(shownInToggle(), ['cyber', 'cyan', 'glacier', 'cobalt', 'ultraviolet']);
+            pick('cyan');
+            await wearing('cyan');
+
+            localStorage.setItem('theme', 'dark');
+            await open('/astrid');
+            await wearing('hiker');
+        },
+
+        // The browser may bring back the page as it was. That doesn't happen in
+        // a frame, so this only pretends to.
+        async 'going back to /astrid after lighting the lantern shows it'() {
+            await open('/astrid');
+            equal(shownInToggle(), goth);
+            localStorage.setItem('dead_lantern', 'lit');
+            const page = frame.contentWindow;
+            page.dispatchEvent(new page.PageTransitionEvent('pageshow', { persisted: true }));
+            await wearing('hiker');
+            equal(shownInToggle(), [...goth, 'hiker']);
+            equal(picked(), ['hiker']);
+        },
+
+        async 'there is no lantern without the theme'() {
+            localStorage.removeItem('dead');
+            localStorage.setItem('dead_lantern', 'lit');
+            await open(lanternPage);
+            equal(root().classList.contains('theme_dead'), false);
+            equal(isShown(find('.dead_lantern')), false);
+        },
+    };
+
+    const root = () => frame.contentDocument.documentElement;
+    const find = (selector) => frame.contentDocument.querySelector(selector);
+    const findAll = (selector) => [...frame.contentDocument.querySelectorAll(selector)];
+    const isShown = (element) => element.checkVisibility();
+    const picked = () => findAll('[data-outfits] input:checked').filter((input) => isShown(input.parentElement)).map((input) => input.value);
+    const shownInToggle = () => findAll('[data-outfits] label').filter(isShown).map((label) => label.querySelector('input').value);
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function open(path) {
+        return new Promise((resolve) => {
+            frame.addEventListener('load', resolve, { once: true });
+            frame.src = path;
+        });
+    }
+
+    function pick(outfit) {
+        const label = find(`[data-outfits] label:has(input[value="${outfit}"])`);
+        if (!label || !isShown(label)) throw new Error(`${outfit} can't be picked`);
+        label.click();
+    }
+
+    // What's really on the page, rather than only what <html> says.
+    const wearing = (outfit) => eventually(outfit, () =>
+        [...new Set(findAll('.dead_poster > [data-astrid], .dead_look img').filter(isShown).map((element) => element.dataset.outfit))].join());
+
+    const lanternIs = (pressed) => eventually(pressed, () => find('.dead_lantern').getAttribute('aria-pressed'));
+
+    function equal(actual, expected) {
+        if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+            throw new Error(`expected ${JSON.stringify(expected)}, but got ${JSON.stringify(actual)}`);
+        }
+    }
+
+    // She changes once her art has loaded.
+    async function eventually(expected, get) {
+        for (const start = performance.now(); get() !== expected && performance.now() - start < 5000;) {
+            await sleep(10);
+        }
+        equal(get(), expected);
+    }
+
+    (async function() {
+        const results = [];
+        for (const [name, test] of Object.entries(tests)) {
+            localStorage.clear();
+            localStorage.setItem('dead', 'on');
+            localStorage.setItem('theme', 'dark');
+            let error = '';
+            try {
+                await test();
+            } catch (e) {
+                error = e.stack;
+            }
+            results.push({ name, error });
+        }
+        await fetch('/results', { method: 'POST', body: JSON.stringify(results) });
+    })();
+</script>

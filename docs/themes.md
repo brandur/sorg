@@ -200,7 +200,7 @@ Astrid has a few outfits for each mode. A toggle on the cover, where Sequences &
 | Goth | `girl` | Velvet dress, the default |
 | Goth | `victorian` | Victorian gown with a train |
 | Goth | `nocturne` | Velvet evening gown with moths on its sleeves |
-| Goth | `hiker` | Hiking gear, a rucksack, and a lantern, which isn’t in the toggle (see "The lantern") |
+| Goth | `hiker` | Hiking gear, a rucksack, and a lantern, which isn’t in the toggle until it’s found (see "The lantern") |
 | Goth | `plaid` | Plaid skirt and Mary Janes |
 | Goth | `ballet` | Leotard, sitting on the floor |
 | Cybergoth | `cyber` | Lime dreads and goggles, the default |
@@ -216,6 +216,10 @@ Astrid has a few outfits for each mode. A toggle on the cover, where Sequences &
 `hiker` is a secret. At the foot of `/john-muir-trail`, under "She only hikes at night.", there's a small lantern (`views/_dead_lantern.tmpl.html`). Clicking it lights it, and she's dressed for a night hike on every page until it's put out, or she's dressed in something else with the toggle. It's only in goth mode.
 
 It's kept apart from what was picked in the toggle, as `dead_lantern` in local storage, so she goes back to that when the light's out. `_dead_head.tmpl.html` puts it over the other as `data-dead-goth="hiker"`. While it's lit, nothing in the toggle is selected, and photo booths have one more frame.
+
+Once it's been lit, she also has a sixth outfit in the toggle on `/astrid`, a translucent box off the end of the others (`.dead_secret`). It stays after the light's out, as `dead_lantern_found` in local storage. Picking it lights the lantern, and picking another puts it out. It isn't in the toggles on other pages.
+
+`TestDeadOutfitsInBrowser` tests all of this on real pages in headless Chrome, with the scenarios in `testdata/dead_outfits.html`. It's part of `make test`, and is skipped with `go test -short`, or if there's no Chrome (`CHROME_BIN` says where it is), except in CI, where that's a failure.
 
 The lantern gets on the page through the `dead_eyes_extra` block in `views/_dead_eyes.tmpl.html`, which any page can define.
 

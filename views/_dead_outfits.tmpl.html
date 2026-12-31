@@ -5,6 +5,9 @@
     on <html>, and theme_dead.css hides everything with another's name in
     data-outfit. Remembered in the visitor's browser, for the whole site.
 
+    Given "secret", like on /astrid, there's one more for visitors who have lit the
+    lantern (views/_dead_lantern.tmpl.html). Picking it is the same as lighting it.
+
     Hidden until the script makes it work.
 */ -}}
 <div class="dead_toggle dead_only_goth" role="radiogroup" aria-label="Astrid’s outfit" data-outfits="goth" hidden>
@@ -28,6 +31,12 @@
         <input value="ballet" name="dead_goth" type="radio" aria-label="Ballet leotard">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.3" d="M1.7 8.6c2.6.7 3.9-1.4 5.6-1.4.9 1.8 4 2.3 6.2 3 1.3.5 1 2.6-.9 2.6H4.8c-2 0-3.2-1.6-3.1-4.2zM7.3 7.2C5 5.9 4.2 4 4.3 1.7M7.3 7.2C9.5 5.8 10.3 4 10.2 1.7M4.9 4.4l4.6 1"></path></svg>
     </label>
+    {{- if .}}
+    <label class="dead_secret" title="Hiker" hidden>
+        <input value="hiker" name="dead_goth" type="radio" aria-label="Hiking gear">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.2" d="M3.2 8.4C2.6 3.4 5 1 8 1s5.4 2.4 4.8 7.4M6 5.2h4l.8 1.8H5.2zM5.5 7c-1.2 1.9-1.2 3.8 0 5.6M10.5 7c1.2 1.9 1.2 3.8 0 5.6M4.2 12.6h7.6l.7 2.2h-9z"></path><path stroke="none" d="M8 8c.3 1.2 1.3 1.7 1.3 2.7a1.3 1.3 0 0 1-2.6 0C6.7 9.7 7.7 9.2 8 8z"></path></svg>
+    </label>
+    {{- end}}
 </div>
 <div class="dead_toggle dead_only_cyber" role="radiogroup" aria-label="Astrid’s outfit" data-outfits="cyber" hidden>
     <label title="Lime">
@@ -57,6 +66,13 @@
         var root = document.documentElement;
         var toggles = document.querySelectorAll('[data-outfits]');
 
+        // There for good once the lantern's been lit.
+        function showSecret() {
+            var secret = document.querySelector('.dead_secret');
+            if (secret) secret.hidden = !localStorage.getItem('dead_lantern_found');
+        }
+        showSecret();
+
         // Loads an outfit while it's still hidden, so that switching is instant.
         // On /astrid, only the version of it that would be shown.
         function load(outfit) {
@@ -75,8 +91,12 @@
                 input.checked = input.value === root.dataset[name];
                 input.parentElement.addEventListener('pointerenter', function() { load(input.value); });
                 input.addEventListener('change', function() {
-                    localStorage.setItem('dead_' + toggle.dataset.outfits, input.value);
-                    if (toggle.dataset.outfits === 'goth') localStorage.removeItem('dead_lantern'); // which puts it out
+                    if (input.value === 'hiker') {
+                        localStorage.setItem('dead_lantern', 'lit');
+                    } else {
+                        localStorage.setItem('dead_' + toggle.dataset.outfits, input.value);
+                        if (toggle.dataset.outfits === 'goth') localStorage.removeItem('dead_lantern'); // which puts it out
+                    }
                     load(input.value).then(function() {
                         // Unless it's been switched again in the meantime.
                         if (!input.checked) return;
@@ -95,6 +115,7 @@
         window.addEventListener('pageshow', function(e) {
             if (!e.persisted || !window.deadOutfits) return; // which there isn't without the theme
             window.deadOutfits();
+            showSecret();
             toggles.forEach(function(toggle) {
                 toggle.querySelectorAll('input').forEach(function(input) {
                     input.checked = input.value === root.dataset[toggle.dataset.outfits === 'cyber' ? 'deadCyber' : 'deadGoth'];
