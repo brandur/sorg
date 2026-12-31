@@ -2045,6 +2045,11 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     display: none;
 }
 
+/* Without the title above it, an atom's text starts level with its date. */
+.theme_dead .shutter_hero + .shutter_wire .shutter_wire_title + * {
+    margin-top: 0;
+}
+
 /*
  * Rules, which are strokes of a dry brush
  */

@@ -1909,7 +1909,7 @@ html.dark .shutter_toggle svg {
  */
 
 .theme_shutter #contribution-grid {
-    margin-bottom: 0;
+    margin-bottom: clamp(1.5rem, 4vw, 3.5rem);
 }
 
 /* Each day's square is a halftone dot, larger the more was published. */
@@ -1942,6 +1942,15 @@ html.dark .shutter_toggle svg {
 /* It's the headline on an atom's own page. */
 .theme_shutter .shutter_hero + .shutter_wire .shutter_wire_title {
     display: none;
+}
+
+/* Without the title above it, the text starts level with the date. */
+.theme_shutter .shutter_hero + .shutter_wire .shutter_wire_title + * {
+    margin-top: 0;
+}
+
+.theme_shutter .shutter_hero + .shutter_wire .font-bold.text-xs {
+    margin-top: 0.5rem; /* on the same baseline */
 }
 
 /* On an atom's own page, that's already right above it on phones. */
