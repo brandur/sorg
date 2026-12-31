@@ -19,6 +19,10 @@ The John Muir Trail{{.TitleSuffix}}
 {{template "views/_dead_lantern.tmpl.html"}}
 {{- end -}}
 
+{{- define "dead_eyes_outfits" -}}
+{{template "views/_dead_outfits.tmpl.html" "secret"}}
+{{- end -}}
+
 {{- define "content" -}}
 {{- template "views/_nav.tmpl.html" . -}}
 

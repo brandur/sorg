@@ -200,7 +200,8 @@ Astrid has a few outfits for each mode. A toggle on the cover, where Sequences &
 | Goth | `girl` | Velvet dress, the default |
 | Goth | `victorian` | Victorian gown with a train |
 | Goth | `nocturne` | Velvet evening gown with moths on its sleeves |
-| Goth | `hiker` | Hiking gear, a rucksack, and a lantern, which isn’t in the toggle until it’s found (see "The lantern") |
+| Goth | `hiker` | Hiking gear, a rucksack, and a lantern, which isn’t in the toggle until it’s found (see "Secret outfits") |
+| Goth | `academia` | A professor’s coat, tie, and books, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `plaid` | Plaid skirt and Mary Janes |
 | Goth | `ballet` | Leotard, sitting on the floor |
 | Cybergoth | `cyber` | Lime dreads and goggles, the default |
@@ -211,17 +212,24 @@ Astrid has a few outfits for each mode. A toggle on the cover, where Sequences &
 
 `views/_dead_head.tmpl.html` puts the current ones on `<html>` as `data-dead-goth` and `data-dead-cyber`, and `theme_dead.css` hides anything whose `data-outfit` is another's. To add one, see "A new outfit" in `dead_letters_art.md`.
 
-#### The lantern
+#### Secret outfits
 
-`hiker` is a secret. At the foot of `/john-muir-trail`, under "She only hikes at night.", there's a small lantern (`views/_dead_lantern.tmpl.html`). Clicking it lights it, and she's dressed for a night hike on every page until it's put out, or she's dressed in something else with the toggle. It's only in goth mode.
+Two goth outfits aren't in the toggle. Each is put on by a charm, a small drawing under her eyes at the foot of one page, and nothing says so:
 
-It's kept apart from what was picked in the toggle, as `dead_lantern` in local storage, so she goes back to that when the light's out. `_dead_head.tmpl.html` puts it over the other as `data-dead-goth="hiker"`. While it's lit, nothing in the toggle is selected, and photo booths have one more frame.
+| Page | Under | Charm | Outfit | In local storage |
+| --- | --- | --- | --- | --- |
+| `/john-muir-trail` | "She only hikes at night." | A lantern, which lights (`views/_dead_lantern.tmpl.html`) | `hiker` | `dead_lantern` |
+| `/stats` | "She doesn't show up in the logs." | A logbook, which opens, and has one name in it in red (`views/_dead_logbook.tmpl.html`) | `academia` | `dead_logbook` |
 
-Once it's been lit, she also has a sixth outfit in the toggle on `/astrid`, a translucent box off the end of the others (`.dead_secret`). It stays after the light's out, as `dead_lantern_found` in local storage. Picking it lights the lantern, and picking another puts it out. It isn't in the toggles on other pages.
+Clicking one turns it on: she's dressed in its outfit on every page, and the outfit slides out of the toggle below it and the one on `/astrid`, as a translucent box off the end of the others (`.dead_secret`). It isn't in the toggles on other pages. The book stays open, and the lantern lit, while she's changed into something else and back. Clicking it again turns it off, which takes its outfit out of the toggles, and if she's in it, she goes back to what was last picked of the others. Both can be on. They're only in goth mode.
+
+`_dead_head.tmpl.html` has the list of them (`deadSecrets`), and what each is stored as: nothing when it's off, `unworn` when it's on but she's in something else, and otherwise (`worn`, or `lit` from before there was a second one) she's in it, which is put over what was picked in the toggle as `data-dead-goth`. While she's in one, nothing's selected in a toggle that doesn't have it, and photo booths have one more frame.
+
+To turn them all off for testing, visit any page with `?dead=reset`, like `/stats?dead=reset`. It keeps what was picked in the toggle.
+
+Charms share a script (`views/_dead_charm_js.tmpl.html`), and get on a page through the `dead_eyes_extra` block in `views/_dead_eyes.tmpl.html`, which any page can define. It should also define `dead_eyes_outfits`, to have the secret outfits in its toggle.
 
 `TestDeadOutfitsInBrowser` tests all of this on real pages in headless Chrome, with the scenarios in `testdata/dead_outfits.html`. It's part of `make test`, and is skipped with `go test -short`, or if there's no Chrome (`CHROME_BIN` says where it is), except in CI, where that's a failure.
-
-The lantern gets on the page through the `dead_eyes_extra` block in `views/_dead_eyes.tmpl.html`, which any page can define.
 
 ### /astrid
 

@@ -4,6 +4,14 @@
 
 {{- define "title" -}}Stats{{.TitleSuffix}}{{- end -}}
 
+{{- define "dead_eyes_extra" -}}
+{{template "views/_dead_logbook.tmpl.html"}}
+{{- end -}}
+
+{{- define "dead_eyes_outfits" -}}
+{{template "views/_dead_outfits.tmpl.html" "secret"}}
+{{- end -}}
+
 {{- define "stats_tables_class" -}}
 stats-code stats-tables container max-w-[800px] mx-auto px-4
 prose dark:prose-invert

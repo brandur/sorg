@@ -50,12 +50,22 @@
             }
         });
 
-        // Like ?shutter, it's then taken out of the address.
+        // Goth outfits that are only in the toggle on a few pages, and while a charm
+        // somewhere is on (see _dead_charm_js.tmpl.html), and what that's stored as:
+        // "unworn" if it's on but she's wearing something else, or anything else if
+        // she's in it.
+        window.deadSecrets = { hiker: 'dead_lantern', academia: 'dead_logbook' };
+
+        // Like ?shutter, it's then taken out of the address. ?dead=reset also turns
+        // off any charms, to test finding them.
         var url = new URL(window.location.href);
         if (url.searchParams.has('shutter') || root.classList.contains('theme_shutter')) {
             localStorage.removeItem('dead');
         } else if (url.searchParams.has('dead')) {
             turnOn();
+            if (url.searchParams.get('dead') === 'reset') {
+                Object.values(window.deadSecrets).forEach(function(key) { localStorage.removeItem(key); });
+            }
             url.searchParams.delete('dead');
             history.replaceState(history.state, '', url);
         }
@@ -95,12 +105,23 @@
                 var picked = localStorage.getItem('dead_' + mode);
                 root.setAttribute('data-dead-' + mode, outfits[mode].indexOf(picked) === -1 ? outfits[mode][0] : picked);
             });
-            // One that isn't in the toggle (see _dead_lantern.tmpl.html), except on
-            // /astrid once it's been found.
-            if (localStorage.getItem('dead_lantern') === 'lit') {
-                localStorage.setItem('dead_lantern_found', 'yes');
-                root.setAttribute('data-dead-goth', 'hiker');
-            }
+            Object.keys(window.deadSecrets).forEach(function(outfit) {
+                var stored = localStorage.getItem(window.deadSecrets[outfit]);
+                if (stored !== null && stored !== 'unworn') root.setAttribute('data-dead-goth', outfit);
+            });
+        };
+
+        // Puts one of them on, which turns on its charm, or with null, takes off
+        // whichever it is. The others' charms stay on.
+        window.deadWearSecret = function(worn) {
+            Object.keys(window.deadSecrets).forEach(function(outfit) {
+                var key = window.deadSecrets[outfit];
+                if (outfit === worn) {
+                    localStorage.setItem(key, 'worn');
+                } else if (localStorage.getItem(key) !== null) {
+                    localStorage.setItem(key, 'unworn');
+                }
+            });
         };
         window.deadOutfits();
 

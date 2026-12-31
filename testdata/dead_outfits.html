@@ -7,182 +7,282 @@
     // starts with nothing in local storage, except goth mode and the theme.
     const frame = document.querySelector('iframe');
     const goth = ['girl', 'victorian', 'nocturne', 'plaid', 'ballet'];
-    const lanternPage = '/john-muir-trail';
     const otherPage = '/uses';
 
+    // What dresses her in an outfit that isn't in the toggle, and where.
+    const charms = [
+        { name: 'lantern', page: '/john-muir-trail', outfit: 'hiker', key: 'dead_lantern' },
+        { name: 'logbook', page: '/stats', outfit: 'academia', key: 'dead_logbook' },
+    ];
+    const [lantern, logbook] = charms;
+
     const tests = {
-        async 'the secret outfit is hidden until the lantern is lit'() {
+        async 'secret outfits are not in the toggle to start with'() {
             await open('/astrid');
             await wearing('girl');
             equal(shownInToggle(), goth);
-            equal(localStorage.getItem('dead_lantern_found'), null);
         },
+    };
 
-        async 'lighting the lantern unlocks it'() {
-            await open(lanternPage);
-            await wearing('girl');
-            await lanternIs('false');
-            find('.dead_lantern').click();
-            await wearing('hiker');
-            await lanternIs('true');
-
-            await open('/astrid');
-            await wearing('hiker');
-            equal(shownInToggle(), [...goth, 'hiker']);
-            equal(picked(), ['hiker']);
-        },
-
-        async 'it stays unlocked when the lantern is put out'() {
-            await open(lanternPage);
-            find('.dead_lantern').click();
-            await wearing('hiker');
-            find('.dead_lantern').click();
-            await wearing('girl');
-            await lanternIs('false');
-
-            await open('/astrid');
-            await wearing('girl');
-            equal(shownInToggle(), [...goth, 'hiker']);
-            equal(picked(), ['girl']);
-        },
-
-        async 'putting the lantern out goes back to what was picked'() {
-            await open('/astrid');
-            pick('plaid');
-            await wearing('plaid');
-
-            await open(lanternPage);
-            await wearing('plaid');
-            find('.dead_lantern').click();
-            await wearing('hiker');
-            equal(picked(), []); // it isn't in this page's toggle
-            find('.dead_lantern').click();
-            await wearing('plaid');
-            equal(picked(), ['plaid']);
-        },
-
-        async 'picking it lights the lantern'() {
-            localStorage.setItem('dead_lantern_found', 'yes');
-            localStorage.setItem('dead_goth', 'plaid');
-            await open('/astrid');
-            pick('hiker');
-            await wearing('hiker');
-
-            await open(otherPage);
-            await wearing('hiker');
-            await open(lanternPage);
-            await wearing('hiker');
-            await lanternIs('true');
-            find('.dead_lantern').click();
-            await wearing('plaid');
-        },
-
-        async 'picking another outfit puts the lantern out'() {
-            localStorage.setItem('dead_lantern', 'lit');
-            await open('/astrid');
-            await wearing('hiker');
-            pick('ballet');
-            await wearing('ballet');
-            equal(shownInToggle(), [...goth, 'hiker']);
-
-            await open(lanternPage);
-            await wearing('ballet');
-            await lanternIs('false');
-        },
-
-        async 'picking another outfit where it is not in the toggle puts the lantern out'() {
-            localStorage.setItem('dead_lantern', 'lit');
-            await open(lanternPage);
-            await lanternIs('true');
-            pick('victorian');
-            await wearing('victorian');
-            await lanternIs('false');
-        },
-
-        async 'the last of two quick picks wins'() {
-            localStorage.setItem('dead_lantern_found', 'yes');
-            await open('/astrid');
-
-            // The first pick's art takes longer to load.
-            const image = frame.contentWindow.HTMLImageElement.prototype;
-            const decode = image.decode;
-            image.decode = function() {
-                return sleep(this.closest('[data-outfit="hiker"]') ? 200 : 0).then(() => decode.call(this));
-            };
-
-            pick('hiker');
-            pick('nocturne');
-            await wearing('nocturne');
-            await sleep(400);
-            await wearing('nocturne');
-            equal(localStorage.getItem('dead_lantern'), null);
-
-            pick('plaid');
-            pick('hiker');
-            await wearing('hiker');
-            equal(localStorage.getItem('dead_lantern'), 'lit');
-        },
-
-        // For lanterns that were lit before there was anything to unlock.
-        async 'a lantern that is already lit unlocks it on any page'() {
-            localStorage.setItem('dead_lantern', 'lit');
-            await open(otherPage);
-            await wearing('hiker');
-            localStorage.removeItem('dead_lantern');
-
-            await open('/astrid');
-            await wearing('girl');
-            equal(shownInToggle(), [...goth, 'hiker']);
-        },
-
-        async 'it is only in the toggle on /astrid'() {
-            localStorage.setItem('dead_lantern_found', 'yes');
-            for (const page of [lanternPage, otherPage]) {
+    for (const { name, page, outfit, key } of charms) {
+        Object.assign(tests, {
+            async [`${name}: turning it on dresses her, and adds its outfit to the toggles`]() {
                 await open(page);
+                await wearing('girl');
+                await charmIs('false');
+                equal(isShown(find('.dead_charm')), true);
+                equal(shownInToggle(), goth);
+                find('.dead_charm').click();
+                await wearing(outfit);
+                await charmIs('true');
+                equal(shownInToggle(), [...goth, outfit]); // right away
+                equal(picked(), [outfit]);
+
+                await open('/astrid');
+                await wearing(outfit);
+                equal(shownInToggle(), [...goth, outfit]);
+                equal(picked(), [outfit]);
+
+                await open(otherPage);
+                await wearing(outfit);
+                equal(shownInToggle(), goth);
+            },
+
+            async [`${name}: turning it off takes its outfit out of the toggles`]() {
+                await open(page);
+                for (let i = 0; i < 2; i++) {
+                    find('.dead_charm').click();
+                    await wearing(outfit);
+                    find('.dead_charm').click();
+                    await wearing('girl');
+                    await charmIs('false');
+                    equal(shownInToggle(), goth);
+                    equal(picked(), ['girl']);
+                }
+
+                for (const other of [page, '/astrid']) {
+                    await open(other);
+                    await wearing('girl');
+                    equal(shownInToggle(), goth);
+                }
+            },
+
+            async [`${name}: it stays on while she wears something else`]() {
+                await open(page);
+                find('.dead_charm').click();
+                await wearing(outfit);
+                for (const other of [page, '/astrid']) {
+                    await open(other);
+                    for (const next of ['plaid', outfit, 'ballet']) {
+                        pick(next);
+                        await wearing(next);
+                        equal(shownInToggle(), [...goth, outfit]);
+                        equal(picked(), [next]);
+                        if (other === page) await charmIs('true');
+                    }
+                }
+
+                // On pages without its outfit in the toggle too.
+                await open(otherPage);
+                await wearing('ballet');
+                pick('victorian');
+                await wearing('victorian');
+
+                await open(page);
+                await wearing('victorian');
+                await charmIs('true');
+                equal(shownInToggle(), [...goth, outfit]);
+            },
+
+            async [`${name}: turning it off while she wears something else leaves that on`]() {
+                await open(page);
+                find('.dead_charm').click();
+                await wearing(outfit);
+                pick('victorian');
+                await wearing('victorian');
+                find('.dead_charm').click();
+                await charmIs('false');
+                await wearing('victorian');
+                equal(shownInToggle(), goth);
+                equal(picked(), ['victorian']);
+            },
+
+            async [`${name}: she goes back to what was picked`]() {
+                await open('/astrid');
+                pick('plaid');
+                await wearing('plaid');
+
+                await open(page);
+                await wearing('plaid');
+                find('.dead_charm').click();
+                await wearing(outfit);
+                equal(picked(), [outfit]);
+                find('.dead_charm').click();
+                await wearing('plaid');
+                equal(picked(), ['plaid']);
+
+                // Also if it was put back on with the toggle.
+                find('.dead_charm').click();
+                await wearing(outfit);
+                pick('nocturne');
+                await wearing('nocturne');
+                pick(outfit);
+                await wearing(outfit);
+                find('.dead_charm').click();
+                await wearing('nocturne');
+            },
+
+            async [`${name}: the last of two quick picks wins`]() {
+                localStorage.setItem(key, 'unworn');
+                await open('/astrid');
+
+                // The first pick's art takes longer to load.
+                const image = frame.contentWindow.HTMLImageElement.prototype;
+                const decode = image.decode;
+                image.decode = function() {
+                    return sleep(this.closest(`[data-outfit="${outfit}"]`) ? 200 : 0).then(() => decode.call(this));
+                };
+
+                pick(outfit);
+                pick('nocturne');
+                await wearing('nocturne');
+                await sleep(400);
+                await wearing('nocturne');
+                equal(localStorage.getItem(key), 'unworn');
+
+                pick('plaid');
+                pick(outfit);
+                await wearing(outfit);
+                equal(localStorage.getItem(key), 'worn');
+            },
+
+            // The browser may bring back the page as it was. That doesn't happen
+            // in a frame, so this only pretends to.
+            async [`${name}: going back to /astrid after using it shows its outfit`]() {
+                await open('/astrid');
+                equal(shownInToggle(), goth);
+                localStorage.setItem(key, 'worn');
+                const page = frame.contentWindow;
+                page.dispatchEvent(new page.PageTransitionEvent('pageshow', { persisted: true }));
+                await wearing(outfit);
+                equal(shownInToggle(), [...goth, outfit]);
+                equal(picked(), [outfit]);
+            },
+
+            async [`${name}: cybergoth mode leaves it alone`]() {
+                localStorage.setItem('theme', 'light');
+                localStorage.setItem(key, 'worn');
+                await open(page);
+                await wearing('cyber');
+                equal(isShown(find('.dead_charm')), false);
+
+                await open('/astrid');
+                await wearing('cyber');
+                equal(shownInToggle(), ['cyber', 'cyan', 'glacier', 'cobalt', 'ultraviolet']);
+                pick('cyan');
+                await wearing('cyan');
+
+                localStorage.setItem('theme', 'dark');
+                await open('/astrid');
+                await wearing(outfit);
+            },
+
+            async [`${name}: it is not there without the theme`]() {
+                localStorage.removeItem('dead');
+                localStorage.setItem(key, 'worn');
+                await open(page);
+                equal(root().classList.contains('theme_dead'), false);
+                equal(isShown(find('.dead_charm')), false);
+            },
+        });
+    }
+
+    Object.assign(tests, {
+        async 'both can be on, and turned off separately'() {
+            for (const [first, second] of [[lantern, logbook], [logbook, lantern]]) {
+                await open(first.page);
+                find('.dead_charm').click();
+                await wearing(first.outfit);
+
+                await open(second.page);
+                await wearing(first.outfit);
+                await charmIs('false');
+                equal(shownInToggle(), [...goth, first.outfit]);
+                find('.dead_charm').click();
+                await wearing(second.outfit);
+                await charmIs('true');
+                equal(shownInToggle(), [...goth, 'hiker', 'academia']);
+
+                await open(first.page);
+                await wearing(second.outfit);
+                await charmIs('true');
+                find('.dead_charm').click();
+                await charmIs('false');
+                await wearing(second.outfit);
+                equal(shownInToggle(), [...goth, second.outfit]);
+
+                await open(second.page);
+                find('.dead_charm').click();
                 await wearing('girl');
                 equal(shownInToggle(), goth);
             }
         },
 
-        async 'cybergoth mode has its own outfits, and leaves the lantern alone'() {
-            localStorage.setItem('theme', 'light');
-            localStorage.setItem('dead_lantern', 'lit');
-            await open(lanternPage);
-            await wearing('cyber');
-            equal(isShown(find('.dead_lantern')), false);
-
+        async 'with both on, they can be picked in turn'() {
+            for (const { key } of charms) localStorage.setItem(key, 'unworn');
             await open('/astrid');
-            await wearing('cyber');
-            equal(shownInToggle(), ['cyber', 'cyan', 'glacier', 'cobalt', 'ultraviolet']);
-            pick('cyan');
-            await wearing('cyan');
-
-            localStorage.setItem('theme', 'dark');
-            await open('/astrid');
+            await wearing('girl');
+            equal(shownInToggle(), [...goth, 'hiker', 'academia']);
+            for (const { outfit } of [lantern, logbook, lantern]) {
+                pick(outfit);
+                await wearing(outfit);
+                equal(picked(), [outfit]);
+            }
+            await open(otherPage);
             await wearing('hiker');
+
+            // Next to each other.
+            await open('/astrid');
+            const [left, right] = findAll('.dead_secret').map((label) => label.getBoundingClientRect());
+            equal(left.right <= right.left, true);
         },
 
-        // The browser may bring back the page as it was. That doesn't happen in
-        // a frame, so this only pretends to.
-        async 'going back to /astrid after lighting the lantern shows it'() {
-            await open('/astrid');
+        async '?dead=reset turns them off, but keeps what was picked'() {
+            localStorage.setItem('dead_lantern', 'unworn');
+            localStorage.setItem('dead_logbook', 'worn');
+            localStorage.setItem('dead_goth', 'plaid');
+            await open(logbook.page + '?dead=reset');
+            await wearing('plaid');
             equal(shownInToggle(), goth);
-            localStorage.setItem('dead_lantern', 'lit');
+            equal(frame.contentWindow.location.search, '');
+
+            // Only when it's asked for.
+            find('.dead_charm').click();
+            await wearing('academia');
+            await open(logbook.page + '?dead');
+            await wearing('academia');
+        },
+
+        async 'going back to a page shows what was turned on in the meantime'() {
+            await open('/astrid');
+            localStorage.setItem('dead_lantern', 'unworn');
             const page = frame.contentWindow;
             page.dispatchEvent(new page.PageTransitionEvent('pageshow', { persisted: true }));
-            await wearing('hiker');
             equal(shownInToggle(), [...goth, 'hiker']);
-            equal(picked(), ['hiker']);
         },
 
-        async 'there is no lantern without the theme'() {
-            localStorage.removeItem('dead');
+        // It was stored differently before there was a second one.
+        async 'a lantern that was lit before still is'() {
             localStorage.setItem('dead_lantern', 'lit');
-            await open(lanternPage);
-            equal(root().classList.contains('theme_dead'), false);
-            equal(isShown(find('.dead_lantern')), false);
+            await open(otherPage);
+            await wearing('hiker');
+            await open(lantern.page);
+            await charmIs('true');
+            equal(shownInToggle(), [...goth, 'hiker']);
+            find('.dead_charm').click();
+            await wearing('girl');
         },
-    };
+    });
 
     const root = () => frame.contentDocument.documentElement;
     const find = (selector) => frame.contentDocument.querySelector(selector);
@@ -210,7 +310,7 @@
     const wearing = (outfit) => eventually(outfit, () =>
         [...new Set(findAll('.dead_poster > [data-astrid], .dead_look img').filter(isShown).map((element) => element.dataset.outfit))].join());
 
-    const lanternIs = (pressed) => eventually(pressed, () => find('.dead_lantern').getAttribute('aria-pressed'));
+    const charmIs = (pressed) => eventually(pressed, () => find('.dead_charm').getAttribute('aria-pressed'));
 
     function equal(actual, expected) {
         if (JSON.stringify(actual) !== JSON.stringify(expected)) {

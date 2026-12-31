@@ -181,9 +181,10 @@ func TestDeadOutfits(t *testing.T) {
 	lists := regexp.MustCompile(`outfits = { goth: \[(.+)\], cyber: \[(.+)\] }`).FindStringSubmatch(string(head))
 	require.Len(t, lists, 3)
 
-	// The last is only worn while a lantern is lit, so it's not in the
-	// list, and it's in the toggle only for those who have found it.
-	for outfit := range strings.SplitSeq(lists[1]+", "+lists[2]+", 'hiker'", ", ") {
+	secrets := map[string]string{"academia": "views/_dead_logbook.tmpl.html", "hiker": "views/_dead_lantern.tmpl.html"}
+
+	// The last two are only for those who have found them, so they're not in the list.
+	for outfit := range strings.SplitSeq(lists[1]+", "+lists[2]+", 'hiker', 'academia'", ", ") {
 		outfit = strings.Trim(outfit, "'")
 
 		for _, version := range []string{"", "-eyes", "-face", "-fine", "-fog", "-fog-wide", "-full"} {
@@ -208,7 +209,10 @@ func TestDeadOutfits(t *testing.T) {
 		}
 	}
 
-	lantern, err := os.ReadFile("views/_dead_lantern.tmpl.html")
-	require.NoError(t, err)
-	require.Contains(t, string(lantern), `value="hiker"`)
+	for outfit, file := range secrets {
+		charm, err := os.ReadFile(file)
+		require.NoError(t, err)
+		require.Contains(t, string(charm), `value="`+outfit+`"`)
+		require.Contains(t, string(head), outfit+": 'dead_")
+	}
 }

@@ -1,0 +1,53 @@
+{{- /*
+    Makes a charm in the Dead Letters theme work: a <button class="dead_charm"> at
+    the foot of one page that turns on a secret outfit for Astrid, the one in its
+    value, and dresses her in it on every page. Nothing says so. They're for goth mode
+    only, and are hidden until this makes them work.
+
+    While it's on, its outfit is also in the toggle below it, and on /astrid (see
+    views/_dead_outfits.tmpl.html), so she can change out of it and back. For that, its
+    page defines "dead_eyes_outfits" too. It's on until it's clicked again, whatever
+    she's wearing, and more than one can be. Then the outfit's gone from the toggles,
+    and if she was in it, she goes back to what was last picked of the others.
+
+    The outfits and what they're stored as are in views/_dead_head.tmpl.html.
+*/ -}}
+<script>
+    (function() {
+        var root = document.documentElement;
+        var charm = document.querySelector('.dead_charm');
+
+        // Loads what she's about to wear while it's still hidden.
+        function load(outfit) {
+            return Promise.all(Array.from(document.querySelectorAll('.dead_foot img[data-outfit="' + outfit + '"]')).map(function(image) {
+                image.loading = 'eager';
+                return image.decode().catch(function() {});
+            }));
+        }
+
+        function isOn() {
+            return localStorage.getItem(window.deadSecrets[charm.value]) !== null;
+        }
+
+        function show() {
+            charm.setAttribute('aria-pressed', isOn());
+        }
+
+        charm.addEventListener('pointerenter', function() { load(charm.value); });
+        charm.addEventListener('click', function() {
+            var next = charm.value;
+            if (isOn()) {
+                localStorage.removeItem(window.deadSecrets[charm.value]);
+                next = root.dataset.deadGoth === charm.value ? localStorage.getItem('dead_goth') || 'girl' : root.dataset.deadGoth;
+            } else {
+                window.deadWearSecret(charm.value);
+            }
+            load(next).then(window.deadOutfits);
+        });
+
+        // She may also be changed by the toggle, or by going back to this page.
+        new MutationObserver(show).observe(root, { attributes: true, attributeFilter: ['data-dead-goth'] });
+        show();
+        charm.hidden = false;
+    })();
+</script>

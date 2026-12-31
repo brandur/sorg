@@ -16,7 +16,7 @@ import (
 	"github.com/brandur/sorg/internal/builder"
 )
 
-// Picking Astrid's outfits, and the lantern that unlocks one of them, is spread
+// Picking Astrid's outfits, and the charms that unlock some of them, is spread
 // over scripts in a few views and theme_dead.css, and what's remembered from one
 // page to the next. So this tests it on real pages in headless Chrome. The tests
 // themselves are in testdata/dead_outfits.html.
@@ -55,7 +55,11 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 	for _, page := range []string{"astrid", "john-muir-trail", "uses"} {
 		_, err := renderPage(t.Context(), c, "./pages/"+page+".tmpl.html", map[string]*Page{}, &sync.RWMutex{})
 		require.NoError(t, err)
+	}
+	_, err := renderStats(t.Context(), c, nil, nil, nil, nil, true)
+	require.NoError(t, err)
 
+	for _, page := range []string{"astrid", "john-muir-trail", "stats", "uses"} {
 		mux.HandleFunc("GET /"+page, func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			http.ServeFile(w, r, dir+"/"+page)

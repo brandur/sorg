@@ -252,6 +252,12 @@
     --dead-face-x: 0.539;
 }
 
+.theme_dead:not(.cybergoth)[data-dead-goth="academia"] {
+    --dead-pendant-x: 0.596; /* on her tie */
+    --dead-pendant-y: 0.4905;
+    --dead-face-x: 0.554;
+}
+
 .theme_dead:not(.cybergoth)[data-dead-goth="plaid"] {
     --dead-pendant-x: 0.482;
     --dead-pendant-y: 0.387;
@@ -335,6 +341,7 @@
 .theme_dead:not([data-dead-goth="victorian"]) [data-outfit="victorian"],
 .theme_dead:not([data-dead-goth="nocturne"]) [data-outfit="nocturne"],
 .theme_dead:not([data-dead-goth="hiker"]) [data-outfit="hiker"],
+.theme_dead:not([data-dead-goth="academia"]) [data-outfit="academia"],
 .theme_dead:not([data-dead-goth="plaid"]) [data-outfit="plaid"],
 .theme_dead:not([data-dead-goth="ballet"]) [data-outfit="ballet"],
 .theme_dead[data-dead-cyber]:not([data-dead-cyber="cyber"]) [data-outfit="cyber"],
@@ -1191,15 +1198,68 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     stroke-linejoin: round;
 }
 
-/* One more outfit for those who have found it (see _dead_lantern.tmpl.html), like
-   a ghost next to the others. There's no room kept for it: the names move over. */
-.dead_control .dead_toggle .dead_secret {
-    position: absolute;
-    left: calc(var(--dead-control-end) + 0.5rem);
+/* One more outfit for each charm that's on (see _dead_charm_js.tmpl.html), like
+   ghosts next to the others. There's no room kept for them: the names move over. */
+.dead_toggle .dead_secret {
     height: calc(1.7rem + 2px);
     margin-top: -1px; /* level with the toggle's border */
     border: 1px dashed rgb(from var(--dead-bone) r g b / 0.3);
     background: rgb(from var(--dead-bone) r g b / 0.04);
+}
+
+.dead_secret[hidden] {
+    display: none;
+}
+
+/* Two of them are attached, with one line between them. */
+.dead_toggle .dead_secret:not([hidden]) ~ .dead_secret {
+    border-left: 0;
+}
+
+:is(.dead_control, .dead_foot_closet) .dead_toggle .dead_secret {
+    position: absolute;
+}
+
+.dead_control .dead_toggle .dead_secret {
+    left: calc(var(--dead-control-end) + 0.5rem);
+}
+
+/* Under a charm, they slide out of the toggle, which moves to stay centered. */
+.dead_foot_closet .dead_toggle {
+    position: relative;
+}
+
+.dead_foot_closet .dead_secret {
+    left: calc(100% + 0.5rem);
+}
+
+.dead_foot_closet .dead_secret:not([hidden]) ~ .dead_secret {
+    left: calc(100% + 2.6rem);
+}
+
+.dead_foot_closet .dead_toggle:has(.dead_secret:not([hidden])) {
+    translate: -1.3rem;
+}
+
+.dead_foot_closet .dead_toggle:has(.dead_secret:not([hidden]) ~ .dead_secret:not([hidden])) {
+    translate: -2.35rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .dead_foot_closet .dead_toggle {
+        transition: translate 0.6s ease-out;
+    }
+
+    .dead_foot_closet .dead_secret {
+        animation: dead-secret-found 0.6s ease-out;
+    }
+}
+
+@keyframes dead-secret-found {
+    from {
+        opacity: 0;
+        translate: -1.6rem;
+    }
 }
 
 .dead_secret svg {
@@ -1211,7 +1271,7 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     opacity: 1;
 }
 
-.dead_control .dead_toggle .dead_secret:has(input:checked) {
+.dead_toggle .dead_secret:has(input:checked) {
     background: rgb(from var(--dead-bone) r g b / 0.22);
     color: var(--dead-bone);
 }
@@ -1220,8 +1280,27 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     left: calc(100% + 0.8rem);
 }
 
+.dead_control .dead_toggle .dead_secret:not([hidden]) ~ .dead_secret {
+    left: calc(var(--dead-control-end) + 2.6rem);
+}
+
+.dead_control .dead_toggle .dead_secret:has(input:checked):has(~ .dead_secret:not([hidden]))::after {
+    left: calc(100% + 2.9rem);
+}
+
 .theme_dead:not(.cybergoth) .dead_controls:has(.dead_secret:not([hidden])) .dead_toggle label:not(.dead_secret)::after {
-    left: calc(var(--dead-control-end) + 0.5rem + 2.1rem + 0.8rem);
+    left: calc(var(--dead-control-end) + 3.4rem);
+}
+
+.theme_dead:not(.cybergoth) .dead_controls:has(.dead_secret:not([hidden]) ~ .dead_secret:not([hidden])) .dead_toggle label:not(.dead_secret)::after {
+    left: calc(var(--dead-control-end) + 5.5rem);
+}
+
+/* With two of them, there's no room left for names on a narrow screen. */
+@media (max-width: 1023px) {
+    .theme_dead:not(.cybergoth) .dead_controls:has(.dead_secret:not([hidden]) ~ .dead_secret:not([hidden])) .dead_toggle label::after {
+        display: none;
+    }
 }
 
 @media (max-width: 767px) {
@@ -1245,8 +1324,8 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.57);
     }
 
-    /* And with her sleeves out. */
-    .theme_dead:not(.cybergoth):is([data-dead-goth="nocturne"], [data-dead-goth="hiker"]) .dead_poster {
+    /* And with her sleeves, or her coat, out. */
+    .theme_dead:not(.cybergoth):is([data-dead-goth="nocturne"], [data-dead-goth="hiker"], [data-dead-goth="academia"]) .dead_poster {
         --dead-art-width: 132vw;
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.507);
     }
@@ -1262,7 +1341,7 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.52);
     }
 
-    /* So that the names still fit next to one more outfit. */
+    /* So that the names still fit next to another outfit. */
     .theme_dead:not(.cybergoth) .dead_controls:has(.dead_secret:not([hidden])) {
         --dead-control-label: 3.1rem;
     }
@@ -2253,32 +2332,34 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     color: var(--dead-ash);
 }
 
-/* The lantern under her eyes on one page, which burns red while it's lit. */
-.theme_dead .dead_lantern {
+/* What's under her eyes on a couple of pages, and dresses her in something else (see
+   _dead_charm_js.tmpl.html). A lantern, which burns red while it's lit: */
+.theme_dead .dead_charm {
     display: block;
     width: 3.5rem;
     margin: 1.4rem auto -1.4rem;
     padding: 0.25rem 0.5rem;
     border: 0;
     background: none;
-    color: var(--dead-ash);
+    color: rgb(from var(--dead-ash) r g b / 0.75);
     cursor: pointer;
     transform-origin: 50% 4%;
     transition: color 0.4s;
 }
 
-.theme_dead .dead_lantern[hidden] {
+.theme_dead .dead_charm[hidden] {
     display: none;
 }
 
-.theme_dead .dead_lantern:focus-visible {
+.theme_dead .dead_charm:focus-visible {
     outline: 1px solid var(--dead-bone);
 }
 
-.theme_dead .dead_lantern svg {
+.theme_dead .dead_charm svg {
     display: block;
     width: 100%;
     overflow: visible;
+    filter: none; /* or dark mode inverts it */
     stroke: currentcolor;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -2296,29 +2377,57 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     transform-origin: 50% 66%;
 }
 
-.theme_dead[data-dead-goth="hiker"] .dead_lantern {
+.theme_dead .dead_lantern[aria-pressed="true"] {
     color: var(--dead-bone);
 }
 
-.theme_dead[data-dead-goth="hiker"] .dead_lantern svg {
+.theme_dead .dead_lantern[aria-pressed="true"] svg {
     filter: drop-shadow(0 0 0.9rem var(--dead-red));
 }
 
-.theme_dead[data-dead-goth="hiker"] :is(.dead_lantern_glass, .dead_lantern_flame) {
+.theme_dead .dead_lantern[aria-pressed="true"] :is(.dead_lantern_glass, .dead_lantern_flame) {
     opacity: 1;
 }
 
+/* And a logbook, which opens. */
+.theme_dead .dead_logbook {
+    width: 5rem;
+}
+
+.theme_dead .dead_logbook[aria-pressed="true"] {
+    color: var(--dead-bone);
+}
+
+.theme_dead .dead_logbook[aria-pressed="true"] svg {
+    filter: drop-shadow(0 0 0.9rem var(--dead-red));
+}
+
+.theme_dead .dead_logbook:not([aria-pressed="true"]) .dead_logbook_open,
+.theme_dead .dead_logbook[aria-pressed="true"] .dead_logbook_closed {
+    display: none;
+}
+
+.theme_dead .dead_logbook_pages {
+    fill: var(--dead-black);
+    stroke: none;
+}
+
+.theme_dead .dead_logbook_ribbon {
+    stroke: var(--dead-red);
+    stroke-width: 1.6;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-    .theme_dead .dead_lantern:hover {
-        animation: dead-lantern-sway 1.6s ease-in-out;
+    .theme_dead .dead_charm:hover {
+        animation: dead-charm-sway 1.6s ease-in-out;
     }
 
-    .theme_dead[data-dead-goth="hiker"] .dead_lantern_flame {
+    .theme_dead .dead_lantern[aria-pressed="true"] .dead_lantern_flame {
         animation: dead-lantern-flame 2.7s ease-in-out infinite;
     }
 }
 
-@keyframes dead-lantern-sway {
+@keyframes dead-charm-sway {
     20% { transform: rotate(5deg); }
     45% { transform: rotate(-3.5deg); }
     70% { transform: rotate(1.5deg); }
