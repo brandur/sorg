@@ -141,11 +141,12 @@ Crying{{.TitleSuffix}}
 
     // How much is drawn, which goes down by itself on a computer that can't keep up:
     // pixels for each of the screen's, how much of the rain there is, and how many
-    // milliseconds there are between frames, at least.
+    // milliseconds there are between frames, at least. All but the first are under 1, or
+    // they'd do nothing on a screen that isn't dense.
     const EFFORTS = [
         {density: 1.5, rain: 1, wait: 0},
-        {density: 1, rain: .6, wait: 0},
-        {density: .75, rain: .4, wait: 30},
+        {density: .85, rain: .6, wait: 0},
+        {density: .65, rain: .4, wait: 30},
     ]
     let effort = 0
 
