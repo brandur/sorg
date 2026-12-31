@@ -239,7 +239,7 @@ All three have the same proportions, with her in the same place, so they swap wi
 
 Pages with no art of their own, like `/about`, have her at the top. On the rest, she's only where the reading stops, so that she's never beside what someone's reading. None of them link to `/astrid`, which is meant to be found:
 
-* **A cameo** (`views/_dead_end.tmpl.html`) at the end of a single piece: an article, sequence, or newsletter issue (but not its email). Fragments and single atoms don't have her, because many are too short for it. A fragment ends with a small dagger after its last word instead.
+* **A cameo** (`views/_dead_end.tmpl.html`) at the end of a single piece: an article or newsletter issue (but not its email). Fragments, single atoms, and single sequences don't have her, because many are too short for it. A fragment ends with a small dagger after its last word instead.
 * **Her eyes** (`views/_dead_eyes.tmpl.html`), on a strip torn from a photocopied flyer, at the foot of a list or a page that has other art. It's given a line of type to go under it, which should be about that page. All of her is below that, and then the toggle for her outfits, which changes what she's wearing everywhere.
 * **A photo booth** (`views/_dead_booth.tmpl.html`) under photos and sequences, with a full-length frame for each of the mode's outfits.
 

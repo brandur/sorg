@@ -21,8 +21,6 @@
 
 {{- template "views/sequences/_entry.tmpl.html" (Map (MapVal "Entry" .Entry)) -}}
 
-{{template "views/_dead_end.tmpl.html"}}
-
 <p class="mt-8 mb-16 text-center text-xs">
   <a href="/sequences#{{.Entry.Slug}}" class="font-bold">
     View all sequences ⭢
