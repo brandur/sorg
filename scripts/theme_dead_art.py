@@ -266,6 +266,9 @@ AURELIA_TRIM = (  # the band in her hair, and her collar
 )
 AURELIA = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (100, 150), "face": (.672, .142), "chest": (.655, .236, .1, .03), "armor": (AURELIA_SKIN, AURELIA_TRIM), "satin": .01, "scarlet": True, "lids": True,
            "drips": ((110, 1010, 420, 8), (560, 1010, 300, 7), (270, 2500, 300, 7), (640, 1480, 380, 8), (1240, 1500, 460, 9), (1560, 1720, 420, 8), (1660, 1720, 260, 7), (690, 2860, 160, 7), (1600, 2850, 160, 7))}
+# Her shell is as black as clothes, so it needs nothing special, and what's between its plates is red.
+ANDROID = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (480, 140), "face": (.48, .143), "chest": (.54, .211, .13, .02), "satin": .01, "scarlet": True, "lids": True,
+           "drips": ((40, 1640, 420, 9), (105, 1690, 300, 7), (850, 1710, 460, 9), (910, 1640, 260, 7), (960, 1240, 380, 8), (1040, 740, 420, 8), (300, 2880, 160, 7), (1080, 2850, 160, 7))}
 PLAID = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (455, 150), "face": (.527, .142), "chest": (.535, .243, .2, .035), "plaid": (.345, .535),
          "drips": ((110, 1530, 420, 9), (300, 1540, 260, 7), (560, 1555, 520, 10), (820, 1530, 640, 11), (930, 1470, 330, 7), (40, 1600, 300, 6))}
 BALLET = {"inks": GOTH, "crop": True, "lip_red": .33, "canvas": (1900, 2400), "height": 1353, "at": (330, 300), "face": (.294, .285),
@@ -337,6 +340,10 @@ PAINTINGS = {
                         eyes=[(.6628, .1221, .0072), (.7098, .1326, .0068)], **AURELIA),
     "aurelia-fine": Painting("astrid-aurelia-showcase-4096.webp", lips=(.6715, .1612),
                              eyes=[(.6656, .1234, .0074), (.7118, .1333, .0068)], **AURELIA, **LARGE),
+    "android": Painting("astrid-android.png", lips=(.4969, .1599),
+                        eyes=[(.4369, .1333, .0081), (.5100, .1208, .0083)], brush=.62, **ANDROID),
+    "android-fine": Painting("astrid-android-showcase-4096.webp", lips=(.4856, .1625),
+                             eyes=[(.4269, .1348, .0095), (.4991, .1224, .0100)], **ANDROID, **LARGE),
     "plaid": Painting("astrid-plaid-mary-janes-v2.png", lips=(.509, .1573),
                       eyes=[(.4880, .1281, .0087), (.5665, .1377, .0082)], **PLAID),
     "plaid-fine": Painting("astrid-plaid-mary-janes-v2-showcase-4096.webp", lips=(.504, .1584),
@@ -974,6 +981,15 @@ STANDING_AURELIA = STANDING | {
     "stain_runs": [(210, 880, 620, 9), (300, 1040, 1040, 14), (400, 930, 460, 8), (160, 800, 420, 7)],
     "stain_flecks": [((360, 720), (290, 340), 190, 15)],
 }
+# And behind her arms, which are apart from the rest of her.
+STANDING_ANDROID = STANDING | {
+    "seed": 2500,
+    "pale": [(1080, 760, 780, 740, 1), (1040, 1650, 760, 950, .95), (1080, 2800, 780, 380, .85)],
+    "halo": [(1040, 640, 540, 460, 1), (640, 1500, 330, 440, .9), (1420, 1450, 330, 480, .9), (1040, 2150, 420, 480, .85), (1200, 2850, 560, 280, .85)],
+    "stain": [(440, 740, 290, 310, 1), (350, 1080, 180, 230, .8)],
+    "stain_runs": [(260, 1000, 620, 9), (350, 1160, 1040, 14), (450, 1050, 460, 8), (210, 920, 420, 7)],
+    "stain_flecks": [((400, 800), (290, 340), 190, 15)],
+}
 # There's paint behind all of her coat, which is wide, and black.
 STANDING_ACADEMIA = STANDING | {
     "seed": 1700,
@@ -1550,11 +1566,11 @@ def avif_quality(name):
         return 45
     if "-fog" in name:
         return 50
-    # Armor is so busy that it hides more, and with her sword, she's twice the size
-    # of the others.
-    if name in ("aurelia", "aurelia-fine"):
+    # Armor and machinery are so busy that they hide more, and are larger than the
+    # others.
+    if name in ("aurelia", "aurelia-fine", "android", "android-fine"):
         return 55
-    return 50 if name == "aurelia-full" else 60
+    return 50 if name in ("aurelia-full", "android-full") else 60
 
 
 def main():
@@ -1585,6 +1601,7 @@ def main():
                              ("atomic", GOTH, STANDING_ATOMIC), ("keeper", GOTH, STANDING_KEEPER),
                              ("waitress", GOTH, STANDING_WAITRESS),
                              ("herald", GOTH, STANDING_HERALD), ("aurelia", GOTH, STANDING_AURELIA),
+                             ("android", GOTH, STANDING_ANDROID),
                              ("plaid", GOTH, STANDING_PLAID), ("ballet", GOTH, SEATED),
                              ("cyber", CYBERGOTH, STANDING), ("cyan", CYBERGOTH_CYAN, STANDING_CYAN),
                              ("glacier", CYBERGOTH_GLACIER, STANDING_GLACIER),

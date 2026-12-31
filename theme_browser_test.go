@@ -52,7 +52,7 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 		SourceDir:   ".",
 		TargetDir:   dir,
 	})
-	for _, page := range []string{"astrid", "john-muir-trail", "newsletter", "search", "uses"} {
+	for _, page := range []string{"astrid", "human", "john-muir-trail", "newsletter", "search", "uses"} {
 		_, err := renderPage(t.Context(), c, "./pages/"+page+".tmpl.html", map[string]*Page{}, &sync.RWMutex{})
 		require.NoError(t, err)
 	}
@@ -78,6 +78,7 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 		"atoms":           "atoms/index.html",
 		"dead":            "dead",
 		"fragments":       "fragments/index.html",
+		"human":           "human",
 		"john-muir-trail": "john-muir-trail",
 		"newsletter":      "newsletter",
 		"now":             "now/index.html",

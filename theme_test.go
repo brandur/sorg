@@ -183,6 +183,7 @@ func TestDeadOutfits(t *testing.T) {
 
 	secrets := map[string]string{
 		"academia":  "views/_dead_logbook.tmpl.html",
+		"android":   "views/_dead_print.tmpl.html",
 		"atomic":    "views/_dead_atom.tmpl.html",
 		"attendant": "views/_dead_window.tmpl.html",
 		"hiker":     "views/_dead_lantern.tmpl.html",
@@ -192,8 +193,8 @@ func TestDeadOutfits(t *testing.T) {
 		"waitress":  "views/_dead_martini.tmpl.html",
 	}
 
-	// The last nine are only for those who have found them, so they're not in the list.
-	for outfit := range strings.SplitSeq(lists[1]+", "+lists[2]+", 'hiker', 'academia', 'attendant', 'operator', 'atomic', 'keeper', 'waitress', 'herald', 'aurelia'", ", ") {
+	// The last ten are only for those who have found them, so they're not in the list.
+	for outfit := range strings.SplitSeq(lists[1]+", "+lists[2]+", 'hiker', 'academia', 'attendant', 'operator', 'atomic', 'keeper', 'waitress', 'herald', 'android', 'aurelia'", ", ") {
 		outfit = strings.Trim(outfit, "'")
 
 		for _, version := range []string{"", "-eyes", "-face", "-fine", "-fog", "-fog-wide", "-full"} {

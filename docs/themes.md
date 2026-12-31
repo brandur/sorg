@@ -208,6 +208,7 @@ Astrid has a few outfits for each mode. A toggle on the cover, where Sequences &
 | Goth | `keeper` | A silk blouse, a pencil skirt, and a filing cabinet, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `waitress` | A scarlet uniform, an apron, and a tray, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `herald` | Black velvet and wings, which aren’t in the toggle until they’re found (see "Secret outfits") |
+| Goth | `android` | A black shell, with red pistons in it, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `aurelia` | Battle armor and a sword, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `plaid` | Plaid skirt and Mary Janes |
 | Goth | `ballet` | Leotard, sitting on the floor |
@@ -221,7 +222,7 @@ Astrid has a few outfits for each mode. A toggle on the cover, where Sequences &
 
 #### Secret outfits
 
-Nine goth outfits aren't in the toggle, and nothing says so. Each of eight is put on by a charm, a small drawing under her eyes at the foot of one page:
+Ten goth outfits aren't in the toggle, and nothing says so. Each of nine is put on by a charm, a small drawing under her eyes at the foot of one page:
 
 | Page | Under | Charm | Outfit | In local storage |
 | --- | --- | --- | --- | --- |
@@ -233,10 +234,11 @@ Nine goth outfits aren't in the toggle, and nothing says so. Each of eight is pu
 | `/articles` | "She’s read every one of these. Twice." | The drawer of a filing cabinet, which opens on its folders, one of them red (`views/_dead_drawer.tmpl.html`) | `keeper` | `dead_drawer` |
 | `/fragments` | "She never stays long either." | A cocktail glass, which fills, with a red cherry in it (`views/_dead_martini.tmpl.html`) | `waitress` | `dead_martini` |
 | `/newsletter` | "She reads it with the lights off." | A feather, which becomes a quill writing in red (`views/_dead_quill.tmpl.html`) | `herald` | `dead_quill` |
+| `/human` | "She says she’s human too." | A fingerprint, whose ridges run into a red circuit (`views/_dead_print.tmpl.html`) | `android` | `dead_print` |
 
 Clicking one turns it on: she's dressed in its outfit on every page, and the outfit slides out of the toggle below it and the ones on `/astrid` and the home page, as a translucent box off the end of the others (`.dead_secret`). It isn't in the toggles on other pages. A charm stays on (the book open, the lantern lit) while she's changed into something else and back. Clicking it again turns it off, which takes its outfit out of the toggles, and if she's in it, she goes back to what was last picked of the others. Any number can be on, and their boxes are attached to each other. On `/astrid`, they go on a line of their own when there isn't room for them and a name: from three, or from two on narrow screens. On the home page, they go under the others on small screens. They're only in goth mode.
 
-The ninth, `aurelia`, has a code instead of a charm: the Konami code (↑ ↑ ↓ ↓ ← → ← → B A), entered on any page while the theme's on (`views/_dead_code_js.tmpl.html`, stored as `dead_code`). It works the same way otherwise, so entering it again turns it off. A note at the bottom of the window says which, since she may not be on that part of the page. In cybergoth mode, it changes to goth mode first, and only ever turns it on. It needs a keyboard, so it can't be found on a phone.
+The tenth, `aurelia`, has a code instead of a charm: the Konami code (↑ ↑ ↓ ↓ ← → ← → B A), entered on any page while the theme's on (`views/_dead_code_js.tmpl.html`, stored as `dead_code`). It works the same way otherwise, so entering it again turns it off. A note at the bottom of the window says which, since she may not be on that part of the page. In cybergoth mode, it changes to goth mode first, and only ever turns it on. It needs a keyboard, so it can't be found on a phone.
 
 `_dead_head.tmpl.html` has the list of them (`deadSecrets`), and what each is stored as: nothing when it's off, `unworn` when it's on but she's in something else, and otherwise (`worn`, or `lit` from before there was a second one) she's in it, which is put over what was picked in the toggle as `data-dead-goth`. While she's in one, nothing's selected in a toggle that doesn't have it, and photo booths have one more frame.
 
@@ -266,7 +268,7 @@ Pages with no art of their own, like `/about`, have her at the top. On the rest,
 * **Her eyes** (`views/_dead_eyes.tmpl.html`), on a strip torn from a photocopied flyer, at the foot of a list or a page that has other art. It's given a line of type to go under it, which should be about that page. All of her is below that, and then the toggle for her outfits, which changes what she's wearing everywhere.
 * **A photo booth** (`views/_dead_booth.tmpl.html`) under photos and sequences, with a full-length frame for each of the mode's outfits.
 
-The first two are in the outfit she's wearing. A new page should have one of them, unless she's already at its top.
+The first two are in the outfit she's wearing. A new page should have one of them, unless she's already at its top. `/human` has both, so that there's somewhere for its charm.
 
 ### Keeping it fast
 

@@ -294,6 +294,12 @@
     --dead-face-x: 0.525;
 }
 
+.theme_dead:not(.cybergoth)[data-dead-goth="android"] {
+    --dead-pendant-x: 0.5954; /* the stone on her choker, since she isn't wearing a moon */
+    --dead-pendant-y: 0.3774;
+    --dead-face-x: 0.549;
+}
+
 .theme_dead:not(.cybergoth)[data-dead-goth="aurelia"] {
     --dead-pendant-x: 0.623; /* the stone in her collar, since she isn't wearing a moon */
     --dead-pendant-y: 0.385;
@@ -415,6 +421,7 @@
 .theme_dead:not([data-dead-goth="keeper"]) [data-outfit="keeper"],
 .theme_dead:not([data-dead-goth="waitress"]) [data-outfit="waitress"],
 .theme_dead:not([data-dead-goth="herald"]) [data-outfit="herald"],
+.theme_dead:not([data-dead-goth="android"]) [data-outfit="android"],
 .theme_dead:not([data-dead-goth="aurelia"]) [data-outfit="aurelia"],
 .theme_dead:not([data-dead-goth="plaid"]) [data-outfit="plaid"],
 .theme_dead:not([data-dead-goth="ballet"]) [data-outfit="ballet"],
@@ -1334,10 +1341,24 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     --dead-secret-width: 2.1rem;
 }
 
-/* The narrowest phones only have room for nine if they're smaller. */
+/* Ten only fit if they're smaller, and on the narrowest phones, so do nine. */
+.theme_dead[data-dead-secrets="10"] {
+    --dead-secret-width: 2rem;
+}
+
+@media (max-width: 379px) {
+    .theme_dead[data-dead-secrets="10"] {
+        --dead-secret-width: 1.9rem;
+    }
+}
+
 @media (max-width: 359px) {
     .theme_dead[data-dead-secrets="9"] {
         --dead-secret-width: 1.9rem;
+    }
+
+    .theme_dead[data-dead-secrets="10"] {
+        --dead-secret-width: 1.7rem;
     }
 }
 
@@ -1413,12 +1434,12 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
 
 /* More than four don't fit next to the others on phones. They're centered under them. */
 @media (max-width: 519px) {
-    :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"]) .dead_foot_closet .dead_toggle:has(.dead_secret:not([hidden])) {
+    :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"]) .dead_foot_closet .dead_toggle:has(.dead_secret:not([hidden])) {
         translate: none;
         margin-bottom: calc(2.2rem + 2px);
     }
 
-    :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"]) .dead_foot_closet .dead_toggle .dead_secret {
+    :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"]) .dead_foot_closet .dead_toggle .dead_secret {
         top: calc(100% + 0.5rem);
         left: calc((5 * 2.1rem - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret) * var(--dead-secret-width) - 1px);
         margin-top: 0;
@@ -1508,8 +1529,8 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.57);
     }
 
-    /* And with her sleeves, her coat, or a tray, out. */
-    .theme_dead:not(.cybergoth):is([data-dead-goth="nocturne"], [data-dead-goth="hiker"], [data-dead-goth="academia"], [data-dead-goth="operator"], [data-dead-goth="keeper"], [data-dead-goth="waitress"]) .dead_poster {
+    /* And with her sleeves, her coat, a tray, or her arms, out. */
+    .theme_dead:not(.cybergoth):is([data-dead-goth="nocturne"], [data-dead-goth="hiker"], [data-dead-goth="academia"], [data-dead-goth="operator"], [data-dead-goth="keeper"], [data-dead-goth="waitress"], [data-dead-goth="android"]) .dead_poster {
         --dead-art-width: 132vw;
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.507);
     }
@@ -1561,7 +1582,7 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
 
 /* There's no room for a name after a line of six or more, so it's after the line above. */
 @media (max-width: 1023px) {
-    :is([data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
+    :is([data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
         top: calc(-1.75rem - 2px);
         left: calc(5 * 2.1rem - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
     }
@@ -1574,7 +1595,22 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     }
 }
 
-/* Nine only fit if they start under the label. */
+[data-dead-secrets="10"] .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
+    top: calc(-1.75rem - 2px);
+    left: calc(5 * 2.1rem - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
+}
+
+/* Nine or ten only fit if they start under the label. */
+@media (max-width: 439px) {
+    .theme_dead:not(.cybergoth)[data-dead-secrets="10"] .dead_controls:has(.dead_secret:not([hidden])) {
+        --dead-secret-left: 0px;
+    }
+
+    [data-dead-secrets="10"] .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
+        left: calc(var(--dead-control-label) + 5 * 2.1rem - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
+    }
+}
+
 @media (max-width: 399px) {
     .theme_dead:not(.cybergoth)[data-dead-secrets="9"] .dead_controls:has(.dead_secret:not([hidden])) {
         --dead-secret-left: 0px;
@@ -2736,6 +2772,24 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
 }
 
 .theme_dead .dead_quill:not([aria-pressed="true"]) .dead_quill_ink {
+    display: none;
+}
+
+/* A fingerprint, whose ridges run into a circuit. */
+.theme_dead .dead_print {
+    width: 3.2rem;
+}
+
+.theme_dead .dead_print_circuit {
+    stroke: var(--dead-red);
+}
+
+.theme_dead .dead_print_circuit circle {
+    fill: var(--dead-red);
+    stroke: none;
+}
+
+.theme_dead .dead_print:not([aria-pressed="true"]) .dead_print_circuit {
     display: none;
 }
 

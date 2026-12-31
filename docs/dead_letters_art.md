@@ -27,7 +27,7 @@ All of it is painted by `scripts/theme_dead_art.py`, from drawings in `originals
 
 ## A new outfit
 
-Each needs two drawings of the same pose, with transparent backgrounds: one 1500 to 2000px tall for the cover (a seated pose can be shorter), and one about 4096px for `/astrid`. Put only those two in `originals/themes/dead/`. Other sizes, traces, and versions stay in Dropbox (`images/sorg/astrid/`). A 4096px WebP is as good as a PNG master, at a tenth of the size.
+Each needs two drawings of the same pose, with transparent backgrounds: one 1500 to 2000px tall for the cover (a seated pose can be shorter), and one about 4096px for `/astrid`. Put only those two in `originals/themes/dead/`. Other sizes, traces, and versions stay in Dropbox (`images/sorg/astrid/`). A 4096px WebP is as good as a PNG master, at a tenth of the size. `android` is the only one that isn't the same as in Dropbox: studs and seams on her chest plates were painted out.
 
 ### 1. Measure both drawings
 
@@ -68,6 +68,7 @@ Add a dictionary with what the two share, like `COBALT`, and `<name>` and `<name
 * `armor`: paints gold armor as dark, polished metal (`aurelia`). Gold is too close to blonde hair and tan skin to find by its color, so it's everything but for the outlines given for those, as fractions of the drawing like everything else. A second list has what's metal on top of them, like her collar.
 * `velvet`: how much to bring out the sheen of someone who's black all over (`herald`), who'd otherwise be a flat silhouette. She's meant to be nearly one, so what shows her is the paint behind her: `STANDING_HERALD` is brightest along the edges of her wings, she's smaller on the canvas to leave room for it, and `narrow` ends it in ragged edges before the canvas does.
 * `fair`: lightens hair above this height, for a drawing where it's a darker blonde (`herald`).
+* `brush`: smaller than 1 is a finer brush, on the cover only. The usual one blurred the joints of `android`, so she looked like she was in a catsuit.
 * `emblem`: paints a black emblem on her clothes red, given its center and radii (`atomic`).
 * `lids`: keeps blue off her eyelids, if there's any skin between her lashes and the top of her irises.
 * `folds`: raise it if a plain black dress comes out as one flat shape (2 for `nocturne`).
