@@ -15,6 +15,11 @@
 
 const LOCAL_STORAGE_KEY_THEME = 'theme';
 
+// In the Dead Letters theme, finding something in cybergoth mode turns the lights
+// out (see _dead_head.tmpl.html). That's kept separately so that this setting is as
+// it was on the rest of the site.
+const LOCAL_STORAGE_KEY_DEAD_LIGHTS = 'dead_lights';
+
 const THEME_VALUE_AUTO  = 'auto';
 const THEME_VALUE_DARK  = 'dark';
 const THEME_VALUE_LIGHT = 'light';
@@ -51,7 +56,8 @@ function setDocumentClasses(...classes) {
 // Sets light or dark mode based on a preference from local storage, or if none
 // is set there, sets based on preference from `prefers-color-scheme` CSS.
 function setThemeFromLocalStorageOrMediaPreference() {
-    const theme = localStorage.getItem(LOCAL_STORAGE_KEY_THEME) || THEME_VALUE_AUTO
+    const lightsOut = document.documentElement.classList.contains('theme_dead') && localStorage.getItem(LOCAL_STORAGE_KEY_DEAD_LIGHTS) === 'out'
+    const theme = lightsOut ? THEME_VALUE_DARK : localStorage.getItem(LOCAL_STORAGE_KEY_THEME) || THEME_VALUE_AUTO
 
     switch (theme) {
         case THEME_VALUE_AUTO:
@@ -89,6 +95,7 @@ window.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.theme_toggle input').forEach((toggle) => {
         toggle.addEventListener('change', (e) => {
             if (e.target.checked) {
+                localStorage.removeItem(LOCAL_STORAGE_KEY_DEAD_LIGHTS)
                 if (e.target.value == THEME_VALUE_AUTO) {
                     localStorage.removeItem(LOCAL_STORAGE_KEY_THEME)
                 } else {
@@ -110,7 +117,7 @@ window.addEventListener('DOMContentLoaded', () => {
 // Listen for local storage changes on our theme key. This allows one tab to be
 // notified if the theme is changed in another and update itself accordingly.
 window.addEventListener("storage", (e) => {
-    if (e.key == LOCAL_STORAGE_KEY_THEME) {
+    if (e.key == LOCAL_STORAGE_KEY_THEME || e.key == LOCAL_STORAGE_KEY_DEAD_LIGHTS) {
         setThemeFromLocalStorageOrMediaPreference()
     }
 })

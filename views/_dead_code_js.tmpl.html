@@ -4,8 +4,7 @@
 
     It works like a charm (views/_dead_charm_js.tmpl.html), without there being one to
     click: its outfit joins the toggles that have the other secret ones, until the
-    code's entered again. The armor is only for goth mode, so in cybergoth mode, it
-    also changes to that.
+    code's entered again. In cybergoth mode, it also changes to goth mode, like a charm.
 */ -}}
 <script>
     (function() {
@@ -35,11 +34,6 @@
             if (!root.classList.contains('theme_dead')) return;
             keys = [];
 
-            if (root.classList.contains('cybergoth')) {
-                localStorage.setItem('theme', 'dark');
-                setThemeFromLocalStorageOrMediaPreference(); // in _dark_mode_js.tmpl.html
-                localStorage.removeItem(window.deadSecrets.aurelia); // if it's on, it can't be seen, so don't turn it off
-            }
             say(window.deadToggleSecret('aurelia') ? 'She’s armed.' : 'At ease.');
         }, true);
     })();

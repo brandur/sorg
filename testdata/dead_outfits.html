@@ -200,12 +200,41 @@
                 equal(picked(), [outfit]);
             },
 
+            async [`${name}: in cybergoth mode, it turns the lights out, and never turns off`]() {
+                for (const stored of [null, 'unworn', 'worn']) {
+                    localStorage.setItem('theme', 'light');
+                    localStorage.removeItem('dead_lights');
+                    localStorage.removeItem(key);
+                    if (stored) localStorage.setItem(key, stored);
+                    await open(page);
+                    await wearing('cyber');
+                    equal(isShown(find('.dead_charm')), true);
+                    await charmIs(String(stored !== null));
+                    find('.dead_charm').click();
+                    await wearing(outfit);
+                    await charmIs('true');
+                    equal(mode(), 'dark');
+                    equal(shownInToggle(), [...goth, outfit]);
+                    equal(localStorage.getItem('theme'), 'light');
+
+                    await open('/astrid');
+                    await wearing(outfit);
+                    equal(mode(), 'dark');
+                }
+
+                // The lights come back on, and it's still been found.
+                find('.theme_toggle input[value="light"]').click();
+                await wearing('cyber');
+                await open(page);
+                await wearing('cyber');
+                await charmIs('true');
+            },
+
             async [`${name}: cybergoth mode leaves it alone`]() {
                 localStorage.setItem('theme', 'light');
                 localStorage.setItem(key, 'worn');
                 await open(page);
                 await wearing('cyber');
-                equal(isShown(find('.dead_charm')), false);
 
                 await open('/astrid');
                 await wearing('cyber');
@@ -337,15 +366,35 @@
         async 'the code changes cybergoth mode to goth, and never turns it off from there'() {
             for (const stored of [null, 'unworn', 'worn']) {
                 localStorage.setItem('theme', 'light');
+                localStorage.removeItem('dead_lights');
                 localStorage.removeItem(armor.key);
                 if (stored) localStorage.setItem(armor.key, stored);
                 await open('/astrid');
                 await wearing('cyber');
                 type(konami);
                 await wearing(armor.outfit);
-                equal(localStorage.getItem('theme'), 'dark');
+                equal(mode(), 'dark');
+                equal(localStorage.getItem('theme'), 'light');
                 equal(shownInToggle(), [...goth, armor.outfit]);
             }
+        },
+
+        async 'after the lights go out, the rest of the site is as light as it was'() {
+            localStorage.setItem('theme', 'light');
+            await open(lantern.page);
+            await wearing('cyber');
+            find('.dead_charm').click();
+            await wearing(lantern.outfit);
+            find('[data-dead-exit]').click();
+            equal(root().classList.contains('theme_dead'), false);
+            equal(root().classList.contains('dark'), false);
+            equal(mode(), 'light');
+            await open(otherPage);
+            equal(mode(), 'light');
+
+            // Including for next time.
+            await open(otherPage + '?dead');
+            await wearing('cyber');
         },
 
         async 'the code and a charm can both be on'() {
@@ -413,6 +462,9 @@
     const isShown = (element) => element.checkVisibility();
     const picked = () => findAll('[data-outfits] input:checked').filter((input) => isShown(input.parentElement)).map((input) => input.value);
     const shownInToggle = () => findAll('[data-outfits] label').filter(isShown).map((label) => label.querySelector('input').value);
+
+    // What's picked in the nav: light (or cybergoth), dark, or auto.
+    const mode = () => find('.theme_toggle input:checked').value;
 
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

@@ -20,9 +20,14 @@
             localStorage.removeItem('shutter');
         }
 
+        function turnOff() {
+            localStorage.removeItem('dead');
+            localStorage.removeItem('dead_lights');
+        }
+
         // Back to the normal site, without reloading or losing one's place.
         function leave() {
-            localStorage.removeItem('dead');
+            turnOff();
             root.classList.remove('theme_dead', 'cybergoth');
             document.querySelectorAll('[data-dead-stylesheet]').forEach(function(element) { element.remove(); });
             nameModes({ light: 'Light', dark: 'Dark' });
@@ -58,14 +63,15 @@
         window.deadSecrets = { hiker: 'dead_lantern', academia: 'dead_logbook', attendant: 'dead_window', operator: 'dead_switchboard', atomic: 'dead_atom', keeper: 'dead_drawer', waitress: 'dead_martini', herald: 'dead_quill', android: 'dead_print', aurelia: 'dead_code' };
 
         // Like ?shutter, it's then taken out of the address. ?dead=reset also turns
-        // off any charms, to test finding them.
+        // off any charms, and undoes what they did to the lights, to test finding them.
         var url = new URL(window.location.href);
         if (url.searchParams.has('shutter') || root.classList.contains('theme_shutter')) {
-            localStorage.removeItem('dead');
+            turnOff();
         } else if (url.searchParams.has('dead')) {
             turnOn();
             if (url.searchParams.get('dead') === 'reset') {
                 Object.values(window.deadSecrets).forEach(function(key) { localStorage.removeItem(key); });
+                localStorage.removeItem('dead_lights');
             }
             url.searchParams.delete('dead');
             history.replaceState(history.state, '', url);
@@ -84,7 +90,7 @@
 
         document.addEventListener('click', function(e) {
             if (!e.target.closest('[data-dead-exit]')) return;
-            localStorage.removeItem('dead');
+            turnOff();
             if (!isCover) {
                 e.preventDefault();
                 leave();
@@ -94,7 +100,7 @@
         // Light mode is cybergoth mode here. This is set again, and changed, by
         // _dark_mode_js.tmpl.html, but that's too late to preload the right art.
         var theme = localStorage.getItem('theme');
-        var isCyber = theme === 'light' || (theme !== 'dark' && window.matchMedia('(prefers-color-scheme: light)').matches);
+        var isCyber = localStorage.getItem('dead_lights') !== 'out' && (theme === 'light' || (theme !== 'dark' && window.matchMedia('(prefers-color-scheme: light)').matches));
         root.classList.toggle('cybergoth', isCyber);
 
         // What Astrid's wearing in each mode: what was last picked on the cover or
@@ -145,7 +151,16 @@
         // Turns one of the secret ones on, and puts it on her, or off, and if she was
         // in it, she goes back to what was last picked of the others. Returns whether
         // it's now on.
+        //
+        // They're all goth, so in cybergoth mode, the lights go out too, until a mode's
+        // picked in the nav, or the theme's off. One that's already on can't be seen
+        // there, so it's never turned off.
         window.deadToggleSecret = function(outfit) {
+            var isCyber = root.classList.contains('cybergoth');
+            if (isCyber) {
+                localStorage.removeItem(window.deadSecrets[outfit]);
+                localStorage.setItem('dead_lights', 'out');
+            }
             var turnOff = localStorage.getItem(window.deadSecrets[outfit]) !== null;
             var next = outfit;
             if (turnOff) {
@@ -154,7 +169,10 @@
             } else {
                 window.deadWearSecret(outfit);
             }
-            window.deadLoad(next).then(window.deadOutfits);
+            window.deadLoad(next).then(function() {
+                window.deadOutfits();
+                if (isCyber) setThemeFromLocalStorageOrMediaPreference(); // in _dark_mode_js.tmpl.html
+            });
             return !turnOff;
         };
 
