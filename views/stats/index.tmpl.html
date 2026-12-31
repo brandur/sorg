@@ -491,7 +491,7 @@ p.stats-caption, .stats-tables p.stats-caption {
     {{- range .}}
     <figure class="flex flex-col min-w-0 {{.Chart.Color}}">
         <figcaption class="font-sans font-semibold mb-3 text-proseLinks text-sm dark:text-proseInvertLinks">{{.Title}}</figcaption>
-        <div class="font-sans mb-10 space-y-1 tabular-nums text-slate-700 text-xs dark:text-slate-300">
+        <div class="font-sans mb-10 space-y-1 tabular-nums text-slate-700 text-xs dark:text-night-300">
             {{- range .Bars}}
             <div class="flex justify-between viz-bar" style="--width: {{.Width}}%">
                 <span class="relative">{{.Label}}</span>
