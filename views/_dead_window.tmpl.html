@@ -1,0 +1,16 @@
+{{- /* An airplane window that dresses Astrid as a flight attendant while its shade is up
+   (see views/_dead_charm_js.tmpl.html). It's on a red sky, with her moon in it. */ -}}
+<button class="dead_charm dead_window dead_only_goth" type="button" value="attendant" aria-label="Window" aria-pressed="false" hidden>
+    <svg viewBox="0 0 44 56" fill="none" stroke-width="1.3" aria-hidden="true">
+        <rect class="dead_window_sky" x="10" y="9" width="24" height="38" rx="11"></rect>
+        <path class="dead_window_moon" d="M23.5 25.5a6.5 6.5 0 1 0 5 9.3 7.6 7.6 0 0 1-5-9.3z"></path>
+        <g class="dead_window_down">
+            <path d="M10.2 18h23.6M10 24h24M10 30h24M10.2 38h23.6M19 34.5h6"></path>
+        </g>
+        <path class="dead_window_up" d="M10 20a12 11 0 0 1 24 0zM19 17h6"></path>
+        <path d="M21 3h2c9.4 0 17 7.6 17 17v16c0 9.4-7.6 17-17 17h-2C11.6 53 4 45.4 4 36V20C4 10.6 11.6 3 21 3z"></path>
+        <rect x="10" y="9" width="24" height="38" rx="11"></rect>
+    </svg>
+</button>
+
+{{template "views/_dead_charm_js.tmpl.html"}}

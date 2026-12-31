@@ -1,0 +1,18 @@
+{{- /* The drawer of a filing cabinet that dresses Astrid as the keeper of a newspaper's
+   morgue while it's open (see views/_dead_charm_js.tmpl.html). One of its folders is red. */ -}}
+<button class="dead_charm dead_drawer dead_only_goth" type="button" value="keeper" aria-label="Drawer" aria-pressed="false" hidden>
+    <svg viewBox="0 0 56 52" fill="none" stroke-width="1.3" aria-hidden="true">
+        <path d="M8 3h40v42H8z"></path>
+        <g class="dead_drawer_closed">
+            <path d="M12.5 8h31v32h-31zM21 15h14v7H21zM21 30v2.5h14V30"></path>
+        </g>
+        <g class="dead_drawer_open">
+            <path d="M15 26V10h9l2 2.5h14V26z"></path>
+            <path class="dead_drawer_folder" d="M13 26V16h15l2-2.5h9l2 2.5V26z"></path>
+            <path d="M11 26v-6h32v6z"></path>
+            <path d="M4 25h48v23H4zM20 30h16v6H20zM20 40.5V43h16v-2.5"></path>
+        </g>
+    </svg>
+</button>
+
+{{template "views/_dead_charm_js.tmpl.html"}}

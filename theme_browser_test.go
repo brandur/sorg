@@ -52,17 +52,47 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 		SourceDir:   ".",
 		TargetDir:   dir,
 	})
-	for _, page := range []string{"astrid", "john-muir-trail", "uses"} {
+	for _, page := range []string{"astrid", "john-muir-trail", "newsletter", "search", "uses"} {
 		_, err := renderPage(t.Context(), c, "./pages/"+page+".tmpl.html", map[string]*Page{}, &sync.RWMutex{})
 		require.NoError(t, err)
 	}
 	_, err := renderStats(t.Context(), c, nil, nil, nil, nil, true)
 	require.NoError(t, err)
+	for _, section := range []string{"articles", "atoms", "fragments"} {
+		require.NoError(t, os.MkdirAll(dir+"/"+section, 0o755))
+	}
+	_, err = renderArticlesIndex(t.Context(), c, nil, true)
+	require.NoError(t, err)
+	_, err = renderAtomIndex(t.Context(), c, nil, true)
+	require.NoError(t, err)
+	_, err = renderFragmentsIndex(t.Context(), c, nil, true)
+	require.NoError(t, err)
+	_, err = renderHome(t.Context(), c, nil, nil, nil, nil, nil, true, true, true, true, true, true)
+	require.NoError(t, err)
+	_, err = renderNow(t.Context(), c, map[string]*Page{}, &sync.RWMutex{})
+	require.NoError(t, err)
 
-	for _, page := range []string{"astrid", "john-muir-trail", "stats", "uses"} {
-		mux.HandleFunc("GET /"+page, func(w http.ResponseWriter, r *http.Request) {
+	for page, file := range map[string]string{
+		"articles":        "articles/index.html",
+		"astrid":          "astrid",
+		"atoms":           "atoms/index.html",
+		"dead":            "dead",
+		"fragments":       "fragments/index.html",
+		"john-muir-trail": "john-muir-trail",
+		"newsletter":      "newsletter",
+		"now":             "now/index.html",
+		"search":          "search",
+		"stats":           "stats",
+		"uses":            "uses",
+	} {
+		mux.HandleFunc("GET /"+page, func(w http.ResponseWriter, _ *http.Request) {
+			data, err := os.ReadFile(dir + "/" + file)
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			http.ServeFile(w, r, dir+"/"+page)
+			_, _ = w.Write(data)
 		})
 	}
 

@@ -1,0 +1,14 @@
+{{- /* A cocktail glass that dresses Astrid as a cocktail waitress while it's full (see
+   views/_dead_charm_js.tmpl.html). There's a red cherry in it. */ -}}
+<button class="dead_charm dead_martini dead_only_goth" type="button" value="waitress" aria-label="Glass" aria-pressed="false" hidden>
+    <svg viewBox="0 0 56 52" fill="none" stroke-width="1.3" aria-hidden="true">
+        <path d="M10 7h36L28 27zM28 27v18M18 47c0-1.5 5-2 10-2s10 .5 10 2z"></path>
+        <g class="dead_martini_drink">
+            <path class="dead_martini_level" d="M14.5 12h27L28 27z"></path>
+            <path d="M31.3 13.7L38 2"></path>
+            <circle class="dead_martini_cherry" cx="29.5" cy="17" r="3.8"></circle>
+        </g>
+    </svg>
+</button>
+
+{{template "views/_dead_charm_js.tmpl.html"}}

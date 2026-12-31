@@ -7,12 +7,18 @@
     // starts with nothing in local storage, except goth mode and the theme.
     const frame = document.querySelector('iframe');
     const goth = ['girl', 'victorian', 'nocturne', 'plaid', 'ballet'];
-    const otherPage = '/uses';
+    const otherPage = '/search';
 
     // What dresses her in an outfit that isn't in the toggle, and where.
     const charms = [
         { name: 'lantern', page: '/john-muir-trail', outfit: 'hiker', key: 'dead_lantern' },
         { name: 'logbook', page: '/stats', outfit: 'academia', key: 'dead_logbook' },
+        { name: 'window', page: '/now', outfit: 'attendant', key: 'dead_window' },
+        { name: 'switchboard', page: '/uses', outfit: 'operator', key: 'dead_switchboard' },
+        { name: 'atom', page: '/atoms', outfit: 'atomic', key: 'dead_atom' },
+        { name: 'drawer', page: '/articles', outfit: 'keeper', key: 'dead_drawer' },
+        { name: 'martini', page: '/fragments', outfit: 'waitress', key: 'dead_martini' },
+        { name: 'quill', page: '/newsletter', outfit: 'herald', key: 'dead_quill' },
     ];
     const [lantern, logbook] = charms;
 
@@ -60,7 +66,7 @@
                     equal(picked(), ['girl']);
                 }
 
-                for (const other of [page, '/astrid']) {
+                for (const other of [page, '/astrid', '/dead']) {
                     await open(other);
                     await wearing('girl');
                     equal(shownInToggle(), goth);
@@ -71,7 +77,7 @@
                 await open(page);
                 find('.dead_charm').click();
                 await wearing(outfit);
-                for (const other of [page, '/astrid']) {
+                for (const other of [page, '/astrid', '/dead']) {
                     await open(other);
                     for (const next of ['plaid', outfit, 'ballet']) {
                         pick(next);
@@ -198,7 +204,7 @@
     }
 
     Object.assign(tests, {
-        async 'both can be on, and turned off separately'() {
+        async 'two can be on, and turned off separately'() {
             for (const [first, second] of [[lantern, logbook], [logbook, lantern]]) {
                 await open(first.page);
                 find('.dead_charm').click();
@@ -228,12 +234,12 @@
             }
         },
 
-        async 'with both on, they can be picked in turn'() {
+        async 'with all of them on, they can be picked in turn'() {
             for (const { key } of charms) localStorage.setItem(key, 'unworn');
             await open('/astrid');
             await wearing('girl');
-            equal(shownInToggle(), [...goth, 'hiker', 'academia']);
-            for (const { outfit } of [lantern, logbook, lantern]) {
+            equal(shownInToggle(), [...goth, ...charms.map(({ outfit }) => outfit)]);
+            for (const { outfit } of [...charms, lantern]) {
                 pick(outfit);
                 await wearing(outfit);
                 equal(picked(), [outfit]);
@@ -241,14 +247,23 @@
             await open(otherPage);
             await wearing('hiker');
 
-            // Next to each other.
-            await open('/astrid');
-            const [left, right] = findAll('.dead_secret').map((label) => label.getBoundingClientRect());
-            equal(left.right <= right.left, true);
+            // They're attached, in a row, and don't cover the others.
+            for (const page of ['/astrid', '/dead', ...charms.map((charm) => charm.page)]) {
+                await open(page);
+                for (const label of findAll('.dead_secret')) label.getAnimations().forEach((animation) => animation.finish()); // sliding out
+                const boxes = findAll('.dead_secret').map((label) => label.getBoundingClientRect());
+                equal(boxes.length, charms.length);
+                for (let i = 1; i < boxes.length; i++) {
+                    equal(Math.abs(boxes[i].left - boxes[i - 1].right) < 1, true);
+                    equal(boxes[i].top, boxes[0].top);
+                }
+                const others = findAll('[data-outfits] label:not(.dead_secret)').filter(isShown).map((label) => label.getBoundingClientRect());
+                equal(others.every((other) => other.right <= boxes[0].left || other.bottom <= boxes[0].top), true);
+            }
         },
 
         async '?dead=reset turns them off, but keeps what was picked'() {
-            localStorage.setItem('dead_lantern', 'unworn');
+            for (const { key } of charms) localStorage.setItem(key, 'unworn');
             localStorage.setItem('dead_logbook', 'worn');
             localStorage.setItem('dead_goth', 'plaid');
             await open(logbook.page + '?dead=reset');
@@ -308,7 +323,7 @@
 
     // What's really on the page, rather than only what <html> says.
     const wearing = (outfit) => eventually(outfit, () =>
-        [...new Set(findAll('.dead_poster > [data-astrid], .dead_look img').filter(isShown).map((element) => element.dataset.outfit))].join());
+        [...new Set(findAll('.dead_girl, .dead_look img').filter(isShown).map((element) => element.dataset.outfit))].join());
 
     const charmIs = (pressed) => eventually(pressed, () => find('.dead_charm').getAttribute('aria-pressed'));
 

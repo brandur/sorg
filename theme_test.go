@@ -181,10 +181,19 @@ func TestDeadOutfits(t *testing.T) {
 	lists := regexp.MustCompile(`outfits = { goth: \[(.+)\], cyber: \[(.+)\] }`).FindStringSubmatch(string(head))
 	require.Len(t, lists, 3)
 
-	secrets := map[string]string{"academia": "views/_dead_logbook.tmpl.html", "hiker": "views/_dead_lantern.tmpl.html"}
+	secrets := map[string]string{
+		"academia":  "views/_dead_logbook.tmpl.html",
+		"atomic":    "views/_dead_atom.tmpl.html",
+		"attendant": "views/_dead_window.tmpl.html",
+		"hiker":     "views/_dead_lantern.tmpl.html",
+		"herald":    "views/_dead_quill.tmpl.html",
+		"keeper":    "views/_dead_drawer.tmpl.html",
+		"operator":  "views/_dead_switchboard.tmpl.html",
+		"waitress":  "views/_dead_martini.tmpl.html",
+	}
 
-	// The last two are only for those who have found them, so they're not in the list.
-	for outfit := range strings.SplitSeq(lists[1]+", "+lists[2]+", 'hiker', 'academia'", ", ") {
+	// The last eight are only for those who have found them, so they're not in the list.
+	for outfit := range strings.SplitSeq(lists[1]+", "+lists[2]+", 'hiker', 'academia', 'attendant', 'operator', 'atomic', 'keeper', 'waitress', 'herald'", ", ") {
 		outfit = strings.Trim(outfit, "'")
 
 		for _, version := range []string{"", "-eyes", "-face", "-fine", "-fog", "-fog-wide", "-full"} {

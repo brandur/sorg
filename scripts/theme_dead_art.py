@@ -42,7 +42,7 @@ It makes:
     cyber*.webp         all of the same for cybergoth mode, in neon
     victorian*.webp, plaid*.webp, ballet*.webp, cyan*.webp, glacier*.webp,
     cobalt*.webp, ultraviolet*.webp, nocturne*.webp, hiker*.webp,
-    academia*.webp  and for her other outfits
+    academia*.webp, attendant*.webp, operator*.webp, atomic*.webp, keeper*.webp, waitress*.webp, herald*.webp  and for her other outfits
 
 For the rest of the site, each as -goth and -cyber:
 
@@ -197,12 +197,17 @@ class Painting:
     lip_red: float = .2  # how red lips are, at least; more for a drawing with rosier skin
     lining: bool = False  # she's in the dress with a red lining
     satin: float = None  # below this, anything wine-colored is painted red, for a gown lined with it
+    scarlet: bool = False  # that satin is a brighter red, with as much green as blue, so look for that too
     green: bool = False  # anything green, like a silk lining, is painted red
     lamp: tuple = None  # center and radii of a lantern's glass, whose light is painted red
     lids: bool = False  # her eyelids show above her lashes, so keep the blue off of them
     folds: float = 0   # how much more light to put on the folds of plain black clothes
+    velvet: float = None  # she's all in black, whose sheen is brought out of its shadows this much
+    fair: float = None  # above this, her hair is lightened, for a drawing where it's a darker blonde
     plaid: tuple = None  # top and bottom of a plaid skirt, whose colored threads are painted red
-    tights: tuple = None  # left and top of large, plain, dark ones, which are painted smoothly
+    tights: tuple = None  # left and top of large, plain, dark ones (and right, if there's a hand there), which are painted smoothly
+    chrome: float = None  # below this, anything silver is dark, polished metal, so that it isn't mistaken for skin
+    emblem: tuple = None  # center and radii of a black one on it, which is painted red
     canvas: tuple = CANVAS
     height: int = FIGURE_HEIGHT  # of the figure
     at: tuple = FIGURE_AT
@@ -232,6 +237,20 @@ HIKER = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (190, 160), "face": (
 # Her tie and the lining of her coat are green, which goth mode doesn't have.
 ACADEMIA = {"inks": GOTH, "crop": True, "lip_red": .21, "at": (230, 230), "face": (.55, .092), "chest": (.53, .24, .17, .09), "green": True, "lids": True,
             "drips": ((60, 2270, 380, 9), (230, 2310, 300, 8), (420, 1510, 420, 9), (700, 1540, 520, 11), (1000, 1560, 380, 8), (1200, 2300, 260, 8), (1400, 2230, 420, 9))}
+# Their scarf, tie, piping, and stool are already red.
+ATTENDANT = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (630, 215), "face": (.585, .104), "tights": (0, .54), "satin": .01, "lids": True,
+             "drips": ((190, 1540, 420, 9), (330, 1550, 300, 7), (480, 1550, 560, 11), (610, 1530, 380, 8), (120, 1170, 330, 7), (640, 1160, 420, 8))}
+OPERATOR = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (450, 130), "face": (.495, .143), "tights": (.2, .43), "satin": .01, "lids": True,
+            "drips": ((60, 1660, 420, 9), (170, 1690, 300, 7), (300, 1800, 520, 11), (520, 1800, 380, 8), (1050, 1390, 420, 8), (1180, 2550, 260, 7))}
+ATOMIC = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (500, 150), "face": (.505, .118), "chrome": .19, "emblem": (.326, .466, .163, .073), "lids": True,
+          "drips": ((40, 1720, 420, 9), (75, 1690, 260, 7), (800, 1170, 420, 8), (1010, 960, 300, 7), (480, 2880, 160, 7), (900, 2890, 120, 7))}
+KEEPER = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (90, 150), "face": (.79, .125), "tights": (.455, .36, .84), "satin": .01, "lids": True,
+          "drips": ((790, 1900, 420, 9), (850, 1900, 260, 7), (960, 1900, 360, 8), (730, 1090, 300, 7), (330, 1840, 380, 8), (560, 1840, 300, 7), (1190, 1090, 520, 9), (1230, 1180, 260, 7))}
+WAITRESS = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (450, 150), "face": (.385, .143), "chest": (.4, .235, .13, .04), "tights": (0, .53), "satin": .01, "scarlet": True, "lids": True,
+            "drips": ((300, 1570, 420, 9), (480, 1540, 260, 7), (640, 1560, 520, 11), (760, 1560, 360, 8), (110, 960, 300, 7), (110, 1570, 380, 8), (780, 990, 300, 7))}
+HERALD = {"inks": GOTH, "crop": True, "lip_red": .33, "height": 2420, "at": (134, 380), "chest": (.51, .232, .11, .025), "velvet": .85, "fair": .085, "lids": True,
+          "drips": ((70, 1520, 620, 9), (130, 1800, 420, 7), (230, 2070, 760, 11), (360, 2290, 520, 9), (460, 2420, 300, 7), (620, 2510, 420, 9), (680, 2500, 240, 7),
+                    (1210, 2420, 360, 8), (1320, 2290, 620, 11), (1450, 2090, 460, 8), (1560, 1830, 780, 10), (1640, 1520, 520, 8))}
 PLAID = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (455, 150), "face": (.527, .142), "chest": (.535, .243, .2, .035), "plaid": (.345, .535),
          "drips": ((110, 1530, 420, 9), (300, 1540, 260, 7), (560, 1555, 520, 10), (820, 1530, 640, 11), (930, 1470, 330, 7), (40, 1600, 300, 6))}
 BALLET = {"inks": GOTH, "crop": True, "lip_red": .33, "canvas": (1900, 2400), "height": 1353, "at": (330, 300), "face": (.294, .285),
@@ -275,6 +294,30 @@ PAINTINGS = {
                          eyes=[(.5203, .0804, .0072), (.5793, .0904, .0066)], **ACADEMIA),
     "academia-fine": Painting("astrid-academia-showcase-4096.webp", lips=(.5385, .1181),
                               eyes=[(.5205, .0808, .0074), (.5793, .0903, .0067)], **ACADEMIA, **LARGE),
+    "attendant": Painting("astrid-attendant.png", lips=(.5730, .1222),
+                          eyes=[(.5394, .0877, .0124), (.6549, .0967, .0108)], **ATTENDANT),
+    "attendant-fine": Painting("astrid-attendant-showcase-4096.webp", lips=(.5730, .1229),
+                               eyes=[(.5360, .0881, .0120), (.6504, .0969, .0112)], **ATTENDANT, **LARGE),
+    "operator": Painting("astrid-operator.png", lips=(.4825, .1649),
+                         eyes=[(.4583, .1264, .0088), (.5338, .1372, .0082)], **OPERATOR),
+    "operator-fine": Painting("astrid-operator-showcase-4096.webp", lips=(.4825, .1651),
+                              eyes=[(.4590, .1267, .0092), (.5320, .1374, .0080)], **OPERATOR, **LARGE),
+    "atomic": Painting("astrid-atomic.png", lips=(.5008, .1386),
+                       eyes=[(.4683, .1003, .0108), (.5630, .1100, .0098)], **ATOMIC),
+    "atomic-fine": Painting("astrid-atomic-showcase-4096.webp", lips=(.5008, .1375),
+                            eyes=[(.4688, .0988, .0108), (.5598, .1085, .0104)], **ATOMIC, **LARGE),
+    "keeper": Painting("astrid-keeper.png", lips=(.8120, .1452),
+                       eyes=[(.7810, .1100, .0082), (.8396, .1109, .0064)], **KEEPER),
+    "keeper-fine": Painting("astrid-keeper-showcase-4096.webp", lips=(.8090, .1438),
+                            eyes=[(.7774, .1093, .0082), (.8380, .1096, .0068)], **KEEPER, **LARGE),
+    "waitress": Painting("astrid-waitress.png", lips=(.3756, .1589),
+                         eyes=[(.3636, .1233, .0094), (.4276, .1319, .0076)], **WAITRESS),
+    "waitress-fine": Painting("astrid-waitress-showcase-4096.webp", lips=(.3760, .1591),
+                              eyes=[(.3630, .1234, .0088), (.4266, .1318, .0076)], **WAITRESS, **LARGE),
+    "herald": Painting("astrid-herald.png", face=(.541, .1275), lips=(.5384, .1541),
+                       eyes=[(.5299, .1164, .0046), (.5766, .1279, .0040)], **HERALD),
+    "herald-fine": Painting("astrid-herald-showcase-4096.webp", face=(.541, .132), lips=(.5390, .1596),
+                            eyes=[(.5308, .1218, .0054), (.5760, .1328, .0046)], **HERALD, **LARGE),
     "plaid": Painting("astrid-plaid-mary-janes-v2.png", lips=(.509, .1573),
                       eyes=[(.4880, .1281, .0087), (.5665, .1377, .0082)], **PLAID),
     "plaid-fine": Painting("astrid-plaid-mary-janes-v2-showcase-4096.webp", lips=(.504, .1584),
@@ -489,6 +532,17 @@ def paint_figure(painting):
     f = painting.scale * painting.brush  # for sizes of brushes and their marks
     light = .3 * r + .59 * g + .11 * b
 
+    if painting.velvet:  # large and black all over, unlike the shadows between feathers
+        velvet = blur(light + (alpha < .9), 9 * k) < .085
+        pieces, count = ndimage.label(velvet)
+        sizes = ndimage.sum_labels(velvet, pieces, range(count + 1))
+        velvet = ndimage.binary_dilation((velvet & (sizes > .04 * sizes.sum())[pieces]), iterations=round(9 * k))
+        velvet = blur(velvet.astype(float), 3 * k) * (1 - smoothstep(.06, .12, r - b))
+        sheen = np.interp(blur(light, 3 * k), [.015, .03, .045, .08, .14, .3], [.01, .045, .1, .2, .3, .4]) * painting.velvet
+        light = light * (1 - velvet) + sheen * velvet
+    if painting.fair:
+        hair = smoothstep(.08, .2, blur(r - b, 4 * k)) * (1 - smoothstep(-.01, .01, np.mgrid[:shape[0], :shape[1]][0] / shape[0] - painting.fair))
+        light = light * (1 - hair) + (.22 + .78 * np.clip(light, 0, 1)**.8) * hair * smoothstep(.12, .3, light) + light * hair * (1 - smoothstep(.12, .3, light))
     if painting.folds:
         creases = np.clip(blur(light, 3 * k) - blur(light, 45 * k), 0, .2)
         light = light + painting.folds * creases * (1 - smoothstep(.2, .34, blur(light, 6 * k)))
@@ -508,6 +562,8 @@ def paint_figure(painting):
     red = smoothstep(painting.lip_red, painting.lip_red + .12, redness) * lips + smoothstep(.0, .05, redness * (1 - skin)) * lining
     if painting.satin:  # which has no less blue than green, unlike skin
         red = np.maximum(red, smoothstep(.07, .15, redness) * smoothstep(-.005, .02, b - g) * smoothstep(-.01, .01, y / shape[0] - painting.satin))
+    if painting.scarlet:  # skin this red has much less blue than green
+        red = np.maximum(red, smoothstep(.1, .22, redness) * smoothstep(-.09, -.05, b - g) * (1 - face))
     if painting.green:
         red = np.maximum(red, smoothstep(.006, .022, g - np.maximum(r, b)))
     if painting.lamp:  # whatever's warm in it, but not its frame
@@ -517,6 +573,15 @@ def paint_figure(painting):
     if painting.plaid:  # its threads are plum, which has more blue than green, unlike skin
         skirt = smoothstep(-.004, .004, y / shape[0] - painting.plaid[0]) * (1 - smoothstep(-.004, .004, y / shape[0] - painting.plaid[1]))
         red = np.maximum(red, smoothstep(.03, .12, np.minimum(r, b * 1.25) - g) * skirt * .9)
+    emblem = np.zeros(shape)
+    if painting.emblem:
+        emblem = 1 - smoothstep(.98, 1.01, (((x / shape[1] - painting.emblem[0]) / painting.emblem[2])**4
+                                            + ((y / shape[0] - painting.emblem[1]) / painting.emblem[3])**4)**.25)
+        emblem = emblem * (1 - smoothstep(.12, .3, light)) * (alpha > .9)
+        pieces, count = ndimage.label(emblem > .1)  # specks of shadow are dark too
+        sizes = ndimage.sum_labels(emblem > .1, pieces, range(count + 1))
+        emblem = emblem * (sizes > .01 * sizes.sum())[pieces]
+        red = np.maximum(red, emblem)
     red = smoothstep(.25, .75, blur(red, 2.2 * f))
 
     # And what's lime, which is far greener than skin or hair.
@@ -549,7 +614,16 @@ def paint_figure(painting):
     if painting.tights:
         tights = smoothstep(0, .02, x / shape[1] - painting.tights[0]) * smoothstep(0, .03, y / shape[0] - painting.tights[1])
         tights = tights * (1 - smoothstep(.5, .6, blur(light, 6 * f)))  # not her hand
+        if len(painting.tights) > 2:
+            tights = tights * (1 - smoothstep(0, .02, x / shape[1] - painting.tights[2]))
         tone = tone * (1 - .4 * tights)
+
+    # Only the brightest of it shines. Skin and hair are much warmer.
+    if painting.chrome:
+        chrome = (1 - smoothstep(.05, .11, blur(r - b, 5 * f))) * smoothstep(-.004, .004, y / shape[0] - painting.chrome)
+        polished = np.interp(blur(light, 3 * f), [.1, .4, .58, .7, .8, .9], [.03, .1, .24, .42, .72, .97])
+        tone = tone * (1 - chrome) + polished * chrome
+        tights = np.maximum(tights, chrome)
 
     # The chest is one flat wash, so that the face stays the brightest thing.
     if painting.chest:
@@ -590,6 +664,8 @@ def paint_figure(painting):
 
     color = ramp(tone, painting.inks.paper)
     red_tone = np.clip(np.interp(light, [.05, .2, .36, .6, .85], [.02, .34, .58, .82, 1]) - .3 * lines, 0, 1)
+    painted_red = np.maximum(painted_red, emblem)  # the brushes lose its thin lines
+    red_tone = np.maximum(red_tone, .72 * smoothstep(0, .3, emblem))
     painted_red = np.clip(painted_red, 0, 1)[..., None]
     color = color * (1 - painted_red) + ramp(red_tone, painting.inks.lips) * painted_red
     if painting.inks.acid:
@@ -796,6 +872,61 @@ STANDING_HIKER = STANDING | {
     "stain_flecks": [((370, 1260), (310, 340), 190, 15)],
     "stain_flecks_wide": [((1880, 2250), (240, 320), 130, 14)],
 }
+STANDING_ATTENDANT = STANDING | {
+    "seed": 1800,
+    "pale": [(1040, 760, 720, 740, 1), (1000, 1650, 600, 900, .92), (1000, 2850, 640, 330, .8)],
+    "halo": [(1060, 640, 500, 470, 1), (1000, 1500, 520, 420, .8), (1000, 2900, 360, 260, .8)],
+    "stain": [(520, 880, 290, 310, 1), (430, 1220, 180, 230, .8)],
+    "stain_runs": [(340, 1130, 620, 9), (430, 1300, 1040, 14), (540, 1190, 460, 8), (290, 1050, 420, 7)],
+    "stain_flecks": [((480, 940), (310, 340), 190, 15)],
+}
+# And behind the cord and both of her shoes.
+STANDING_OPERATOR = STANDING | {
+    "seed": 1900,
+    "pale": [(1060, 760, 780, 740, 1), (1080, 1700, 840, 900, .92), (1080, 2750, 780, 420, .85)],
+    "halo": [(1060, 640, 520, 460, 1), (1500, 1150, 330, 430, .9), (1400, 2450, 420, 420, .85), (620, 1550, 330, 300, .8)],
+    "stain": [(480, 700, 290, 310, 1), (390, 1040, 180, 230, .8)],
+    "stain_runs": [(300, 960, 620, 9), (390, 1120, 1040, 14), (490, 1010, 460, 8), (250, 880, 420, 7)],
+    "stain_flecks": [((440, 760), (310, 340), 190, 15)],
+}
+STANDING_ATOMIC = STANDING | {
+    "seed": 2000,
+    "pale": [(1060, 760, 760, 740, 1), (1040, 1650, 720, 900, .92), (1060, 2850, 700, 340, .85)],
+    "halo": [(1080, 640, 520, 460, 1), (1300, 1500, 420, 420, .85), (760, 2150, 300, 320, .6), (1100, 2900, 420, 260, .85)],
+    "stain": [(480, 780, 290, 310, 1), (390, 1120, 180, 230, .8)],
+    "stain_runs": [(300, 1030, 620, 9), (390, 1200, 1040, 14), (490, 1090, 460, 8), (250, 950, 420, 7)],
+    "stain_flecks": [((400, 900), (280, 340), 190, 15)],
+}
+# And behind the filing cabinet.
+STANDING_KEEPER = STANDING | {
+    "seed": 2100,
+    "pale": [(1080, 760, 760, 740, 1), (960, 1750, 880, 900, .92), (900, 2800, 860, 380, .85)],
+    "halo": [(1120, 640, 520, 460, 1), (1250, 1750, 420, 520, .85), (380, 1950, 340, 520, .85), (900, 2850, 620, 280, .85)],
+    "stain": [(470, 700, 290, 310, 1), (380, 1040, 180, 230, .8)],
+    "stain_runs": [(300, 960, 620, 9), (390, 1120, 1040, 14), (490, 1010, 460, 8), (250, 880, 420, 7)],
+    "stain_flecks": [((400, 800), (290, 340), 190, 15)],
+}
+# It's darker behind her tray, so that the glass on it shows.
+STANDING_WAITRESS = STANDING | {
+    "seed": 2200,
+    "pale": [(960, 800, 640, 740, 1), (1000, 1700, 740, 900, .92), (960, 2800, 740, 380, .85)],
+    "halo": [(930, 760, 440, 480, 1), (1250, 1350, 360, 420, .85), (1300, 2350, 380, 420, .8), (820, 2850, 520, 260, .85)],
+    "stain": [(400, 900, 290, 310, 1), (340, 1240, 180, 230, .8)],
+    "stain_runs": [(230, 1160, 620, 9), (320, 1320, 1040, 14), (420, 1210, 460, 8), (180, 1080, 420, 7)],
+    "stain_flecks": [((360, 980), (290, 340), 190, 15)],
+}
+# She's nearly a silhouette, so this is what shows her: it's brightest along the
+# edges of her wings, all the way around, with a bigger stain than usual.
+STANDING_HERALD = STANDING | {
+    "seed": 2340,
+    "narrow": True,
+    "pale": [(950, 1000, 900, 900, 1), (950, 1800, 900, 1000, 1), (950, 2650, 820, 560, 1)],
+    "halo": [(960, 640, 520, 440, 1.2), (330, 900, 330, 520, 1.1), (1600, 900, 330, 520, 1.15), (230, 1600, 300, 620, 1.1), (1690, 1600, 300, 620, 1.15),
+             (950, 2100, 460, 620, 1.2), (420, 2380, 420, 460, 1.15), (1480, 2380, 420, 460, 1.15), (900, 2750, 560, 320, 1.1)],
+    "stain": [(330, 760, 400, 420, 1.1), (250, 1250, 260, 420, .95)],
+    "stain_runs": [(90, 1300, 820, 9), (180, 1500, 1240, 15), (290, 1400, 700, 9), (60, 1100, 520, 7), (380, 1200, 420, 7)],
+    "stain_flecks": [((290, 760), (330, 420), 230, 16)],
+}
 # There's paint behind all of her coat, which is wide, and black.
 STANDING_ACADEMIA = STANDING | {
     "seed": 1700,
@@ -901,7 +1032,12 @@ def paint_fog(inks, plan, wide=False):
         return spatter(shape, (cx[0] + before, cx[1]), *args)
 
     def pools(places):
-        return np.maximum.reduce([pool(cx, cy, rx, ry) * strength for cx, cy, rx, ry, strength in places])
+        field = np.maximum.reduce([pool(cx, cy, rx, ry) * strength for cx, cy, rx, ry, strength in places])
+        if plan.get("narrow") and not wide:  # so that it ends in edges of its own, not at the canvas's
+            out = (np.abs(x / CANVAS[0] * 2 - 1)**3.2 + np.abs(y / height * 2 - 1.02)**3.2)**(1 / 3.2)
+            wander = np.clip((noise(shape, 420, seed + 201, 5) - .5) * .7, -.11, .12)
+            field = field * (1 - smoothstep(.78, .98, out - wander))
+        return field
 
     def more(name):  # what's in both sizes, and only in the wide one
         return plan[name] + (plan.get(f"{name}_wide", []) if wide else [])
@@ -1392,6 +1528,10 @@ def main():
     art = {name: (lambda painting=painting: paint(painting), 86) for name, painting in PAINTINGS.items()}
     for name, inks, plan in (("girl", GOTH, STANDING), ("victorian", GOTH, STANDING_VICTORIAN), ("nocturne", GOTH, STANDING_NOCTURNE),
                              ("hiker", GOTH, STANDING_HIKER), ("academia", GOTH, STANDING_ACADEMIA),
+                             ("attendant", GOTH, STANDING_ATTENDANT), ("operator", GOTH, STANDING_OPERATOR),
+                             ("atomic", GOTH, STANDING_ATOMIC), ("keeper", GOTH, STANDING_KEEPER),
+                             ("waitress", GOTH, STANDING_WAITRESS),
+                             ("herald", GOTH, STANDING_HERALD),
                              ("plaid", GOTH, STANDING_PLAID), ("ballet", GOTH, SEATED),
                              ("cyber", CYBERGOTH, STANDING), ("cyan", CYBERGOTH_CYAN, STANDING_CYAN),
                              ("glacier", CYBERGOTH_GLACIER, STANDING_GLACIER),

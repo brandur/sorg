@@ -63,6 +63,11 @@ Add a dictionary with what the two share, like `COBALT`, and `<name>` and `<name
 * `satin`: paints a wine-colored lining red, everywhere below this height. `nocturne` has one down her sleeves and train.
 * `green`: paints anything green red, like a tie and a silk lining (`academia`).
 * `lamp`: paints the light in a lantern red, given the center and radii of its glass (`hiker`).
+* `scarlet`: does it for satin that's a brighter red too, along with anything else that color, like a cherry or the soles of her shoes (`waitress`). `satin` alone leaves it blotchy.
+* `chrome`: paints anything silver below this height as dark metal where only the brightest parts shine (`atomic`). Otherwise it's as pale as her skin, and she looks undressed.
+* `velvet`: how much to bring out the sheen of someone who's black all over (`herald`), who'd otherwise be a flat silhouette. She's meant to be nearly one, so what shows her is the paint behind her: `STANDING_HERALD` is brightest along the edges of her wings, she's smaller on the canvas to leave room for it, and `narrow` ends it in ragged edges before the canvas does.
+* `fair`: lightens hair above this height, for a drawing where it's a darker blonde (`herald`).
+* `emblem`: paints a black emblem on her clothes red, given its center and radii (`atomic`).
 * `lids`: keeps blue off her eyelids, if there's any skin between her lashes and the top of her irises.
 * `folds`: raise it if a plain black dress comes out as one flat shape (2 for `nocturne`).
 * `plaid`, `tights`, and `lining` are each for a problem that one outfit had. See their comments in `Painting`.
