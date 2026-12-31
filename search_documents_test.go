@@ -101,6 +101,34 @@ func TestAtomSearchHTML(t *testing.T) {
 	}))
 }
 
+func TestSearchPageSources(t *testing.T) {
+	t.Parallel()
+
+	var (
+		sourceDir = t.TempDir()
+		imagesDir = filepath.Join(sourceDir, "content", "images", "lies")
+		target    = filepath.Join(sourceDir, "page")
+	)
+	require.NoError(t, os.MkdirAll(imagesDir, 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(imagesDir, "card@2x.jpg"), nil, 0o600))
+	require.NoError(t, os.WriteFile(target, []byte("<title>A page</title><p>Text.</p>"), 0o600))
+
+	sources, err := searchPageSources(sourceDir, map[string]*Page{
+		"about": {Target: target},
+		"draft": {Draft: true, Target: target},
+		"lies":  {Target: target},
+	})
+	require.NoError(t, err)
+	require.Len(t, sources, 2)
+
+	require.Equal(t, "/about", sources[0].URL)
+	require.Equal(t, "A page", sources[0].Title)
+	require.Empty(t, sources[0].ImageURL)
+
+	require.Equal(t, "/lies", sources[1].URL)
+	require.Equal(t, "/assets/images/lies/card@2x.jpg", sources[1].ImageURL)
+}
+
 func TestSearchImageURL(t *testing.T) {
 	t.Parallel()
 

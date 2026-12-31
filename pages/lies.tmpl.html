@@ -5,21 +5,524 @@ Lies{{.TitleSuffix}}
 {{- end -}}
 
 {{- define "stylesheets" -}}
-    <link href="/assets/{{.Release}}/stylesheets/quotes.css" media="screen" rel="stylesheet" type="text/css">
+    <link href="/assets/{{.Release}}/stylesheets/lies.css" media="screen" rel="stylesheet" type="text/css">
+
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Catch-22">
+    <meta property="og:description" content="Major Major had lied, and it was good.">
+    <meta property="og:image" content="{{.AbsoluteURL}}/assets/images/lies/card@2x.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@brandur">
 {{- end -}}
 
+{{- /* Everything's painted by scripts/lies_art.py. See docs/lies_art.md. */ -}}
 {{- define "content" -}}
 
-<div id="wrapper">
-    <header>
-        <h1>❧ Catch-22 ❧</h1>
-    </header>
-    <section>
-        <div class="quote">
-            <p class="actor1">Major Major had lied, and it was good. He was not really surprised that it was good, for he had observed that people who did lie were, on the whole, more resourceful and ambitious and successful than people who did not lie.</p>
-            <p class="attribution">&mdash; Chapter 9, Catch-22, Joseph Heller</p>
+<main class="lies">
+    <div class="lies_stage">
+        <div class="lies_painting">
+            <div class="lies_sky">
+                <div class="lies_day"></div>
+                <div class="lies_night"></div>
+            </div>
+            <canvas class="lies_planes" aria-hidden="true"></canvas>
         </div>
-    </section>
-</div>
+    </div>
+
+    <div class="lies_words">
+        <h1>Catch-22</h1>
+        <p class="lies_lie">Major Major had lied, and it was good.</p>
+        <p>He was not really surprised that it was good, for he had observed that people who did lie were, on the whole, more resourceful and ambitious and successful than people who did not lie.</p>
+        {{- /* In this chapter, he signs papers as Washington Irving, and as Irving Washington once he tires of that. */}}
+        <p class="lies_signed">
+            <span class="lies_signed_for">Chapter 9, <br>signed,</span>
+            <span class="lies_names">
+                <s class="lies_name" aria-hidden="true" data-search-skip>Washington Irving</s>
+                <s class="lies_name" aria-hidden="true" data-search-skip>Irving Washington</s>
+                <span class="lies_name">Joseph Heller</span>
+            </span>
+        </p>
+        <div class="lies_toggle" data-search-skip>
+            {{template "views/_dark_mode_toggle.tmpl.html" .}}
+            <span class="lies_version lies_version_day">The official version</span>
+            <span class="lies_version lies_version_night">What really happened</span>
+        </div>
+    </div>
+
+    {{- /* For screen readers, and so that search finds it. */}}
+    <p class="sr-only">A painting of six B-25 bombers in formation over a small island. In light mode, it&rsquo;s like a recruiting poster, with a bright blue sky and golden clouds. In dark mode, the same planes are in the same places on a night full of searchlights and flak. One is on fire, and so is the airfield on the island.</p>
+</main>
+
+<script>
+// Everything that moves. All of it's placed in fractions of the painting's width, and
+// what's in 3D is in meters from the camera, as in scripts/lies_art.py.
+(() => {
+    const FOCAL = 1.1, MIDDLE_X = .5, MIDDLE_Y = .68 * 10 / 16
+
+    // Where each plane is, and where it is on the sheet. For each propeller: its middle,
+    // from the plane's, and then two of its radii, which say how it's turned from us.
+    // Printed by lies_art.py, along with FIRES, which are on the island.
+    const PLANES = [
+        {x: 0.675, y: 0.2969, far: 56, left: -0.15104, top: -0.04965, width: 0.36076, height: 0.11458, props: [[-0.06969, -0.02005, 0.03217, 0.00981, 0.01127, -0.03696], [0.03205, 0.01097, 0.03613, 0.01102, 0.01258, -0.03898]], sheet: 0.0},
+        {x: 0.88, y: 0.1594, far: 82, left: -0.11958, top: -0.03507, width: 0.26667, height: 0.08299, props: [[-0.0456, -0.01698, 0.02404, 0.00673, 0.01028, -0.02531], [0.02942, 0.00404, 0.02595, 0.00727, 0.01106, -0.02619]], fire: [30.359, 19.085, 79.891, 0.559, -0.0, 0.829], sheet: 0.11458},
+        {x: 0.56, y: 0.1187, far: 106, left: -0.07736, top: -0.02396, width: 0.18056, height: 0.06319, props: [[-0.03668, -0.01259, 0.01571, 0.00411, 0.0064, -0.01972], [0.01208, 0.00018, 0.01668, 0.00437, 0.00675, -0.02028]], sheet: 0.19757},
+        {x: 0.755, y: 0.0594, far: 152, left: -0.06229, top: -0.01979, width: 0.1375, height: 0.05174, props: [[-0.02459, -0.01013, 0.01199, 0.00347, 0.00567, -0.01373], [0.01236, 0.00056, 0.01248, 0.00361, 0.00589, -0.01397]], sheet: 0.26076},
+        {x: 0.925, y: 0.3344, far: 132, left: -0.08264, top: -0.02361, width: 0.17847, height: 0.05, props: [[-0.02907, -0.00722, 0.01593, 0.00396, 0.00484, -0.01561], [0.02018, 0.00502, 0.01672, 0.00415, 0.00508, -0.01596]], sheet: 0.3125},
+        {x: 0.485, y: 0.2344, far: 220, left: -0.03847, top: -0.01528, width: 0.08819, height: 0.03368, props: [[-0.0179, -0.00543, 0.00734, 0.00239, 0.00277, -0.00935], [0.00465, 0.00191, 0.00755, 0.00246, 0.00284, -0.00948]], sheet: 0.3625},
+    ]
+    const FIRES = [[0.6153, 0.5581, 1.0], [0.7381, 0.5481, 1.6], [0.8695, 0.5539, 0.9], [0.6658, 0.538, 0.8], [0.8414, 0.5672, 0.6]]
+    const SHEET = PLANES.reduce((height, plane) => height + plane.height, 0)
+
+    // The part of the painting that the canvas covers, as in the stylesheet.
+    const LEFT = .36, WIDTH = .64, HEIGHT = 10 / 16
+
+    const canvas = document.querySelector('.lies_planes')
+    const context = canvas.getContext('2d')
+    const random = (from, to) => from + Math.random() * (to - from)
+    const clamp = (value) => Math.min(1, Math.max(0, value))
+
+    // How much is drawn, which goes down by itself on a computer that can't keep up:
+    // pixels for each of the screen's, how much smoke and flak there is, and how many
+    // milliseconds there are between frames, at least.
+    const EFFORTS = [
+        {density: 1.5, much: 1, wait: 0},
+        {density: .85, much: .65, wait: 0},
+        {density: .65, much: .45, wait: 30},
+    ]
+    let effort = 0
+
+    // --- Pictures
+
+    // Every browser with AVIF gets the smaller one.
+    const images = {}
+    function load(...names) {
+        for (const name of names) {
+            if (images[name]) continue
+            const image = images[name] = new Image()
+            image.onload = () => {
+                image.ready = true
+                show()
+            }
+            image.onerror = () => {
+                image.onerror = null
+                image.src = `/assets/images/lies/${name}.webp`
+            }
+            image.src = `/assets/images/lies/${name}.avif`
+        }
+    }
+    const isReady = (name) => images[name] && images[name].ready
+
+    function sketch(width, height, draw) {
+        const picture = document.createElement('canvas')
+        picture.width = width
+        picture.height = height
+        draw(picture.getContext('2d'))
+        return picture
+    }
+
+    // A propeller that's turning: three blades, each smeared behind itself, and yellow
+    // tips. `far` is how much of it to draw, from the middle.
+    const propeller = (ink, tip, far) => sketch(256, 256, (c) => {
+        c.translate(128, 128)
+        c.beginPath()
+        c.arc(0, 0, 128 * far, 0, Math.PI * 2)
+        c.clip()
+        const ring = (from, to, color, faint, strong) => {
+            const sweep = c.createConicGradient(0, 0, 0)
+            for (let i = 0; i < 3; i++) {
+                sweep.addColorStop(i / 3, `rgb(${color} / ${strong})`)
+                sweep.addColorStop(i / 3 + .17, `rgb(${color} / ${faint})`)
+                sweep.addColorStop(i / 3 + .325, `rgb(${color} / ${faint})`)
+            }
+            c.fillStyle = sweep
+            c.beginPath()
+            c.arc(0, 0, to, 0, Math.PI * 2)
+            c.arc(0, 0, from, 0, Math.PI * 2, true)
+            c.fill()
+        }
+        ring(12, 117, ink, .07, .5)
+        ring(117, 126, tip, .26, .8)
+    })
+    const HUB = .42  // how far out the engine is behind it
+    const DAY_PROPELLER = [propeller('30 34 38', '250 186 74', 1), propeller('30 34 38', '250 186 74', HUB)]
+    const NIGHT_PROPELLER = [propeller('10 10 14', '150 84 30', 1), propeller('10 10 14', '150 84 30', HUB)]
+
+    const GLOW = sketch(64, 64, (c) => {
+        const gradient = c.createRadialGradient(32, 32, 0, 32, 32, 32)
+        gradient.addColorStop(0, 'rgb(255 170 70 / 1)')
+        gradient.addColorStop(.25, 'rgb(255 110 30 / .42)')
+        gradient.addColorStop(1, 'rgb(255 70 10 / 0)')
+        c.fillStyle = gradient
+        c.fillRect(0, 0, 64, 64)
+    })
+
+    // A searchlight, pointing up, with streaks in it like the rest of the paint.
+    const BEAM = sketch(128, 512, (c) => {
+        for (let i = 0; i < 90; i++) {
+            const at = random(-1, 1)
+            c.strokeStyle = `rgb(${random(150, 200)} ${random(180, 215)} 225 / ${.085 * (1 - at * at * .75)})`
+            c.lineWidth = random(1, 5)
+            c.beginPath()
+            c.moveTo(64 + at * 2, 512)
+            c.lineTo(64 + at * 58, 0)
+            c.stroke()
+        }
+        const fade = c.createLinearGradient(0, 0, 0, 512)
+        fade.addColorStop(0, 'rgb(0 0 0 / 0)')
+        fade.addColorStop(.5, 'rgb(0 0 0 / .5)')
+        fade.addColorStop(.97, 'rgb(0 0 0 / 1)')
+        fade.addColorStop(1, 'rgb(0 0 0 / 0)')
+        c.globalCompositeOperation = 'destination-in'
+        c.fillStyle = fade
+        c.fillRect(0, 0, 128, 512)
+    })
+
+    // --- What's there
+
+    // Dark mode is what really happened. `night` goes from 0 to 1 as one fades to the
+    // other.
+    const isNight = () => document.documentElement.classList.contains('dark')
+    let night = isNight() ? 1 : 0
+
+    const formation = PLANES.map((plane, i) => ({...plane, i, bob: random(0, 9), spin: random(0, 6), lit: 0})).sort((a, b) => b.far - a.far)
+
+    const wisps = Array.from({length: 7}, (_, i) => ({
+        x: random(LEFT - .1, 1.1), y: random(.30, .60), near: i / 7, which: i % 3,
+    }))
+
+    // Where each searchlight is, how far it leans, and how it moves.
+    const SEARCHLIGHTS = [[.622, -15, .11], [.735, 4, .083], [.835, 23, .097], [.775, -34, .071]]
+
+    const flak = []
+    let nextFlak = .3
+    function burst(age = 0) {
+        // Those that are closer are larger, and in front of the planes.
+        const near = Math.random()
+        flak.push({x: random(.46, 1), y: random(.03, .40), near, size: .012 + .024 * near * near, age, which: Math.floor(random(0, 4)), turn: random(0, 6)})
+        flak.sort((a, b) => a.near - b.near)
+        return flak
+    }
+    for (let i = 0; i < 7; i++) burst(random(1, 6))
+    const FLAK_LASTS = 6.5
+
+    const tracers = []
+    let nextTracers = .5
+
+    // --- Drawing it
+
+    let across = 0  // how wide the whole painting is, in the canvas's pixels
+    const look = {x: 0, y: 0, toX: 0, toY: 0}
+
+    // Moves the origin to a place in the painting. Closer things move more as the
+    // pointer does.
+    function moveTo(x, y, closeness = 0) {
+        context.setTransform(1, 0, 0, 1, (x - LEFT - look.x * closeness) * across, (y - look.y * closeness * .6) * across)
+    }
+
+    // One of the pictures of smoke or fire.
+    function drawSmoke(which, x, y, size, turn, alpha, closeness) {
+        if (alpha < .01 || !isReady('smoke')) return
+        // Fire is light, so it's added to what's behind it.
+        if (which > 3) context.globalCompositeOperation = 'lighter'
+        const cell = images.smoke.naturalWidth / 4
+        moveTo(x, y, closeness)
+        context.rotate(turn)
+        context.globalAlpha = Math.min(1, alpha)
+        context.drawImage(images.smoke, which % 4 * cell, Math.floor(which / 4) * cell, cell, cell, -size * across, -size * across, size * 2 * across, size * 2 * across)
+        context.globalCompositeOperation = 'source-over'
+    }
+
+    function shine(picture, x, y, size, alpha, closeness) {
+        moveTo(x, y, closeness)
+        context.globalCompositeOperation = 'lighter'
+        context.globalAlpha = clamp(alpha)
+        context.drawImage(picture, -size * across, -size * across, size * 2 * across, size * 2 * across)
+        context.globalCompositeOperation = 'source-over'
+    }
+
+    function drawSearchlights(time) {
+        context.globalCompositeOperation = 'lighter'
+        SEARCHLIGHTS.forEach(([x, lean, speed], i) => {
+            moveTo(x, .552)
+            context.rotate((lean + Math.sin(time * speed * 2 + i * 2) * 7) * Math.PI / 180)
+            context.globalAlpha = night * [.85, 1, .8, .6][i]
+            context.drawImage(BEAM, -.036 * across, -.72 * across, .072 * across, .72 * across)
+        })
+        context.globalCompositeOperation = 'source-over'
+    }
+
+    function drawFlak(from, to) {
+        for (const f of flak) {
+            if (f.near < from || f.near >= to) continue
+            const x = f.x + f.age * .005 * (1 + f.near * 2), size = f.size * (.75 + .6 * (1 - Math.exp(-f.age * 1.5)))
+            drawSmoke(f.which, x, f.y, size, f.turn + f.age * .04, night * clamp(f.age * 9) * clamp((FLAK_LASTS - f.age) / 5), .003 + f.near * .01)
+            if (f.age < .7) {
+                const flash = night * (1 - f.age / .7)**1.6
+                shine(GLOW, x, f.y, f.size * 4.5, flash * .8, .003 + f.near * .01)
+                drawSmoke(4 + f.which % 2, x, f.y, f.size * (.55 + f.age * 1.2), f.turn, night * clamp(1.5 - f.age * 5), .003 + f.near * .01)
+            }
+        }
+    }
+
+    function drawTracers() {
+        context.globalCompositeOperation = 'lighter'
+        context.lineCap = 'round'
+        moveTo(0, 0)
+        for (const round of tracers) {
+            const at = (t) => [(round.x + round.lean * t + round.bend * t * t) * across, (.545 - t * .62) * across]
+            const t = round.age / 2.6
+            if (t < 0) continue
+            context.globalAlpha = night * clamp(1.15 - t)
+            context.strokeStyle = '#ff8a35'
+            context.lineWidth = Math.max(1, across * .0013)
+            context.beginPath()
+            context.moveTo(...at(t))
+            context.lineTo(...at(t + .017))
+            context.stroke()
+        }
+        context.globalCompositeOperation = 'source-over'
+    }
+
+    function drawPropeller([x, y, ax, ay, bx, by], spin, which) {
+        for (const [pictures, alpha] of [[DAY_PROPELLER, 1 - night], [NIGHT_PROPELLER, night]]) {
+            if (alpha < .01) continue
+            context.save()
+            context.transform(ax * across / 128, ay * across / 128, bx * across / 128, by * across / 128, x * across, y * across)
+            context.rotate(spin)
+            context.globalAlpha = alpha
+            context.drawImage(pictures[which], -128, -128)
+            context.restore()
+        }
+    }
+
+    // Fire from its engine, and a trail of smoke that goes back the way it came.
+    function drawFire([x, y, z, dx, dy, dz], sway, time, closeness) {
+        const count = Math.round(24 * EFFORTS[effort].much)
+        const turns = time * .32 * count, oldest = Math.floor(turns)
+        // The oldest are the farthest away, so they're first.
+        for (let n = count - 1; n >= 0; n--) {
+            const t = (n + turns - oldest) / count, i = ((oldest - n) % 840 + 840) % 840
+            const back = t**1.25 * 62, px = x + dx * back, py = y + dy * back + t * 5.5 + Math.sin(i * 7.3) * t * 1.2, pz = z + dz * back
+            const k = FOCAL / pz
+            const at = [MIDDLE_X + px * k, MIDDLE_Y - py * k + sway * (1 - t)]
+            const size = k * (1.1 + 5.2 * t**.8)
+            drawSmoke(i % 4, ...at, size, i * 2.4 + t * 2, night * (1 - .88 * t) * clamp(t * 14), closeness)
+            if (t < .2) drawSmoke(6 + i % 2, ...at, size * (1.25 - t * 2), i * 1.7 + time, night * (1 - t / .2) * 1.2, closeness)
+        }
+        const k = FOCAL / z
+        shine(GLOW, MIDDLE_X + x * k + .006, MIDDLE_Y - y * k + sway, .085, night * (.5 + .12 * Math.sin(time * 23) + .1 * Math.sin(time * 37)), closeness)
+    }
+
+    function drawPlane(plane, time) {
+        const closeness = .9 / plane.far
+        const sway = (Math.sin(time * .55 + plane.bob) + .5 * Math.sin(time * .91 + plane.bob * 2)) * .30 / plane.far * (1 + night * .8)
+        moveTo(plane.x + Math.sin(time * .37 + plane.bob * 3) * .22 / plane.far, plane.y + sway, closeness)
+        context.rotate((Math.sin(time * .47 + plane.bob) * .9 + Math.sin(time * 1.3 + plane.bob) * .5 * night) * Math.PI / 180)
+        // The farther propeller is behind the nose, but still in front of its engine.
+        drawPropeller(plane.props[0], time * 9 + plane.spin, 0)
+        for (const [name, alpha] of [['planes', night < 1 ? 1 : 0], ['planes-night', night]]) {
+            if (alpha < .01 || !isReady(name)) continue
+            const image = images[name], scale = image.naturalHeight / SHEET
+            const draw = () => context.drawImage(image, 0, plane.sheet * scale, plane.width * scale, plane.height * scale, plane.left * across, plane.top * across, plane.width * across, plane.height * across)
+            context.globalAlpha = alpha
+            draw()
+            // Lit up by a shell that's burst near it.
+            if (name === 'planes-night' && plane.lit > .02) {
+                context.globalCompositeOperation = 'lighter'
+                context.globalAlpha = plane.lit * alpha
+                draw()
+                context.globalCompositeOperation = 'source-over'
+            }
+        }
+        drawPropeller(plane.props[0], time * 9 + plane.spin, 1)
+        drawPropeller(plane.props[1], time * 9 + plane.spin + 1, 0)
+        if (plane.fire && night > .01) drawFire(plane.fire, sway, time, closeness)
+    }
+
+    function drawWisps(from, to) {
+        if (!isReady('wisps')) return
+        const height = images.wisps.naturalHeight / 3, width = images.wisps.naturalWidth
+        for (const w of wisps) {
+            if (w.near < from || w.near >= to) continue
+            // They fade in and out at the edges of the canvas, and aren't there at night.
+            const size = .10 + .30 * w.near
+            const alpha = clamp((w.x - LEFT) / .22) * (.62 - .3 * w.near) * (1 - night)
+            if (alpha < .01 || w.x > 1) continue
+            moveTo(w.x, w.y, .004 + w.near * .02)
+            context.globalAlpha = alpha
+            context.drawImage(images.wisps, 0, w.which * height, width, height, 0, -size * .15 * across, size * across, size * across * height / width)
+        }
+    }
+
+    function draw(now) {
+        const time = now / 1000
+        context.setTransform(1, 0, 0, 1, 0, 0)
+        context.globalAlpha = 1
+        context.clearRect(0, 0, canvas.width, canvas.height)
+        if (night > .01) {
+            FIRES.forEach(([x, y, bright], i) => {
+                shine(GLOW, x, y, .035 * bright**.5, night * bright * (.34 + .10 * Math.sin(time * 9 + i * 5) + .08 * Math.sin(time * 17 + i)))
+            })
+            drawSearchlights(time)
+            drawTracers()
+            drawFlak(0, .5)
+        }
+        drawWisps(0, .4)
+        for (const plane of formation) drawPlane(plane, time)
+        if (night > .01) drawFlak(.5, 1)
+        drawWisps(.4, 1)
+    }
+
+    function move(seconds) {
+        const goal = isNight() ? 1 : 0
+        // As long as the sky takes to fade, in the stylesheet.
+        night = goal > night ? Math.min(goal, night + seconds / 1.4) : Math.max(goal, night - seconds / 1.4)
+
+        for (const w of wisps) {
+            w.x += seconds * (.012 + .05 * w.near)
+            if (w.x > 1.02) {
+                w.x = LEFT - random(0, .15)
+                w.y = random(.30, .60)
+            }
+        }
+        if (!night) return
+
+        nextFlak -= seconds
+        if (nextFlak < 0) {
+            burst()
+            nextFlak = random(.15, 1.1) / EFFORTS[effort].much
+        }
+        for (const plane of formation) plane.lit *= Math.exp(-seconds * 7)
+        for (let i = flak.length - 1; i >= 0; i--) {
+            const f = flak[i]
+            if (!f.age) {
+                for (const plane of formation) {
+                    plane.lit = Math.max(plane.lit, .75 * clamp(1 - Math.hypot(f.x - plane.x, f.y - plane.y) / .22))
+                }
+            }
+            f.age += seconds
+            if (f.age > FLAK_LASTS) flak.splice(i, 1)
+        }
+
+        nextTracers -= seconds
+        if (nextTracers < 0) {
+            const [x] = FIRES[Math.floor(random(0, FIRES.length))], lean = random(-.22, .22), bend = random(-.12, .12)
+            for (let i = 0; i < 9; i++) tracers.push({x: x + random(-.002, .002), lean, bend, age: -i * .13 - random(0, .03)})
+            nextTracers = random(.8, 2.4) / EFFORTS[effort].much
+        }
+        for (let i = tracers.length - 1; i >= 0; i--) {
+            tracers[i].age += seconds
+            if (tracers[i].age > 2.9) tracers.splice(i, 1)
+        }
+    }
+
+    // --- Keeping it going
+
+    const painting = document.querySelector('.lies_painting')
+    const stage = document.querySelector('.lies_stage')
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    function resize() {
+        // Paint doesn't need every pixel of a dense screen.
+        across = Math.min(Math.round(painting.clientWidth * Math.min(window.devicePixelRatio || 1, EFFORTS[effort].density)), 2400)
+        canvas.width = Math.round(across * WIDTH)
+        canvas.height = Math.round(across * HEIGHT)
+        show()
+    }
+
+    // Draws it as it is, for when nothing's moving.
+    function show() {
+        if (!across) return
+        if (still.matches) night = isNight() ? 1 : 0
+        draw(still.matches ? 0 : performance.now())
+    }
+
+    function lookAround(seconds) {
+        const ease = 1 - Math.exp(-seconds * 3)
+        const dx = (look.toX - look.x) * ease, dy = (look.toY - look.y) * ease
+        if (Math.abs(dx) + Math.abs(dy) < .0002) return
+        look.x += dx
+        look.y += dy
+        painting.style.setProperty('--look-x', look.x.toFixed(4))
+        painting.style.setProperty('--look-y', look.y.toFixed(4))
+    }
+
+    // If too many frames in a second or so are late, do less from then on.
+    let frames = 0, late = 0
+    function keepUp(elapsed) {
+        if (elapsed > 250) return  // it was in the background
+        frames++
+        if (elapsed > Math.max(22, EFFORTS[effort].wait * 1.5)) late++
+        if (frames < 90) return
+        if (late > 15 && effort < EFFORTS.length - 1) {
+            effort++
+            resize()
+        }
+        frames = late = 0
+    }
+
+    let last = 0, request = 0
+    function tick(now) {
+        request = requestAnimationFrame(tick)
+        // Screens that are faster than 60 frames a second don't need them all.
+        const elapsed = now - last
+        if (elapsed < Math.max(12, EFFORTS[effort].wait)) return
+        last = now
+        keepUp(elapsed)
+        const seconds = Math.min(elapsed / 1000, .1)
+        move(seconds)
+        lookAround(seconds)
+        draw(now)
+    }
+
+    // Only while the painting can be seen, and if the visitor doesn't mind movement.
+    let visible = true
+    function startOrStop() {
+        cancelAnimationFrame(request)
+        if (visible && !still.matches) {
+            last = performance.now()
+            frames = late = 0
+            request = requestAnimationFrame(tick)
+        } else {
+            show()
+        }
+    }
+
+    window.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'mouse') {
+            look.toX = event.clientX / window.innerWidth * 2 - 1
+            look.toY = event.clientY / window.innerHeight * 2 - 1
+        }
+    }, {passive: true})
+
+    const loadDay = () => load('planes', 'wisps')
+    const loadNight = () => load('planes-night', 'smoke')
+    const loadCurrent = () => isNight() ? loadNight() : loadDay()
+
+    // Get the other version ready when it's about to be asked for, so that one can fade
+    // into the other. Otherwise, only one is ever downloaded.
+    const toggle = document.querySelector('.lies_toggle')
+    for (const event of ['pointerenter', 'focusin']) {
+        toggle.addEventListener(event, () => {
+            document.querySelector('.lies').classList.add('lies_both')
+            loadDay()
+            loadNight()
+        }, {once: true})
+    }
+
+    loadCurrent()
+    // This is also called when it starts to be watched.
+    new ResizeObserver(resize).observe(stage)
+    new MutationObserver(() => {
+        loadCurrent()
+        if (still.matches) show()
+    }).observe(document.documentElement, {attributeFilter: ['class']})
+    new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting
+        startOrStop()
+    }).observe(stage)
+    still.addEventListener('change', startOrStop)
+})()
+</script>
 
 {{- end -}}

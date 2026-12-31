@@ -27,7 +27,7 @@ Crying{{.TitleSuffix}}
                 <div class="crying_layer crying_night"></div>
                 <canvas class="crying_layer crying_traffic" aria-hidden="true"></canvas>
             </div>
-            <div class="crying_layer crying_near" role="img" aria-label="A painting of a canyon of towers with neon signs, and flying cars streaming through it in every direction. It's at sunset in light mode, and in dark mode, it's a rainy night with a full moon.">
+            <div class="crying_layer crying_near">
                 <div class="crying_layer crying_day"></div>
                 <div class="crying_layer crying_night"></div>
             </div>
@@ -45,8 +45,11 @@ Crying{{.TitleSuffix}}
             <span class="crying_speaker"> Herb said.</span>
         </p>
         <p class="crying_attribution">&mdash; Philip K. Dick</p>
-        <div class="crying_toggle">{{template "views/_dark_mode_toggle.tmpl.html" .}}</div>
+        <div class="crying_toggle" data-search-skip>{{template "views/_dark_mode_toggle.tmpl.html" .}}</div>
     </div>
+
+    {{- /* For screen readers, and so that search finds it. */}}
+    <p class="sr-only">A painting of a canyon of towers with neon signs, and flying cars streaming through it in every direction. It&rsquo;s at sunset in light mode, and in dark mode, it&rsquo;s a rainy night with a full moon.</p>
 </main>
 
 <script>

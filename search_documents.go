@@ -148,7 +148,7 @@ func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 		return false, nil
 	}
 
-	pageSources, err := searchPageSources(pages)
+	pageSources, err := searchPageSources(c.SourceDir, pages)
 	if err != nil {
 		return true, err
 	}
@@ -277,8 +277,9 @@ var titleRE = regexp.MustCompile(`(?s)<title>(.*?)</title>`)
 // so they're indexed from their rendered HTML, which is why this runs after
 // pages are built. Site chrome like navigation is marked with
 // search.SkipAttr so that only a page's own content is indexed. Pages have
-// no publish date, so they get no recency boost.
-func searchPageSources(pages map[string]*Page) ([]*search.Source, error) {
+// no publish date, so they get no recency boost. Those with a card or the like
+// in content/images/<page> use it as a thumbnail.
+func searchPageSources(sourceDir string, pages map[string]*Page) ([]*search.Source, error) {
 	pagePaths := make([]string, 0, len(pages))
 	for pagePath := range pages {
 		pagePaths = append(pagePaths, pagePath)
@@ -304,11 +305,12 @@ func searchPageSources(pages map[string]*Page) ([]*search.Source, error) {
 		}
 
 		sources = append(sources, &search.Source{
-			Type:  search.TypePage,
-			Slug:  pagePath,
-			Title: title,
-			URL:   "/" + strings.TrimSuffix(pagePath, "/index"),
-			HTML:  content,
+			Type:     search.TypePage,
+			Slug:     pagePath,
+			Title:    title,
+			URL:      "/" + strings.TrimSuffix(pagePath, "/index"),
+			ImageURL: searchImageURL(sourceDir, pagePath, ""),
+			HTML:     content,
 		})
 	}
 	return sources, nil

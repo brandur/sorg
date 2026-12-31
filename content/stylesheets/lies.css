@@ -1,0 +1,323 @@
+/* /lies: a quote over a painting of B-25s. Light mode is the official version, and
+   dark mode is what happened. See docs/lies_art.md. */
+
+@font-face {
+    font-family: 'League Gothic';
+    font-display: swap;
+    src: url('/assets/fonts/league_gothic/latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Special Elite';
+    font-display: swap;
+    /* Cut down to the letters on this page. See docs/lies_art.md. */
+    src: url('/assets/fonts/special_elite/lies.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Lies Signature';
+    font-display: swap;
+    src: url('/assets/fonts/mr_de_haviland/latin.woff2') format('woff2');
+}
+
+:root {
+    --lies-sky: #0b3c80;
+    --lies-paper: #fdf0cf;
+    --lies-lie: #ffd34d;
+    --lies-ink: #0a2350;
+    --lies-strike: #d8321a;
+    color-scheme: dark;
+}
+
+html.dark {
+    --lies-sky: #04070f;
+    --lies-paper: #e5dcc8;
+    --lies-lie: #ff7a3a;
+    --lies-ink: #f4ead2;
+    --lies-strike: #ff4a2a;
+}
+
+html,
+body {
+    background: var(--lies-sky);
+}
+
+body {
+    color: var(--lies-paper);
+    font-family: 'Special Elite', 'Courier New', monospace;
+    margin: 0;
+}
+
+.lies {
+    height: 100svh;
+    min-height: 600px;
+    overflow: hidden;
+    position: relative;
+}
+
+/* --- The painting ------------------------------------------------------------- */
+
+.lies_stage {
+    container-type: size;
+    inset: 0;
+    overflow: hidden;
+    position: absolute;
+}
+
+/* As large as it has to be to cover the stage. Everything in it is placed in
+   fractions of the painting. What's cut off is chosen by --at-x and --at-y, like
+   `object-position`. */
+.lies_painting {
+    --at-x: 60%;
+    --at-y: 45%;
+    aspect-ratio: 16 / 10;
+    left: var(--at-x);
+    position: absolute;
+    top: var(--at-y);
+    transform: translate(calc(-1 * var(--at-x)), calc(-1 * var(--at-y)));
+    width: max(100cqw, 160cqh);
+}
+
+.lies_sky,
+.lies_day,
+.lies_night {
+    height: 100%;
+    inset: 0;
+    position: absolute;
+    width: 100%;
+}
+
+/* --look-x and --look-y are where the pointer is, from -1 to 1. It's a little too
+   large, so that there's something past its edges to move to. The planes move more
+   than this, in the page's script. */
+.lies_sky {
+    transform: translate(calc(var(--look-x, 0) * -.3cqw), calc(var(--look-y, 0) * -.2cqw)) scale(1.02);
+    will-change: transform;
+}
+
+/* They're backgrounds so that a browser only downloads the one it shows. */
+.lies_day,
+.lies_night {
+    background-size: 100% 100%;
+    transition: opacity 1.4s ease;
+}
+
+html:not(.dark) .lies_night,
+html.dark .lies_day { opacity: 0; }
+
+html:not(.dark) .lies_day,
+.lies_both .lies_day { background-image: var(--day); }
+
+html.dark .lies_night,
+.lies_both .lies_night { background-image: var(--night); }
+
+.lies_sky {
+    --day: image-set(url('/assets/images/lies/sky.avif') type('image/avif'), url('/assets/images/lies/sky.webp') type('image/webp'));
+    --night: image-set(url('/assets/images/lies/sky-night.avif') type('image/avif'), url('/assets/images/lies/sky-night.webp') type('image/webp'));
+    /* Something like it, for until it's there. */
+    background: linear-gradient(#0a3a86, #1f6fa6 38%, #7fb0a8 56%, #ecc98c 66%, #e6d0a0 80%, #cdb98c);
+}
+
+html.dark .lies_sky { background: linear-gradient(#03060f, #070b18 45%, #1c1218 64%, #232836 80%, #0c0f18); }
+
+/* Phones, and small screens that aren't dense, which often go with slow computers. */
+@media (max-width: 767px), (max-width: 1366px) and (max-resolution: 1.2dppx) {
+    .lies_sky {
+        --day: image-set(url('/assets/images/lies/sky-small.avif') type('image/avif'), url('/assets/images/lies/sky-small.webp') type('image/webp'));
+        --night: image-set(url('/assets/images/lies/sky-night-small.avif') type('image/avif'), url('/assets/images/lies/sky-night-small.webp') type('image/webp'));
+    }
+}
+
+/* Everything that moves. Its place is LEFT and WIDTH in the page's script. */
+.lies_planes {
+    height: 100%;
+    left: 36%;
+    position: absolute;
+    top: 0;
+    width: 64%;
+}
+
+/* --- The words ---------------------------------------------------------------- */
+
+.lies_words {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: center;
+    padding: 3vh 0 11vh 5vw;
+    position: relative;
+    text-shadow: 0 0 .7em rgb(6 38 92 / .75), 0 0 .15em rgb(6 38 92 / .6);
+    width: 43vw;
+}
+
+html.dark .lies_words { text-shadow: 0 0 .7em rgb(3 5 12 / .9), 0 0 .15em rgb(3 5 12 / .8); }
+
+.lies_words h1 {
+    font-family: 'League Gothic', Impact, sans-serif;
+    font-size: min(1.75vw, 3.1vh);
+    font-weight: 400;
+    letter-spacing: .24em;
+    line-height: 1;
+    margin: 0 0 1.5em;
+    text-transform: uppercase;
+}
+
+.lies_words p {
+    font-size: min(1.62vw, 2.85vh);
+    line-height: 1.55;
+    margin: 0;
+    text-wrap: pretty;
+}
+
+.lies_words .lies_lie {
+    color: var(--lies-lie);
+    font-family: 'League Gothic', Impact, sans-serif;
+    font-size: min(6.1vw, 10.8vh);
+    letter-spacing: .005em;
+    line-height: .98;
+    margin: 0 0 .32em -.03em;
+    text-shadow: 0 .03em .35em rgb(6 38 92 / .5);
+    text-wrap: balance;
+}
+
+html.dark .lies_words .lies_lie { text-shadow: 0 .03em .35em rgb(3 5 12 / .8); }
+
+/* Signed the way that Major Major does, twice, before the person who wrote it. */
+.lies_words .lies_signed {
+    align-items: baseline;
+    display: flex;
+    gap: .9em;
+    color: var(--lies-ink);
+    margin-top: 1.7em;
+}
+
+/* On clouds, which are bright by day. */
+html:not(.dark) .lies_words .lies_signed,
+html:not(.dark) .lies_toggle { text-shadow: 0 0 .5em rgb(255 240 205 / .9), 0 0 .15em rgb(255 240 205 / .8); }
+
+.lies_signed_for { font-size: .82em; white-space: nowrap; }
+
+.lies_names {
+    color: var(--lies-ink);
+    display: grid;
+    font-family: 'Lies Signature', cursive;
+    font-size: 2.1em;
+    line-height: .95;
+    white-space: nowrap;
+}
+
+.lies_name {
+    animation: lies_sign 1.5s var(--at) cubic-bezier(.4, .1, .5, 1) both;
+    /* Room for the ends of its letters, which go past it. */
+    margin: 0 -.5em;
+    padding: .12em .5em;
+    position: relative;
+    text-decoration: none;
+    width: fit-content;
+}
+
+.lies_name:nth-child(1) { --at: 1s; rotate: -2deg; }
+.lies_name:nth-child(2) { --at: 4s; rotate: 1deg; }
+.lies_name:nth-child(3) { --at: 7s; rotate: -1.5deg; }
+
+s.lies_name { opacity: .8; }
+
+s.lies_name::after {
+    animation: lies_strike .35s calc(var(--at) + 2.2s) ease-in both;
+    background: var(--lies-strike);
+    border-radius: 50%;
+    content: '';
+    height: .055em;
+    inset: 54% .3em auto;
+    position: absolute;
+    rotate: -1.5deg;
+    transform-origin: left;
+}
+
+@keyframes lies_sign {
+    from { clip-path: inset(-20% 100% -20% 0); }
+    to { clip-path: inset(-20% -5% -20% 0); }
+}
+
+@keyframes lies_strike {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+/* --- Which version it is ------------------------------------------------------- */
+
+.lies_toggle {
+    align-items: center;
+    bottom: 3.5vh;
+    display: flex;
+    font-size: 14px;
+    gap: 14px;
+    left: 5vw;
+    position: absolute;
+    color: var(--lies-ink);
+}
+
+.lies_version { line-height: 1; padding-top: .3em; }
+html:not(.dark) .lies_version_night,
+html.dark .lies_version_day { display: none; }
+
+/* It's over clouds, which are bright in one and dark in the other. */
+.lies_toggle .theme_toggle {
+    background: rgb(12 30 58 / .72);
+    border-color: rgb(255 255 255 / .25);
+    width: fit-content;
+}
+
+.lies_toggle .theme_toggle::before { background: rgb(255 255 255 / .2); }
+.lies_toggle .theme_toggle label { color: rgb(255 255 255 / .65); }
+
+.lies_toggle .theme_toggle label:hover,
+.lies_toggle .theme_toggle label:has(input:checked) { color: #fff; }
+
+/* --- Tall screens -------------------------------------------------------------- */
+
+/* There's no room beside the planes, so the words go below the painting, whose bottom
+   edge runs down toward them. It has the same edge as /crying. */
+@media (max-aspect-ratio: 11/10), (max-width: 700px) {
+    /* The clouds are up there too. */
+    :root { --lies-ink: #fff8e2; --lies-strike: #ff5a3c; }
+
+    html:not(.dark) .lies_words .lies_signed,
+    html:not(.dark) .lies_toggle { text-shadow: none; }
+
+    .lies {
+        height: auto;
+        min-height: 100svh;
+        overflow: visible;
+    }
+
+    .lies_stage {
+        height: min(62svh, 112vw);
+        mask: image-set(url('/assets/images/crying/edge.avif') type('image/avif'), url('/assets/images/crying/edge.webp') type('image/webp')) bottom / max(100%, 700px) auto no-repeat, linear-gradient(#000 0 0) top / 100% calc(100% - max(27.5vw, 192px) + 2px) no-repeat;
+        position: relative;
+    }
+
+    .lies_painting {
+        --at-x: 84%;
+        --at-y: 50%;
+    }
+
+    .lies_words {
+        height: auto;
+        margin: 0 auto;
+        max-width: 640px;
+        padding: 0 24px 64px;
+        width: auto;
+    }
+
+    .lies_words h1 { font-size: clamp(18px, 5vw, 26px); }
+    .lies_words p { font-size: clamp(17px, 4.6vw, 25px); }
+    .lies_words .lies_lie { font-size: clamp(54px, 16.4vw, 104px); }
+    .lies_toggle { margin-top: 44px; position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lies_name, s.lies_name::after { animation: none; }
+    .lies_day, .lies_night { transition: none; }
+}
