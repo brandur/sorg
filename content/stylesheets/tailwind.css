@@ -3515,9 +3515,6 @@
   .dark\:text-proseInvertLinks:where(.dark, .dark *) {
     color: var(--color-proseInvertLinks);
   }
-  .dark\:text-slate-300:where(.dark, .dark *) {
-    color: var(--color-slate-300);
-  }
   .dark\:text-white:where(.dark, .dark *) {
     color: var(--color-white);
   }
