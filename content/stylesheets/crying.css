@@ -197,47 +197,34 @@ html.dark .crying_city {
     width: fit-content;
 }
 
-/* It starts at the bottom of the "y", and is slow. All of it slides down into view
-   from behind the top of its box, which is a lot less work than growing it. */
+/* Tears, which take turns: one swells at the bottom of the "y", hangs for a moment,
+   lets go, and is gone before it lands. Then nothing for a while, and one from the "g".
+   They're water, so they're clear, with light coming through at the bottom. */
 .crying_tear {
-    --length: 1.3em;
-    height: var(--length);
-    left: 63.2%;
-    margin-left: -.04em;
-    overflow: hidden;
+    animation: crying_tear 18s 2.5s both infinite;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 36'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='.25' y2='1'%3E%3Cstop stop-color='%23cfeeff' stop-opacity='.55'/%3E%3Cstop offset='.5' stop-color='%234f9fd0' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%23d8f4ff' stop-opacity='.95'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M13 1C14 9 24 15 24 24A11 11 0 0 1 2 24C2 15 12 9 13 1Z' fill='url(%23a)' stroke='%23e6f8ff' stroke-opacity='.75' stroke-width='1.3'/%3E%3Cellipse cx='8.6' cy='21' rx='2.1' ry='4.2' transform='rotate(18 8.6 21)' fill='%23fff'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    height: .18em;
+    left: 63.6%;
+    margin-left: -.065em;
     position: absolute;
-    top: 87%;
-    width: .1em;
+    top: 96%;
+    transform-origin: 50% 0;
+    width: .13em;
 }
 
-.crying_tear::before,
-.crying_tear::after {
-    animation: crying_tear 16s 1.5s cubic-bezier(.3, .1, .3, 1) both;
-    background: var(--crying-herb);
-    content: '';
-    left: 50%;
-    position: absolute;
-}
-
-.crying_tear::before {
-    background: linear-gradient(transparent, var(--crying-herb) 30%);
-    height: calc(100% - .05em);
-    margin-left: -.011em;
-    top: 0;
-    width: .022em;
-}
-
-.crying_tear::after {
-    border-radius: 50% 50% 50% 50% / 66% 66% 34% 34%;
-    bottom: 0;
-    height: .1em;
-    margin-left: -.0325em;
-    width: .065em;
+.crying_tear + .crying_tear {
+    animation-delay: 11.5s;
+    left: 84.1%;
 }
 
 @keyframes crying_tear {
-    from { transform: translateY(calc(-1 * var(--length))); }
-    to { transform: translateY(0); }
+    0% { opacity: 0; transform: scale(.2, .1); }
+    2% { opacity: 1; }
+    11% { transform: scale(.9, .85); animation-timing-function: ease-in-out; }
+    13.5% { transform: scale(.86, 1.12); animation-timing-function: cubic-bezier(.33, 0, .67, .33); }
+    15.5% { opacity: 1; }
+    17% { opacity: 0; transform: translateY(1.25em) scale(.9, 1.1); }
+    100% { opacity: 0; transform: translateY(1.25em) scale(.9, 1.1); }
 }
 
 .crying_words .crying_attribution {
@@ -302,6 +289,6 @@ html.dark .crying_city {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .crying_tear::before, .crying_tear::after { animation: none; }
+    .crying_tear { display: none; }
     .crying_day, .crying_night { transition: none; }
 }

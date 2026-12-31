@@ -27,7 +27,7 @@ The painting is in layers, from back to front, all placed in fractions of the pa
 
 On tall screens, the words are below the painting, and `edge` is a mask that has its bottom run down the page. Nothing moves for visitors who prefer reduced motion.
 
-The words are in Jost, which is like Futura (`content/fonts/jost`, cut down to Latin). The tear under "You're crying" is placed for that font, so it has to be moved if the font changes.
+The words are in Jost, which is like Futura (`content/fonts/jost`, cut down to Latin). Tears fall from the "y" and "g" of "You're crying", one every nine seconds or so (`.crying_tear`). They're placed for that font, so they have to be moved if it changes.
 
 ## Keeping it light
 
