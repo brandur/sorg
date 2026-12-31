@@ -144,6 +144,7 @@ func TestResize_AVIF(t *testing.T) {
 		{source, ".jpg"},
 		{source, ".webp"},
 		{"./testdata/landscape.jpg", ".jpg"}, // without EXIF
+		{"./testdata/sample.png", ".png"},
 	} {
 		// A new directory each time so that nothing's left from the last.
 		target := filepath.Join(t.TempDir(), "resized")
@@ -169,10 +170,30 @@ func TestResize_AVIF(t *testing.T) {
 		}
 	}
 
-	// PNGs don't get one.
-	assert.NoError(t, Resize(t.Context(), "./testdata/sample.png", filepath.Join(dir, "png"), "", "", []Size{{Width: 50}}))
-	assert.FileExists(t, filepath.Join(dir, "png.png"))
-	assert.NoFileExists(t, filepath.Join(dir, "png.avif"))
+	// One with a grayscale profile doesn't get one, even in a PNG, which
+	// compresses it.
+	data = make([]byte, 420)
+	binary.BigEndian.PutUint32(data, 420)
+	copy(data[8:], "\x02\x40\x00\x00mntrGRAYXYZ ")
+	copy(data[36:], "acsp")
+	copy(data[68:], "\x00\x00\xf6\xd6\x00\x01\x00\x00\x00\x00\xd3\x2d")      // D50
+	copy(data[128:], "\x00\x00\x00\x01wtpt\x00\x00\x00\x90\x00\x00\x00\x14") // its only tag
+	copy(data[144:], "XYZ \x00\x00\x00\x00\x00\x00\xf6\xd6\x00\x01\x00\x00\x00\x00\xd3\x2d")
+	for i := range 256 { // unused, but libpng rejects a profile that compresses to too little
+		data[164+i] = byte(i)
+	}
+	profile := filepath.Join(dir, "gray.icc")
+	assert.NoError(t, os.WriteFile(profile, data, 0o600))
+	for _, ext := range []string{".jpg", ".png"} {
+		gray := filepath.Join(dir, "gray"+ext)
+		out, err := exec.CommandContext(t.Context(), MagickBin, "-size", "100x60", "gradient:", "-colorspace", "Gray", "-profile", profile, gray).CombinedOutput()
+		assert.NoError(t, err, string(out))
+
+		target := filepath.Join(t.TempDir(), "resized")
+		assert.NoError(t, Resize(t.Context(), gray, target, "", "", []Size{{Width: 50}}))
+		assert.FileExists(t, target+ext)
+		assert.NoFileExists(t, target+".avif")
+	}
 }
 
 func TestHasRGBProfile(t *testing.T) {

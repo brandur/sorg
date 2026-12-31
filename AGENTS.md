@@ -28,7 +28,7 @@ Images are cropped to 3:2 (or 2:3 if they're portrait) like photos. For a screen
 <img src="/photographs{{DownloadedImage "/fragments/ten-years-before-noon/go-mod" "https://www.dropbox.com/...&dl=1" 650 "uncropped"}}">
 ```
 
-JPEGs and WebPs also get an AVIF version, which pages use automatically: write a plain `<img>`, and the end of the build wraps it in a `<picture>` (`picture.go`). Feeds and newsletter emails don't use them. CSS shouldn't assume that a photo's `<img>` is a direct child of its container. See "AVIF" in `docs/photographs.md`.
+JPEGs, PNGs, and WebPs also get an AVIF version, which pages use automatically: write a plain `<img>`, and the end of the build wraps it in a `<picture>` (`picture.go`). Feeds and newsletter emails don't use them. CSS shouldn't assume that a photo's `<img>` is a direct child of its container. See "AVIF" in `docs/photographs.md`.
 
 To have an image open larger when it's clicked, link it to its `@2x` version (`<a href="/photographs/fragments/x/y@2x.png"><img ...></a>`). See "Lightbox" in `docs/images.md`.
 

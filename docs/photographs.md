@@ -83,16 +83,21 @@ embedded thumbnail, and padding. Serial numbers are too. See
 
 ## AVIF
 
-Each resized JPEG or WebP gets an AVIF version next to it,
-like `photo@2x.avif`, that looks the same but is about half
-the size. It's made from the original, with the same trimmed
-EXIF.
+Each resized JPEG, PNG, or WebP gets an AVIF version next to
+it, like `photo@2x.avif`, that looks the same but is about
+half the size. It's made from the original, with the same
+trimmed EXIF.
+
+A PNG's is about a quarter of its size. It's not lossless,
+which would make it bigger than the PNG, but it's higher
+quality than a photo's, with color at full resolution, so
+that the text in a screenshot stays sharp.
 
 They're extra: whether a photo is finished or published only
 depends on its other files, so one without an AVIF isn't
-made again. PNGs and social cards don't get one, and neither
-do photos with a grayscale or CMYK color profile, which
-Chrome won't show as an AVIF.
+made again. Social cards don't get one, and neither do
+photos with a grayscale or CMYK color profile, which Chrome
+won't show as an AVIF.
 
 Pages are written with an ordinary `<img>`, and the end of
 each build wraps the photos that have an AVIF in a

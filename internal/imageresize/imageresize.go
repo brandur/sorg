@@ -134,7 +134,7 @@ type Size struct {
 // `@2x` + `.jpg`. An empty targetExt is the original's, and an empty gravity
 // is GravityCenter.
 //
-// Each JPEG or WebP also gets an AVIF version next to it, like `123@2x.avif`,
+// Each JPEG, PNG, or WebP also gets an AVIF version next to it, like `123@2x.avif`,
 // for browsers that support it.
 func Resize(ctx context.Context, original, targetNoExt, targetExt string, gravity Gravity, sizes []Size) error {
 	if err := os.MkdirAll(filepath.Dir(targetNoExt), 0o755); err != nil {
@@ -338,7 +338,7 @@ func resizeImage(ctx context.Context, source, target string, width int, crop *Cr
 		return err
 	}
 
-	if targetExt := filepath.Ext(target); slices.Contains([]string{".jpg", ".jpeg", ".webp"}, targetExt) {
+	if targetExt := filepath.Ext(target); slices.Contains([]string{".jpg", ".jpeg", ".png", ".webp"}, targetExt) {
 		if err := makeAVIF(ctx, avifArgs, target, strings.TrimSuffix(target, targetExt)+".avif"); err != nil {
 			// Or the photo would look finished, and never get an AVIF.
 			os.Remove(target)
@@ -351,6 +351,11 @@ func resizeImage(ctx context.Context, source, target string, width int, crop *Cr
 // avifQuality is about as good as a JPEG of ours, at half the size. Differences
 // only show when zoomed in a long way. It's not comparable to JPEG's quality.
 const avifQuality = "55"
+
+// avifQualityPNG is for a PNG, which is probably a screenshot. Text needs a
+// little more to stay as sharp, and is still about a quarter of the PNG's size.
+// A lossless AVIF would be bigger than the PNG.
+const avifQualityPNG = "65"
 
 // makeAVIF makes the AVIF version of a resized image. It's made from the
 // original instead of the resized one for better quality, with a command that
@@ -366,10 +371,6 @@ func makeAVIF(ctx context.Context, resizeCommand []string, resizedPath, target s
 		return fmt.Errorf("error reading resized image: %w", err)
 	}
 
-	if !hasRGBProfile(resized) {
-		return nil
-	}
-
 	args := append(slices.Clone(resizeCommand[1:]), "+profile", "exif")
 	exif := findEXIF(resized)
 	if exif != nil {
@@ -377,13 +378,30 @@ func makeAVIF(ctx context.Context, resizeCommand []string, resizedPath, target s
 		// which is the kind of JPEG segment that it's normally in.
 		args = append(args, "-profile", "APP1:-")
 	}
-	args = append(args, "-quality", avifQuality, "avif:"+target)
+	if filepath.Ext(resizedPath) == ".png" {
+		// Full resolution color, or colored text is blurry.
+		args = append(args, "-define", "heic:chroma=444", "-quality", avifQualityPNG)
+	} else {
+		args = append(args, "-quality", avifQuality)
+	}
+	args = append(args, "avif:"+target)
 
 	cmd := exec.CommandContext(ctx, resizeCommand[0], args...) //nolint:gosec // from configuration
 	cmd.Stdin = bytes.NewReader(exif)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		os.Remove(target)
 		return fmt.Errorf("error making AVIF (out: '%s'): %w", string(out), err)
+	}
+
+	// Checked here instead of in the resized image because a PNG's is compressed.
+	avif, err := os.ReadFile(target)
+	if err != nil {
+		return fmt.Errorf("error reading AVIF: %w", err)
+	}
+	if !hasRGBProfile(avif) {
+		if err := os.Remove(target); err != nil {
+			return fmt.Errorf("error removing AVIF: %w", err)
+		}
 	}
 	return nil
 }

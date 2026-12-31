@@ -233,7 +233,7 @@ func copyAttr(token nethtml.Token, name string) string {
 // for a kind of image that doesn't get one.
 func avifName(file string) (string, bool) {
 	switch ext := path.Ext(file); ext {
-	case ".jpg", ".jpeg", ".webp":
+	case ".jpg", ".jpeg", ".png", ".webp":
 		return strings.TrimSuffix(file, ext) + ".avif", true
 	default:
 		return "", false
