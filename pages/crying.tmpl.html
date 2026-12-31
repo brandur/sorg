@@ -5,26 +5,382 @@ Crying{{.TitleSuffix}}
 {{- end -}}
 
 {{- define "stylesheets" -}}
-    <link href="/assets/{{.Release}}/stylesheets/quotes.css" media="screen" rel="stylesheet" type="text/css">
+    <link href="/assets/{{.Release}}/stylesheets/crying.css" media="screen" rel="stylesheet" type="text/css">
+
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Flow My Tears, the Policeman Said">
+    <meta property="og:description" content="“You’re crying,” Herb said.">
+    <meta property="og:image" content="{{.AbsoluteURL}}/assets/images/crying/card@2x.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@brandur">
 {{- end -}}
 
+{{- /* Everything's painted by scripts/crying_art.py. See docs/crying_art.md,
+     which also says what all of the signs mean. */ -}}
 {{- define "content" -}}
 
-<div id="wrapper">
-    <header>
-        <h1>❧ Flow My Tears, the Policeman Said ❧</h1>
-    </header>
-    <section>
-        <div class="quote">
-            <p class="actor1">
-                &ldquo;Drive me back to the academy,&rdquo;<span class="speaker"> Buckman said.</span> &ldquo;I don't think I can drive; I'm shaking too bad.&rdquo; <span class="speaker"> He felt something on his face; putting up his hand, he found that his chin was wet,</span> &ldquo;What's this on me?&rdquo; <span class="speaker"> he said, amazed.</span>
-            </p>
-            <p class="actor2">
-                &ldquo;You're crying,&rdquo;<span class="speaker"> Herb said.</span>
-            </p>
-            <p class="attribution">&mdash; Philip K. Dick</p>
+<main class="crying">
+    <div class="crying_stage">
+        <div class="crying_painting">
+            <div class="crying_layer crying_city">
+                <div class="crying_layer crying_day"></div>
+                <div class="crying_layer crying_night"></div>
+                <canvas class="crying_layer crying_traffic" aria-hidden="true"></canvas>
+            </div>
+            <div class="crying_layer crying_near" role="img" aria-label="A painting of a canyon of towers with neon signs, and flying cars streaming through it in every direction. It's at sunset in light mode, and in dark mode, it's a rainy night with a full moon.">
+                <div class="crying_layer crying_day"></div>
+                <div class="crying_layer crying_night"></div>
+            </div>
         </div>
-    </section>
-</div>
+        <canvas class="crying_rain" aria-hidden="true"></canvas>
+    </div>
+
+    <div class="crying_words">
+        <h1>Flow My Tears, <br>the Policeman Said</h1>
+        <p class="crying_buckman">
+            &ldquo;Drive me back to the academy,&rdquo;<span class="crying_speaker"> Buckman said.</span> &ldquo;I don&rsquo;t think I can drive; I&rsquo;m shaking too bad.&rdquo; <span class="crying_speaker"> He felt something on his face; putting up his hand, he found that his chin was wet,</span> &ldquo;What&rsquo;s this on me?&rdquo; <span class="crying_speaker"> he said, amazed.</span>
+        </p>
+        <p class="crying_herb">
+            <q>&ldquo;You&rsquo;re crying,&rdquo;<i class="crying_tear"></i></q>
+            <span class="crying_speaker"> Herb said.</span>
+        </p>
+        <p class="crying_attribution">&mdash; Philip K. Dick</p>
+        <div class="crying_toggle">{{template "views/_dark_mode_toggle.tmpl.html" .}}</div>
+    </div>
+</main>
+
+<script>
+// Traffic. It's in the same 3D space as the scene that was painted, in units from
+// the camera, so these are the same numbers as at the top of scripts/crying_scene.py.
+(() => {
+    const FOCAL = .72, VANISH_X = .63, VANISH_Y = .43
+
+    // Each sprite, in the grid that paint_traffic() makes, at the size it's saved.
+    // POLICE is the last kind.
+    const CELL_WIDTH = 210, CELL_HEIGHT = 140, METER = 34, POLICE = 5
+    const BEHIND = 0, AHEAD = 1, SIDE = 2
+
+    // The part of the painting that the canvas covers, as in the stylesheet.
+    const LEFT = .42, WIDTH = .48
+
+    const FAR = 900, CLOSE = 36   // where traffic along the canyon starts and ends
+    const STREET = 80, REACH = 46 // how far away the cross street is, and how far to each side it goes
+    const FAINT = 210             // past this, they're only lights
+    const SIZE = .5               // meters to the scene's units, which are floors of a building
+
+    const canvas = document.querySelector('.crying_traffic')
+    const context = canvas.getContext('2d')
+    const random = (from, to) => from + Math.random() * (to - from)
+    const anyKind = () => Math.random() < 1 / 80 ? POLICE : Math.floor(Math.random() * POLICE)
+
+    // Lanes, stacked: up the canyon on the right, back down it on the left, and
+    // across it.
+    const quibbles = []
+    for (let level = 0; level < 9; level++) {
+        for (const away of [true, false]) {
+            for (const out of [4.2, 8.6]) {
+                const x = (away ? out : -out) + random(-1, 1), y = 13 - level * 5.2 + random(-1.6, 1.6)
+                const speed = random(11, 20), crowded = random(.7, 1.8)
+                for (let z = random(CLOSE, 60); z < FAR; z += random(9, 34) * crowded * (1 + z / 260)) {
+                    quibbles.push({x: x + random(-.5, .5), y: y + random(-.3, .3), z, speed, away, kind: anyKind(), bob: random(0, 6)})
+                }
+            }
+        }
+    }
+    for (const [y, direction] of [[17, -1], [12.4, 1], [3.2, -1], [-1.4, 1], [-12, -1], [-16.5, 1], [-24, -1]]) {
+        const speed = random(5, 9)
+        for (let x = -REACH + random(0, 8); x < REACH; x += random(4, 17)) {
+            quibbles.push({x, y: y + random(-.4, .4), z: STREET + direction * 3, speed, direction, kind: anyKind(), bob: random(0, 6)})
+        }
+    }
+
+    const sprites = new Image()
+
+    function glow(color) {
+        const picture = document.createElement('canvas')
+        picture.width = picture.height = 32
+        const c = picture.getContext('2d')
+        const gradient = c.createRadialGradient(16, 16, 0, 16, 16, 16)
+        gradient.addColorStop(0, `rgb(${color} / 1)`)
+        gradient.addColorStop(.18, `rgb(${color} / .55)`)
+        gradient.addColorStop(1, `rgb(${color} / 0)`)
+        c.fillStyle = gradient
+        c.fillRect(0, 0, 32, 32)
+        return picture
+    }
+    const WHITE = glow('255 232 180'), RED = glow('255 44 40'), BLUE = glow('70 160 255')
+
+    // Sprites as they're drawn: in a fourth column, the ones from the side are turned to
+    // face right, since they were painted facing left. At night they're all darker, and
+    // their lights are drawn on top.
+    const TURNED = 3
+    function sheet(dark) {
+        const picture = document.createElement('canvas')
+        picture.width = CELL_WIDTH * 4
+        picture.height = sprites.naturalHeight
+        const c = picture.getContext('2d')
+        c.drawImage(sprites, 0, 0)
+        c.translate(CELL_WIDTH * 4, 0)
+        c.scale(-1, 1)
+        c.drawImage(sprites, SIDE * CELL_WIDTH, 0, CELL_WIDTH, picture.height, 0, 0, CELL_WIDTH, picture.height)
+        if (dark) {
+            c.globalCompositeOperation = 'source-atop'
+            c.fillStyle = 'rgb(7 12 38 / .62)'
+            c.fillRect(0, 0, picture.width, picture.height)
+        }
+        return picture
+    }
+    let daySheet, nightSheet
+
+    // Dark mode is the same place at night.
+    const isNight = () => document.documentElement.classList.contains('dark')
+    let night = isNight()
+
+    // How much is drawn, which goes down by itself on a computer that can't keep up:
+    // pixels for each of the screen's, how much of the rain there is, and how many
+    // milliseconds there are between frames, at least.
+    const EFFORTS = [
+        {density: 1.5, rain: 1, wait: 0},
+        {density: 1, rain: .6, wait: 0},
+        {density: .75, rain: .4, wait: 30},
+    ]
+    let effort = 0
+
+    let unsorted = 0
+    function fly(seconds) {
+        for (const q of quibbles) {
+            if (q.direction) {
+                q.x += q.direction * q.speed * seconds
+                if (Math.abs(q.x) > REACH) {
+                    q.x = -q.direction * REACH
+                    q.kind = anyKind()
+                }
+            } else {
+                q.z += (q.away ? 1 : -1) * q.speed * seconds
+                if (q.z > FAR) q.z = CLOSE
+                if (q.z < CLOSE) q.z = FAR
+            }
+        }
+        // They pass each other slowly, so their order can wait.
+        unsorted += seconds
+        if (unsorted > .25) {
+            quibbles.sort((a, b) => b.z - a.z)
+            unsorted = 0
+        }
+    }
+
+    // Every light, to draw at once after everything else. Going back and forth between
+    // ways to blend is slow.
+    const lights = []
+    const shine = (light, x, y, size, alpha) => lights.push(light, x, y, size, alpha)
+
+    let across = 0  // how wide the whole painting is, in the canvas's pixels
+    function draw(time) {
+        const {width, height} = canvas
+        context.clearRect(0, 0, width, height)
+        lights.length = 0
+
+        for (const q of quibbles) {
+            const meter = FOCAL * across / q.z * SIZE
+            const x = (VANISH_X - LEFT) * across + q.x * meter / SIZE
+            const y = VANISH_Y * height - (q.y / SIZE + Math.sin(time / 1100 + q.bob) * .2) * meter
+            const edge = meter * 4
+            if (x < -edge || x > width + edge || y < -edge || y > height + edge) continue
+
+            // They fade into the haze, and as they pass us.
+            const seen = Math.min(1, Math.exp(-(q.z - 60) / 420)) * Math.min(1, (FAR - q.z) / 250) * (q.direction ? 1 : Math.min(1, (q.z - CLOSE) / 9))
+            if (seen < .02) continue
+
+            if (q.z > FAINT) {
+                shine(q.away ? RED : WHITE, x, y, Math.max(meter * 1.5, across / 1000), seen * (night && q.away ? .5 : .8))
+                continue
+            }
+
+            const view = q.direction ? (q.direction === 1 ? TURNED : SIDE) : (q.away ? BEHIND : AHEAD)
+            const w = CELL_WIDTH * meter / METER, h = CELL_HEIGHT * meter / METER
+            context.globalAlpha = seen
+            context.drawImage(night ? nightSheet : daySheet, view * CELL_WIDTH, q.kind * CELL_HEIGHT, CELL_WIDTH, CELL_HEIGHT, x - w / 2, y - h * .56, w, h)
+
+            if (q.direction) {
+                shine(WHITE, x + q.direction * meter * 2.4, y, meter * 1.1, seen * .7)
+                shine(RED, x - q.direction * meter * 2.4, y, meter * .8, seen * .6)
+            } else {
+                for (const side of [-.62, .62]) {
+                    shine(q.away ? RED : WHITE, x + side * meter, y + meter * .12, meter * (q.away ? .6 : .85), seen * .6)
+                }
+            }
+            if (q.kind === POLICE) {
+                const beat = (time / 850 + q.bob) % 1
+                shine(beat < .5 ? RED : BLUE, x + (beat < .5 ? -.2 : .2) * meter, y - meter * .95, meter * 2.6, seen * Math.abs(Math.sin(beat * Math.PI * 4)))
+            }
+        }
+
+        context.globalCompositeOperation = 'lighter'
+        for (let i = 0; i < lights.length; i += 5) {
+            const size = lights[i + 3] * (night ? 1.1 : 1)
+            context.globalAlpha = Math.min(1, lights[i + 4] * (night ? 1.35 : 1))
+            context.drawImage(lights[i], lights[i + 1] - size, lights[i + 2] - size, size * 2, size * 2)
+        }
+        context.globalCompositeOperation = 'source-over'
+        context.globalAlpha = 1
+    }
+
+    // Rain, at night: near, middle, and far. Each is how many there'd be over the whole
+    // painting, and their length, speed, and how visible they are, with lengths in
+    // fractions of its height.
+    const RAIN = [[170, .11, 2.1, .27], [420, .06, 1.5, .23], [800, .03, .95, .18]]
+    const SLANT = -.144
+    const wetCanvas = document.querySelector('.crying_rain')
+    const wet = wetCanvas.getContext('2d')
+    let rain = []
+
+    function pour(seconds) {
+        if (!night) return
+        const {width, height} = wetCanvas
+        wet.clearRect(0, 0, width, height)
+        wet.strokeStyle = '#b9dcf2'
+        for (const {length, speed, alpha, thick, drops} of rain) {
+            const lean = length * SLANT
+            wet.globalAlpha = alpha
+            wet.lineWidth = thick
+            wet.beginPath()
+            for (const drop of drops) {
+                const fall = speed * drop.speed * seconds
+                drop.y += fall
+                drop.x += fall * SLANT
+                if (drop.y > height) {
+                    drop.y = -length - random(0, .1) * height
+                    drop.x = random(0, width - height * SLANT)
+                }
+                wet.moveTo(drop.x, drop.y)
+                wet.lineTo(drop.x + lean, drop.y + length)
+            }
+            wet.stroke()
+        }
+    }
+
+    const painting = document.querySelector('.crying_painting')
+    const stage = document.querySelector('.crying_stage')
+
+    function resize() {
+        // Paint doesn't need every pixel of a dense screen, and rain needs even fewer.
+        const {density, rain: much} = EFFORTS[effort]
+        across = Math.min(Math.round(painting.clientWidth * Math.min(window.devicePixelRatio || 1, density)), 2400)
+        canvas.width = Math.round(across * WIDTH)
+        canvas.height = Math.round(across * 10 / 16)
+
+        const small = Math.min(1, 1600 / stage.clientWidth) * Math.min(1, density)
+        wetCanvas.width = Math.round(stage.clientWidth * small)
+        wetCanvas.height = Math.round(stage.clientHeight * small)
+        const tall = painting.clientHeight * small
+        const part = wetCanvas.width * wetCanvas.height / (tall * tall * 1.6)
+        rain = RAIN.map(([count, length, speed, alpha]) => ({
+            length: length * tall, speed: speed * tall, alpha, thick: Math.max(1, length * tall / 56),
+            drops: Array.from({length: Math.round(count * part * much)}, () => ({
+                x: random(0, wetCanvas.width - wetCanvas.height * SLANT), y: random(-.1, 1) * wetCanvas.height, speed: random(.85, 1.15),
+            })),
+        }))
+        show()
+    }
+
+    // Draws it as it is.
+    function show() {
+        const was = night
+        night = isNight()
+        if (was && !night) wet.clearRect(0, 0, wetCanvas.width, wetCanvas.height)
+        draw(performance.now())
+        pour(0)
+    }
+
+    const look = {x: 0, y: 0, toX: 0, toY: 0}
+    function lookAround(seconds) {
+        const ease = 1 - Math.exp(-seconds * 3)
+        const dx = (look.toX - look.x) * ease, dy = (look.toY - look.y) * ease
+        if (Math.abs(dx) + Math.abs(dy) < .0002) return
+        look.x += dx
+        look.y += dy
+        painting.style.setProperty('--look-x', look.x.toFixed(4))
+        painting.style.setProperty('--look-y', look.y.toFixed(4))
+    }
+
+    // If too many frames in a second or so are late, do less from then on.
+    let frames = 0, late = 0
+    function keepUp(elapsed) {
+        if (elapsed > 250) return  // it was in the background
+        frames++
+        if (elapsed > Math.max(22, EFFORTS[effort].wait * 1.5)) late++
+        if (frames < 90) return
+        if (late > 25 && effort < EFFORTS.length - 1) {
+            effort++
+            resize()
+        }
+        frames = late = 0
+    }
+
+    let last = 0, request = 0
+    function tick(now) {
+        request = requestAnimationFrame(tick)
+        // Screens that are faster than 60 frames a second don't need them all.
+        const elapsed = now - last
+        if (elapsed < Math.max(12, EFFORTS[effort].wait)) return
+        last = now
+        keepUp(elapsed)
+        const seconds = Math.min(elapsed / 1000, .1)
+        fly(seconds)
+        draw(now)
+        pour(seconds)
+        lookAround(seconds)
+    }
+
+    // Only while the painting can be seen, and if the visitor doesn't mind movement.
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let visible = true
+    function startOrStop() {
+        cancelAnimationFrame(request)
+        if (visible && !still.matches) {
+            last = performance.now()
+            frames = late = 0
+            request = requestAnimationFrame(tick)
+        }
+    }
+
+    window.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'mouse') {
+            look.toX = event.clientX / window.innerWidth * 2 - 1
+            look.toY = event.clientY / window.innerHeight * 2 - 1
+        }
+    }, {passive: true})
+
+    // Get the other time of day ready when it's about to be asked for, so that one can
+    // fade into the other. Otherwise, only one is ever downloaded.
+    const toggle = document.querySelector('.crying_toggle')
+    for (const event of ['pointerenter', 'focusin']) {
+        toggle.addEventListener(event, () => document.querySelector('.crying').classList.add('crying_both'), {once: true})
+    }
+
+    function start() {
+        daySheet = sheet(false)
+        nightSheet = sheet(true)
+        quibbles.sort((a, b) => b.z - a.z)
+        resize()
+        // This is also called when it starts to be watched.
+        new ResizeObserver(resize).observe(stage)
+        new MutationObserver(show).observe(document.documentElement, {attributeFilter: ['class']})
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting
+            startOrStop()
+        }).observe(stage)
+        still.addEventListener('change', startOrStop)
+    }
+
+    // Every browser with AVIF gets the smaller one.
+    sprites.onload = start
+    sprites.onerror = () => {
+        sprites.onerror = null
+        sprites.src = '/assets/images/crying/traffic.webp'
+    }
+    sprites.src = '/assets/images/crying/traffic.avif'
+})()
+</script>
 
 {{- end -}}

@@ -1,0 +1,307 @@
+/* /crying: a quote over a painting of the city it's in, with traffic flying
+   through it. See docs/crying_art.md. */
+
+@font-face {
+    font-family: 'Jost';
+    font-display: swap;
+    font-weight: 400 600;
+    src: url('/assets/fonts/jost/latin.woff2') format('woff2');
+}
+
+:root {
+    --crying-ink: #0d1030;
+    --crying-paper: #f7ecd8;
+    --crying-buckman: #8fe3f5;
+    --crying-herb: #ff7a5c;
+    --crying-sun: #ffcf5c;
+    color-scheme: dark;
+}
+
+html.dark {
+    --crying-ink: #060918;
+    --crying-buckman: #8be9ff;
+    --crying-herb: #ff6f7d;
+    --crying-sun: #ff9ddb;
+}
+
+html,
+body {
+    background: var(--crying-ink);
+}
+
+body {
+    color: var(--crying-paper);
+    font-family: 'Jost', Futura, 'Century Gothic', sans-serif;
+    margin: 0;
+}
+
+.crying {
+    height: 100svh;
+    min-height: 600px;
+    overflow: hidden;
+    position: relative;
+}
+
+/* --- The painting ------------------------------------------------------------- */
+
+.crying_stage {
+    container-type: size;
+    inset: 0;
+    overflow: hidden;
+    position: absolute;
+}
+
+/* As large as it has to be to cover the stage. Everything in it is placed in
+   fractions of the painting, so that it all stays where it was painted. What's
+   cut off is chosen by --at-x and --at-y, like `object-position`. */
+.crying_painting {
+    --at-x: 50%;
+    --at-y: 70%;
+    aspect-ratio: 16 / 10;
+    left: var(--at-x);
+    position: absolute;
+    top: var(--at-y);
+    transform: translate(calc(-1 * var(--at-x)), calc(-1 * var(--at-y)));
+    width: max(100cqw, 160cqh);
+}
+
+.crying_layer {
+    height: 100%;
+    inset: 0;
+    position: absolute;
+    /* --look-x and --look-y are where the pointer is, from -1 to 1. Each layer's a
+       little too large, so that there's something past its edges to move to. */
+    transform: translate(calc(var(--look-x, 0) * var(--depth) * -1cqw), calc(var(--look-y, 0) * var(--depth) * -.6cqw)) scale(1.035);
+    width: 100%;
+}
+
+/* Sunset is light mode, and night is dark mode. They're backgrounds so that a
+   browser only downloads the one it shows. */
+.crying_day,
+.crying_night {
+    background-size: 100% 100%;
+    transform: none;
+    transition: opacity 1.4s ease;
+}
+
+html:not(.dark) .crying_night,
+html.dark .crying_day { opacity: 0; }
+
+html:not(.dark) .crying_day,
+.crying_both .crying_day { background-image: var(--day); }
+
+html.dark .crying_night,
+.crying_both .crying_night { background-image: var(--night); }
+
+.crying_city {
+    --day: image-set(url('/assets/images/crying/city.avif') type('image/avif'), url('/assets/images/crying/city.webp') type('image/webp'));
+    --night: image-set(url('/assets/images/crying/city-night.avif') type('image/avif'), url('/assets/images/crying/city-night.webp') type('image/webp'));
+}
+
+.crying_near {
+    --day: image-set(url('/assets/images/crying/near.avif') type('image/avif'), url('/assets/images/crying/near.webp') type('image/webp'));
+    --night: image-set(url('/assets/images/crying/near-night.avif') type('image/avif'), url('/assets/images/crying/near-night.webp') type('image/webp'));
+}
+
+/* Phones, and small screens that aren't dense, which often go with slow computers. */
+@media (max-width: 767px), (max-width: 1366px) and (max-resolution: 1.2dppx) {
+    .crying_city {
+        --day: image-set(url('/assets/images/crying/city-small.avif') type('image/avif'), url('/assets/images/crying/city-small.webp') type('image/webp'));
+        --night: image-set(url('/assets/images/crying/city-night-small.avif') type('image/avif'), url('/assets/images/crying/city-night-small.webp') type('image/webp'));
+    }
+
+    .crying_near {
+        --day: image-set(url('/assets/images/crying/near-small.avif') type('image/avif'), url('/assets/images/crying/near-small.webp') type('image/webp'));
+        --night: image-set(url('/assets/images/crying/near-night-small.avif') type('image/avif'), url('/assets/images/crying/near-night-small.webp') type('image/webp'));
+    }
+}
+
+.crying_city,
+.crying_near { will-change: transform; }
+
+/* Something like the painting, for until it's there. */
+.crying_city {
+    background: linear-gradient(to right, #14194a 44%, transparent 50% 76%, #3a1c3e 82%), radial-gradient(circle at 64% 24%, #fff3b8 9%, #f8c04a 12%, transparent 34%), linear-gradient(#e6a03c, #c9603a 60%, #6d2a4c);
+}
+
+html.dark .crying_city {
+    background: linear-gradient(to right, #060a26 44%, transparent 50% 76%, #170d24 82%), radial-gradient(circle at 64% 24%, #93b3b0 9%, #2f6b7c 12%, transparent 34%), linear-gradient(#1f4a60, #123048 50%, #230f33);
+}
+
+/* Only where the canyon is, which is all that isn't behind the closest towers. The
+   same numbers are in the page's script. */
+.crying_traffic {
+    left: 42%;
+    transform: none;
+    width: 48%;
+}
+
+.crying_rain {
+    height: 100%;
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    width: 100%;
+}
+
+.crying_city { --depth: .25; }
+.crying_near { --depth: 1.3; }
+
+/* --- The words ---------------------------------------------------------------- */
+
+/* On the dark tower, which is always the left 43% of the painting. */
+.crying_words {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: center;
+    padding: 3vh 0 3vh 5vw;
+    position: relative;
+    text-shadow: 0 0 .6em rgb(11 14 44 / .95), 0 0 .2em rgb(11 14 44 / .7);
+    width: 40vw;
+}
+
+.crying_words h1 {
+    color: var(--crying-sun);
+    font-size: min(1.32vw, 2.3vh);
+    font-weight: 600;
+    letter-spacing: .22em;
+    line-height: 1.6;
+    margin: 0 0 2.4em;
+    text-transform: uppercase;
+}
+
+.crying_words p {
+    font-size: min(1.95vw, 3.4vh);
+    font-weight: 450;
+    line-height: 1.5;
+    margin: 0;
+    text-wrap: pretty;
+}
+
+.crying_buckman { color: var(--crying-buckman); }
+.crying_speaker { color: var(--crying-paper); }
+.crying_words .crying_herb { color: var(--crying-herb); margin-top: 1.1em; }
+
+.crying_herb q {
+    display: block;
+    font-size: 2.6em;
+    font-weight: 420;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    margin: 0 0 .12em -.04em;
+    position: relative;
+    quotes: none;
+    white-space: nowrap;
+    width: fit-content;
+}
+
+/* It starts at the bottom of the "y", and is slow. All of it slides down into view
+   from behind the top of its box, which is a lot less work than growing it. */
+.crying_tear {
+    --length: 1.3em;
+    height: var(--length);
+    left: 63.2%;
+    margin-left: -.04em;
+    overflow: hidden;
+    position: absolute;
+    top: 87%;
+    width: .1em;
+}
+
+.crying_tear::before,
+.crying_tear::after {
+    animation: crying_tear 16s 1.5s cubic-bezier(.3, .1, .3, 1) both;
+    background: var(--crying-herb);
+    content: '';
+    left: 50%;
+    position: absolute;
+}
+
+.crying_tear::before {
+    background: linear-gradient(transparent, var(--crying-herb) 30%);
+    height: calc(100% - .05em);
+    margin-left: -.011em;
+    top: 0;
+    width: .022em;
+}
+
+.crying_tear::after {
+    border-radius: 50% 50% 50% 50% / 66% 66% 34% 34%;
+    bottom: 0;
+    height: .1em;
+    margin-left: -.0325em;
+    width: .065em;
+}
+
+@keyframes crying_tear {
+    from { transform: translateY(calc(-1 * var(--length))); }
+    to { transform: translateY(0); }
+}
+
+.crying_words .crying_attribution {
+    font-size: min(1.3vw, 2.3vh);
+    letter-spacing: .04em;
+    margin-top: 2.6em;
+}
+
+/* It's always over something dark. */
+.crying_toggle {
+    bottom: 3.5vh;
+    left: 5vw;
+    position: absolute;
+}
+
+.crying_toggle .theme_toggle {
+    background: rgb(6 9 24 / .45);
+    border-color: rgb(255 255 255 / .2);
+    width: fit-content;
+}
+
+.crying_toggle .theme_toggle::before { background: rgb(255 255 255 / .18); }
+.crying_toggle .theme_toggle label { color: rgb(255 255 255 / .55); }
+
+.crying_toggle .theme_toggle label:hover,
+.crying_toggle .theme_toggle label:has(input:checked) { color: #fff; }
+
+/* --- Tall screens -------------------------------------------------------------- */
+
+/* There's no room beside the canyon, so the words go below the painting, whose
+   bottom edge runs down toward them. */
+@media (max-aspect-ratio: 11/10), (max-width: 700px) {
+    .crying {
+        height: auto;
+        min-height: 100svh;
+        overflow: visible;
+    }
+
+    .crying_stage {
+        height: min(66svh, 118vw);
+        mask: image-set(url('/assets/images/crying/edge.avif') type('image/avif'), url('/assets/images/crying/edge.webp') type('image/webp')) bottom / max(100%, 700px) auto no-repeat, linear-gradient(#000 0 0) top / 100% calc(100% - max(27.5vw, 192px) + 2px) no-repeat;
+        position: relative;
+    }
+
+    .crying_painting {
+        --at-x: 77%;
+        --at-y: 40%;
+    }
+
+    .crying_words {
+        height: auto;
+        margin: 0 auto;
+        max-width: 640px;
+        padding: 0 24px 72px;
+        width: auto;
+    }
+
+    .crying_words h1 { font-size: clamp(14px, 4vw, 22px); }
+    .crying_words p { font-size: clamp(19px, 5.1vw, 28px); }
+    .crying_words .crying_attribution { font-size: clamp(16px, 4vw, 21px); }
+    .crying_toggle { margin-top: 44px; position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .crying_tear::before, .crying_tear::after { animation: none; }
+    .crying_day, .crying_night { transition: none; }
+}
