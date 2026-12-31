@@ -258,6 +258,9 @@ The first two are in the outfit she's wearing. A new page should have one of the
 The theme is almost all pictures and distressed type, so these keep pages light:
 
 * Every painting has an AVIF next to its WebP, at about a third of the size. Templates only name the WebP, and the build adds the AVIF (`picture.go`). What CSS and scripts ask for has to name both: `views/_dead_head.tmpl.html`, `layouts/themes/dead.tmpl.html` (which only preloads the AVIF), and `--dead-blot` in `theme_dead.css`.
+* She's shown at the size of `-small` or less on a screen without extra pixels, unless its window is over 1440 wide, so that's what it gets on the cover and as other pages' art. The rule is in the cover's `<source>`s and `dead_small`, and in `views/_dead_head.tmpl.html`.
+* Photo booths have five or six of her, so each is a tiny version made for them (`-frame`).
+* Most of a painting is transparent, but an AVIF still stores a color there. For the ones in full color, the script makes that black (`leave_alone`), which makes them about a fifth smaller.
 * The textures on every page (`grain.webp` and `wear.webp`) only have a few levels of transparency, which halves them. Don't do that to soft paint, which gets visible bands.
 * Each font is in two files, and accents are in the second, which most pages never download. `scripts/theme_dead_fonts.py` makes them from `originals/themes/dead/fonts/`, and prints what to put in `unicode-range`.
 * The fonts have stand-ins of the same size (`Stand-In` in `theme_dead.css`), so that text doesn't move when the real ones arrive.

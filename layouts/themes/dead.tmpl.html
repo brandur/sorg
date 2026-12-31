@@ -23,14 +23,19 @@
     (function() {
         var root = document.documentElement;
         var outfit = root.classList.contains('cybergoth') ? root.dataset.deadCyber : root.dataset.deadGoth;
-        var suffix = window.matchMedia('(max-width: 767px)').matches ? '-small.avif' : '.avif';
+        // Like the art's <source>s.
+        function suffix(media) {
+            return window.matchMedia(media).matches ? '-small.avif' : '.avif';
+        }
         document.querySelector('meta[name="dead-art"]').content.split(' ').forEach(function(name) {
             var link = document.createElement('link');
             link.rel = 'preload';
             link.as = 'image';
             link.type = 'image/avif'; // browsers that can't show one skip it, and get the WebP later
             link.fetchPriority = name.indexOf('fog') === 0 ? 'auto' : 'high';
-            link.href = '/assets/images/themes/dead/' + outfit + (name === 'cover' ? '' : '-' + name) + suffix;
+            link.href = '/assets/images/themes/dead/' + outfit + (name === 'cover' ?
+                suffix('{{block "dead_small" .}}(max-width: 767px){{end}}') :
+                '-' + name + suffix('(max-width: 767px)'));
             document.head.appendChild(link);
         });
     })();

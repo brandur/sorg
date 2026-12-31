@@ -10,7 +10,7 @@ All of it is painted by `scripts/theme_dead_art.py`, from drawings in `originals
     uv run scripts/theme_dead_art.py --measure drawing.png     # a labeled grid over a drawing
 
 * **It's deterministic.** All noise is seeded, so painting something twice gives the same bytes. After changing code that's shared, repaint something that shouldn't have changed and compare it with `cmp`.
-* Each name makes a WebP and an AVIF, at full size and as `-small` for phones. Commit all four.
+* Each name makes a WebP and an AVIF, at full size and as `-small` for phones and other screens that don't need more. An outfit's cover is also made as `-frame`, for photo booths. Commit all of them.
 * `-face` and `-eyes` are cut from the finished `-fine.webp` in `content/images/themes/dead/`, even with `--out`. Paint and install that first.
 * Browsers keep the old picture, so do a hard refresh.
 

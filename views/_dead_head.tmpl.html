@@ -144,10 +144,12 @@
         // They're AVIFs, with the WebPs for browsers that can't show one.
         var hasTypes = window.CSS && CSS.supports('background-image', 'image-set(url("a.avif") type("image/avif"))');
         var suffix = window.matchMedia('(max-width: 767px)').matches ? '-small' : '';
+        // She's no wider than the small one's pixels on these screens either, like on the cover.
+        var girlSuffix = window.matchMedia('(max-width: 767px), (max-width: 1440px) and (max-resolution: 1dppx)').matches ? '-small' : '';
         function files(mode) {
             var outfit = root.getAttribute('data-dead-' + mode);
-            var names = art === 'astrid' ? [outfit, outfit + '-fog'] : [art + '-' + mode];
-            return names.map(function(name) { return '/assets/images/themes/dead/' + name + suffix; });
+            var names = art === 'astrid' ? [outfit + girlSuffix, outfit + '-fog' + suffix] : [art + '-' + mode + suffix];
+            return names.map(function(name) { return '/assets/images/themes/dead/' + name; });
         }
         ['goth', 'cyber'].forEach(function(mode) {
             root.style.setProperty('--dead-art-' + mode, files(mode).map(function(file) {

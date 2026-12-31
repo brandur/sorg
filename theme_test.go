@@ -194,10 +194,13 @@ func TestDeadOutfits(t *testing.T) {
 			}
 		}
 
+		require.FileExists(t, "content/images/themes/dead/"+outfit+"-frame.webp")
+		require.FileExists(t, "content/images/themes/dead/"+outfit+"-frame.avif")
+
 		for file, text := range map[string]string{
 			"content/stylesheets/theme_dead.css": `[data-outfit="` + outfit + `"]`,
 			"pages/astrid.tmpl.html":             `data-outfit="` + outfit + `"`,
-			"views/_dead_booth.tmpl.html":        outfit + "-small.webp",
+			"views/_dead_booth.tmpl.html":        outfit + "-frame.webp",
 			"views/_dead_end.tmpl.html":          `data-outfit="` + outfit + `"`,
 			"views/_dead_eyes.tmpl.html":         `data-outfit="` + outfit + `"`,
 			"views/_dead_outfits.tmpl.html":      `value="` + outfit + `"`,

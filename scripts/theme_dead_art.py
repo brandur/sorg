@@ -85,6 +85,7 @@ CANVAS = (1900, 3300)
 FIGURE_HEIGHT = 2900
 FIGURE_AT = (400, 170)  # its top left corner
 SMALL = .5              # size of the art for phones
+FRAME = 400  # the width of a photo booth's, at twice the size it's shown
 
 # The wash behind /astrid reaches further to each side: this many pixels to the
 # left and right of CANVAS. Also in theme_dead.css, at .dead_poster .dead_fog.
@@ -974,7 +975,11 @@ def paint(painting):
 def leave_alone(painting):
     """The drawing as it came, in the same place as the painting of it."""
     *rgb, alpha = load(painting)
-    return finish(np.dstack([place(channel, painting) for channel in rgb]) * 255, place(alpha, painting))
+    pixels = np.array(finish(np.dstack([place(channel, painting) for channel in rgb]) * 255, place(alpha, painting)))
+    # What's completely transparent is never seen, but an AVIF spends as much on its
+    # color as on the rest.
+    pixels[pixels[..., 3] == 0] = 0
+    return Image.fromarray(pixels, "RGBA")
 
 
 def cut_out(name, size, across, middle, level=False):
@@ -1383,6 +1388,7 @@ def main():
         image = finish(*paint_fog(inks, plan, wide))
         return image.resize((image.width // 2, image.height // 2), Image.LANCZOS)  # it's soft anyway
 
+    outfits = [name for name in PAINTINGS if not name.endswith("-fine")]
     art = {name: (lambda painting=painting: paint(painting), 86) for name, painting in PAINTINGS.items()}
     for name, inks, plan in (("girl", GOTH, STANDING), ("victorian", GOTH, STANDING_VICTORIAN), ("nocturne", GOTH, STANDING_NOCTURNE),
                              ("hiker", GOTH, STANDING_HIKER), ("academia", GOTH, STANDING_ACADEMIA),
@@ -1416,7 +1422,10 @@ def main():
         # Paint is as soft in its transparency as in its color, and is much smaller for it.
         clear = 45 if name.startswith("splash") else 100
         small = image.resize((round(image.width * SMALL), round(image.height * SMALL)), Image.LANCZOS)
-        for suffix, version in (("", image), ("-small", small)):
+        versions = {"": image, "-small": small}
+        if name in outfits:  # for the photo booth, where she's tiny
+            versions["-frame"] = image.resize((FRAME, round(image.height * FRAME / image.width)), Image.LANCZOS)
+        for suffix, version in versions.items():
             version.save(args.out / f"{name}{suffix}.webp", quality=quality, alpha_quality=clear, method=6)
             version.save(args.out / f"{name}{suffix}.avif", quality=avif_quality(name), speed=3)
     make_wear().save(args.out / "wear.webp", lossless=True, quality=100, method=6)
