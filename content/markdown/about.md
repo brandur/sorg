@@ -41,3 +41,5 @@ In the spirit of mutual respect, though I use LLMs for proofreading, blurbs, and
 ## Design (#design)
 
 This site was initially designed with a boatload of custom CSS which over the years became a rat's nest in which it was difficult to change anything without breaking something else. I've since simplified things and moved it all over to [Tailwind](https://tailwindcss.com/), now being of the opinion that CSS as a concept is fundamentally unmaintainable.
+
+Some alternate site themes are available including [Soundings](/soundings), an oceanographer's view on technology, along with a few hidden ones.
