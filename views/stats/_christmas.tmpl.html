@@ -1,5 +1,5 @@
 {{- /* Snow that settles on the charts, and a string of lights, shown every
-   year from December 20 through January 1 in the visitor's time zone. Add
+   year from December 20 to 11 AM on January 1 in the visitor's time zone. Add
    #xmas to the page's URL to see it at any other time, or in a theme. */ -}}
 <style>
 /* As tall as the screen gets, so that it isn't resized as a phone's toolbars
@@ -16,7 +16,7 @@
 <script>
 (() => {
     const now = new Date(), month = now.getMonth() + 1, day = now.getDate();
-    const isChristmas = (month == 12 && day >= 20) || (month == 1 && day == 1);
+    const isChristmas = (month == 12 && day >= 20) || (month == 1 && day == 1 && now.getHours() < 11);
     // It's too much along with a theme (see docs/themes.md), so there it's only
     // shown when asked for.
     const isThemed = ["theme_dead", "theme_shutter"].some((c) => document.documentElement.classList.contains(c));

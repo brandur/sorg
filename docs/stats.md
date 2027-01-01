@@ -200,7 +200,7 @@ In incremental builds it only re-renders when a summary, the template, or the wr
   `site_stats_names.go`. Add to it when something new shows up in the tables.
   AI assistants are bots that fetch a page because someone asked about it.
 * **Christmas:** `views/stats/_christmas.tmpl.html` adds lights, and snow that
-  settles on the charts, from December 20 through January 1 every year. The
+  settles on the charts, from December 20 to 11 AM on January 1 every year. The
   browser checks the date, so it needs no build. `/stats#xmas` shows it at any
   time. In the Sequences & Shutter theme, where it's too much along with the
   rest, that's the only way to see it. Settled snow is on a canvas in each chart, so that it scrolls with it
