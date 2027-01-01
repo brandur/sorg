@@ -21,6 +21,6 @@ Small ideas in the Dead Letters theme that are easy to miss, or to forget were o
 * **There's a code.** It's the Konami code, on any page. "She's armed," and in battle armor, with a sword nearly as tall as she is. The armor is gold in the drawing, and here it's black steel with red stones. Entering it again puts her at ease.
 * **The year in blood.** On `/atoms`, each day in the calendar is a drop, and it's bigger the more was published.
 * **Stats is "LeStats".** For the vampire.
-* **The pigeon is a raven.** The newsletter's bird is the carrier pigeon from Sequences & Shutter, in enough black ink to pass for one.
+* **The pigeon is a raven.** Sequences & Shutter sends its newsletter by carrier pigeon. Here it comes by raven.
 * **Every drip comes from somewhere.** Paint only runs from the edge of real paint. The script looks for one near where a drip was asked for, and if there isn't any, there's no drip.
 * **The paint knows the page.** There are three paintings for single pieces, and which one is behind a piece is worked out from its URL, so it's always the same.

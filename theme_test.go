@@ -162,6 +162,11 @@ func TestDeadArt(t *testing.T) {
 	}
 	require.Greater(t, len(names), 3)
 
+	// Swapped in _dead_head.tmpl.html.
+	require.Contains(t, names, "carrier-pigeon")
+	delete(names, "carrier-pigeon")
+	names["raven"] = struct{}{}
+
 	for name := range names {
 		for _, suffix := range []string{"goth", "goth-small", "cyber", "cyber-small"} {
 			require.FileExists(t, "content/images/themes/dead/"+name+"-"+suffix+".webp")

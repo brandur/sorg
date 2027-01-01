@@ -2,7 +2,7 @@
 
 How to change the art in the Dead Letters theme: a new outfit for Astrid, the blue of her eyes, the watercolor effect, and the washes behind everything. See "Dead Letters" in `themes.md` for the theme itself.
 
-All of it is painted by `scripts/theme_dead_art.py`, from drawings in `originals/themes/dead/` (Astrid) and `originals/themes/shutter/` (objects at the top of sections, shared with Sequences & Shutter). Never edit what's in `content/images/themes/dead/` by hand.
+All of it is painted by `scripts/theme_dead_art.py`, from drawings in `originals/themes/dead/` (Astrid) and `originals/themes/shutter/` (objects at the top of sections, shared with Sequences & Shutter, but for the raven, which is with Astrid). Never edit what's in `content/images/themes/dead/` by hand.
 
     uv run scripts/theme_dead_art.py                           # everything, which takes more than 10 minutes
     uv run scripts/theme_dead_art.py cobalt cobalt-fine        # only what's named
@@ -141,6 +141,8 @@ After any change to her eyes, repaint `<name>`, `<name>-fine`, and then `-face` 
 * Outlines are closed over with lighter paint before the brush (`grey_closing`), because they're what makes a cartoon.
 * `wet` is where it dissolves, and `there` is where it was never painted.
 * Anything red in the drawing is kept, even when what's around it is painted over. Red pen on the notebook left a circle around nothing until it was taken out. Look for that in a new one.
+
+The raven (`raven-in-flight.png`) takes the place of the other theme's carrier pigeon, which `views/_dead_head.tmpl.html` swaps for it. It's a detailed painting and not a cartoon, so it gets a wider brush. Its silver beak is inked black and kept out of `wet`, or it's lost in the pale paint behind it.
 
 To add one, add its name to the **end** of `THINGS`, with how much of the canvas it fills and how dark it is. Each one's seed comes from its place in the list, so adding it anywhere else repaints the ones after it.
 

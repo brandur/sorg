@@ -48,7 +48,8 @@ For the rest of the site, each as -goth and -cyber:
 
     rotary-press-*.webp and so on  what's at the top of a section, in its own
                                    wash, from the Sequences & Shutter theme's
-                                   drawings (originals/themes/shutter)
+                                   drawings (originals/themes/shutter),
+                                   but for the raven, which has its own
     splash-1-*.webp to -3          paint behind a piece's headline and down its margins
     blot-*.webp                    a blot, for behind one letter
 
@@ -1257,7 +1258,7 @@ THING_CANVAS = 1900
 THINGS = {
     "airliner": (.7, .9),
     "atomic-laptop": (.72, .85),
-    "carrier-pigeon": (.8, .5),  # dark enough to be a raven
+    "raven": (.86, 1),  # instead of the other theme's carrier pigeon
     "filmstrip": (.78, .9),
     "john-muir-trail": (.8, .95),
     "mainframe": (.68, .8),
@@ -1276,7 +1277,8 @@ def paint_thing(name, inks):
     side = THING_CANVAS
     shape = (side, side)
 
-    image = Image.open(THINGS_ORIGINALS / f"{name}.png").convert("RGBA")
+    drawing = ORIGINALS / "raven-in-flight.png" if name == "raven" else THINGS_ORIGINALS / f"{name}.png"
+    image = Image.open(drawing).convert("RGBA")
     image = image.crop(image.getbbox())
     scale = size * side / max(image.size)
     image = image.resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
@@ -1295,10 +1297,20 @@ def paint_thing(name, inks):
         marks, _ = ndimage.label(red > 0)
         red = red * np.isin(marks, np.unique(marks[ndimage.grey_opening(red, 25) > .5]))
 
+    y, x = np.mgrid[0:side, 0:side].astype(float)
+    if name == "raven":
+        # Its beak is silver, which is lost in the pale paint behind it, and it's
+        # what makes it a raven. Ink it instead.
+        u, v = (x - left) / image.width, (y - top) / image.height
+        light = light * (1 - .85 * smoothstep(.36, .31, u) * smoothstep(.38, .33, v))
+        head = np.exp(-((u - .33)**2 / .014 + (v - .29)**2 / .03))
+
     # Its outlines are what make it a cartoon. Lighter paint closes over them, and
     # then a wide brush loses everything small.
-    light = blur(ndimage.grey_closing(light, 7), 1.5)
-    tone, = kuwahara([light], light, 9)
+    # The raven isn't one, but has far more feathers than a wash would.
+    closing, brush = (9, 13) if name == "raven" else (7, 9)
+    light = blur(ndimage.grey_closing(light, closing), 1.5)
+    tone, = kuwahara([light], light, brush)
     tone = np.interp(tone, [0, .15, .4, .7, 1], [0, .05, .3, .74, 1]) * dark
 
     # Nothing's straight, and where the paper was wet, it ran together.
@@ -1306,14 +1318,18 @@ def paint_thing(name, inks):
     tone, body, red = warp([tone, body, red], 6, 34, seed + 2)
     tone = .7 * wash(tone, 5, seed + 3, 1, .8) + .3 * tone
     wet = smoothstep(.46, .72, noise(shape, 300, seed + 4, 4))
+    if name == "raven":
+        wet = wet * (1 - np.clip(1.6 * head, 0, 1))  # or its beak dissolves
     tone = blur(tone, 1.2) * (1 - wet) + blur(tone, 14) * wet
     body = blur(body, 1.5) * (1 - wet) + blur(body, 34) * wet
     red = blur(red, 2) * (1 - wet) + blur(red, 18) * wet
 
     # Some of it was never painted at all, and it's lost toward its far side.
-    y, x = np.mgrid[0:side, 0:side].astype(float) / side
+    y, x = y / side, x / side
     there = smoothstep(.24, .5, noise(shape, 360, seed + 6, 4) + .16 * np.exp(-((x - .5)**2 + (y - .4)**2) / .05))
     there = there * smoothstep(.98, .72, x) * smoothstep(.92, .64, y)
+    if name == "raven":
+        there = np.maximum(there, np.clip(1.4 * head, 0, 1))
     grain = .72 + .56 * noise(shape, 170, seed + 8, 5)
     behind, behind_alpha = paint_puddles(inks, shape, seed + 20, pale=[(.55, .44, .4, .36), (.4, .62, .3, .26)],
                                          colored=(.2, .34, .14, .15), acid=(.86, .62, .1, .11),

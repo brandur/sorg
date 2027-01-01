@@ -188,6 +188,8 @@
             for (var i = 0; i < window.location.pathname.length; i++) sum += window.location.pathname.charCodeAt(i);
             art = 'splash-' + (sum % 3 + 1);
         }
+        // The dead don't send pigeons.
+        if (art === 'carrier-pigeon') art = 'raven';
         root.dataset.deadArt = art.replace(/-\d$/, '');
 
         // For theme_dead.css, which only uses the current mode's, so only that's
