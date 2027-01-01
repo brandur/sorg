@@ -26,12 +26,23 @@ clean:
 	mkdir -p public/
 	rm -f -r public/*
 
-# Long TTL (in seconds) to set on an object in S3. This is suitable for items
-# that we expect to only have to invalidate very rarely like images. Although
-# we set it for all assets, those that are expected to change more frequently
-# like script or stylesheet files are versioned by a path that can be set at
-# build time.
-LONG_TTL := 86400
+# Cache-Control for each kind of asset, which browsers and CloudFront both
+# follow. See "Caching" in docs/deployment.md. Objects that are already in S3
+# only get changes to these from `make assets-recache`.
+
+# CSS and JavaScript, whose URLs have a hash of their contents (see version.go).
+VERSIONED_CACHE := max-age=31536000, immutable
+
+# Fonts, whose URLs stay the same when they change, so a change to one should
+# come with a new name.
+FONTS_CACHE := max-age=31536000
+
+# Images in content/images. Shorter because art for themes and the like is often
+# remade under the same name.
+IMAGES_CACHE := max-age=86400
+
+# Photographs and videos, which also need a new name to change.
+PHOTOS_CACHE := max-age=2592000
 
 # Short TTL (in seconds) to set on an object in S3. This is suitable for items
 # that are expected to change more frequently like any HTML file.
@@ -46,6 +57,12 @@ deploy: check-target-dir
 ifdef AWS_ACCESS_KEY_ID
 	aws --version
 
+	@echo "\n=== Syncing CSS and JavaScript\n"
+
+	# Before HTML, so that pages never link to a version that isn't there yet.
+	# Old versions are kept for pages that are still cached.
+	aws s3 sync $(TARGET_DIR)/assets/ s3://$(S3_BUCKET)/assets/ --acl public-read --cache-control '$(VERSIONED_CACHE)' --follow-symlinks --size-only --exclude '*' --include '*.css' --include '*.js' $(AWS_CLI_FLAGS)
+
 	@echo "\n=== Syncing HTML files\n"
 
 	# Force text/html for HTML because we're not using an extension.
@@ -57,30 +74,32 @@ ifdef AWS_ACCESS_KEY_ID
 
 	@echo "\n=== Syncing media assets\n"
 
-	# Then move on to assets and allow S3 to detect content type.
+	# Then move on to other assets and allow S3 to detect content type.
 	#
 	# Note use of `--size-only` because mtimes may vary as they're not
 	# preserved by Git. Any updates to a static asset are likely to change its
 	# size though.
-	aws s3 sync $(TARGET_DIR)/assets/ s3://$(S3_BUCKET)/assets/ --acl public-read --cache-control max-age=$(LONG_TTL) --follow-symlinks --size-only --exclude '*.avif' $(AWS_CLI_FLAGS)
+	aws s3 sync $(TARGET_DIR)/assets/ s3://$(S3_BUCKET)/assets/ --acl public-read --cache-control '$(IMAGES_CACHE)' --follow-symlinks --size-only --exclude '*.avif' --exclude '*.css' --exclude '*.js' --exclude 'fonts/*' $(AWS_CLI_FLAGS)
 
 	# AVIF is new enough that the AWS CLI may not know its content type.
-	aws s3 sync $(TARGET_DIR)/assets/ s3://$(S3_BUCKET)/assets/ --acl public-read --cache-control max-age=$(LONG_TTL) --follow-symlinks --size-only --exclude '*' --include '*.avif' --content-type image/avif $(AWS_CLI_FLAGS)
+	aws s3 sync $(TARGET_DIR)/assets/ s3://$(S3_BUCKET)/assets/ --acl public-read --cache-control '$(IMAGES_CACHE)' --follow-symlinks --size-only --exclude '*' --include '*.avif' --content-type image/avif $(AWS_CLI_FLAGS)
+
+	aws s3 sync $(TARGET_DIR)/assets/fonts/ s3://$(S3_BUCKET)/assets/fonts/ --acl public-read --cache-control '$(FONTS_CACHE)' --follow-symlinks --size-only $(AWS_CLI_FLAGS)
 
 	@echo "\n=== Syncing photographs\n"
 
 	# Photographs are identical to assets above except without `--delete`
 	# because any given build probably doesn't have the entire set.
-	aws s3 sync $(TARGET_DIR)/photographs/ s3://$(S3_BUCKET)/photographs/ --acl public-read --cache-control max-age=$(LONG_TTL) --follow-symlinks --size-only --exclude '*.avif' $(AWS_CLI_FLAGS)
+	aws s3 sync $(TARGET_DIR)/photographs/ s3://$(S3_BUCKET)/photographs/ --acl public-read --cache-control '$(PHOTOS_CACHE)' --follow-symlinks --size-only --exclude '*.avif' $(AWS_CLI_FLAGS)
 
 	# With their content type, as above.
-	aws s3 sync $(TARGET_DIR)/photographs/ s3://$(S3_BUCKET)/photographs/ --acl public-read --cache-control max-age=$(LONG_TTL) --follow-symlinks --size-only --exclude '*' --include '*.avif' --content-type image/avif $(AWS_CLI_FLAGS)
+	aws s3 sync $(TARGET_DIR)/photographs/ s3://$(S3_BUCKET)/photographs/ --acl public-read --cache-control '$(PHOTOS_CACHE)' --follow-symlinks --size-only --exclude '*' --include '*.avif' --content-type image/avif $(AWS_CLI_FLAGS)
 
 	@echo "\n=== Syncing videos\n"
 
 	# Same as photographs. Videos must be excluded from the HTML sync above, or
 	# they'd get an HTML content type.
-	aws s3 sync $(TARGET_DIR)/videos/ s3://$(S3_BUCKET)/videos/ --acl public-read --cache-control max-age=$(LONG_TTL) --follow-symlinks --size-only $(AWS_CLI_FLAGS)
+	aws s3 sync $(TARGET_DIR)/videos/ s3://$(S3_BUCKET)/videos/ --acl public-read --cache-control '$(PHOTOS_CACHE)' --follow-symlinks --size-only $(AWS_CLI_FLAGS)
 
 	@echo "\n=== Syncing Atom feeds\n"
 
@@ -150,6 +169,21 @@ ifdef AWS_ACCESS_KEY_ID
 else
 	# No AWS access key. Skipping deploy.
 endif
+
+# Applies the cache times above to fonts, images, photographs, and videos that
+# are already in S3, which `make deploy` skips. Only needed after changing them.
+# Set AWS_CLI_FLAGS=--dryrun to see what it'd do. Afterwards, CloudFront keeps
+# the old headers for as long as they said to, unless it's invalidated.
+#
+# Usage:
+#     make assets-recache S3_BUCKET=brandur.org
+.PHONY: assets-recache
+assets-recache:
+ifndef S3_BUCKET
+	$(error S3_BUCKET is required)
+endif
+	FONTS_CACHE='$(FONTS_CACHE)' IMAGES_CACHE='$(IMAGES_CACHE)' PHOTOS_CACHE='$(PHOTOS_CACHE)' \
+		scripts/recache_assets.sh $(S3_BUCKET) $(AWS_CLI_FLAGS)
 
 #
 # Search

@@ -6,6 +6,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -177,4 +179,17 @@ func TestLiveReloadHandler(t *testing.T) {
 			require.FailNow(t, "handler didn't end after the client disconnected")
 		}
 	})
+}
+
+func TestGetTargetDirHandler(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "a.css"), []byte("a {}"), 0o600))
+
+	recorder := httptest.NewRecorder()
+	getTargetDirHandler(dir)(recorder, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/a.css", nil))
+	require.Equal(t, http.StatusOK, recorder.Code)
+	require.Equal(t, "a {}", recorder.Body.String())
+	require.Equal(t, "no-cache", recorder.Header().Get("Cache-Control"))
 }

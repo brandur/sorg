@@ -164,8 +164,14 @@ func build(c *builder.Context) []error {
 	//
 
 	// This is where we store "versioned" assets like compiled JS and CSS.
-	// These assets have a release number that we can increment and by
-	// extension quickly invalidate.
+	// Their version is a hash of them, so a change to one is at a new URL.
+	if !conf.LocalDev {
+		release, err := assetsRelease(c.SourceDir)
+		if err != nil {
+			return []error{err}
+		}
+		Release = release
+	}
 	versionedAssetsDir := path.Join(c.TargetDir, "assets", Release)
 
 	//
