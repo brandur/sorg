@@ -58,9 +58,10 @@ Crying{{.TitleSuffix}}
 (() => {
     const FOCAL = .72, VANISH_X = .63, VANISH_Y = .43
 
-    // Each sprite, in the grid that paint_traffic() makes, at the size it's saved.
-    // POLICE is the last kind.
-    const CELL_WIDTH = 210, CELL_HEIGHT = 140, METER = 34, POLICE = 5
+    // Each sprite, in the grid that paint_traffic() makes, at the size it's saved, and
+    // how many there are of each kind next to the others. There's only one CUSTOM.
+    const CELL_WIDTH = 210, CELL_HEIGHT = 140, METER = 34
+    const MANY = [22, 22, 20, 18, 9, 7, 0, 1.3], BEATER = 4, CUSTOM = 6, POLICE = 7
     const BEHIND = 0, AHEAD = 1, SIDE = 2
 
     // The part of the painting that the canvas covers, as in the stylesheet.
@@ -74,7 +75,11 @@ Crying{{.TitleSuffix}}
     const canvas = document.querySelector('.crying_traffic')
     const context = canvas.getContext('2d')
     const random = (from, to) => from + Math.random() * (to - from)
-    const anyKind = () => Math.random() < 1 / 80 ? POLICE : Math.floor(Math.random() * POLICE)
+    const total = MANY.reduce((a, b) => a + b)
+    function anyKind() {
+        let pick = Math.random() * total
+        return Math.max(0, MANY.findIndex((many) => (pick -= many) < 0))
+    }
 
     // Lanes, stacked: up the canyon on the right, back down it on the left, and
     // across it.
@@ -90,6 +95,8 @@ Crying{{.TitleSuffix}}
             }
         }
     }
+    // Those along the canyon stay the same, so this is the only one.
+    quibbles[Math.floor(Math.random() * quibbles.length)].kind = CUSTOM
     for (const [y, direction] of [[17, -1], [12.4, 1], [3.2, -1], [-1.4, 1], [-12, -1], [-16.5, 1], [-24, -1]]) {
         const speed = random(5, 9)
         for (let x = -REACH + random(0, 8); x < REACH; x += random(4, 17)) {
@@ -210,6 +217,7 @@ Crying{{.TitleSuffix}}
                 shine(RED, x - q.direction * meter * 2.4, y, meter * .8, seen * .6)
             } else {
                 for (const side of [-.62, .62]) {
+                    if (q.kind === BEATER && !q.away && side < 0) continue  // it's out
                     shine(q.away ? RED : WHITE, x + side * meter, y + meter * .12, meter * (q.away ? .6 : .85), seen * .6)
                 }
             }

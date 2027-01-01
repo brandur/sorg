@@ -30,7 +30,7 @@ SUN_RADIUS = .108
 BOX, CYLINDER, SPHERE = 0, 1, 2
 
 # What a surface is made of.
-PUNCHED, GLASS, RIBBON, PANEL, PLAIN, SIGN, NEON = range(7)
+PUNCHED, GLASS, RIBBON, PANEL, PLAIN, SIGN, NEON, PARKED = range(8)
 
 ROOT = Path(__file__).resolve().parent.parent
 LATIN = ROOT / "content/fonts/league_gothic/latin.woff2"
@@ -45,6 +45,8 @@ def rgb(value):
 # oxidized copper, and brick. The color in the picture is mostly from its light.
 WALLS = [rgb(c) for c in ("#6f6a72", "#8a5a48", "#3f5a78", "#4f8580", "#7a3c48", "#a08466", "#46466e", "#2f6f86")]
 WINDOWS = [rgb(c) for c in ("#ffb757", "#ffd08a", "#ff9a3c", "#ffe2b0", "#8fe6ff")]
+# Parked quibbles, which are the same as those in TRAFFIC in crying_art.py.
+PARKED_PAINT = [rgb(c) for c in ("#e09a1c", "#8a2238", "#3f6f5c", "#b8683a", "#8a8a62", "#d8d0c0", "#3a5a8a", "#8d929a")]
 NEONS = [rgb(c) for c in ("#ff2f7d", "#23e0ee", "#ff6a1f", "#ffc02e", "#c04cff", "#ff3a3a")]
 
 # Signs. The first few are for things in Dick's books, and the rest are businesses of
@@ -112,6 +114,7 @@ class City:
         self.solids = []
         self.dealt = 0
         self.lights = []  # rows of: position, color, reach
+        self.pads = []
 
     def add(self, kind, x0, x1, y0, y1, z0, z1, wall, surface=PLAIN, light=(1, 1, 1), which=0):
         self.solids.append((kind, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, abs(x1 - x0) / 2, abs(y1 - y0) / 2, abs(z1 - z0) / 2,
@@ -275,6 +278,82 @@ class City:
             px, pz = x + math.cos(t) * r * .94, z + math.sin(t) * r * .94
             self.add(BOX, px - .1, px + .1, y + .5, y + .75, pz - .1, pz + .1, (.1, .1, .1), NEON, NEONS[2])
         self.lights.append((x, y + 3, z, 1., .5, .2, r))
+        self.pads.append((x, y + .5, z, r))
+
+    def park(self, rng, x, y, z, across):
+        """A parked quibble, with its rotors folded back along its roof. It's as big as
+        those that fly: half a unit to a meter. `across` is if it's seen from the side."""
+        paint = self.shade(PARKED_PAINT[rng.choice(8, p=[.12, .17, .16, .12, .13, .11, .11, .08])], rng.uniform(.5, .85))
+        van = rng.random() < .15
+        ahead = 1 if rng.random() < .5 else -1
+
+        def part(a0, a1, y0, y1, b0, b1, wall, surface=PARKED, light=(1, 1, 1)):
+            a, b = sorted((a0 * ahead, a1 * ahead)), (b0, b1)
+            (x0, x1), (z0, z1) = (a, b) if across else (b, a)
+            self.add(BOX, x + x0, x + x1, y + y0, y + y1, z + z0, z + z1, wall, surface, light)
+
+        dark = (.05, .05, .08)
+        part(-1.18, 1.18, .14, .72 if van else .42, -.46, .46, paint)
+        if not van:
+            part(-.70, .38, .42, .62, -.38, .38, dark)
+            part(-.62, .26, .62, .68, -.36, .36, self.shade(paint, 1.15))
+        for at in (-.70, .70):
+            part(at - .16, at + .16, 0, .30, -.48, .48, dark)
+        for side in (-1, 1):
+            top = .84 if van else .78
+            part(-1.35, .10, top, top + .05, side * .44 - .05, side * .44 + .05, (.62, .60, .58))
+        if rng.random() < .16:
+            # About to leave.
+            part(1.17, 1.22, .24, .36, -.42, .42, dark, NEON, (1., .86, .55))
+            part(-1.22, -1.17, .24, .36, -.42, .42, dark, NEON, (1., .10, .08))
+
+    def garage(self, rng, x0, x1, top, z0, z1, wall):
+        """A building with a field of parked quibbles on its roof, low enough to be
+        looked down on."""
+        concrete, trim = (.27, .25, .29), self.shade(wall, .7)
+        self.add(BOX, x0, x1, -420, top - .6, z0, z1, wall, RIBBON, WINDOWS[1])
+        self.add(BOX, x0 - .5, x1 + .5, top - .6, top, z0 - .5, z1 + .5, concrete)
+        for y in np.arange(top - 5, top - 60, -5):
+            self.add(BOX, x0 - .4, x1 + .4, y, y + .4, z0 - .4, z1 + .4, trim)
+        # A wall around it, with a light along the front.
+        for a, b, c, d in ((x0 - .5, x1 + .5, z0 - .5, z0 - .3), (x0 - .5, x0 - .3, z0, z1), (x1 + .3, x1 + .5, z0, z1), (x0 - .5, x1 + .5, z1 + .3, z1 + .5)):
+            self.add(BOX, a, b, top, top + .45, c, d, trim)
+        self.add(BOX, x0 - .5, x1 + .5, top - .35, top - .15, z0 - .62, z0 - .5, trim, NEON, self.shade(NEONS[1], .5))
+
+        # Somewhere to land, at the back, and rows of spaces in front of it.
+        r = min((x1 - x0) * .24, 3.6)
+        px, pz = x1 - r - 1, z1 - r - 1
+        self.add(CYLINDER, px - r, px + r, top, top + .12, pz - r, pz + r, (.62, .56, .50))
+        for i in range(18):
+            t = i / 18 * math.tau
+            a, b = px + math.cos(t) * r * .92, pz + math.sin(t) * r * .92
+            self.add(BOX, a - .13, a + .13, top + .1, top + .3, b - .13, b + .13, (.1, .1, .1), NEON, NEONS[2])
+        self.park(rng, px, top + .12, pz, True)
+        columns = max(int((x1 - x0) / 3.6), 1)
+        gap = (x1 - x0) / columns
+        for column in range(columns):
+            x = x0 + gap * (column + .5)
+            for z in np.arange(z0 + 1.2, z1 - 1, 1.75):
+                self.add(BOX, x - 1.35, x + 1.35, top, top + .03, z - .90, z - .83, (.95, .92, .80))
+                if math.hypot(x - px, z - pz) < r + 1.6 or rng.random() < .2:
+                    continue
+                self.park(rng, x + rng.uniform(-.12, .12), top, z, True)
+        for x in np.arange(x0 + gap, x1 - 1, gap):
+            for z in np.arange(z0 + 4, z1, 9):
+                self.add(BOX, x - .06, x + .06, top, top + 3, z - .06, z + .06, (.3, .3, .32))
+                self.add(BOX, x - .5, x + .5, top + 3, top + 3.12, z - .12, z + .12, (.3, .3, .3), NEON, (1., .85, .55))
+                self.lights.append((x, top + 2.8, z, 1., .78, .48, 2.2))
+
+    def parking(self):
+        """Last, and with random numbers of its own, so that all the rest stays as it is."""
+        rng = np.random.default_rng(22)
+        self.garage(rng, -2.5, 12.5, -39, 90, 119, WALLS[6])
+        self.garage(rng, -15, -5, -57, 124, 152, WALLS[1])
+        self.garage(rng, 4, 20, -72, 178, 214, WALLS[3])
+        self.garage(rng, -26, -8, -84, 236, 280, WALLS[4])
+        for x, y, z, r in self.pads:
+            self.park(rng, x - r * .3, y, z - r * .35, True)
+            self.park(rng, x + r * .3, y, z + r * .3, True)
 
     def build(self):
         rng = self.rng
@@ -330,6 +409,7 @@ class City:
             for low, high, wide in ((-400, .45, 1), (.45, .66, .74), (.66, .82, .5), (.82, .92, .26), (.92, 1.25, .06)):
                 self.add(CYLINDER, x - r * wide, x + r * wide, low if low < 0 else top * low, top * high, zz - r * wide, zz + r * wide, wall, RIBBON, WINDOWS[0])
                 self.add(CYLINDER, x - r * wide * 1.15, x + r * wide * 1.15, top * high - 3, top * high, zz - r * wide * 1.15, zz + r * wide * 1.15, wall)
+        self.parking()
         self.atlas_color(0)
         return np.array(self.solids, np.float64), np.array(self.lights, np.float64), self.atlas
 
@@ -577,6 +657,8 @@ def trace_city(solids, nodes, order, lights, atlas, width, height, near_only, st
             if surface == NEON:
                 k = 2.3 if night else 1.6
                 glow = (s[11] * k, s[12] * k, s[13] * k)
+            elif surface == PARKED:
+                sign[row, column] = .9  # not a sign, but it needs small brushes too
             elif surface == SIGN and nz != 0:
                 a = (x - s[1] + s[4]) / (2 * s[4])
                 b = (s[2] + s[5] - y) / (2 * s[5])
@@ -676,9 +758,15 @@ def trace_city(solids, nodes, order, lights, atlas, width, height, near_only, st
 #
 # x is forward, y is up, and z is to the car's right. It's a signed distance field,
 # where smin() melts shapes together, so everything's a little soft already.
+#
+# The book never quite says what one looks like, but it has bucket seats, a steering
+# wheel, an engine that misfires, and rotors that adjust. It drives on streets, and goes
+# straight up from them. Wrecked, one's like a "wounded, half-dissolved insect". So
+# they're sedans from the seventies, wheels and all, with rotors held up on jointed
+# arms, and only that, their eyes, and their ribbed engines are a bit like an insect.
 
-PAINT, TRIM, DARK, HEADLIGHT, TAILLIGHT, JET, RED, BLUE, WINDOW = range(9)
-POLICE, CAB, CRUISER, VAN = range(4)
+PAINT, TRIM, DARK, HEADLIGHT, TAILLIGHT, RED, BLUE, WINDOW = range(8)
+POLICE, CAB, SEDAN, VAN, ROLLS, BEATER, CUSTOM = range(7)
 
 
 @njit(cache=True)
@@ -709,79 +797,128 @@ def capsule(x, y, z, ax, ay, az, bx, by, bz, r0, r1):
 
 
 @njit(cache=True)
+def rotor(kind, which):
+    """Where one of its rotors is, on its right, and how far it reaches. Vans have two
+    on each side."""
+    if kind == VAN or kind == POLICE:
+        return (1.02 if which else -1.18), 1.12, 1.34, .84
+    return -.46, 1.08, 1.34, 1.12
+
+
+@njit(cache=True)
 def quibble(x, y, z, kind):
     """Distance to a quibble and what's there."""
     material = PAINT
-    long = 2.35 if kind != CRUISER else 2.7
+    van, side = kind == VAN or kind == POLICE, abs(z)
+    long = 2.7 if kind == ROLLS or kind == CUSTOM else 2.35
     t = min(max(x / long, -1.), 1.)
-    if kind == VAN:
+    if van:
         h, c, w = .62 - .12 * step(.5, 1, t), .20 - .1 * step(.5, 1, t), .92
-    else:
-        h = .35 - .13 * step(.15, 1., t) - .08 * step(-.3, -1., t)
+    elif kind == CUSTOM:
+        h = .35 - .15 * step(.15, 1., t) - .08 * step(-.3, -1., t)
         c = .02 - .06 * step(.1, 1., t) + .08 * step(-.2, -1., t)
-        w = 1.0 - .20 * step(.2, .8, t) - .22 * step(.75, 1., t) - .14 * step(-.4, -1., t)
-        if kind == CAB:
-            h, w = h + .05, .98 - .10 * step(.5, 1., t)
-    body = roundbox(x + .13 * step(.2, 1., abs(z)) * max(t, 0), y - c, z, long, h, w, .19) * .66
-    # A bulge down the hood.
-    if kind != VAN:
-        body = smin(body, ellipsoid(x - long * .52, y - c - h * .72, z, .95, .16, .34) * .8, .10)
+        w = 1.0 - .20 * step(.2, .8, t) - .22 * step(.75, 1., t) - .42 * step(-.35, -1., t)
+    else:
+        # Square, with a long hood and a trunk.
+        h = .36 - .05 * step(.3, 1., t) - .05 * step(-.4, -1., t)
+        c, w = .02, .95 - .05 * step(.7, 1., t) - .16 * step(-.45, -1., t)
+    body = roundbox(x, y - c, z, long, h, w, .26 if van else .19 if kind == CUSTOM else .11) * .7
+    if not van:
+        body = smin(body, ellipsoid(x - long * .52, y - c - h * .80, z, .95, .13, .34) * .8, .10)
     # A crease along each side.
-    body = max(body, -(capsule(x, y, abs(z), -1.9, .05, 1.10, 1.7, -.03, 1.02, .13, .10)) * .72)
+    body = max(body, -(capsule(x, y, side, -1.9, .10, 1.06, 1.9, .10, 1.04, .12, .12)) * .72)
+    # An engine at the back, with ribs to cool it.
+    if x < -1.35 and y > -.2:
+        body += .020 * step(-1.35, -1.5, x) * (1 - abs(math.sin((x + 1.35) * 11)))**2
+    # Wheels, for streets.
+    axle = 1.42 if x > 0 else -1.36
+    flat = math.sqrt((x - axle)**2 + (y + .27)**2)
+    body = max(body, -max(flat - .39, .62 - side) * .8)
 
     d = body
-
-    if kind != VAN:
-        roof = ellipsoid(x + .25, y - .28, z, 1.6 if kind == CRUISER else 1.35, .56 if kind == CRUISER else .74, .78)
-        roof = max(roof, y - (.9 if kind == CRUISER else .86))
-        if roof < d:
-            d = roof
-            pillar = min(abs(x + .15), min(abs(x - .72 + (y - .4) * .8), abs(x + 1.15 - (y - .4) * .7)))
-            material = WINDOW if .36 < y < .78 and pillar > .05 else PAINT
-    if kind == VAN and .3 < y < .66 and (x > 1.5 or (.7 < x < 1.35)):
+    if kind == CUSTOM:
+        roof = max(ellipsoid(x + .25, y - .28, z, 1.6, .60, .78), y - .92)
+        pillar = min(abs(x + .15), abs(x + 1.05))
+    elif not van:
+        rise = min(max((y - .30) / .55, 0.), 1.)
+        back = .16 if kind == ROLLS else 0.
+        roof = roundbox(x + .30 + back + .05 * rise, y - .56, z, 1.12 + back - .36 * rise, .33, .80 - .15 * rise, .10) * .78
+        pillar = min(abs(x + .22), min(abs(x - .80 + back + .42 * rise), abs(x + 1.30 + back * 2 - .28 * rise)))
+        if side < .70 - .15 * rise:
+            pillar = 1.  # the windshield, or the one at the back
+    if not van and roof < d:
+        d = roof
+        material = WINDOW if .42 < y < .77 and pillar > .055 else PAINT
+    if van and .34 < y < .66 and (x > 1.5 or (.75 < x < 1.38)):
         material = WINDOW
 
-    if kind != VAN:
-        # Fins, swept back.
-        tall = .42
-        fin = roundbox(x + 1.88 + (y - .4) * .55, y - .42, abs(z) - .80 - (y - .3) * .16, .40 - .30 * step(.2, .85, y), tall * .62, .035, .03) * .8
-        if fin < d + .05:
-            material = PAINT if d < fin else TRIM
-        d = smin(d, fin, .06)
+    wheel = max(flat - .31, abs(side - .80) - .11) * .9
+    if wheel < d:
+        d, material = wheel, (TRIM if flat < .16 else DARK)
 
-    # What holds it up, where there would've been wheels.
-    for end in (-1.42, 1.38):
-        px, pz = x - end * (1. if kind != CRUISER else 1.14), abs(z) - .90
-        flat = math.sqrt(px * px + pz * pz)
-        pod = ellipsoid(px, y + .22, pz, .54, .155, .30)
-        if pod < d:
-            d, material = pod, TRIM
-        jet = max(flat - .29, abs(y + .37) - .05) * .8
-        jet = min(jet, ellipsoid(px, y + .32, pz, .40, .12, .23))
-        if jet < d:
-            d, material = jet, (JET if y < -.31 else DARK)
+    # Arms that hold the rotors, with elbows. They fold down to drive.
+    for which in range(2 if van else 1):
+        hx, hy, hz, _ = rotor(kind, which)
+        arm = min(capsule(x, y, side, hx - .26, .30, .74, hx - .16, .92, .98, .085, .06),
+                  capsule(x, y, side, hx - .16, .92, .98, hx, hy - .09, hz, .06, .05))
+        arm = min(arm, ellipsoid(x - hx, y - hy + .07, side - hz, .15, .09, .13))
+        if arm < d:
+            d, material = arm, TRIM
 
     nose = long - .07
-    lamp = ellipsoid(x - nose + .04, y - c - .03, abs(z) - .49, .16, .105, .17)
+    lamp = ellipsoid(x - nose + .07, y - c - .06, side - .60, .17, .145, .18)
     if lamp < d:
-        d, material = lamp, HEADLIGHT
-    grille = roundbox(x - nose - .01, y - c + .13, z, .10, .035, .52, .03)
-    if grille < d:
-        d, material = grille, DARK
-    tail = roundbox(x + long - .03, y - c - .03, abs(z) - .52, .06, .06, .24, .04)
+        # One of the old one's is out.
+        d, material = lamp, (DARK if kind == BEATER and z > 0 else HEADLIGHT)
+    if kind == ROLLS:
+        grille = roundbox(x - nose + .02, y - c - .10, z, .10, .32, .27, .03)
+        if grille < d:
+            d, material = grille, (TRIM if side > .22 or y > c + .34 or math.sin(z * 70) > -.2 else DARK)
+    else:
+        grille = roundbox(x - nose - .02, y - c - .04, z, .08, .075, .36, .03)
+        if grille < d:
+            d, material = grille, DARK
+    if kind != CUSTOM:
+        for end in (nose + .05, -long - .02):
+            bumper = roundbox(x - end, y - c + .22, z, .07, .055, .86 if end > 0 else .76, .04)
+            if bumper < d:
+                d, material = bumper, TRIM
+    tail = roundbox(x + long - .03, y - c - .05, side - .48, .06, .07, .20, .04)
     if tail < d:
         d, material = tail, TAILLIGHT
 
     if kind == POLICE:
-        for side in (-1, 1):
-            lamp = roundbox(x + .15, y - .93, z - side * .22, .11, .09, .19, .05)
+        for lit in (-1, 1):
+            lamp = roundbox(x - .60, y - .88, z - lit * .22, .11, .09, .19, .05)
             if lamp < d:
-                d, material = lamp, (RED if side < 0 else BLUE)
+                d, material = lamp, (RED if lit < 0 else BLUE)
     elif kind == CAB:
-        sign = roundbox(x + .15, y - .93, z, .10, .10, .34, .04)
+        sign = roundbox(x + .15, y - .95, z, .10, .10, .34, .04)
         if sign < d:
             d, material = sign, HEADLIGHT
     return d, material
+
+
+@njit(cache=True)
+def painted(x, y, z, kind, c, trim):
+    """What color its paint is in a place."""
+    side = abs(z)
+    if kind == CAB and side > .6 and .06 < y < .17:
+        return (.08, .06, .10) if (math.floor(x / .13) + math.floor(y / .055)) % 2 == 0 else (1., .95, .8)
+    if kind == POLICE and (y < .08 or y > .74):
+        return trim
+    if kind == SEDAN and y > .72:
+        return (.10, .08, .10)  # a vinyl roof
+    if kind == ROLLS and (y > .30 or (side < .62 and y > .2)):
+        return (.80, .76, .68)
+    if kind == CUSTOM:
+        return mix(c, (1., .62, .16), step(.4, 2.4, x))
+    if kind == BEATER:
+        if side > .6 and -.2 < x < .72 and y < .36:
+            return (.34, .40, .42)  # a door from another one
+        rust = math.sin(x * 5.1 + z * 3) * math.sin(y * 9 + x * 2.3) + .5 * math.sin(x * 13 + y * 7)
+        return mix(c, (.34, .13, .05), step(.25, .6, rust + .5 * step(.1, -.3, y)))
+    return c
 
 
 @njit(cache=True)
@@ -794,6 +931,28 @@ def around(x, y, z):
     if abs(z) < .55 and y < .5 and math.sin(math.atan2(x, z) * 23) > .2:
         c = mix(c, (.14, .08, .34), .6)
     return c
+
+
+@njit(cache=True)
+def spin(ox, oy, oz, dx, dy, dz, kind, side, which):
+    """Where a ray goes through one of its rotors, which turn too fast to see as more
+    than a blur: how far, how bright, and how solid it is."""
+    hx, hy, hz, reach = rotor(kind, which)
+    nx, ny, nz = .05, 1., .10 * side
+    facing = nx * dx + ny * dy + nz * dz
+    if abs(facing) < 1e-4:
+        return 1e9, 0., 0.
+    t = ((hx - ox) * nx + (hy - oy) * ny + (hz * side - oz) * nz) / facing
+    x, z = ox + dx * t - hx, oz + dz * t - hz * side
+    out = math.sqrt(x * x + z * z) / reach
+    if out > 1:
+        return 1e9, 0., 0.
+    # Three blades, each with a smear behind it.
+    turn = (math.atan2(z * side, x) + .5 + which) / (2 * math.pi) * 3
+    behind = turn - math.floor(turn)
+    blade = math.exp(-behind * 5) * step(1., .9, out)
+    rim = step(.90, .97, out)
+    return t, .70 + .30 * max(blade, rim), .36 + .52 * blade + .36 * rim
 
 
 @njit(cache=True, parallel=True, fastmath=True)
@@ -840,11 +999,9 @@ def trace_quibble(width, height, kind, colors, look, scale, center):
                 sy = nx * up[0] + ny * up[1] + nz * up[2]
                 sz = nx * back[0] + ny * back[1] + nz * back[2]
                 c = (colors[material, 0], colors[material, 1], colors[material, 2])
-                if material == PAINT and kind == POLICE and abs(z) > .6 and -.85 < x < .75:
-                    c = (.88, .88, .84)  # white doors
-                if material == PAINT and kind == CAB and abs(z) > .6 and .06 < y < .17:
-                    c = (.08, .06, .10) if (math.floor(x / .13) + math.floor(y / .055)) % 2 == 0 else (1., .95, .8)
-                glow = HEADLIGHT <= material <= JET or material == RED or material == BLUE
+                if material == PAINT:
+                    c = painted(x, y, z, kind, c, (.07, .07, .09))
+                glow = HEADLIGHT <= material <= TAILLIGHT or material == RED or material == BLUE
                 if glow:
                     k = .72 + .35 * max(sz, 0)
                     r, g, bl = c[0] * k, c[1] * k, c[2] * k
@@ -867,14 +1024,24 @@ def trace_quibble(width, height, kind, colors, look, scale, center):
                         r, g, bl = r + (env[0] - r) * shine, g + (env[1] - g) * shine, bl + (env[2] - bl) * shine
                 alpha = 1.
 
+            # Rotors are see-through, so they go over what's behind them, farthest first.
+            blurs = [spin(ox, oy, oz, dx, dy, dz, kind, side, which) for side in (-1, 1) for which in range(2 if kind == VAN or kind == POLICE else 1)]
+            blurs.sort()
+            for far, bright, solid in blurs[::-1]:
+                if far > 1e8 or (hit and far > t):
+                    continue
+                k = bright * solid
+                r, g, bl = k + r * (1 - solid), k * .95 + g * (1 - solid), k * .92 + bl * (1 - solid)
+                alpha = solid + alpha * (1 - solid)
+
             put(out, row, column, r, g, bl, alpha)
     return out
 
 
 def quibble_colors(paint, trim):
-    table = np.zeros((9, 3))
+    table = np.zeros((8, 3))
     for material, color in {
-        PAINT: paint, TRIM: trim, DARK: "#14121c", HEADLIGHT: "#fff2c8", TAILLIGHT: "#ff2a2c", JET: "#8fe9ff",
+        PAINT: paint, TRIM: trim, DARK: "#14121c", HEADLIGHT: "#fff2c8", TAILLIGHT: "#ff2a2c",
         RED: "#ff2436", BLUE: "#38b8ff", WINDOW: "#141c30",
     }.items():
         table[material] = rgb(color)

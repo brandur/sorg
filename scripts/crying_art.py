@@ -61,14 +61,17 @@ SIZES = {
     "edge": (("", 800),),
 }
 
-# Each row of the traffic: its kind, paint, and trim.
+# Each row of the traffic: its kind, paint, and trim. The page's script has the same
+# order, for how many there are of each.
 TRAFFIC = [
-    (scene.CAB, "#e09a1c", "#5a4a44"),
-    (scene.CRUISER, "#8a2238", "#b9a48c"),
-    (scene.VAN, "#4b6a70", "#8a5a3a"),
-    (scene.CAB, "#8f8f94", "#4a5262"),
-    (scene.CRUISER, "#2c4a72", "#a8a29a"),
-    (scene.POLICE, "#20242e", "#5a6270"),
+    (scene.CAB, "#e09a1c", "#6a5a54"),
+    (scene.SEDAN, "#8a2238", "#b9a48c"),
+    (scene.SEDAN, "#3f6f5c", "#b0aaa0"),
+    (scene.VAN, "#b8683a", "#8a7a6a"),
+    (scene.BEATER, "#8a8a62", "#5a4a40"),   # the hotel clerk's
+    (scene.ROLLS, "#2a2348", "#cfcbc4"),    # Heather's
+    (scene.CUSTOM, "#d2307e", "#d8c8a8"),   # Jason's, and there's only one
+    (scene.POLICE, "#8d929a", "#4a4e58"),
 ]
 # And each column: where it's seen from.
 VIEWS = [(176, 14), (4, 10), (90, 6)]
