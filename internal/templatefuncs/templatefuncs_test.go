@@ -284,6 +284,16 @@ func TestTimeZoneAbbr(t *testing.T) {
 	assert.Equal(t, "GMT", timeZoneAbbr(at("2024-03-10T09:28:00Z"))) // London in winter
 }
 
+func TestSmartQuotes(t *testing.T) {
+	assert.Equal(t, "It’s time", SmartQuotes("It's time"))
+	assert.Equal(t, "“Somewhere” (2010) review", SmartQuotes(`"Somewhere" (2010) review`))
+	assert.Equal(t, "Why does it sound like “wa”?", SmartQuotes(`Why does it sound like "wa"?`))
+	assert.Equal(t, "A ‘quoted’ word", SmartQuotes("A 'quoted' word"))
+	assert.Equal(t, "Spring ’83", SmartQuotes("Spring '83"))
+	assert.Equal(t, `Notes on the new 12" MacBook`, SmartQuotes(`Notes on the new 12" MacBook`))
+	assert.Equal(t, "Go’s `'a' + \"b\"`", SmartQuotes("Go's `'a' + \"b\"`"))
+}
+
 func TestTo2X(t *testing.T) {
 	assert.Equal(t, template.HTML("/path/image@2x.jpg"), To2X("/path/image.jpg"))
 	assert.Equal(t, template.HTML("/path/image@2x.png"), To2X("/path/image.png"))

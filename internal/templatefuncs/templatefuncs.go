@@ -23,6 +23,7 @@ import (
 	"strings"
 	"time"
 	_ "time/tzdata" // zone lookups don't depend on the machine having a database
+	"unicode"
 )
 
 // FuncMap is the helper functions available in templates. html/template's
@@ -48,6 +49,7 @@ var FuncMap = template.FuncMap{
 	"NanoglyphSignup":         nanoglyphSignup,
 	"NumberWithDelimiter":     numberWithDelimiter,
 	"RomanNumeral":            RomanNumeral,
+	"SmartQuotes":             SmartQuotes,
 	"Sub":                     sub,
 	"TimeZoneAbbr":            timeZoneAbbr,
 	"To2X":                    To2X,
@@ -253,6 +255,45 @@ func RomanNumeral(num int) string {
 
 	return roman.String()
 }
+
+// SmartQuotes makes the straight quotes in plain text like a title curly.
+// Those in backticks are left alone because they're code, and so is a double
+// quote right after a digit, which is for inches (`12" MacBook`).
+func SmartQuotes(s string) string {
+	var (
+		b      strings.Builder
+		inCode bool
+		prev   = ' '
+	)
+
+	for _, r := range s {
+		// A quote opens at the start of a word, and otherwise closes.
+		opens := unicode.IsSpace(prev) || strings.ContainsRune("([—“‘", prev)
+
+		curly := r
+		switch {
+		case r == '`':
+			inCode = !inCode
+		case inCode:
+		case r == '"' && opens:
+			curly = '“'
+		case r == '"' && !unicode.IsDigit(prev):
+			curly = '”'
+		case r == '\'' && opens:
+			curly = '‘'
+		case r == '\'':
+			curly = '’'
+		}
+
+		b.WriteRune(curly)
+		prev = curly
+	}
+
+	// An elided year ('83) gets an apostrophe rather than an opening quote.
+	return elidedYearRE.ReplaceAllString(b.String(), "’$1")
+}
+
+var elidedYearRE = regexp.MustCompile(`‘(\d\ds?\b)`)
 
 // To2X takes a 1x (standad resolution) image path and changes it to a 2x path
 // by putting `@2x` into its name right before its extension.
