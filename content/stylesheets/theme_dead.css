@@ -300,6 +300,12 @@
     --dead-face-x: 0.549;
 }
 
+.theme_dead:not(.cybergoth)[data-dead-goth="photographer"] {
+    --dead-pendant-x: 0.542; /* her earring, since she isn't wearing a moon */
+    --dead-pendant-y: 0.3265;
+    --dead-face-x: 0.589;
+}
+
 .theme_dead:not(.cybergoth)[data-dead-goth="aurelia"] {
     --dead-pendant-x: 0.623; /* the stone in her collar, since she isn't wearing a moon */
     --dead-pendant-y: 0.385;
@@ -356,6 +362,11 @@
     .theme_dead:not(.cybergoth)[data-dead-goth="aurelia"] {
         --dead-art-width: clamp(420px, 54vw, 880px);
         --dead-art-left: calc(100% - var(--dead-art-width) * 0.95 - max(-3.5rem, 50vw - 850px));
+    }
+
+    .theme_dead:not(.cybergoth)[data-dead-goth="photographer"] {
+        --dead-art-width: clamp(400px, 56vw, 900px);
+        --dead-art-left: calc(100% - var(--dead-art-width) * 0.84 - max(-0.75rem, 50vw - 850px));
     }
 
     .theme_dead:not(.cybergoth)[data-dead-goth="waitress"] {
@@ -422,6 +433,7 @@
 .theme_dead:not([data-dead-goth="waitress"]) [data-outfit="waitress"],
 .theme_dead:not([data-dead-goth="herald"]) [data-outfit="herald"],
 .theme_dead:not([data-dead-goth="android"]) [data-outfit="android"],
+.theme_dead:not([data-dead-goth="photographer"]) [data-outfit="photographer"],
 .theme_dead:not([data-dead-goth="aurelia"]) [data-outfit="aurelia"],
 .theme_dead:not([data-dead-goth="plaid"]) [data-outfit="plaid"],
 .theme_dead:not([data-dead-goth="ballet"]) [data-outfit="ballet"],
@@ -1354,14 +1366,22 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     --dead-secret-width: 2.1rem;
 }
 
-/* Ten only fit if they're smaller, and on the narrowest phones, so do nine. */
+/* Ten or more only fit if they're smaller, and on the narrowest phones, so do nine. */
 .theme_dead[data-dead-secrets="10"] {
     --dead-secret-width: 2rem;
+}
+
+.theme_dead[data-dead-secrets="11"] {
+    --dead-secret-width: 1.85rem;
 }
 
 @media (max-width: 379px) {
     .theme_dead[data-dead-secrets="10"] {
         --dead-secret-width: 1.9rem;
+    }
+
+    .theme_dead[data-dead-secrets="11"] {
+        --dead-secret-width: 1.7rem;
     }
 }
 
@@ -1372,6 +1392,10 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
 
     .theme_dead[data-dead-secrets="10"] {
         --dead-secret-width: 1.7rem;
+    }
+
+    .theme_dead[data-dead-secrets="11"] {
+        --dead-secret-width: 1.54rem;
     }
 }
 
@@ -1447,12 +1471,12 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
 
 /* More than four don't fit next to the others on phones. They're centered under them. */
 @media (max-width: 519px) {
-    :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"]) .dead_foot_closet .dead_toggle:has(.dead_secret:not([hidden])) {
+    :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_foot_closet .dead_toggle:has(.dead_secret:not([hidden])) {
         translate: none;
         margin-bottom: calc(2.2rem + 2px);
     }
 
-    :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"]) .dead_foot_closet .dead_toggle .dead_secret {
+    :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_foot_closet .dead_toggle .dead_secret {
         top: calc(100% + 0.5rem);
         left: calc((5 * 2.1rem - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret) * var(--dead-secret-width) - 1px);
         margin-top: 0;
@@ -1543,7 +1567,7 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     }
 
     /* And with her sleeves, her coat, a tray, or her arms, out. */
-    .theme_dead:not(.cybergoth):is([data-dead-goth="nocturne"], [data-dead-goth="hiker"], [data-dead-goth="academia"], [data-dead-goth="operator"], [data-dead-goth="keeper"], [data-dead-goth="waitress"], [data-dead-goth="android"]) .dead_poster {
+    .theme_dead:not(.cybergoth):is([data-dead-goth="nocturne"], [data-dead-goth="hiker"], [data-dead-goth="academia"], [data-dead-goth="operator"], [data-dead-goth="keeper"], [data-dead-goth="waitress"], [data-dead-goth="android"], [data-dead-goth="photographer"]) .dead_poster {
         --dead-art-width: 132vw;
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.507);
     }
@@ -1562,8 +1586,8 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.5);
     }
 
-    /* Her ponytail is higher than the rest, and would be on the text. */
-    .theme_dead:not(.cybergoth)[data-dead-goth="waitress"] .dead_poster {
+    /* Their hair is higher than the rest, and would be on the text. */
+    .theme_dead:not(.cybergoth):is([data-dead-goth="waitress"], [data-dead-goth="photographer"]) .dead_poster {
         --dead-art-top: 34rem;
     }
 
@@ -1595,7 +1619,7 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
 
 /* There's no room for a name after a line of six or more, so it's after the line above. */
 @media (max-width: 1023px) {
-    :is([data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
+    :is([data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
         top: calc(-1.75rem - 2px);
         left: calc(5 * 2.1rem - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
     }
@@ -1608,18 +1632,18 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     }
 }
 
-[data-dead-secrets="10"] .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
+:is([data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
     top: calc(-1.75rem - 2px);
     left: calc(5 * 2.1rem - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
 }
 
-/* Nine or ten only fit if they start under the label. */
+/* Nine or more only fit if they start under the label. */
 @media (max-width: 439px) {
-    .theme_dead:not(.cybergoth)[data-dead-secrets="10"] .dead_controls:has(.dead_secret:not([hidden])) {
+    .theme_dead:not(.cybergoth):is([data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_controls:has(.dead_secret:not([hidden])) {
         --dead-secret-left: 0px;
     }
 
-    [data-dead-secrets="10"] .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
+    :is([data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
         left: calc(var(--dead-control-label) + 5 * 2.1rem - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
     }
 }
@@ -1640,7 +1664,7 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
         --dead-art-top: 35rem;
     }
 
-    .theme_dead:not(.cybergoth):is([data-dead-goth="waitress"], [data-dead-goth="herald"], [data-dead-goth="aurelia"]) .dead_poster {
+    .theme_dead:not(.cybergoth):is([data-dead-goth="waitress"], [data-dead-goth="herald"], [data-dead-goth="aurelia"], [data-dead-goth="photographer"]) .dead_poster {
         --dead-art-top: 38rem;
     }
 
@@ -2824,6 +2848,26 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     display: none;
 }
 
+/* A camera, whose lens opens as its flash goes off. */
+.theme_dead .dead_camera {
+    width: 4rem;
+}
+
+.theme_dead .dead_camera_open {
+    fill: var(--dead-red);
+    stroke: none;
+}
+
+.theme_dead .dead_camera_glint,
+.theme_dead .dead_camera_flash {
+    stroke: var(--dead-bone);
+}
+
+.theme_dead .dead_camera:not([aria-pressed="true"]) :is(.dead_camera_open, .dead_camera_glint, .dead_camera_flash),
+.theme_dead .dead_camera[aria-pressed="true"] .dead_camera_blades {
+    display: none;
+}
+
 /* And an atom, whose electrons go around: one element goes back and forth across the
    orbit, and the one in it up and down, a quarter turn apart. Chrome only draws one of
    the two if they're on the same element. */
@@ -3480,6 +3524,205 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
 
 .theme_dead .shutter_prints {
     gap: clamp(1rem, 3vw, 2.5rem);
+}
+
+/*
+ * Contact sheets are strips of old negatives on a dim light table, each as wide as the
+ * page. A frame is a piece of one, and they meet with no gap between them. Its wear is
+ * on all of them, each showing the part of it where it is (--frame is its number).
+ */
+
+.theme_dead {
+    --dead-film-print: #b9772a; /* what's printed along the edge */
+    --dead-negative: grayscale(1) invert(1) brightness(0.7) contrast(1.7) sepia(0.14) brightness(0.55);
+    --dead-film-hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 28' preserveAspectRatio='none'%3E%3CradialGradient id='g' cy='.6'%3E%3Cstop stop-color='%235f4630'/%3E%3Cstop offset='1' stop-color='%2335241a'/%3E%3C/radialGradient%3E%3Crect x='17.5' y='.7' width='19' height='26.600' rx='4' fill='url(%23g)' stroke='%23000' stroke-opacity='.6'/%3E%3C/svg%3E"); /* and the light through it */
+}
+
+.theme_dead.cybergoth {
+    --dead-film-print: #c3f716;
+    --dead-negative: grayscale(0) invert(1) brightness(0.7) contrast(1.7) saturate(1.6) brightness(0.62);
+    --dead-film-hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 28' preserveAspectRatio='none'%3E%3CradialGradient id='g' cy='.6'%3E%3Cstop stop-color='%23b06cff'/%3E%3Cstop offset='1' stop-color='%235a2aa8'/%3E%3C/radialGradient%3E%3Crect x='17.5' y='.7' width='19' height='26.600' rx='4' fill='url(%23g)' stroke='%23000' stroke-opacity='.6'/%3E%3C/svg%3E");
+}
+
+:root.theme_dead .sequences_frames {
+    --columns: 6;
+    --hole: 0.8rem;
+    --side: 0.28rem; /* of each photo, so there's twice that between them */
+    --top: calc(var(--edge) + var(--hole) + 0.55rem); /* of the photo */
+    --edge: 1.05rem; /* above the top holes, for the printing */
+    gap: 1.6rem 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.theme_dead .sequences_frames li {
+    padding: var(--top) var(--side) 0.5rem;
+    background:
+        var(--dead-film-hole) 0 var(--edge) / 12.5% var(--hole) repeat-x,
+        #000;
+}
+
+.theme_dead .sequences_frames li::before {
+    content: 'DEAD LETTERS';
+    content: 'DEAD LETTERS' / '';
+    position: absolute;
+    top: 0.3rem;
+    left: 20%;
+    font: 600 0.5rem / 1 var(--font-sans, sans-serif);
+    letter-spacing: 0.16em;
+    white-space: nowrap;
+    color: var(--dead-film-print);
+    opacity: 0.8;
+}
+
+.theme_dead .sequences_frames li:nth-child(3n + 2)::before {
+    content: 'SAFETY FILM';
+    content: 'SAFETY FILM' / '';
+}
+
+.theme_dead .sequences_frames li:nth-child(3n)::before {
+    content: '\25B8  666';
+    content: '\25B8  666' / '';
+}
+
+/* Wear, over everything. The edges are as long as six frames, and line up. */
+.theme_dead .sequences_frames a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        image-set(url('/assets/images/themes/dead/film-top.avif') type('image/avif'), url('/assets/images/themes/dead/film-top.webp') type('image/webp')) calc(var(--frame) * 20%) 0 / 600% 1rem repeat-x,
+        image-set(url('/assets/images/themes/dead/film-bottom.avif') type('image/avif'), url('/assets/images/themes/dead/film-bottom.webp') type('image/webp')) calc(var(--frame) * 20%) 100% / 600% 1rem repeat-x,
+        url('/assets/images/themes/dead/film-wear.webp') calc(var(--frame) * 20%) calc(round(down, var(--frame) / var(--columns), 1) * 37%) / 600% auto;
+    opacity: 0.75;
+}
+
+/* Dense, so that little light gets through: what was bright is black, and only what
+   was dark glows. Pointing at one prints it. */
+.theme_dead .sequences_frames img {
+    border-radius: 3px;
+    outline: 1px solid rgb(255 236 214 / 0.16);
+    filter: var(--dead-negative);
+    transition: filter 0.35s;
+}
+
+/* Denser toward its corners, for photos taken in the dark, which are otherwise pale. */
+.theme_dead .sequences_frames a::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: var(--top);
+    right: var(--side);
+    left: var(--side);
+    aspect-ratio: 3 / 2;
+    background: radial-gradient(farthest-corner at 50% 45%, transparent 20%, rgb(0 0 0 / 0.72));
+    transition: opacity 0.35s;
+}
+
+.theme_dead .sequences_frames a:focus-visible img {
+    filter: none;
+}
+
+.theme_dead .sequences_frames a:focus-visible::before {
+    opacity: 0;
+}
+
+@media (hover: hover) {
+    .theme_dead .sequences_frames a:hover img {
+        filter: none;
+    }
+
+    .theme_dead .sequences_frames a:hover::before {
+        opacity: 0;
+    }
+}
+
+/* There's no pointing on a phone, so there they print as they're scrolled through the
+   middle of the screen. */
+@supports (animation-timeline: view()) {
+    @media (hover: none) and (prefers-reduced-motion: no-preference) {
+        .theme_dead .sequences_frames img {
+            animation: dead-print linear both;
+            animation-timeline: view();
+        }
+
+        .theme_dead .sequences_frames a::before {
+            animation: dead-print-corners linear both;
+            animation-timeline: view();
+        }
+    }
+}
+
+@keyframes dead-print {
+    0%, 36%, 64%, 100% { filter: var(--dead-negative); }
+    39%, 61% { filter: none; } /* quickly, since halfway is gray. This is about a row tall. */
+}
+
+@keyframes dead-print-corners {
+    0%, 36%, 64%, 100% { opacity: 1; }
+    39%, 61% { opacity: 0; }
+}
+
+/* The holes below the photo are on the link, above its title. */
+.theme_dead .sequences_frames a > span {
+    margin: 0 calc(-1 * var(--side));
+    padding: calc(var(--hole) + 0.95rem) 0.3rem 0.1rem 0.7rem;
+    background: var(--dead-film-hole) 0 0.55rem / 12.5% var(--hole) repeat-x;
+}
+
+/* Titles are in the same type as the ones under large photos. It's small for its size,
+   so it's larger than the numbers. */
+.theme_dead .sequences_frames a > span > span {
+    font: 1.02rem / 1.2 var(--dead-serif);
+    color: var(--dead-bone);
+}
+
+/* Centered on the title's capitals. On the same baseline, they look too low. */
+.theme_dead .sequences_frames b {
+    position: relative;
+    top: -0.1em;
+    margin-right: 0.15em;
+    font-size: 0.75rem;
+    color: var(--dead-film-print);
+}
+
+.theme_dead .sequences_frames li:target::after {
+    inset: 1.3rem -2% 1.6rem;
+    z-index: 1;
+}
+
+@media (max-width: 1023px) {
+    :root.theme_dead .sequences_frames {
+        --columns: 4;
+    }
+}
+
+@media (max-width: 639px) {
+    :root.theme_dead .sequences_frames {
+        --columns: 3;
+        --hole: 0.5rem;
+        --side: 0.2rem;
+        --edge: 0.85rem;
+        gap: 1.1rem 0;
+    }
+
+    .theme_dead .sequences_frames li::before {
+        font-size: 0.45rem;
+    }
+
+    .theme_dead .sequences_frames a > span {
+        padding-inline: 0.45rem 0.2rem;
+    }
+
+    .theme_dead .sequences_frames a > span > span {
+        font-size: 0.92rem;
+    }
+
+    .theme_dead .sequences_frames b {
+        margin-right: 0;
+        font-size: 0.7rem;
+    }
 }
 
 /*

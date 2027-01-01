@@ -27,7 +27,7 @@ All of it is painted by `scripts/theme_dead_art.py`, from drawings in `originals
 
 ## A new outfit
 
-Each needs two drawings of the same pose, with transparent backgrounds: one 1500 to 2000px tall for the cover (a seated pose can be shorter), and one about 4096px for `/astrid`. Put only those two in `originals/themes/dead/`. Other sizes, traces, and versions stay in Dropbox (`images/sorg/astrid/`). A 4096px WebP is as good as a PNG master, at a tenth of the size. `android` is the only one that isn't the same as in Dropbox: studs and seams on her chest plates were painted out.
+Each needs two drawings of the same pose, with transparent backgrounds: one 1500 to 2000px tall for the cover (a seated pose can be shorter), and one about 4096px for `/astrid`. Put only those two in `originals/themes/dead/`. Other sizes, traces, and versions stay in Dropbox (`images/sorg/astrid/`). A 4096px WebP is as good as a PNG master, at a tenth of the size. `android` is the only one that isn't the same as in Dropbox: studs and seams on her chest plates were painted out. `photographer` has only the large one, and both of hers are painted from it, since her eye is a smudge in the other.
 
 ### 1. Measure both drawings
 
@@ -72,6 +72,8 @@ Add a dictionary with what the two share, like `COBALT`, and `<name>` and `<name
 * `emblem`: paints a black emblem on her clothes red, given its center and radii (`atomic`).
 * `lids`: keeps blue off her eyelids, if there's any skin between her lashes and the top of her irises.
 * `folds`: raise it if a plain black dress comes out as one flat shape (2 for `nocturne`).
+* `plain`: paints plain black clothes between two heights as one dark wash, where brushwork would only leave blotches, like leggings (`photographer`).
+* `sight`: where to cut her portrait and the strip with her eyes, as a center and the width between her eyes if both could be seen. It's for someone in profile, who only has one in `eyes` (`photographer`).
 * `plaid`, `tights`, and `lining` are each for a problem that one outfit had. See their comments in `Painting`.
 
 Cybergoth outfits also need inks: `replace(CYBERGOTH, neon=…, acid=…, wash=…)`. `neon` is which color in the drawing to keep as neon (`lime`, `cyan`, `mint`, `cobalt`, or `violet`), and `acid` is what to paint it as. For another color, add a mask for it where `lime` is set in `paint_figure`, by how its channels differ. It shouldn't catch her skin, hair, or eyes. If the neon is close to violet, change `wash` too, or it'll disappear into what's behind her.
@@ -234,3 +236,26 @@ That's CSS, and doesn't need anything repainted. In `theme_dead.css`, from "The 
 * `.shutter_page::before` is the art at the top of a page: its `opacity`, its size (`--dead-page-art-width`), and a `mask` that fades it out before there's text over it. There are more rules for `[data-dead-art="splash"]` and `[data-dead-art="astrid"]`.
 * The black behind what there is to read is on `.shutter_story`, `.shutter_wire`, and `.shutter_mount_caption`. If paint makes text harder to read, change this and not the art.
 * The colors of text and labels are variables at the top, and aren't connected to the inks in the script. Change them together.
+
+## Film
+
+The contact sheets on `/sequences` are strips of old negatives. CSS turns the photos into negatives (`--dead-negative` in `theme_dead.css`), so they're the same files as in the other themes, and it draws the holes. The wear on top is from two pictures made with Codex, in `originals/themes/dead/`:
+
+* `film-wear.webp`: scratches, dust, and a fingerprint on black, which becomes a texture that tiles.
+* `film-strip.webp`: a whole strip of negatives. Only its worn top and bottom edges are used, but it's also what the sheets are meant to look like, so compare them to it after a change.
+
+To remake the textures:
+
+    uv run scripts/theme_dead_art.py film-wear film-top film-bottom
+
+They're as long as six frames. Each frame shows its own part of them, from its number (`--frame`, set in the template), so scratches run on from one to the next however many are in a row. `--columns` has to match the grid in `tailwind_custom.css`.
+
+A photo taken in the dark makes a pale negative, which is why they're made darker toward the corners.
+
+The light through the holes in goth mode is dim, so that the photos are brighter than it is. To change it, replace the two colors in `.theme_dead`'s `--dead-film-hole`, the middle of a hole and its edge:
+
+| | Middle | Edge |
+| --- | --- | --- |
+| Dim, as it is | `5f4630` | `35241a` |
+| Between the two | `8a6039` | `54351b` |
+| Bright, as it was at first | `c98a4c` | `8a5424` |

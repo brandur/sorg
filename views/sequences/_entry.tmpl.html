@@ -1,8 +1,8 @@
-<div id="{{.Entry.Slug}}" class="shutter_mount container photographs max-w-[1300px] mx-auto">
+<div{{if not .OnSheet}} id="{{.Entry.Slug}}"{{end}} class="shutter_mount container photographs max-w-[1300px] mx-auto">
 
     {{- $maxWidthClass := "" -}}
     {{- if and (eq (len .Entry.Photos) 1) (index .Entry.Photos 0).Portrait -}}
-    {{- $maxWidthClass = "max-w-[1000px] mx-auto" -}}
+    {{- $maxWidthClass = "sequences_portrait max-w-[1000px] mx-auto" -}}
     {{- end -}}
     <div class="{{$maxWidthClass}}">
 

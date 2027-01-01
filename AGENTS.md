@@ -38,6 +38,10 @@ An image is only made when its files don't already exist, so changing an existin
 
 Articles, fragments, Nanoglyph and Passages issues, and atoms get a banner for Twitter and other sites drawn at build time (`internal/socialcard`, hooked up in `social_card.go`): a title over the image at the top of the piece (or a photo of waves) with a minimap of the text, or an atom's own words. A `card@2x.jpg` in `content/images/<slug>/` (or `fragments/<slug>/`, `nanoglyphs/<slug>/`, or `passages/<slug>/` there) goes behind the title of a piece without an image at its top. A `twitter@2x.jpg` there, or an atom's first photo, takes the banner's place. They're drawn by `make build` but not `make dev`, and published like photographs. See "Social cards" in `docs/photographs.md`.
 
+## Sequences
+
+`/sequences` shows the newest ten entries at full size (`sequencesIndexLarge` in `build.go`), and the rest as contact sheets, one per year, so that it's possible to get to the end of the page. A frame has its entry's first photo, and links to its page. "Enlarge 2024" opens a year's entries at full size. An entry's `id` is only on one of its two copies there (`OnSheet` in `_entry.tmpl.html`), so a link to `/sequences#001` goes to its frame. The styles are in `tailwind_custom.css`, and are the same in every theme but Dead Letters, where each row is a strip of old negatives (`theme_dead.css`; see "Film" in `docs/dead_letters_art.md`).
+
 ## Photo descriptions
 
 Every photo on an atom has a `description` in `content/atoms/_meta.toml`:
