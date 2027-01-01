@@ -9,6 +9,7 @@
 {{- /* Only shown in themes. */}}
 <div class="shutter_hero hidden" data-search-skip>
     <p class="shutter_meta"><a href="/sequences">Plate V · The darkroom</a></p>
+    <p class="sleeper_kicker hidden"><b><a href="/sequences">Sequence</a></b> {{FormatTime .Entry.PublishedAt "2 Jan 2006"}} <span>No. {{.Entry.Slug}}</span></p>
     <p class="dead_kicker hidden"><a href="/sequences">Last seen</a> † No. {{.Entry.Slug}}</p>
     <p class="shutter_headline shutter_headline_long">{{.Entry.Title}}</p>
     <p class="shutter_dek">Printed {{FormatTime .Entry.PublishedAt "January 2, 2006"}}.</p>

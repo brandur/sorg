@@ -1,0 +1,26 @@
+# Reading routes, which are lines that a piece of writing can be a stop on. Each
+# stop on one shows the line at its top, and the next stop at its end, in the Night
+# Service theme (see "Routes" in docs/themes.md).
+#
+# A stop is the path of an article or fragment, like "/river" or
+# "/fragments/rails-world-2024", and is in reading order. Its title is a shorter one
+# for the diagram. A piece can be on any number of lines. Where they cross, each
+# says so.
+
+[[routes]]
+name = "The Postgres Local"
+
+[[routes.stops]]
+path = "/postgres-queues"
+title = "Postgres Job Queues & Failure By MVCC"
+year = 2015
+
+[[routes.stops]]
+path = "/job-drain"
+title = "Transactionally Staged Job Drains in Postgres"
+year = 2017
+
+[[routes.stops]]
+path = "/river"
+title = "River"
+year = 2023

@@ -10,6 +10,7 @@
     <div class="container max-w-[950px] mx-auto">
         {{- /* Kickers and the last are only shown in themes. */}}
         <div class="shutter_meta hidden" data-search-skip>Plate I · {{with .Article.Location}}{{.}} · {{end}}{{FormatTime .Article.PublishedAt "Jan 2, 2006"}}</div>
+        <div class="sleeper_kicker hidden" data-search-skip><b><a href="/articles">Article</a></b> {{FormatTime .Article.PublishedAt "2 Jan 2006"}}{{with .Article.Location}} <span>from {{.}}</span>{{end}}</div>
         <div class="dead_kicker hidden" data-search-skip><a href="/articles">Article</a> † {{with .Article.Location}}{{.}} † {{end}}{{FormatTime .Article.PublishedAt "Jan 2, 2006"}}</div>
         <h1 class="shutter_headline shutter_headline_long font-semibold font-sans leading-none my-8 text-center text-6xl text-proseLinks tracking-tighter dark:text-proseInvertLinks md:font-normal md:text-8xl">
             {{.Article.Title}}
@@ -17,6 +18,7 @@
         {{- if ne .Article.Hook "UNWRITTEN. This should not appear on the front page."}}
         <p class="shutter_dek hidden" data-search-skip>{{.Article.Hook}}</p>
         {{- end}}
+        {{template "views/_sleeper_route.tmpl.html" .Routes}}
     </div>
 
     {{if ne .Article.Hook "UNWRITTEN. This should not appear on the front page."}}
@@ -149,6 +151,7 @@
 
             {{template "views/_shutter_thirty.tmpl.html"}}
             {{template "views/_dead_end.tmpl.html"}}
+            {{template "views/_sleeper_end.tmpl.html" .Routes}}
         </div>
         {{if ne .Article.TOC ""}}
             <div class="dead_beside basis-[190px] border-l flex-grow-0 flex-shrink-0 hidden dark:border-night-700 xl:block">
@@ -174,7 +177,7 @@
 
 {{if .Article.Footnotes}}
 <div class="shutter_endnote border-t p-8 w-vp dark:border-night-700">
-    <div class="container max-w-[650px] mx-auto" data-shutter-label="Notes" data-dead-label="Liner Notes">
+    <div class="container max-w-[650px] mx-auto" data-shutter-label="Notes" data-dead-label="Liner Notes" data-sleeper-label="Footnotes">
         <div class="hyphens-auto
                 max-w-none
                 prose prose-sm dark:prose-invert
@@ -192,7 +195,7 @@
 
 {{if .Article.Attributions}}
 <div class="shutter_endnote border-t p-8 w-vp dark:border-night-700">
-    <div class="container max-w-[650px] mx-auto" data-shutter-label="Credits">
+    <div class="container max-w-[650px] mx-auto" data-shutter-label="Credits" data-sleeper-label="Credits">
         <div class="hyphens-auto
                 max-w-none
                 prose prose-sm dark:prose-invert
@@ -211,7 +214,7 @@
 {{end}}
 
 <div class="shutter_endnote border-t pb-20 p-8 w-vp dark:border-night-700">
-    <div class="container max-w-[650px] mx-auto" data-shutter-label="Bylines &amp; Corrections" data-dead-label="Sins &amp; Corrections" data-dead-cyber-label="Stains &amp; Corrections">
+    <div class="container max-w-[650px] mx-auto" data-shutter-label="Bylines &amp; Corrections" data-dead-label="Sins &amp; Corrections" data-dead-cyber-label="Stains &amp; Corrections" data-sleeper-label="Delays &amp; Corrections">
         <div class="hyphens-auto
             italic
             max-w-none

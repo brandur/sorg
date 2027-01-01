@@ -1,0 +1,13 @@
+{{- /* The end of a piece of writing in the Night Service theme: a halt at the end of
+   the line, and the next stop on each line that it's on. Takes a list of
+   routeView. */ -}}
+<div class="sleeper_end hidden" data-search-skip>
+    <img class="sleeper_halt" src="/assets/images/themes/sleeper/part-halt.webp" width="832" height="352" loading="lazy" alt="">
+    {{- range .}}
+    {{- if .Next}}
+    <p class="sleeper_next"><span>{{.Name}} · Next stop</span><a href="{{.Next.Path}}">{{.Next.Title}}</a></p>
+    {{- else}}
+    <p class="sleeper_next"><span>{{.Name}} terminates here</span><a href="{{(index .Stops 0).Path}}">Return to {{(index .Stops 0).Title}}</a></p>
+    {{- end}}
+    {{- end}}
+</div>

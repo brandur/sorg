@@ -1,0 +1,915 @@
+{{- /*
+    Draws the train on the cover of the Night Service theme (see docs/themes.md).
+
+    There's no trick to it but this: the whole scene is one tiny picture, 768 pixels
+    wide, that's drawn from scratch for every frame and then enlarged. Everything
+    in it lands on the same grid of pixels, whatever speed it moves at.
+
+    All of it moves by one number, `distance`, which is how far the train has gone.
+    The train itself never moves. And the photographer's window is only a hole in
+    the train's picture, so what's seen through it always lines up with what's above
+    the roof, because it's the same mountain.
+*/ -}}
+<script>
+(function() {
+    var HEIGHT = 364;    // of the whole scene, in its own pixels, like everything here
+    var CAR = 768;       // width of a sleeping car
+    var CAR_TOP = 150;   // where its picture starts
+    var COUPLED = 763;   // from one car to the next
+    var RAIL = 313;
+    var SPEED = 92;      // pixels a second, for what's right beside the track
+
+    // Left and right of the inside of each window, like in scripts/theme_sleeper_art.py.
+    var WINDOWS = [[26, 107], [121, 202], [216, 302], [316, 396], [410, 491], [505, 574], [588, 664], [679, 748]];
+    var WINDOW_TOP = 193;
+    var WINDOW_HEIGHT = 59;
+    var CELL = 96;       // width of a passenger's cell
+    var BLIND = 5;
+    var PHOTOGRAPHER = 4;
+
+    // What moves behind the train: how much of its speed each has, how much of a
+    // swipe along the train, where it starts, and the top of its picture.
+    var SCENERY = [
+        { name: 'peaks', speed: .006, swipe: .25, start: 0, top: 0 },
+        { name: 'hills', speed: .045, swipe: .4, start: -50, top: 0 },
+        { name: 'firs', speed: .34, swipe: .75, start: 0, top: 0 },
+    ];
+    var VILLAGE = 590;   // where it is in the hills
+    var LADY = { x: 151, top: 113, height: 46, flash: [35, 5] }; // on the roof, and the bulb on her camera
+    var MASTS = { speed: .86, swipe: 1, apart: 430, start: -160, top: 104 };
+    var FENCE = { speed: 1.32, top: 318 };
+    var TUNNEL = { top: 76, face: 84, width: 1240, first: 3000, apart: 8200 };
+    var WHEELS = [72, 156, 636, 711];
+    var WHEEL_RADIUS = 15;
+    var SKY_LEFT = 384;
+
+    var PICTURES = ['sky', 'peaks', 'hills', 'firs', 'bed', 'fence', 'mast', 'tunnel', 'car'];
+    var COLORS = {
+        night: { under: '#0a0a24', rail: '#a79be0', railSide: '#2a2450', sleeper: '#1b1733', gravel: '#4a4590', wire: '#3a3478', light: [255, 150, 62], wheel: ['#08070f', '#191629', '#3d3858', '#7d74a0'] },
+        day: { under: '#10241f', rail: '#f2efe4', railSide: '#5d5650', sleeper: '#5a4636', gravel: '#8f8b7e', wire: '#31465c', light: [255, 176, 84], wheel: ['#14131a', '#2c2930', '#5d5856', '#a39b8f'] },
+    };
+
+    var root = document.documentElement;
+    var scene = document.querySelector('[data-sleeper-scene]');
+    var canvas = scene.querySelector('[data-sleeper-canvas]');
+    var corridor = scene.querySelector('[data-sleeper-corridor]');
+    var ladyButton = scene.querySelector('[data-sleeper-lady]');
+    var pauseButton = scene.querySelector('[data-sleeper-pause]');
+    var screen = canvas.getContext('2d', { alpha: false });
+    var small = document.createElement('canvas'); // the scene at its own size
+    var ctx = small.getContext('2d', { alpha: false });
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    var art = {};                // pictures by mode
+    var made = {};               // and what's drawn from code
+    var passengers = null;
+    var mode = null;
+    var distance = 0;
+    var clock = 0;               // seconds that the train's been moving for
+    var view = { scale: 2, width: CAR, height: HEIGHT, x: 0, y: 0 };
+    var lit = -1;                // the window that's pointed at, here or in the nav
+    var glow = WINDOWS.map(function() { return 0; });
+    var paused = false;
+    var visible = true;
+
+    /*
+     * Pictures
+     */
+
+    function load(name) {
+        var image = new Image();
+        image.src = '/assets/images/themes/sleeper/' + name + '.webp';
+        return image.decode().then(function() { return image; });
+    }
+
+    function loadMode(wanted) {
+        art[wanted] = art[wanted] || Promise.all(PICTURES.map(function(name) { return load(name + '-' + wanted); })).then(function(images) {
+            var all = {};
+            images.forEach(function(image, i) { all[PICTURES[i]] = image; });
+            return all;
+        });
+        return art[wanted];
+    }
+
+    function picture(width, height, draw) {
+        var made = document.createElement('canvas');
+        made.width = width;
+        made.height = height;
+        draw(made.getContext('2d'));
+        return made;
+    }
+
+    // Wheels turn through a sixth of a circle, after which they look the same. Light
+    // stays where it is, so they can't just be rotated.
+    function makeWheels(colors) {
+        var size = WHEEL_RADIUS * 2 + 1;
+        var wheels = [];
+        for (var frame = 0; frame < 16; frame++) {
+            wheels.push(picture(size, size, function(ctx) {
+                for (var y = -WHEEL_RADIUS; y <= WHEEL_RADIUS; y++) {
+                    for (var x = -WHEEL_RADIUS; x <= WHEEL_RADIUS; x++) {
+                        var away = Math.hypot(x, y);
+                        if (away > WHEEL_RADIUS + .3) continue;
+                        var turn = Math.atan2(y, x) / (Math.PI / 3) - frame / 16 + 12;
+                        var spoke = Math.abs(turn - Math.round(turn));
+                        var color = 1;
+                        if (away > 13.6) color = y > 4 ? 3 : 2;       // the tire, shiny where it meets the rail
+                        else if (away > 12) color = spoke < .13 ? 3 : 0;
+                        else if (away < 4) color = away < 2 ? 3 : 2;
+                        else if (spoke < .17) color = 2;
+                        else if (away > 10.5) color = 1;
+                        else color = 0;
+                        ctx.fillStyle = colors.wheel[color];
+                        ctx.fillRect(x + WHEEL_RADIUS, y + WHEEL_RADIUS, 1, 1);
+                    }
+                }
+            }));
+        }
+        return wheels;
+    }
+
+    // A span of overhead line: one wire that sags between masts, and a straight one
+    // under it.
+    function makeWires(colors) {
+        return picture(MASTS.apart, 40, function(ctx) {
+            ctx.fillStyle = colors.wire;
+            for (var x = 0; x < MASTS.apart; x++) {
+                var t = x / MASTS.apart * 2 - 1;
+                var sag = Math.round(19 * (1 - t * t));
+                ctx.fillRect(x, 2 + sag, 1, 1);
+                ctx.fillRect(x, 31, 1, 1);
+                if (x % 54 === 27) ctx.fillRect(x, 2 + sag, 1, 29 - sag);
+            }
+        });
+    }
+
+    function makeTrack(colors) {
+        return picture(24 * 48, 9, function(ctx) {
+            for (var x = 0; x < 24 * 48; x += 24) {
+                ctx.fillStyle = colors.sleeper;
+                ctx.fillRect(x + 3, 3, 13, 4);
+                ctx.fillStyle = colors.gravel;
+                [1, 9, 17, 20].forEach(function(dot, i) { ctx.fillRect(x + dot, 7 + (i + x / 24) % 2, 2, 1); });
+            }
+            ctx.fillStyle = colors.railSide;
+            ctx.fillRect(0, 1, 24 * 48, 2);
+            ctx.fillStyle = colors.rail;
+            ctx.fillRect(0, 0, 24 * 48, 1);
+        });
+    }
+
+    // Light that a window throws on the ground, which fades in steps like the sky.
+    function makeLight(colors) {
+        var bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+        return picture(132, 60, function(ctx) {
+            for (var y = 0; y < 60; y++) {
+                for (var x = 0; x < 132; x++) {
+                    var across = Math.abs(x - 65.5) / (42 + y * .35);
+                    var strength = Math.max(0, 1 - Math.pow(across, 4)) * Math.pow(1 - y / 60, .9);
+                    var step = Math.floor(strength * 4 + bayer[y % 4 * 4 + x % 4] / 16);
+                    if (!step) continue;
+                    ctx.fillStyle = 'rgb(' + colors.light.join(' ') + ' / ' + step * .085 + ')';
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+        });
+    }
+
+    /*
+     * Passengers
+     *
+     * Each is a loop that waits, does something, and waits again. They're generators
+     * that yield how many seconds to wait for, so they stop when the train does.
+     */
+
+    function between(least, most) { return least + Math.random() * (most - least); }
+
+    var cast = {
+        page: 0,
+        typist: 0, carriage: 5, sheet: 0,
+        waiter: 0, waiterX: 0,
+        woman: 0, man: 2,
+        camera: 0,
+        blind: 1, astrid: 0,
+        strap: 0,
+        breath: 0,
+        lady: 0, pose: 0, flash: 0,
+    };
+
+    function* slide(name, to, speed) {
+        while (cast[name] !== to) {
+            cast[name] += Math.sign(to - cast[name]);
+            yield 1 / speed;
+        }
+    }
+
+    var scripts = [
+        function* reader() {
+            cast.page = 1;
+            yield between(.5, .9);
+            cast.page = 0;
+            yield between(7, 19);
+        },
+        function* typist() {
+            for (var line = 0; line < 1 + Math.random() * 3; line++) {
+                while (cast.carriage > -6) {
+                    for (var word = Math.ceil(between(1, 5)); word > 0 && cast.carriage > -6; word--) {
+                        cast.typist = 1;
+                        yield between(.05, .1);
+                        cast.typist = 0;
+                        yield between(.06, .16);
+                        if (Math.random() < .6) cast.carriage--;
+                    }
+                    yield between(.1, 1.1);
+                }
+                yield .4;
+                cast.typist = 2;
+                yield .25;
+                cast.sheet = (cast.sheet + 1) % 6;
+                yield* slide('carriage', 5, 38);
+                yield .2;
+                cast.typist = 0;
+                yield between(.5, 1.5);
+            }
+            yield between(5, 16); // staring at what he's written
+        },
+        function* waiter() {
+            yield* slide('waiterX', 72, 26);
+            yield between(2, 5);
+            cast.waiter = 0;
+            cast.waiterX = -74;
+            yield* slide('waiterX', 0, 24);
+            yield .3;
+            cast.waiter = 1;
+            yield between(5, 8);
+            yield* slide('waiterX', 72, 26);
+            yield between(3, 7);
+            cast.waiter = 0;
+            cast.waiterX = -74;
+            yield* slide('waiterX', 0, 24);
+            yield between(12, 26);
+        },
+        function* couple() {
+            cast.man = 3;
+            yield between(1.5, 3);
+            cast.woman = 1;
+            yield between(1, 2);
+            cast.man = 2;
+            yield between(.5, 1);
+            cast.man = 3;
+            yield between(1.5, 3);
+            cast.man = 2;
+            yield between(1, 2.5);
+            cast.woman = 0;
+            yield between(7, 18);
+        },
+        function* photographer() {
+            // He waits for the village, or something else worth it, and for daylight.
+            while (inTunnel(WINDOWS[PHOTOGRAPHER])) yield .5;
+            cast.camera = 1;
+            var until = clock + between(2, 4);
+            while ((clock < until || villagePasses()) && !inTunnel(WINDOWS[PHOTOGRAPHER])) yield .2;
+            cast.camera = 0;
+            until = clock + between(9, 22);
+            while (clock < until && !villageArrives()) yield .2;
+        },
+        null, // the blind is up to the visitor
+        function* luggage() {
+            for (var swing = 5; swing > 0; swing--) {
+                for (var step = 0; step < 24; step++) {
+                    cast.strap = Math.round(Math.sin(step / 24 * Math.PI * 2) * swing * .7);
+                    yield .065;
+                }
+            }
+            cast.strap = 0;
+            yield between(4, 15);
+        },
+        function* sleeper() {
+            yield .5;
+            cast.breath = 1;
+            yield .5;
+            cast.breath = 2;
+            yield 1.5;
+            cast.breath = 1;
+            yield .7;
+            cast.breath = 0;
+            yield between(1.5, 2.6);
+        },
+        function* lady() {
+            // She's up long enough to take a photo, unless there's a tunnel coming.
+            function* hold(seconds) {
+                for (var until = clock + seconds; clock < until && !ladyDucks();) yield .1;
+            }
+            while (ladyDucks()) yield .3;
+            cast.pose = 0;
+            yield* slide('lady', LADY.height, 110);
+            yield* hold(2.8);
+            cast.pose = 1;
+            yield* hold(1.3);
+            if (!ladyDucks()) {
+                cast.flash = 2;
+                yield .07;
+                cast.flash = 1;
+                yield .12;
+                cast.flash = 0;
+            }
+            yield* hold(.9);
+            cast.pose = 0;
+            yield* hold(1.8);
+            while (!print.hidden && !ladyDucks()) yield .2;
+            yield* slide('lady', 0, 150);
+            yield between(5, 10);
+        },
+    ];
+
+    // When each is next due. They don't all start at once.
+    var playing = scripts.map(function(script, i) { return script && { script: script, run: null, due: [3, .8, 9, 5, 7, 0, 2, 0, 2.5][i] }; });
+
+    function direct() {
+        playing.forEach(function(part) {
+            if (!part) return;
+            for (var steps = 0; clock >= part.due && steps < 8; steps++) {
+                part.run = part.run || part.script();
+                var next = part.run.next();
+                if (next.done) {
+                    part.run = null;
+                } else {
+                    part.due = Math.max(part.due, clock - .1) + next.value;
+                }
+            }
+        });
+    }
+
+    // Whoever's pointed at does their thing, if they were only waiting to.
+    function prompt(i) {
+        var part = playing[i];
+        if (part && part.due - clock > 1.2) part.due = clock + .15;
+    }
+
+    /*
+     * Where things are
+     */
+
+    function offset(layer, width) {
+        var x = Math.floor(distance * layer.speed + layer.start + view.x * layer.swipe);
+        return -(x % width + width) % width;
+    }
+
+    // Where the village is along the train.
+    function village() {
+        var width = made[mode].art.hills.width;
+        var x = offset(SCENERY[1], width) + VILLAGE + view.x;
+        while (x < 300) x += width;
+        return x;
+    }
+    function villagePasses() { var x = village(); return x > 405 && x < 490; }
+    function villageArrives() { var x = village(); return x > 470 && x < 490; }
+
+    // Whether there's about to be something lower than the sky over her head.
+    function ladyDucks() {
+        var x = tunnel();
+        return x < LADY.x + 150 && x + TUNNEL.width > LADY.x - 10;
+    }
+
+    // The left of the tunnel that's here or next.
+    function tunnel() {
+        var x = TUNNEL.first - distance;
+        while (x < -TUNNEL.width - 400) x += TUNNEL.apart;
+        return Math.floor(x);
+    }
+
+    function inTunnel(place) {
+        var x = tunnel();
+        return x + TUNNEL.face < place[0] + 20 && x + TUNNEL.width - TUNNEL.face > place[1] - 20;
+    }
+
+    /*
+     * Drawing. Everything's in the train's own coordinates, moved by view.
+     */
+
+    function repeat(image, x, y, height) {
+        height = height || image.height;
+        for (; x < view.width; x += image.width) {
+            if (x + image.width > 0) ctx.drawImage(image, 0, 0, image.width, height, x, y, image.width, height);
+        }
+    }
+
+    function roundedWindow(place) {
+        var x = place[0] - view.x;
+        ctx.beginPath();
+        ctx.rect(x + 2, WINDOW_TOP, place[1] - place[0] - 4, WINDOW_HEIGHT);
+        ctx.rect(x, WINDOW_TOP + 2, place[1] - place[0], WINDOW_HEIGHT - 4);
+    }
+
+    function passenger(i, column, dx, dy) {
+        ctx.drawImage(passengers, column * CELL, i * WINDOW_HEIGHT, CELL, WINDOW_HEIGHT, WINDOWS[i][0] - view.x + (dx || 0), WINDOW_TOP + (dy || 0), CELL, WINDOW_HEIGHT);
+    }
+
+    var rooms = [
+        function() {
+            // A ticket in her book, from a piece that was left halfway through.
+            if (localStorage.getItem('sleeper_ticket')) {
+                ctx.fillStyle = '#f4510b';
+                ctx.fillRect(66 - view.x, 226, 4, 9);
+                ctx.fillStyle = '#ffb27a';
+                ctx.fillRect(66 - view.x, 226, 4, 1);
+            }
+            passenger(0, cast.page);
+        },
+        function() {
+            passenger(1, 4, cast.carriage, 1 - cast.sheet);
+            passenger(1, 3);
+            passenger(1, cast.typist);
+        },
+        function() {
+            passenger(2, 2);
+            passenger(2, cast.waiter, cast.waiterX, Math.abs(cast.waiterX) % 12 > 6 ? 1 : 0);
+        },
+        function() { passenger(3, cast.man); passenger(3, cast.woman); },
+        function() { passenger(4, cast.camera); },
+        function() {
+            if (cast.blind < 1) passenger(5, cast.astrid);
+            // Its slats gather at the top.
+            var drop = Math.round(5 + (WINDOW_HEIGHT - 5) * cast.blind);
+            var width = WINDOWS[5][1] - WINDOWS[5][0];
+            ctx.drawImage(passengers, 2 * CELL, 5 * WINDOW_HEIGHT, width, drop - 3, WINDOWS[5][0] - view.x, WINDOW_TOP, width, drop - 3);
+            ctx.drawImage(passengers, 2 * CELL, 6 * WINDOW_HEIGHT - 4, width, 3, WINDOWS[5][0] - view.x, WINDOW_TOP + drop - 3, width, 3);
+        },
+        function() {
+            // The strap hangs from the case on the rack.
+            var x = WINDOWS[6][0] + 24 - view.x;
+            for (var y = 0; y < 17; y++) {
+                var sway = Math.round(cast.strap * (y / 17) * (y / 17));
+                var loop = y > 13 ? y - 13 : 0;
+                ctx.fillStyle = y % 5 === 2 ? '#e0a050' : '#a3552a';
+                ctx.fillRect(x + sway + loop, WINDOW_TOP + 22 + y, 1, 1);
+                ctx.fillStyle = '#5c2b18';
+                ctx.fillRect(x + sway + 7 - loop, WINDOW_TOP + 22 + y, 1, 1);
+            }
+        },
+        function() { passenger(7, cast.breath); },
+    ];
+
+    function flash(x, y, reach) {
+        ctx.fillStyle = 'rgb(255 246 214 / .4)';
+        ctx.fillRect(x - reach, y - 3, reach * 2, 6);
+        ctx.fillRect(x - 3, y - reach, 6, reach * 2);
+        ctx.fillRect(x - 6, y - 6, 12, 12);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - reach - 3, y - 1, reach * 2 + 6, 2);
+        ctx.fillRect(x - 1, y - reach - 3, 2, reach * 2 + 6);
+        ctx.fillRect(x - 4, y - 4, 8, 8);
+    }
+
+    function draw() {
+        if (!made[mode] || !passengers) return;
+        var art = made[mode].art;
+        var colors = COLORS[mode];
+        var night = mode === 'night';
+        var tunnelX = tunnel() - view.x;
+        var tunnelHere = tunnelX < view.width && tunnelX + TUNNEL.width > 0;
+        var inside = [tunnelX + TUNNEL.face, tunnelX + TUNNEL.width - TUNNEL.face];
+
+        ctx.setTransform(1, 0, 0, 1, 0, -view.y);
+        ctx.fillStyle = colors.under;
+        ctx.fillRect(0, 250, view.width, 60);
+        var skyX = -SKY_LEFT - Math.round(view.x * .15);
+        ctx.drawImage(art.sky, skyX, 0);
+        if (view.y < 0) {
+            // More sky, which is the top of it upside down.
+            ctx.setTransform(1, 0, 0, -1, 0, -view.y);
+            ctx.drawImage(art.sky, 0, 0, art.sky.width, -view.y, skyX, 0, art.sky.width, -view.y);
+            ctx.setTransform(1, 0, 0, 1, 0, -view.y);
+        }
+        SCENERY.forEach(function(layer) { repeat(art[layer.name], offset(layer, art[layer.name].width), layer.top, 252); });
+
+        // Masts and wires, between the train and the trees.
+        var mastX = offset(MASTS, MASTS.apart);
+        for (var x = mastX - MASTS.apart; x < view.width && !behindCamera; x += MASTS.apart) {
+            ctx.drawImage(made[mode].wires, x + 5, MASTS.top + 2);
+            ctx.drawImage(art.mast, x, MASTS.top);
+        }
+
+        // The ground.
+        repeat(art.bed, offset({ speed: 1, swipe: 1, start: 0 }, art.bed.width), 302);
+        if (tunnelHere) ctx.drawImage(art.tunnel, tunnelX, TUNNEL.top);
+        repeat(made[mode].track, offset({ speed: 1, swipe: 1, start: 0 }, 24) - 24, RAIL);
+        if (tunnelHere) {
+            ctx.fillStyle = 'rgb(4 4 16 / .55)';
+            ctx.fillRect(inside[0], RAIL, inside[1] - inside[0], 9);
+        }
+
+        // Light from the windows, on the ground.
+        WINDOWS.forEach(function(place, i) {
+            var middle = (place[0] + place[1]) / 2;
+            if (!night && !(middle - view.x > inside[0] && middle - view.x < inside[1])) return;
+            if (i === BLIND && cast.blind > .5) return;
+            ctx.globalAlpha = (lit >= 0 ? .45 : .8) + glow[i] * .55;
+            ctx.drawImage(made[mode].light, Math.round(middle) - view.x - 66, 304);
+        });
+        ctx.globalAlpha = 1;
+
+        // In a tunnel, the photographer's window is a mirror. It's behind the train's
+        // picture, so the curtains are in front of it.
+        if (tunnelHere && inTunnel(WINDOWS[PHOTOGRAPHER])) {
+            ctx.save();
+            ctx.globalAlpha = .34;
+            ctx.scale(-1, 1);
+            ctx.drawImage(passengers, cast.camera * CELL, PHOTOGRAPHER * WINDOW_HEIGHT, CELL, WINDOW_HEIGHT, -(WINDOWS[PHOTOGRAPHER][0] - view.x + CELL - 4), WINDOW_TOP + 1, CELL, WINDOW_HEIGHT);
+            ctx.restore();
+        }
+
+        // The train, and the ones it's coupled to, whose passengers are all asleep.
+        var turn = distance / WHEEL_RADIUS / (Math.PI / 3);
+        for (var car = -1; car <= 1; car++) {
+            var carX = car * COUPLED - view.x;
+            if (carX > view.width || carX + CAR < 0) continue;
+            WHEELS.forEach(function(wheel) {
+                var frame = Math.floor((turn + wheel * .37) % 1 * 16);
+                ctx.drawImage(made[mode].wheels[frame], carX + wheel - WHEEL_RADIUS, RAIL - WHEEL_RADIUS * 2);
+            });
+            if (car) {
+                ctx.fillStyle = '#14101c'; // behind the one window that's a hole
+                ctx.fillRect(carX + WINDOWS[PHOTOGRAPHER][0], WINDOW_TOP, 82, WINDOW_HEIGHT);
+                ctx.drawImage(art.car, carX, CAR_TOP);
+                WINDOWS.forEach(function(place) {
+                    ctx.drawImage(passengers, 2 * CELL, BLIND * WINDOW_HEIGHT, 69, WINDOW_HEIGHT, carX + place[0], WINDOW_TOP, place[1] - place[0], WINDOW_HEIGHT);
+                });
+            }
+        }
+        // Whoever's on the roof is behind its edge, and not drawn any lower than that.
+        if (cast.lady && !behindCamera) {
+            var ladyY = LADY.top + LADY.height - cast.lady;
+            var above = WINDOW_HEIGHT - LADY.height;
+            ctx.drawImage(passengers, cast.pose * CELL, 6 * WINDOW_HEIGHT + above, CELL, Math.min(LADY.height, cast.lady + 6), LADY.x - view.x, ladyY, CELL, Math.min(LADY.height, cast.lady + 6));
+            if (cast.flash) flash(LADY.x - view.x + LADY.flash[0], ladyY + LADY.flash[1], cast.flash * 5);
+        }
+        ctx.drawImage(art.car, -view.x, CAR_TOP);
+
+        rooms.forEach(function(room, i) {
+            var place = WINDOWS[i];
+            if (place[1] < view.x || place[0] > view.x + view.width) return;
+            ctx.save();
+            roundedWindow(place);
+            ctx.clip();
+            room();
+            if (lit >= 0 && lit !== i) {
+                ctx.fillStyle = 'rgb(6 6 30 / .5)';
+                ctx.fillRect(place[0] - view.x, WINDOW_TOP, 90, WINDOW_HEIGHT);
+            }
+            ctx.restore();
+            if (glow[i] > .02) {
+                // Its frame.
+                ctx.fillStyle = 'rgb(255 214 130 / ' + glow[i] + ')';
+                var left = place[0] - view.x;
+                var width = place[1] - place[0];
+                ctx.fillRect(left + 3, WINDOW_TOP - 3, width - 6, 1);
+                ctx.fillRect(left + 3, WINDOW_TOP + WINDOW_HEIGHT + 1, width - 6, 1);
+                ctx.fillRect(left - 2, WINDOW_TOP + 3, 1, WINDOW_HEIGHT - 6);
+                ctx.fillRect(left + width + 1, WINDOW_TOP + 3, 1, WINDOW_HEIGHT - 6);
+            }
+        });
+
+        // The fence is nearest, and it's on top of the mountain, not in the tunnel.
+        ctx.save();
+        if (tunnelHere) {
+            ctx.beginPath();
+            ctx.rect(0, 300, Math.max(0, inside[0]), 100);
+            ctx.rect(inside[1], 300, Math.max(0, view.width - inside[1]), 100);
+            ctx.clip();
+        }
+        repeat(art.fence, offset({ speed: FENCE.speed, swipe: FENCE.speed, start: 0 }, art.fence.width), FENCE.top);
+        ctx.restore();
+
+        screen.drawImage(small, 0, 0, canvas.width, canvas.height);
+
+        // She follows the train when it's swiped, and can be called up when she's not there.
+        ladyButton.hidden = ladyDucks();
+        ladyButton.style.transform = 'translate(' + (LADY.x - view.x) * view.scale + 'px, ' + (LADY.top - view.y) * view.scale + 'px)';
+    }
+
+    /*
+     * Size
+     */
+
+    // Pixels should be the same size as each other, so where there's a whole number
+    // of the screen's own that's about right, that's used, and more or less of the
+    // trains on either side can be seen. Where there isn't, the scene's drawn a
+    // little too large and then shrunk by the browser.
+    function resize() {
+        var width = scene.clientWidth;
+        var ratio = window.devicePixelRatio || 1;
+        var wanted = width < 700 ? 228 : Math.min(CAR, width / 1.6);
+        var exact = width * ratio / wanted;
+        var whole = [Math.floor(exact), Math.ceil(exact)].filter(function(n) {
+            var seen = width * ratio / n;
+            return n > 0 && (wanted === CAR ? seen >= 744 && seen <= 880 : Math.abs(seen / wanted - 1) < .07);
+        })[0];
+        var scale = (whole || exact) / ratio;
+
+        // Keeps the first departure on a laptop's screen, by showing less of the ground
+        // and sky. Where the nav's in rows, there's more sky instead, for it and the title.
+        var cut = HEIGHT - Math.min(HEIGHT, Math.max(306, Math.round((window.innerHeight - 190) / scale)));
+        var below = Math.min(cut, 22);
+        var above = window.matchMedia('(max-width: 1023px)').matches ? -26 : Math.min(cut - below, 20);
+        var height = HEIGHT - below - above;
+
+        view.scale = scale;
+        view.width = Math.ceil(width / scale);
+        view.height = height;
+        view.y = above;
+        scene.style.setProperty('--sleeper-pixel', scale + 'px');
+        scene.style.setProperty('--sleeper-top', above);
+        scene.style.setProperty('--sleeper-height', height);
+
+        var swipes = view.width < 744;
+        scene.style.setProperty('--sleeper-inset', swipes ? 0 : Math.floor((view.width - CAR) / -2));
+
+        small.width = view.width;
+        small.height = height;
+        var enlarged = Math.ceil(whole || exact);
+        canvas.width = view.width * enlarged;
+        canvas.height = height * enlarged;
+        canvas.style.width = view.width * scale + 'px';
+        canvas.style.height = height * scale + 'px';
+        screen.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled = false;
+        look();
+    }
+
+    // Swiping along the train scrolls its links, and the picture follows.
+    function look() {
+        view.x = view.width < 744 ? Math.round(corridor.scrollLeft / view.scale) : Math.floor((CAR - view.width) / 2);
+        draw();
+    }
+
+    /*
+     * Motion
+     */
+
+    var frame = null;
+    var last = 0;
+
+    function moving() { return !paused && !still.matches && visible && !document.hidden && made[mode] && passengers; }
+
+    function tick(now) {
+        frame = null;
+        if (!moving()) return;
+        frame = requestAnimationFrame(tick);
+        if (now - last < 15) return; // no more than about 60 a second
+        var passed = Math.min(.1, (now - last) / 1000);
+        last = now;
+        clock += passed;
+        distance += passed * SPEED;
+        direct();
+        step(passed);
+        draw();
+    }
+
+    // What answers a visitor, and so goes on while the train's stopped.
+    function step(passed) {
+        var busy = false;
+        glow.forEach(function(was, i) {
+            var to = lit === i ? 1 : 0;
+            glow[i] += Math.sign(to - was) * Math.min(Math.abs(to - was), passed * 6);
+            busy = busy || glow[i] !== to;
+        });
+        var to = raised ? 0 : 1;
+        var was = cast.blind;
+        cast.blind += Math.sign(to - was) * Math.min(Math.abs(to - was), still.matches ? 1 : passed * 1.4);
+        return busy || cast.blind !== to;
+    }
+
+    function start() {
+        if (moving()) {
+            if (frame === null) {
+                last = performance.now();
+                frame = requestAnimationFrame(tick);
+            }
+        } else {
+            draw();
+        }
+    }
+
+    // For when only step's needed.
+    var answering = false;
+    function answer() {
+        if (moving() || answering) return;
+        answering = true;
+        var before = performance.now();
+        requestAnimationFrame(function next(now) {
+            var busy = step(Math.max(0, Math.min(.1, (now - before) / 1000)));
+            before = now;
+            draw();
+            answering = busy && !moving();
+            if (answering) requestAnimationFrame(next);
+        });
+    }
+
+    /*
+     * The nav and the windows light each other up
+     */
+
+    var windows = Array.from(scene.querySelectorAll('[data-sleeper-window]'));
+    var links = WINDOWS.map(function(_, i) {
+        var link = windows.find(function(w) { return +w.dataset.sleeperWindow === i && w.tagName === 'A' && i !== BLIND; });
+        return link && scene.querySelector('.shutter_nav a[href="' + link.getAttribute('href') + '"]');
+    });
+
+    function light(i) {
+        if (i === lit) return;
+        lit = i;
+        links.forEach(function(link, j) { if (link) link.classList.toggle('sleeper_lit', j === i); });
+        windows.forEach(function(w) { w.classList.toggle('sleeper_lit', +w.dataset.sleeperWindow === i); });
+        if (i >= 0) prompt(i);
+        answer();
+    }
+
+    function lights(element, i) {
+        element.addEventListener('pointerenter', function(e) { if (e.pointerType !== 'touch') light(i); });
+        element.addEventListener('pointerleave', function() { light(-1); });
+        element.addEventListener('focus', function() { if (element.matches(':focus-visible')) light(i); });
+        element.addEventListener('blur', function() { light(-1); });
+    }
+    windows.forEach(function(w) { lights(w, +w.dataset.sleeperWindow); });
+    links.forEach(function(link, i) { if (link) lights(link, i); });
+
+    /*
+     * Someone who'd rather not be disturbed
+     */
+
+    var raised = false;
+    var blind = scene.querySelector('[data-sleeper-blind]');
+    var astrid = scene.querySelector('[data-sleeper-astrid]');
+    blind.addEventListener('click', function() {
+        raised = true;
+        cast.astrid = 0;
+        answer();
+        // She takes a moment to notice.
+        setTimeout(function() {
+            cast.astrid = 1;
+            var focused = document.activeElement === blind;
+            astrid.hidden = false;
+            blind.hidden = true;
+            if (focused) astrid.focus({ preventScroll: true });
+            draw();
+        }, still.matches ? 0 : 1900);
+    });
+
+    /*
+     * Someone on the roof
+     *
+     * Her photograph is of the village and the mountains at that moment, from up
+     * there. It's printed in the two inks of her own magazine, in dots.
+     */
+
+    var print = scene.querySelector('[data-sleeper-print]');
+    var behindCamera = false; // she isn't in her own picture
+
+    function takePhoto() {
+        // The same scene, with the village in the middle of it.
+        var WIDTH = 240;
+        var TALL = 160;
+        behindCamera = true;
+        view.x = 330;
+        view.y = 34;
+        var aside = village() - view.x - 128;
+        SCENERY[0].start += aside;
+        SCENERY[1].start += aside;
+        view.width = small.width = WIDTH;
+        view.height = small.height = TALL;
+        draw();
+        var photo = ctx.getImageData(0, 0, WIDTH, TALL).data;
+        SCENERY[0].start -= aside;
+        SCENERY[1].start -= aside;
+        behindCamera = false;
+        resize();
+
+        // Exposed for what's there, so that it's as good at night.
+        var light = [];
+        var red = [];
+        for (var i = 0; i < photo.length; i += 4) {
+            light.push(photo[i] * .35 + photo[i + 1] * .5 + photo[i + 2] * .15);
+            red.push(Math.max(0, photo[i] - Math.max(photo[i + 1], photo[i + 2] * .9)) / 255);
+        }
+        var sorted = light.slice().sort(function(a, b) { return a - b; });
+        var black = sorted[Math.floor(sorted.length * .03)];
+        var white = sorted[Math.floor(sorted.length * .96)];
+        function at(values, x, y) {
+            x = Math.max(0, Math.min(WIDTH - 1, Math.round(x)));
+            y = Math.max(0, Math.min(TALL - 1, Math.round(y)));
+            return values[y * WIDTH + x];
+        }
+
+        var paper = print.querySelector('canvas');
+        var out = paper.getContext('2d');
+        var big = paper.width / WIDTH;
+        out.globalCompositeOperation = 'source-over';
+        out.fillStyle = '#fbf0d9';
+        out.fillRect(0, 0, paper.width, paper.height);
+        out.globalCompositeOperation = 'multiply';
+        function ink(color, pitch, angle, amount) {
+            var cos = Math.cos(angle);
+            var sin = Math.sin(angle);
+            var far = Math.ceil(Math.hypot(paper.width, paper.height) / pitch);
+            out.fillStyle = color;
+            out.beginPath();
+            for (var v = -far; v < far; v++) {
+                for (var u = -far; u < far; u++) {
+                    var x = (u * cos - v * sin) * pitch;
+                    var y = (u * sin + v * cos) * pitch;
+                    if (x < -pitch || y < -pitch || x > paper.width + pitch || y > paper.height + pitch) continue;
+                    var radius = Math.sqrt(Math.max(0, Math.min(1, amount(x / big, y / big)))) * pitch * .74;
+                    if (radius < .5) continue;
+                    out.moveTo(x + radius, y);
+                    out.arc(x, y, radius, 0, Math.PI * 2);
+                }
+            }
+            out.fill();
+        }
+        ink('#e2262b', 5.5, .26, function(x, y) { return at(red, x, y) * 2.2; });
+        ink('#1d312f', 4.5, .785, function(x, y) {
+            var exposed = Math.max(0, Math.min(1, (at(light, x, y) - black) / (white - black)));
+            return 1 - Math.pow(exposed, .5) - at(red, x, y) * .35;
+        });
+    }
+
+    function putAway() {
+        if (print.hidden) return;
+        var focused = document.activeElement === print;
+        print.hidden = true;
+        if (focused && !ladyButton.hidden) ladyButton.focus({ preventScroll: true });
+    }
+
+    ladyButton.addEventListener('click', function() {
+        takePhoto();
+        print.hidden = false;
+        // The flash hides her arriving, if she wasn't there. She stays to see what's
+        // thought of it.
+        cast.lady = LADY.height;
+        cast.pose = cast.flash = 0;
+        var part = playing[playing.length - 1];
+        part.run = null;
+        part.due = clock;
+        draw();
+        print.focus({ preventScroll: true });
+    });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') putAway(); });
+    document.addEventListener('pointerdown', function(e) { if (!print.contains(e.target) && e.target !== ladyButton) putAway(); });
+
+    /*
+     * Starting
+     */
+
+    pauseButton.addEventListener('click', function() {
+        paused = !paused;
+        var label = paused ? 'Start the train' : 'Pause the train';
+        pauseButton.setAttribute('aria-label', label);
+        pauseButton.title = label;
+        pauseButton.classList.toggle('sleeper_paused', paused);
+        start();
+    });
+
+    function setMode() {
+        var wanted = root.classList.contains('dark') ? 'night' : 'day';
+        if (wanted === mode) return;
+        loadMode(wanted).then(function(art) {
+            made[wanted] = made[wanted] || { art: art, wheels: makeWheels(COLORS[wanted]), wires: makeWires(COLORS[wanted]), track: makeTrack(COLORS[wanted]), light: makeLight(COLORS[wanted]) };
+            if (wanted !== (root.classList.contains('dark') ? 'night' : 'day')) return;
+            mode = wanted;
+            scene.classList.add('sleeper_ready');
+            start();
+        });
+    }
+
+    function setMotion() {
+        pauseButton.hidden = still.matches;
+        start();
+    }
+
+    load('passengers').then(function(image) { passengers = image; start(); });
+    setMode();
+    new MutationObserver(setMode).observe(root, { attributes: true, attributeFilter: ['class'] });
+    scene.querySelector('.theme_toggle').addEventListener('pointerenter', function() { loadMode('night'); loadMode('day'); });
+
+    resize();
+    if (still.matches) cast.lady = LADY.height;
+    setMotion();
+    still.addEventListener('change', setMotion);
+    corridor.addEventListener('scroll', look, { passive: true });
+    document.addEventListener('visibilitychange', start);
+    new IntersectionObserver(function(entries) { visible = entries[entries.length - 1].isIntersecting; start(); }).observe(scene);
+
+    // Not for a phone's address bar coming and going, which would make it jump.
+    var lastWidth = window.innerWidth;
+    window.addEventListener('resize', function() {
+        if (window.innerWidth === lastWidth && window.matchMedia('(hover: none)').matches) return;
+        lastWidth = window.innerWidth;
+        resize();
+    });
+
+    // To look at a moment without waiting for it, like ?distance=3600 for the tunnel.
+    var asked = parseFloat(new URLSearchParams(window.location.search).get('distance'));
+    if (asked >= 0) distance = asked;
+})();
+</script>

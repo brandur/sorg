@@ -1,0 +1,123 @@
+{{- template "layouts/themes/sleeper.tmpl.html" . -}}
+
+{{- define "title" -}}Night Service{{.TitleSuffix}}{{- end -}}
+
+{{- define "sleeper_content" -}}
+
+{{- /* The scene is drawn by views/_sleeper_scene.tmpl.html, on a canvas behind
+     everything else here. The windows are ordinary links on top of it, placed in
+     its pixels: --left and --right are the same as in the script's WINDOWS. */}}
+<header class="sleeper_scene" data-sleeper-scene>
+    <canvas class="sleeper_canvas" data-sleeper-canvas aria-hidden="true"></canvas>
+
+    {{template "views/_nav.tmpl.html" .}}
+
+    {{- /* The C in its font is a crescent moon. */}}
+    <h1 class="sleeper_title sleeper_wordmark" aria-label="Night Service">Night Servi<span>c</span>e</h1>
+
+    <nav class="sleeper_corridor" data-sleeper-corridor aria-label="Compartments">
+        <ul class="sleeper_windows">
+            <li style="--left: 26; --right: 107"><a href="/articles" data-sleeper-window="0"><span>Articles</span></a></li>
+            <li style="--left: 121; --right: 202"><a href="/atoms" data-sleeper-window="1"><span>Atoms</span></a></li>
+            <li style="--left: 216; --right: 302"><a href="/newsletter" data-sleeper-window="2"><span>Newsletter</span></a></li>
+            <li style="--left: 316; --right: 396"><a href="/fragments" data-sleeper-window="3"><span>Fragments</span></a></li>
+            <li style="--left: 410; --right: 491"><a href="/sequences" data-sleeper-window="4"><span>Sequences</span></a></li>
+            <li style="--left: 505; --right: 574">
+                <button type="button" data-sleeper-window="5" data-sleeper-blind><span>Do not disturb</span></button>
+                <a href="/dead" data-sleeper-window="5" data-sleeper-astrid hidden><span>Dead Letters</span></a>
+            </li>
+            <li style="--left: 588; --right: 664"><a href="/uses" data-sleeper-window="6"><span>Uses</span></a></li>
+            <li style="--left: 679; --right: 748"><a href="/now" data-sleeper-window="7"><span>Now</span></a></li>
+        </ul>
+    </nav>
+
+    {{- /* Someone comes up through the roof now and then, with a camera. The script
+         keeps the button over her, and puts what she took on the print. */}}
+    <button class="sleeper_lady" type="button" data-sleeper-lady aria-label="Someone on the roof, with a camera" hidden></button>
+    <a class="sleeper_print" href="/shutter" data-sleeper-print data-search-skip hidden>
+        <canvas width="900" height="600" role="img" aria-label="A photograph of a village in the mountains, from the roof of the train"></canvas>
+        <span>Wish you were up here <b>sequences &amp; shutter</b></span>
+    </a>
+
+    {{- /* Hidden until the script makes it work, and for those who prefer nothing to move. */}}
+    <button class="sleeper_pause" type="button" data-sleeper-pause aria-label="Pause the train" title="Pause the train" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="sleeper_pause_bars" d="M4 3h3v10H4zM9 3h3v10H9z"></path><path class="sleeper_pause_play" d="M5 2.5 13 8l-8 5.5z"></path></svg>
+    </button>
+</header>
+
+{{template "views/_sleeper_scene.tmpl.html" .}}
+
+<main class="sleeper_board">
+    {{- /* For whoever left a piece of writing halfway through (theme_sleeper.js). It's
+         also in the book of the woman in the first window. */}}
+    <div class="sleeper_ticket" data-sleeper-ticket data-search-skip hidden>
+        <a href="/articles"><small>Your ticket</small><b data-sleeper-ticket-heading></b>, in <span data-sleeper-ticket-title></span></a>
+        <button type="button" aria-label="Throw away the ticket" title="Throw away the ticket"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+    </div>
+    <script>
+        (function() {
+            var element = document.querySelector('[data-sleeper-ticket]');
+            function show() {
+                var ticket = JSON.parse(localStorage.getItem('sleeper_ticket') || 'null');
+                element.hidden = !ticket;
+                if (!ticket) return;
+                element.querySelector('a').href = ticket.path + '#' + ticket.hash;
+                element.querySelector('[data-sleeper-ticket-heading]').textContent = ticket.heading;
+                element.querySelector('[data-sleeper-ticket-title]').textContent = ticket.title;
+            }
+            element.querySelector('button').addEventListener('click', function() {
+                localStorage.removeItem('sleeper_ticket');
+                show();
+            });
+            window.addEventListener('pageshow', show);
+            show();
+        })();
+    </script>
+
+    <section aria-labelledby="departures">
+        <div class="sleeper_board_head">
+            {{template "views/_sleeper_clock.tmpl.html" .}}
+            <h2 id="departures">Departures</h2>
+            <span class="sleeper_time" data-sleeper-time aria-hidden="true">23:14</span>
+        </div>
+
+        <ol class="sleeper_line">
+            {{- range .Departures}}
+            <li>
+                <time datetime="{{.PublishedAt.Format "2006-01-02"}}">{{.PublishedAt.Format "02 Jan"}}</time>
+                <h3><a href="{{.URL}}">{{.Title}}</a></h3>
+                <a class="sleeper_kind" href="{{.KindURL}}">{{.Kind}}</a>
+            </li>
+            {{- end}}
+        </ol>
+    </section>
+
+    {{- if .RecentAtoms}}
+    <section aria-labelledby="dispatches">
+        <div class="sleeper_board_head">
+            <h2 id="dispatches">Overheard on board</h2>
+            <a class="sleeper_kind" href="/atoms">All atoms</a>
+        </div>
+
+        <div class="sleeper_atoms">
+            {{- range .RecentAtoms}}
+            <article data-home-atom>
+                <a class="sleeper_date" href="/atoms/{{.Slug}}"><time datetime="{{.PublishedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.PublishedAt.Format "02 Jan 15:04"}}</time></a>
+                {{- if .Title}}
+                <h3><a href="/atoms/{{.Slug}}">{{.Title}}</a></h3>
+                {{- end}}
+                <div data-home-atom-body class="home-atom-clamp sleeper_text">{{.DescriptionHTML}}</div>
+                <a href="/atoms/{{.Slug}}" data-home-atom-more class="sleeper_more">Continue reading</a>
+            </article>
+            {{- end}}
+        </div>
+        {{template "views/_home_atom_clamp.tmpl.html" .}}
+    </section>
+    {{- end}}
+
+    <footer class="sleeper_changes">
+        <p>This train calls at all stations. Change here for the <a href="/">daytime service</a>.</p>
+    </footer>
+</main>
+
+{{- end -}}

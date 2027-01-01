@@ -1,0 +1,26 @@
+{{- /*
+    Layout for the Night Service theme's cover. See docs/themes.md.
+*/ -}}
+{{- template "layouts/main.tmpl.html" . -}}
+
+{{- define "html_class" -}}theme_sleeper sleeper_cover{{- end -}}
+
+{{- define "before_stylesheets" -}}
+{{- template "views/_themes_head.tmpl.html" . -}}
+<meta name="theme-color" content="#05061f">
+<link rel="preload" href="/assets/fonts/archivo/latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/night_service/title.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/night_service/headings.woff2" as="font" type="font/woff2" crossorigin>
+{{- end -}}
+
+{{- define "javascripts" -}}
+{{- end -}}
+
+{{- define "stylesheets" -}}
+<link href="/assets/{{.Release}}/stylesheets/theme_sleeper.css" media="screen" rel="stylesheet" type="text/css">
+<script src="/assets/{{.Release}}/javascripts/theme_sleeper.js" defer></script>
+{{- end -}}
+
+{{- define "content" -}}
+{{block "sleeper_content" .}}{{end}}
+{{- end -}}

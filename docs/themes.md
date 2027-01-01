@@ -31,7 +31,7 @@ It covers every page with the site's nav, including newsletter issues on the web
 
 ## Social cards
 
-`/shutter` and `/dead` each have a card for when they're shared on Twitter and the like: a small cover, in `card@2x.jpg` next to the theme's art. Other pages have the same cards whether or not a theme is on, because the sites that show them don't run the scripts that turn it on.
+`/shutter`, `/dead`, and `/sleeper` each have a card for when they're shared on Twitter and the like: a small cover, in `card@2x.jpg` next to the theme's art. Other pages have the same cards whether or not a theme is on, because the sites that show them don't run the scripts that turn it on.
 
 They're drawn from `originals/themes/<theme>/card.html`, with the site's own art, fonts, and colors:
 
@@ -300,3 +300,78 @@ The theme is almost all pictures and distressed type, so these keep pages light:
 ### Remaking the Dead Letters art
 
 `scripts/theme_dead_art.py` repaints the drawings as ink washes. See `dead_letters_art.md` for how to add an outfit, and change Astrid's eyes, the watercolor effect, and the paint behind everything.
+
+## Night Service
+
+A European sleeper crossing the Alps at 23:14, in pixel art. It's on every page, like the other two: visiting `/sleeper`, or any page with `?sleeper`, turns it on (`sleeper` = `on` in local storage) until the × in the nav. `views/_sleeper_head.tmpl.html` does that, and comes before the other themes' scripts, since only one is ever on. `/sleeper` is in search by a short description (`sleeperDescription`).
+
+For its history, what was tried and turned down, and how to pick it up again, see `night_service/context.md`.
+
+### The design
+
+The cover looks in at the train's windows. Every other page is inside it, or watching it go by. **What isn't a photo or text to read is pixel art**, including the interface, and a new page should be made of the same parts:
+
+* **Colors** are an old sleeping car's: ivory paper and ink by day, midnight blue and ivory at night, and brass and oxblood in both. Brass is for small type and edges, and oxblood for a little emphasis. Flat blocks of bright color look cheap next to the art, so there aren't any. Nothing should be brighter than the lamps in the pictures.
+* **The view:** at the top of a section is the compartment that its window on the cover is of, without its passenger, and the same mountains going by outside. On a single piece of writing, the whole train is seen from far away, crossing a viaduct over a village (`drawValley`). Which one a page gets is from its `shutter_art`, in a list in `_sleeper_head.tmpl.html`, or `sleeper_page_art` if that doesn't say. Anything else gets the corridor. A strip of marquetry goes between it and the page.
+* **The masthead:** an object from the compartment (`part-icon-*`) next to the kicker (`sleeper_kicker`, which every page has one of in its template), then the page's title and introduction.
+* **Lettering:** the titles of sections are drawn a pixel at a time and shaded like metal, by `letter` in `theme_sleeper.js`. The text is still there, only clear, and can be selected. The titles of pieces are ordinary text, to be easy to read.
+* **The frame:** photos are in a brass window frame, like the train's. Code and the search box have a thinner one.
+* **The line:** a rail with enamel stops, for anything in an order: lists by year, atoms, a table of contents (where a lamp is on at the one being read), and routes.
+* **The ticket:** card with a torn edge, for something to fill in or keep: signing up for a newsletter, and getting back to where one left off.
+* **The foot:** the train goes past at the bottom of every page, a second after it's reached, and then every half a minute or so. An article ends at a small station.
+
+The parts are `part-*.webp`, drawn by the art script four times as large as they are, so that they're still sharp when the CSS makes them smaller. `--sleeper-dot` is the size of one of their pixels.
+
+Titles and names are in Federo, text in the site's usual serif, and dates, numbers, and the interface in Archivo.
+
+**Atoms' days are a grand hotel**, with a window for each, and a light on in those with something published: brighter, and with the curtains further open, the more there was. Its roof and ground floor are from a drawing, the floors between them and the windows are from the art script, and `theme_sleeper.js` puts them together. The normal page's squares are over the windows, clear, for what they say when they're pointed at. On a phone, it's swiped sideways.
+
+**The charts on `/stats` are mountains** from the same values as the normal page's, with light on their left sides and snow on what's over halfway up.
+
+### Routes
+
+A route is a line of writing to be read in order, like The Postgres Local. They're in `content/routes.toml`, by path, and a piece can be on any number of them. Each stop on one has the line at its top (`views/_sleeper_route.tmpl.html`), with where it crosses others, and the next stop at its end (`_sleeper_end.tmpl.html`). `routes.go` reads them, and `TestRoutesExist` checks that every stop has been published. They're in every version of the page, but only shown in this theme.
+
+### The ticket
+
+Leaving an article or fragment after its first heading and before its end keeps a ticket (`sleeper_ticket` in local storage) for the heading that was being read. The cover then has it above the departures, and it sticks out of the book of the woman in the first window. Reading to the end uses it up. There's only ever one, for whatever was left last.
+
+### Files
+
+* `layouts/themes/sleeper.tmpl.html`: the layout.
+* `views/themes/sleeper/index.tmpl.html`: the page, with the home page's locals, and `Departures`, which is recent writing, sequences, and atoms with titles in one list (`sleeperDepartures` in `build.go`).
+* `views/_sleeper_scene.tmpl.html`: the script that draws the train.
+* `content/javascripts/theme_sleeper.js`: what draws the view and the foot on other pages, and keeps the ticket. Only loaded with the theme on.
+* `views/_sleeper_clock.tmpl.html`: a Swiss railway clock, whose second hand waits at the top of each minute like the real ones. It starts at 23:14, or 06:42 in light mode.
+* `content/stylesheets/theme_sleeper.css`: everything else.
+* `content/fonts/`: Archivo, and the title's and headings', all under the Open Font License, from `scripts/theme_sleeper_fonts.sh`.
+
+The title is in a font of its own, `content/fonts/night_service/`, which only has the letters in it. They're Federo's capitals, which headings are in too, except for the C, which is a crescent moon drawn by `scripts/theme_sleeper_title.py`, so the title is still ordinary text. The same thing, smaller, is the name in the nav (`.sleeper_wordmark`). There's no other moon in the sky. The rest of the nav is the site's usual one.
+
+### The scene
+
+The whole scene is a picture that's 768 pixels wide, drawn again for every frame and then enlarged, so that everything's on one grid of pixels. Nothing is ever placed between two of them.
+
+* **Distance:** `distance` is how far the train's gone, and everything that moves outside it is from that: wheels, and each layer of scenery at its own fraction of the speed (`SCENERY`, `MASTS`, `FENCE`). The train stays still. Add `?distance=2850` to an address to start from there, which is the first tunnel.
+* **The photographer's window** is a hole in the train's picture, so what's seen through it is the same scenery that's above the roof. In a tunnel, he's drawn again, mirrored and faint, behind the train's picture. The near hills have a pass in them (`PASS` in the art script) so that there are mountains in it when the page opens.
+* **Passengers** are generators (`scripts`) that change what's in `cast` and yield how many seconds to wait. They stop when the train does. Pointing at a window or its link in the nav hurries its passenger along.
+* **The other themes** are only linked to by things to be found, so don't name them anywhere else on the page. The main site's in the line at the bottom.
+    * **The blind** is a button. Lifting it finds Astrid, and a link to `/dead`.
+    * **The lady** comes up through the roof every ten seconds or so, smiles, and takes a photo. Clicking her, or the vent she comes out of, gets the photo (`takePhoto`), which links to `/shutter`. It's of the village and the mountains as they were then, printed in Sequences & Shutter's two inks. She ducks for tunnels, and stays up for visitors who prefer reduced motion. She's at `LADY`, in the passengers' row for the luggage, which has nobody in it. Escape or a click anywhere else puts the photo away.
+* **Size:** a pixel is a whole number of the screen's own where there's one that fits. The ground and some of the sky are cut off on short screens, to keep the first departure in view. Below 1024px, where the nav is in rows, there's more sky instead, to fit the title under it. Narrower than about 1200px, the train is wider than the screen, and its links scroll sideways in `.sleeper_corridor`, which the picture follows.
+* **Stopping:** there's a pause button, and it stops when it's out of view, in a hidden tab, or for visitors who prefer reduced motion. Only the current mode's art is downloaded, which is about 250 KB, until a visitor reaches for the toggle.
+
+### Remaking the Night Service art
+
+    uv run scripts/theme_sleeper_art.py                 # all of it, in a few seconds
+    uv run scripts/theme_sleeper_art.py --out tmp/art   # somewhere else, to compare
+
+The drawings in `originals/themes/sleeper/` were made with an image model (Codex's) in the style of pixel art, on magenta to be cut out. The day's were made by asking it to edit the night's without moving anything, and the script uses the night's outlines for both where they have to match. It puts them all on the scene's grid, makes their ends meet so they can repeat, and limits their colors. The sky and the tunnel are drawn by the script, and the wheels, wires, rails, and light on the ground by the page.
+
+The insides of compartments (`in-*`) were drawn empty, with magenta for window glass, and are the same by day and night. `INTERIORS` in the script says where each is cut off at the bottom, and `FOCUS` in `theme_sleeper.js` is the middle of what a phone sees of it. On a screen that's wider than one, its mirror image goes on each side. To add one, ask for the same strict side elevation as the others, and give the model one of them for reference.
+
+The viaduct (`valley-*`) goes in front of its train (`express-*`), which is a drawing of a locomotive and four of the cover's cars, so the parapet hides its wheels and the hills at each end hide where it comes from. Its ends meet, for wide screens. `RIVER` in `theme_sleeper.js` is where the water is, for light on it.
+
+`grade` is the last thing done to most of it: it turns bright orange into oxblood and brass, and in the morning, makes grass and sky as soft as they are just after dawn. Change that before asking for a drawing again because its colors are too strong.
+
+Passengers are in one image, in a grid with a row for each window and a column for each pose, already where they go in it. To add a pose, draw it next to the others so that it's at the same scale, and `put` it in a free cell.

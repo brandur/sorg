@@ -1,0 +1,2822 @@
+/*
+ * The Night Service theme: a European sleeper train, in pixel art, and its
+ * timetables. Loaded by /sleeper, and by every other page for visitors who came by
+ * there (views/_sleeper_head.tmpl.html). See docs/themes.md.
+ *
+ * The cover (/sleeper):
+ *
+ *   .sleeper_scene     the train, with the site's nav and the title over it
+ *   .sleeper_corridor  its windows, which are links, and which scroll sideways when
+ *                      the train is wider than the screen
+ *   .sleeper_board     what's below: departures on a route line, and recent atoms
+ *
+ * Sizes in the scene are in its own pixels. --sleeper-pixel is how large one is,
+ * and is set by the script in views/_sleeper_scene.tmpl.html, along with how much
+ * of the scene is cut off at the top and how high it is.
+ *
+ * Everything else, from "The rest of the site" on, is made of the same few parts:
+ *
+ *   the view       the inside of the train at the top of a page, or the train far
+ *                  away on a single piece (theme_sleeper.js)
+ *   the masthead   a page's title and introduction, below it
+ *   the frame      brass, like its windows': around photos
+ *   the line       a rail with enamel stops: anything that's in an order
+ *   the ticket     card with a torn edge: something to fill in or keep
+ *   lettering      titles, drawn in pixels over the text (theme_sleeper.js)
+ *
+ * They're tiny pictures, part-*.webp, which the art script draws four times as large
+ * as they are. --sleeper-dot is how large one of their pixels is here.
+ *
+ * The colors are an old sleeping car's: ivory, ink, brass, and oxblood. Brass is for
+ * small type and edges, and oxblood for what's being pointed at. Nothing's brighter
+ * than the lamps in the pictures.
+ *
+ * Normal pages are marked up for the Sequences & Shutter theme, so classes that
+ * start with .shutter_ are used here too.
+ */
+
+@font-face {
+    font-family: 'Archivo';
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/assets/fonts/archivo/latin.woff2') format('woff2');
+}
+
+/* Only has the letters in "NIGHT SERVICE", and its C is a crescent moon. Made by
+   scripts/theme_sleeper_title.py. */
+@font-face {
+    font-family: 'Night Service';
+    font-display: swap;
+    src: url('/assets/fonts/night_service/title.woff2') format('woff2');
+}
+
+/* For the names of things. */
+@font-face {
+    font-family: 'Night Service Headings';
+    font-display: swap;
+    src: url('/assets/fonts/night_service/headings.woff2') format('woff2');
+}
+
+/* Another edition's, which is only downloaded to sign a photo with. */
+@font-face {
+    font-family: 'Night Service Shutter';
+    font-display: swap;
+    font-weight: 800;
+    src: url('/assets/fonts/sansita/latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Archivo';
+    font-style: italic;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/assets/fonts/archivo/latin-italic.woff2') format('woff2');
+}
+
+/* A summer morning, just after dawn. */
+.theme_sleeper {
+    --sleeper-dot: 2px;
+    --sleeper-sky: #93afcd;
+    --sleeper-paper: #f6efe0;
+    --sleeper-sheet: #fdf9ef;
+    --sleeper-ink: #1f1b33;
+    --sleeper-soft: #675b66;
+    --sleeper-rule: #9a6d2e;
+    --sleeper-brass: #84571a;
+    --sleeper-red: #8c2f28;
+    --sleeper-title: #1f1b33;
+    --sleeper-moon: #c98a2b;
+    --sleeper-nav: #1f1b33;
+    --sleeper-card-ink: #2c1713; /* on a ticket, which is the same at night */
+    --sleeper-sans: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --sleeper-display: 'Night Service Headings', 'Gill Sans', 'Gill Sans MT', sans-serif;
+    --sleeper-serif: var(--font-serif);
+
+    background: var(--sleeper-paper);
+    color-scheme: light;
+}
+
+.theme_sleeper.dark {
+    --sleeper-sky: #05061f;
+    --sleeper-paper: #06081d;
+    --sleeper-sheet: #0c0e28;
+    --sleeper-ink: #f1e6d0;
+    --sleeper-soft: #a79db3;
+    --sleeper-rule: #a97a3c;
+    --sleeper-brass: #d6a75e;
+    --sleeper-red: #c8604c;
+    --sleeper-title: #ffecc9;
+    --sleeper-moon: #ffd27a;
+    --sleeper-nav: #fbf3e0;
+
+    color-scheme: dark;
+}
+
+/* Over the colors that layouts set. */
+:root.theme_sleeper body {
+    position: relative;
+    background: var(--sleeper-paper);
+    color: var(--sleeper-ink);
+    font-family: var(--sleeper-sans);
+}
+
+.theme_sleeper :is(a, button):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+/* Parts of pages that are drawn. */
+.theme_sleeper {
+    --sleeper-rail: url('/assets/images/themes/sleeper/part-rail.webp');
+    --sleeper-stop: url('/assets/images/themes/sleeper/part-stop-stop.webp');
+    --sleeper-station: url('/assets/images/themes/sleeper/part-stop-station.webp');
+    --sleeper-lamp: url('/assets/images/themes/sleeper/part-stop-here.webp');
+    --sleeper-passed: url('/assets/images/themes/sleeper/part-stop-passed.webp');
+    --sleeper-minor: url('/assets/images/themes/sleeper/part-stop-minor.webp');
+    --sleeper-fine: url('/assets/images/themes/sleeper/part-fine-day.webp');
+    --sleeper-shade: url('/assets/images/themes/sleeper/part-shade-day.webp');
+    --sleeper-divider: url('/assets/images/themes/sleeper/part-divider-day.webp');
+}
+
+.theme_sleeper.dark {
+    --sleeper-fine: url('/assets/images/themes/sleeper/part-fine-night.webp');
+    --sleeper-shade: url('/assets/images/themes/sleeper/part-shade-night.webp');
+    --sleeper-divider: url('/assets/images/themes/sleeper/part-divider-night.webp');
+}
+
+/* Titles are drawn over themselves, and can still be selected. */
+.theme_sleeper .sleeper_lettered {
+    position: relative;
+    -webkit-text-stroke: 0;
+}
+
+.theme_sleeper .sleeper_title.sleeper_lettered {
+    position: absolute;
+}
+
+:root.theme_sleeper .sleeper_lettered,
+:root.theme_sleeper .sleeper_lettered :is(span, a) {
+    color: transparent !important; /* over titles' own colors, or both are seen */
+}
+
+.dark .sleeper_title.sleeper_lettered span {
+    text-shadow: 0 0 0.35em rgb(255 177 61 / 0.4);
+}
+
+.sleeper_lettering {
+    position: absolute;
+    max-width: none;
+    pointer-events: none;
+}
+
+/*
+ * Scene
+ */
+
+.sleeper_scene {
+    --sleeper-pixel: calc(100vw / 768);
+    --sleeper-top: 0;
+    --sleeper-height: 364;
+    --sleeper-inset: 0;
+
+    position: relative;
+    overflow: hidden;
+    height: calc(var(--sleeper-height) * var(--sleeper-pixel));
+    background: var(--sleeper-sky);
+}
+
+@media (max-width: 699px) {
+    .sleeper_scene {
+        --sleeper-pixel: calc(100vw / 228);
+        --sleeper-height: 340;
+    }
+}
+
+.sleeper_canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+
+.sleeper_ready .sleeper_canvas {
+    opacity: 1;
+}
+
+/* The title, which is also in the nav, much smaller. */
+.sleeper_wordmark {
+    color: var(--sleeper-title);
+    font-family: 'Night Service', 'Gill Sans', Futura, sans-serif;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.sleeper_wordmark span {
+    color: var(--sleeper-moon);
+}
+
+/* Over the sky, and clear of the nav when some of the sky's cut off. */
+.sleeper_title {
+    position: absolute;
+    top: max(4.5rem, calc((42 - var(--sleeper-top)) * var(--sleeper-pixel)));
+    left: calc((24 - var(--sleeper-inset)) * var(--sleeper-pixel));
+    z-index: 2;
+    font-size: calc(58 * var(--sleeper-pixel));
+    -webkit-text-stroke: 0.014em;
+}
+
+.dark .sleeper_title span {
+    text-shadow: 0 0 0.35em rgb(255 177 61 / 0.55);
+}
+
+html.dark .sleeper_scene svg {
+    filter: none;
+}
+
+/*
+ * Windows
+ */
+
+.sleeper_corridor {
+    position: absolute;
+    top: calc((158 - var(--sleeper-top)) * var(--sleeper-pixel));
+    right: 0;
+    left: 0;
+    height: calc(155 * var(--sleeper-pixel));
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+}
+
+.sleeper_corridor::-webkit-scrollbar {
+    display: none;
+}
+
+.sleeper_windows {
+    position: relative;
+    left: calc(var(--sleeper-inset) * -1 * var(--sleeper-pixel));
+    width: calc(768 * var(--sleeper-pixel));
+    height: 100%;
+}
+
+.sleeper_windows li {
+    position: absolute;
+    top: calc(32 * var(--sleeper-pixel));
+    left: calc((var(--left) - 3) * var(--sleeper-pixel));
+    width: calc((var(--right) - var(--left) + 6) * var(--sleeper-pixel));
+    height: calc(79 * var(--sleeper-pixel));
+    scroll-margin-inline: calc(20 * var(--sleeper-pixel));
+    scroll-snap-align: start;
+}
+
+.sleeper_windows :is(a, button):not([hidden]) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: #fff6e0;
+    cursor: pointer;
+    text-align: center;
+}
+
+.theme_sleeper .sleeper_windows :is(a, button):focus-visible {
+    outline: 3px solid #fff6e0;
+    outline-offset: -1px;
+    border-radius: calc(7 * var(--sleeper-pixel));
+}
+
+/* Lettering on the orange stripe, which is 9 of the scene's pixels high. */
+.sleeper_windows span {
+    position: absolute;
+    right: 0;
+    bottom: calc(1 * var(--sleeper-pixel));
+    left: 0;
+    font-size: max(10px, calc(6.4 * var(--sleeper-pixel)));
+    font-weight: 700;
+    line-height: calc(9 * var(--sleeper-pixel));
+    letter-spacing: 0.14em;
+    opacity: 0;
+    text-transform: uppercase;
+    transition: opacity 0.15s;
+    color: #14061a;
+}
+
+.sleeper_windows .sleeper_lit span {
+    opacity: 1;
+}
+
+/* Nothing to point with, so they're always there. */
+@media (hover: none) {
+    .sleeper_windows span {
+        opacity: 1;
+    }
+}
+
+/* Someone on the roof, at LADY in the scene's script. */
+.sleeper_lady {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: calc(44 * var(--sleeper-pixel));
+    height: calc(43 * var(--sleeper-pixel));
+    cursor: pointer;
+}
+
+.sleeper_lady[hidden],
+.sleeper_print[hidden] {
+    display: none;
+}
+
+/* What she took. */
+.theme_sleeper .sleeper_print {
+    position: absolute;
+    top: 53%;
+    left: 50%;
+    z-index: 4;
+    width: min(31rem, 82vw, calc(var(--sleeper-height) * var(--sleeper-pixel) * 0.95));
+    padding: 0.8rem 0.8rem 0;
+    background: #fffaf0;
+    box-shadow: 0 1px 0 #fff inset, 0 1.25rem 3.5rem rgb(4 4 20 / 0.55), 0 2px 6px rgb(4 4 20 / 0.4);
+    color: #1d312f;
+    text-decoration: none;
+    transform: translate(-50%, -50%) rotate(-2.5deg);
+    transition: transform 0.25s;
+    animation: sleeper_print 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.theme_sleeper .sleeper_print:hover {
+    transform: translate(-50%, -50%) rotate(-1deg) scale(1.02);
+}
+
+.sleeper_print canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.sleeper_print span {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0.55rem 0.15rem 0.65rem;
+    font-family: var(--sleeper-serif);
+    font-size: 0.9375rem;
+    font-style: italic;
+    line-height: 1.3;
+}
+
+.sleeper_print b {
+    color: #b8181c;
+    font-family: 'Night Service Shutter', Georgia, serif;
+    font-size: 1.1875rem;
+    font-style: normal;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* Her flash, the size of the sky. */
+.sleeper_scene:has(.sleeper_print:not([hidden]))::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: #fffaf0;
+    opacity: 0;
+    pointer-events: none;
+    animation: sleeper_flash 0.9s ease-out;
+}
+
+@keyframes sleeper_flash {
+    from { opacity: 0.95; }
+}
+
+@keyframes sleeper_print {
+    from { opacity: 0; transform: translate(-50%, -62%) rotate(5deg) scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sleeper_scene:has(.sleeper_print)::before,
+    .theme_sleeper .sleeper_print {
+        animation: none !important;
+        transition: none;
+    }
+}
+
+.sleeper_pause {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    background: rgb(4 7 31 / 0.8);
+    color: #fbf3e0;
+    cursor: pointer;
+}
+
+.sleeper_pause[hidden] {
+    display: none;
+}
+
+.sleeper_pause svg {
+    width: 0.875rem;
+    fill: currentColor;
+}
+
+.sleeper_pause_play,
+.sleeper_paused .sleeper_pause_bars {
+    display: none;
+}
+
+.sleeper_paused .sleeper_pause_play {
+    display: inline;
+}
+
+/*
+ * Nav, which is the site's usual one, but for its name
+ */
+
+.theme_sleeper .shutter_nav {
+    position: relative;
+    z-index: 3;
+}
+
+.theme_sleeper .nav_home {
+    display: none;
+}
+
+.theme_sleeper .sleeper_nav_name {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.sleeper_nav_name .sleeper_wordmark {
+    font-size: 0.875rem;
+}
+
+.sleeper_nav_exit {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid color-mix(in srgb, var(--sleeper-nav) 55%, transparent);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--sleeper-sky) 75%, transparent);
+    color: var(--sleeper-nav);
+    transition: border-color 0.15s;
+}
+
+.sleeper_nav_exit:hover {
+    border-color: currentColor;
+}
+
+/* Easier to tap than it looks. */
+.sleeper_nav_exit::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+}
+
+.sleeper_nav_exit svg {
+    width: 0.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+/* The site inverts its icons in dark mode. */
+html.dark .sleeper_nav_exit svg {
+    filter: none;
+}
+
+.theme_sleeper .shutter_nav a.nav_item,
+.theme_sleeper .shutter_nav [data-search-open] {
+    color: var(--sleeper-nav);
+}
+
+/* Its window is pointed at, or it is. */
+:root.theme_sleeper .nav_item:is(.sleeper_lit, :hover)::after {
+    width: 80%;
+    background: var(--sleeper-red);
+}
+
+.theme_sleeper .shutter_nav kbd {
+    border-color: color-mix(in srgb, currentColor 35%, transparent);
+    color: inherit;
+}
+
+/* On some of the sky, because a mountain can be behind it. */
+.theme_sleeper .theme_toggle {
+    background: color-mix(in srgb, var(--sleeper-sky) 75%, transparent);
+    border-color: color-mix(in srgb, var(--sleeper-nav) 30%, transparent);
+}
+
+.theme_sleeper .theme_toggle label {
+    color: color-mix(in srgb, var(--sleeper-nav) 65%, transparent);
+}
+
+.theme_sleeper .theme_toggle label:is(:hover, :has(input:checked)) {
+    color: var(--sleeper-nav);
+}
+
+/* The name's wider than "brandur.org". Once there's room, the other side matches, to
+   keep the links where they usually are. */
+@media (min-width: 1024px) {
+    .theme_sleeper .shutter_nav div:has(> .sleeper_nav_name) {
+        width: 12rem;
+        padding-inline: 1.5rem 0;
+    }
+
+    .theme_sleeper .shutter_nav div:has(> .sleeper_nav_name) {
+        justify-content: flex-start;
+    }
+
+    .theme_sleeper .shutter_nav div:has(> .theme_toggle) {
+        justify-content: flex-end;
+        padding-inline: 0 1.5rem;
+    }
+
+    .sleeper_nav_name {
+        height: 1.25rem;
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+    .theme_sleeper .shutter_nav ul {
+        column-gap: 0.7rem;
+    }
+}
+
+@media (min-width: 1200px) {
+    .theme_sleeper .shutter_nav div:has(> .theme_toggle) {
+        width: 12rem;
+    }
+}
+
+/* The nav is in three rows, so the title's below them. */
+@media (max-width: 1023px) {
+    .sleeper_title {
+        top: 9.5rem;
+        font-size: calc(46 * var(--sleeper-pixel));
+    }
+}
+
+@media (max-width: 699px) {
+    .sleeper_title {
+        left: calc(10 * var(--sleeper-pixel));
+        font-size: calc(26 * var(--sleeper-pixel));
+    }
+}
+
+/*
+ * Departures
+ */
+
+.sleeper_board {
+    --sleeper-gutter: clamp(1.25rem, 5vw, 4rem);
+
+    max-width: 84rem;
+    margin: 0 auto;
+    padding: clamp(1.75rem, 3vw, 2.75rem) var(--sleeper-gutter) 5rem;
+}
+
+.sleeper_board section + section {
+    margin-top: clamp(4.5rem, 8vw, 7rem);
+}
+
+.sleeper_board_head {
+    display: flex;
+    gap: 1.1rem;
+    align-items: center;
+    padding-bottom: 1.25rem;
+    border-bottom: var(--sleeper-dot) solid var(--sleeper-rule);
+}
+
+.sleeper_board_head h2 {
+    flex: 1;
+    font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+    font-family: var(--sleeper-display);
+    text-transform: uppercase;
+}
+
+.sleeper_time {
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    font-variant-numeric: tabular-nums;
+    font-family: var(--sleeper-display);
+    color: var(--sleeper-brass);
+    letter-spacing: 0.03em;
+}
+
+.sleeper_clock {
+    flex: none;
+    width: 2.5rem;
+}
+
+html.dark .sleeper_clock {
+    filter: none;
+}
+
+.sleeper_clock_face {
+    fill: #fffdf6;
+    stroke: var(--sleeper-ink);
+    stroke-width: 4;
+}
+
+.sleeper_clock_marks {
+    fill: none;
+    stroke: #10131f;
+    stroke-width: 5;
+}
+
+:is(.sleeper_clock_hour, .sleeper_clock_minute) {
+    fill: #10131f;
+}
+
+.sleeper_clock_second {
+    fill: #e2140c;
+}
+
+.sleeper_line {
+    --sleeper-at: 1.25rem;
+    --sleeper-row: 1.15rem;
+
+    position: relative;
+}
+
+.sleeper_line li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem 7.5rem 1fr auto;
+    column-gap: 1.25rem;
+    align-items: baseline;
+    padding: var(--sleeper-row) 0;
+}
+
+.sleeper_line li + li {
+    border-top: 1px solid var(--sleeper-hair);
+}
+
+/* The route, and a stop on it, level with a title's first line. */
+.sleeper_line li::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    bottom: 0;
+    left: calc(var(--sleeper-at) - 3.5 * var(--sleeper-dot));
+    width: calc(7 * var(--sleeper-dot));
+    background: var(--sleeper-rail) 0 0 / calc(7 * var(--sleeper-dot)) calc(8 * var(--sleeper-dot));
+    image-rendering: pixelated;
+}
+
+.sleeper_line li:last-child::before {
+    bottom: auto;
+    height: calc(var(--sleeper-row) + 1.05rem);
+}
+
+.sleeper_line li::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--sleeper-row) + 0.95em - 6.5 * var(--sleeper-dot));
+    left: calc(var(--sleeper-at) - 6.5 * var(--sleeper-dot));
+    width: calc(13 * var(--sleeper-dot));
+    height: calc(13 * var(--sleeper-dot));
+    background: var(--sleeper-stop) 0 0 / 100% 100%;
+    image-rendering: pixelated;
+}
+
+.sleeper_line li:has(h3 a:hover)::after {
+    background-image: var(--sleeper-lamp);
+}
+
+.sleeper_line time {
+    grid-column: 2;
+}
+
+.sleeper_line time,
+.sleeper_kind,
+.sleeper_date {
+    color: var(--sleeper-brass);
+    font-family: var(--sleeper-sans);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.sleeper_line h3 {
+    font-size: clamp(1.4rem, 1.1rem + 0.95vw, 1.95rem);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.005em;
+    text-wrap: pretty;
+    font-family: var(--sleeper-display);
+}
+
+.sleeper_kind {
+    color: var(--sleeper-soft);
+    font-size: 0.875rem;
+}
+
+.sleeper_board a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--sleeper-red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+}
+
+@media (max-width: 699px) {
+    .sleeper_line {
+        --sleeper-at: 0.8125rem;
+    }
+
+    .sleeper_line li {
+        grid-template-columns: 2rem 1fr auto;
+        row-gap: 0.15rem;
+        column-gap: 0.5rem;
+    }
+
+    .sleeper_line li::before {
+        left: calc(var(--sleeper-at) - 3.5 * var(--sleeper-dot));
+    }
+
+    .sleeper_line li::after {
+        top: calc(var(--sleeper-row) - 1px);
+        left: calc(var(--sleeper-at) - 6.5 * var(--sleeper-dot));
+    }
+
+    .sleeper_line h3 {
+        grid-row: 2;
+        grid-column: 2 / -1;
+    }
+
+    .sleeper_line time {
+        font-size: 0.875rem;
+    }
+
+    .sleeper_kind {
+        font-size: 0.75rem;
+    }
+}
+
+/*
+ * Atoms
+ */
+
+.sleeper_atoms {
+    display: grid;
+    gap: 3rem clamp(2.5rem, 4vw, 4rem);
+    padding-top: 2.25rem;
+}
+
+@media (min-width: 900px) {
+    .sleeper_atoms {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.sleeper_atoms article {
+    min-width: 0;
+}
+
+.sleeper_date {
+    font-size: 0.875rem;
+}
+
+.sleeper_atoms h3 {
+    margin-top: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.2;
+    font-family: var(--sleeper-display);
+}
+
+.sleeper_text {
+    overflow: hidden;
+    max-height: 17rem;
+    margin-top: 0.75rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    font-family: var(--sleeper-serif);
+}
+
+.sleeper_text :is(p, ul, ol, blockquote) + :is(p, ul, ol, blockquote) {
+    margin-top: 0.75em;
+}
+
+.sleeper_text a,
+.sleeper_changes a,
+.sleeper_more {
+    text-decoration: underline;
+    text-decoration-color: var(--sleeper-red);
+    text-underline-offset: 0.2em;
+}
+
+.sleeper_more {
+    margin-top: 0.6rem;
+    font-weight: 600;
+}
+
+.sleeper_changes {
+    margin-top: clamp(4.5rem, 8vw, 7rem);
+    padding-top: 1.75rem;
+    border-top: 2px solid var(--sleeper-rule);
+    color: var(--sleeper-soft);
+}
+
+/*
+ * A ticket, which is for something to fill in, or to be let back in with
+ */
+
+:is(.sleeper_ticket, .theme_sleeper .shutter_coupon, .theme_sleeper #subscribe form) {
+    border: calc(8 * var(--sleeper-dot)) solid transparent;
+    border-image: url('/assets/images/themes/sleeper/part-ticket.webp') 32 fill round;
+    color: var(--sleeper-card-ink);
+    filter: drop-shadow(0 var(--sleeper-dot) 0 rgb(0 0 0 / 0.25));
+    image-rendering: pixelated;
+}
+
+.sleeper_ticket {
+    display: flex;
+    gap: 0.35rem 1.25rem;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: 2.25rem;
+    padding: 0.2rem 0.4rem 0.2rem 0.6rem;
+}
+
+.sleeper_ticket[hidden] {
+    display: none;
+}
+
+.sleeper_ticket a {
+    min-width: 0;
+    line-height: 1.3;
+}
+
+.sleeper_ticket small {
+    display: block;
+    color: #8c2f28;
+    font-family: var(--sleeper-display);
+    font-size: 0.9375rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.sleeper_ticket b {
+    font-weight: 600;
+}
+
+.sleeper_ticket button {
+    position: relative;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    cursor: pointer;
+}
+
+.sleeper_ticket button svg {
+    width: 0.7rem;
+    margin: auto;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+html.dark .sleeper_ticket svg {
+    filter: none;
+}
+
+/*
+ * The rest of the site
+ */
+
+:root.theme_sleeper:not(.sleeper_cover) {
+    --sleeper-margin: max(1.25rem, (100vw - 76rem) / 2);
+    --sleeper-view-height: clamp(19rem, 27vw, 25rem);
+}
+
+/* The nav's in rows. */
+@media (max-width: 1023px) {
+    :root.theme_sleeper:not(.sleeper_cover) { --sleeper-view-height: 21.5rem; }
+}
+
+/* The site's own typefaces are still used in its nav and search. */
+.theme_sleeper:not(.sleeper_cover) :is(.shutter_page, .nanoglyph_content, .passages_content) {
+    --font-sans: var(--sleeper-sans);
+    font-synthesis-weight: none; /* the display face has only one */
+}
+
+.theme_sleeper ::selection {
+    background: #8c2f28;
+    color: #fbf3e0;
+}
+
+/*
+ * The view
+ */
+
+.sleeper_view {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--sleeper-view-height);
+    overflow: hidden;
+    background: #1c0b0c;
+}
+
+[data-sleeper-view="valley"] .sleeper_view {
+    background: var(--sleeper-sky);
+}
+
+:is(.sleeper_view, .sleeper_foot) canvas {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    max-width: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+
+:is(.sleeper_view, .sleeper_foot) canvas.sleeper_ready {
+    opacity: 1;
+}
+
+/* For the nav to be read over, in the shade of the ceiling. */
+.sleeper_view::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(20 8 10 / 0.9) 3rem, rgb(20 8 10 / 0.55) 4.75rem, transparent 7rem);
+}
+
+[data-sleeper-view="valley"] .sleeper_view::after {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+    .sleeper_view::after {
+        background: linear-gradient(rgb(20 8 10 / 0.9) 7rem, rgb(20 8 10 / 0.5) 9.5rem, transparent 11.5rem);
+    }
+}
+
+/* As tall as the view, which is behind it. */
+.theme_sleeper:not(.sleeper_cover) .shutter_nav {
+    align-items: flex-start;
+    height: var(--sleeper-view-height);
+}
+
+@media (max-width: 1023px) {
+    .theme_sleeper:not(.sleeper_cover) .shutter_nav {
+        align-items: center;
+    }
+
+    .theme_sleeper:not(.sleeper_cover) .shutter_nav > div {
+        flex: none;
+    }
+}
+
+/* The train's wood is dark by day, too. */
+.theme_sleeper:not(.sleeper_cover, [data-sleeper-view="valley"]) .shutter_nav {
+    --sleeper-moon: #ffd27a;
+    --sleeper-nav: #fbf3e0;
+    --sleeper-sky: #1c0b0c;
+    --sleeper-title: #ffecc9;
+}
+
+.theme_sleeper:not(.sleeper_cover) .sleeper_pause {
+    top: calc(var(--sleeper-view-height) - 2.625rem);
+    bottom: auto;
+}
+
+html.dark .sleeper_pause svg {
+    filter: none;
+}
+
+/* At the bottom of the window, if a page is short. */
+.theme_sleeper:not(.sleeper_cover) body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.theme_sleeper:not(.sleeper_cover) body > * {
+    flex: none;
+}
+
+.sleeper_foot {
+    position: relative;
+    width: 100%;
+    margin-top: auto;
+    height: clamp(10rem, 17vw, 15rem);
+    overflow: hidden;
+    background: var(--sleeper-sky);
+}
+
+/* Marquetry, along the bottom of the wall, and the top of the foot. */
+.theme_sleeper:not(.sleeper_cover) .shutter_nav::after,
+.sleeper_scene::after,
+.sleeper_foot::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: calc(7 * var(--sleeper-dot));
+    background: url('/assets/images/themes/sleeper/part-inlay.webp') 50% 0 / calc(32 * var(--sleeper-dot)) calc(7 * var(--sleeper-dot));
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.sleeper_foot::before {
+    top: 0;
+    bottom: auto;
+    z-index: 1;
+}
+
+/*
+ * The masthead
+ */
+
+.theme_sleeper:not(.sleeper_cover) :is(.shutter_page, .shutter_flush) {
+    margin: 0;
+    padding: 0 0 clamp(4.5rem, 8vw, 7rem);
+}
+
+.theme_sleeper .shutter_page .shutter_flush {
+    padding-bottom: 0;
+}
+
+/* In line with the masthead. */
+.theme_sleeper .shutter_flush > :not(.shutter_hero, .mx-auto:has(> .shutter_hero)) {
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: var(--sleeper-margin);
+}
+
+.theme_sleeper .shutter_flush > .container > *,
+.theme_sleeper .shutter_flush > .shutter_prose > :not(figure) {
+    max-width: 43rem;
+    margin-inline: 0;
+}
+
+/* The photo that starts some of them, as wide as the masthead's text can be. */
+:root.theme_sleeper .prose > div[class*="w-[calc(100%+2rem)]"]:first-child {
+    width: 100%;
+    max-width: none;
+    margin: 0 0 clamp(2.5rem, 4.5vw, 4rem);
+}
+
+:root.theme_sleeper .prose > div[class*="w-[calc(100%+2rem)]"]:first-child :is(picture, img) {
+    margin: 0;
+}
+
+:root.theme_sleeper .shutter_flush > .shutter_prose figure {
+    width: 100%;
+    margin-inline: 0;
+}
+
+.theme_sleeper .shutter_hero + .container {
+    margin-top: 0;
+}
+
+.theme_sleeper:not(.sleeper_cover) .shutter_hero {
+    position: relative;
+    display: block; /* some are hidden without the theme */
+    max-width: none;
+    margin: 0 0 clamp(1.5rem, 3vw, 2.75rem);
+    padding: clamp(2.5rem, 4.2vw, 4rem) var(--sleeper-margin) clamp(1rem, 2vw, 1.75rem);
+    background: var(--sleeper-shade) 50% 0 / calc(64 * var(--sleeper-dot)) calc(30 * var(--sleeper-dot)) repeat-x;
+    text-align: left;
+}
+
+.theme_sleeper:not(.sleeper_cover) .shutter_hero .container {
+    width: auto;
+    max-width: none;
+    margin: 0;
+}
+
+/* What it is, on a sign, and then where or when. */
+.theme_sleeper .sleeper_kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    align-items: center;
+    margin: 0 0 1.1rem;
+    color: var(--sleeper-soft);
+    font-family: var(--sleeper-serif);
+    font-size: 1.0625rem;
+    font-style: italic;
+    line-height: 1.3;
+}
+
+.sleeper_kicker b,
+.theme_sleeper .shutter_endnote > .container::before,
+.theme_sleeper .shutter_page :is(.shutter_index, .shutter_log) h2 {
+    display: block;
+    width: fit-content;
+    color: var(--sleeper-brass);
+    font-family: var(--sleeper-display);
+    font-size: 1.125rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+/* Something from the compartment. */
+.theme_sleeper:not([data-sleeper-view="valley"], [data-sleeper-view="corridor"]) .sleeper_kicker::before {
+    content: '';
+    width: calc(28 * var(--sleeper-dot));
+    height: calc(28 * var(--sleeper-dot));
+    margin: 0 0.15rem 0.3rem 0;
+    background: var(--sleeper-icon) 0 0 / 100% 100%;
+    image-rendering: pixelated;
+}
+
+@media (max-width: 699px) {
+    .theme_sleeper:not([data-sleeper-view="valley"], [data-sleeper-view="corridor"]) .sleeper_kicker {
+        display: grid;
+        grid-template-columns: auto 1fr;
+    }
+
+    .theme_sleeper:not([data-sleeper-view="valley"], [data-sleeper-view="corridor"]) .sleeper_kicker::before {
+        grid-row: 1 / 3;
+    }
+
+    .sleeper_kicker b {
+        align-self: end;
+    }
+}
+
+[data-sleeper-view="reading"] { --sleeper-icon: url('/assets/images/themes/sleeper/part-icon-book.webp'); }
+[data-sleeper-view="writing"] { --sleeper-icon: url('/assets/images/themes/sleeper/part-icon-typewriter.webp'); }
+[data-sleeper-view="dining"] { --sleeper-icon: url('/assets/images/themes/sleeper/part-icon-wine.webp'); }
+[data-sleeper-view="mail"] { --sleeper-icon: url('/assets/images/themes/sleeper/part-icon-letter.webp'); }
+[data-sleeper-view="camera"] { --sleeper-icon: url('/assets/images/themes/sleeper/part-icon-camera.webp'); }
+[data-sleeper-view="luggage"] { --sleeper-icon: url('/assets/images/themes/sleeper/part-icon-case.webp'); }
+[data-sleeper-view="berth"] { --sleeper-icon: url('/assets/images/themes/sleeper/part-icon-lamp.webp'); }
+[data-sleeper-view="cab"] { --sleeper-icon: url('/assets/images/themes/sleeper/part-icon-gauge.webp'); }
+
+.sleeper_kicker a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+:root.theme_sleeper:not(.sleeper_cover) .shutter_headline {
+    margin: 0;
+    color: var(--sleeper-title);
+    font-family: var(--sleeper-display);
+    font-size: clamp(3.1rem, 7vw, 6rem);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: 0.035em;
+    text-align: left;
+    text-transform: uppercase;
+    text-wrap: balance;
+}
+
+/* A piece's title has to be read, so it's set like a destination. */
+:root.theme_sleeper:not(.sleeper_cover) .shutter_headline_long {
+    max-width: 22ch;
+    font-size: clamp(2.3rem, 4.9vw, 4.1rem);
+    line-height: 1.06;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+:root.theme_sleeper:not(.sleeper_cover) .shutter_hero :is(.prose p, p.shutter_dek) {
+    display: block;
+    max-width: 40rem;
+    margin: 1.1rem 0 0;
+    color: var(--sleeper-ink);
+    font-family: var(--sleeper-serif);
+    font-size: 1.1875rem;
+    font-style: normal;
+    line-height: 1.6;
+    text-align: left;
+    text-wrap: pretty;
+}
+
+.theme_sleeper .shutter_hero .feed_icon {
+    white-space: nowrap;
+}
+
+/* These are in the sign, or what's said about when it was sent. */
+:root.theme_sleeper:not(.sleeper_cover) .shutter_hero:is(:has(+ .shutter_wire), :has(~ .shutter_mount)) p:is(.shutter_dek, .shutter_meta) {
+    display: none;
+}
+
+/*
+ * A route, at the top of each of its stops (content/routes.toml)
+ */
+
+.theme_sleeper .sleeper_route {
+    display: block;
+    margin-top: 2.25rem;
+}
+
+.sleeper_route_name {
+    margin-bottom: 1rem;
+    color: var(--sleeper-brass);
+    font-family: var(--sleeper-display);
+    font-size: 1.125rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.sleeper_route ol {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    max-width: 62rem;
+}
+
+.sleeper_route li {
+    position: relative;
+    padding: 2.1rem 1.5rem 0 0;
+    font-size: 1rem;
+    line-height: 1.35;
+    font-family: var(--sleeper-serif);
+}
+
+.sleeper_route li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: calc(3 * var(--sleeper-dot));
+    left: calc(6 * var(--sleeper-dot));
+    width: 100%;
+    height: calc(7 * var(--sleeper-dot));
+    background: url('/assets/images/themes/sleeper/part-rail-across.webp') 0 0 / calc(8 * var(--sleeper-dot)) calc(7 * var(--sleeper-dot));
+    image-rendering: pixelated;
+}
+
+.sleeper_route li::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(13 * var(--sleeper-dot));
+    height: calc(13 * var(--sleeper-dot));
+    background: var(--sleeper-stop) 0 0 / 100% 100%;
+    image-rendering: pixelated;
+}
+
+.sleeper_route li[aria-current]::after {
+    background-image: var(--sleeper-lamp);
+}
+
+.sleeper_route li.sleeper_route_change::after {
+    top: calc(-2 * var(--sleeper-dot));
+    width: calc(17 * var(--sleeper-dot));
+    height: calc(17 * var(--sleeper-dot));
+    background-image: var(--sleeper-station);
+}
+
+.sleeper_route li[aria-current] span:last-of-type {
+    font-weight: 600;
+}
+
+.sleeper_route small {
+    display: block;
+    color: var(--sleeper-soft);
+}
+
+.sleeper_route_year {
+    display: block;
+    color: var(--sleeper-brass);
+    font-family: var(--sleeper-sans);
+    font-size: 0.875rem;
+}
+
+.sleeper_route a:hover,
+.sleeper_next a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--sleeper-red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+}
+
+@media (max-width: 699px) {
+    .sleeper_route ol {
+        grid-auto-flow: row;
+    }
+
+    .sleeper_route li {
+        padding: 0 0 1.1rem 2.4rem;
+    }
+
+    .sleeper_route li:not(:last-child)::before {
+        top: calc(6 * var(--sleeper-dot));
+        left: calc(3 * var(--sleeper-dot));
+        width: calc(7 * var(--sleeper-dot));
+        height: 100%;
+        background: var(--sleeper-rail) 0 0 / calc(7 * var(--sleeper-dot)) calc(8 * var(--sleeper-dot));
+    }
+}
+
+/* The end of the line, or the next stop on it. */
+.theme_sleeper .sleeper_end {
+    display: block;
+    margin-top: 3.5rem;
+}
+
+.sleeper_halt {
+    display: block;
+    width: min(calc(208 * var(--sleeper-dot)), 100%);
+    margin: 0 auto 2.5rem;
+    image-rendering: pixelated;
+}
+
+.sleeper_next {
+    margin-top: 1.25rem;
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    line-height: 1.25;
+    font-family: var(--sleeper-display);
+    text-align: center;
+}
+
+.sleeper_next span {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--sleeper-soft);
+    font-size: 1.0625rem;
+    font-family: var(--sleeper-serif);
+    font-style: italic;
+}
+
+/*
+ * Text
+ */
+
+:root.theme_sleeper .prose {
+    --tw-prose-body: var(--sleeper-ink);
+    --tw-prose-headings: var(--sleeper-ink);
+    --tw-prose-lead: var(--sleeper-ink);
+    --tw-prose-links: var(--sleeper-ink);
+    --tw-prose-bold: var(--sleeper-ink);
+    --tw-prose-counters: var(--sleeper-brass);
+    --tw-prose-bullets: var(--sleeper-red);
+    --tw-prose-hr: var(--sleeper-rule);
+    --tw-prose-quotes: var(--sleeper-ink);
+    --tw-prose-quote-borders: var(--sleeper-red);
+    --tw-prose-captions: var(--sleeper-soft);
+    --tw-prose-code: var(--sleeper-ink);
+    --tw-prose-th-borders: var(--sleeper-hair);
+    --tw-prose-td-borders: var(--sleeper-hair);
+    color: var(--sleeper-ink);
+}
+
+:root.theme_sleeper {
+    --sleeper-hair: color-mix(in srgb, var(--sleeper-rule) 32%, transparent);
+}
+
+:root.theme_sleeper .prose :is(p, li, blockquote, strong) {
+    color: inherit;
+}
+
+:root.theme_sleeper :is(.article-content, .fragment_content) {
+    font-size: 1.1875rem;
+    line-height: 1.7;
+}
+
+:root.theme_sleeper :is(.article-content, .fragment_content) > :first-child {
+    margin-top: 0;
+}
+
+.theme_sleeper .shutter_page :is(.hyphens-auto, p) {
+    hyphens: manual;
+    overflow-wrap: break-word; /* long addresses */
+}
+
+:root.theme_sleeper .prose :is(p, li, dd, figcaption, td) a:not(:has(> :is(img, picture))),
+.theme_sleeper .shutter_page .shutter_endnote a {
+    border-bottom: 1px solid var(--sleeper-red);
+    font-family: inherit;
+    font-weight: inherit;
+}
+
+:root.theme_sleeper .prose :is(p, li, dd, figcaption, td) a:not(:has(> :is(img, picture))):hover {
+    border-bottom-width: 2px;
+}
+
+:root.theme_sleeper .prose :is(h1, h2, h3, h4) {
+    color: var(--sleeper-ink);
+    font-family: var(--sleeper-display);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.005em;
+    text-wrap: balance;
+}
+
+:root.theme_sleeper .prose :is(h2, h3, h4) a { font: inherit; }
+:root.theme_sleeper .prose h2 { margin: 2.1em 0 0.5em; font-size: 1.75em; }
+:root.theme_sleeper .prose h3 { margin: 1.7em 0 0.4em; font-size: 1.4em; }
+:root.theme_sleeper .prose h4 { margin: 1.5em 0 0.3em; font-size: 1.15em; }
+
+:root.theme_sleeper .article-content > p:first-child::first-letter {
+    float: left;
+    margin: 0.06em 0.16em 0 0;
+    padding: 0.18em 0.24em 0.12em;
+    background: url('/assets/images/themes/sleeper/part-initial.webp') 0 0 / 100% 100%;
+    color: #fbe9c4;
+    font-family: var(--sleeper-display);
+    font-size: 4.1em;
+    font-weight: 400;
+    line-height: 0.78;
+    text-transform: uppercase;
+    image-rendering: pixelated;
+}
+
+:root.theme_sleeper .prose blockquote {
+    border-left: calc(2 * var(--sleeper-dot)) solid var(--sleeper-rule);
+    font-style: italic;
+}
+
+:root.theme_sleeper .prose blockquote p {
+    font-family: var(--sleeper-serif);
+}
+
+:root.theme_sleeper .prose blockquote p::before,
+:root.theme_sleeper .prose blockquote p::after {
+    content: none;
+}
+
+:root.theme_sleeper .prose hr {
+    height: calc(9 * var(--sleeper-dot));
+    border: 0;
+    background: var(--sleeper-divider) 50% 50% / calc(61 * var(--sleeper-dot)) calc(9 * var(--sleeper-dot)) no-repeat;
+    image-rendering: pixelated;
+}
+
+.theme_sleeper .shutter_page > hr {
+    height: 0;
+    border: 0;
+    border-top: 1px solid var(--sleeper-hair);
+}
+
+/* Photos are seen through a window of the train. */
+.theme_sleeper .shutter_print img,
+.theme_sleeper .shutter_mount > div,
+.theme_sleeper .shutter_prints img,
+.theme_sleeper .shutter_wire .dead_wire_media :is(img, video),
+:root.theme_sleeper .web_only .shutter_page > div[class*="_highlight"] img,
+:root.theme_sleeper .prose > div[class*="w-[calc(100%+2rem)]"]:first-child img {
+    border: calc(7 * var(--sleeper-dot)) solid transparent;
+    border-image: url('/assets/images/themes/sleeper/part-frame.webp') 28 stretch;
+    border-radius: 0;
+    image-rendering: auto;
+}
+
+:root.theme_sleeper .prose img:not([src$=".svg"]),
+.theme_sleeper .shutter_print img,
+.theme_sleeper .shutter_wire :is(img, video) {
+    border-radius: 0;
+}
+
+:root.theme_sleeper :is(.prose, .nanoglyph_content, .passages_content) pre.chroma {
+    border: calc(6 * var(--sleeper-dot)) solid transparent;
+    border-image: var(--sleeper-fine) 24 stretch;
+    border-radius: 0;
+    background: var(--sleeper-sheet) padding-box;
+}
+
+:root.theme_sleeper :not(pre) > code {
+    border-radius: 0;
+}
+
+:root.theme_sleeper .fragment_content :not(pre) > code {
+    background: color-mix(in srgb, var(--sleeper-ink) 9%, transparent);
+}
+
+/* A timetable. */
+:root.theme_sleeper .prose table {
+    border-top: var(--sleeper-dot) solid var(--sleeper-rule);
+    border-bottom: var(--sleeper-dot) solid var(--sleeper-rule);
+}
+
+:root.theme_sleeper .prose thead {
+    border-bottom: 1px solid var(--sleeper-rule);
+}
+
+:root.theme_sleeper .prose thead th {
+    color: var(--sleeper-brass);
+    font-family: var(--sleeper-sans);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+:root.theme_sleeper .prose tbody tr {
+    border-bottom: 1px solid var(--sleeper-hair);
+}
+
+/* A label between two lines, like the one over /now's archive. */
+.theme_sleeper .shutter_page .flex:has(> .bg-gradient-to-r) {
+    margin-bottom: 1.5rem;
+    border-bottom: var(--sleeper-dot) solid var(--sleeper-rule);
+    padding-bottom: 0.9rem;
+}
+
+.theme_sleeper .shutter_page :is(.bg-gradient-to-r, .bg-gradient-to-l) {
+    display: none;
+}
+
+.theme_sleeper .shutter_page .flex > .bg-gradient-to-r + h2 {
+    margin: 0;
+    color: var(--sleeper-ink);
+    font-size: 1.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-family: var(--sleeper-display);
+    font-weight: 400;
+}
+
+/* Small print, in any of the colors that pages use for it. */
+.theme_sleeper .shutter_page :is(.text-proseBody, .text-proseLinks):not(h2, .shutter_plate_number) {
+    color: var(--sleeper-ink);
+}
+
+.theme_sleeper .shutter_page :is(.text-slate-400, .text-slate-500) {
+    color: var(--sleeper-soft);
+}
+
+.theme_sleeper .shutter_page > p.text-center {
+    margin-inline: var(--sleeper-margin);
+    font-size: 1.25rem;
+    text-align: left;
+    font-family: var(--sleeper-display);
+}
+
+/*
+ * Articles and fragments
+ */
+
+.theme_sleeper .shutter_print {
+    margin: 0 var(--sleeper-margin) clamp(2.5rem, 4.5vw, 4rem);
+}
+
+/* It goes right under the masthead. */
+.theme_sleeper .shutter_hero:has(+ .shutter_print) {
+    margin-bottom: 1rem;
+}
+
+.theme_sleeper .shutter_print > div {
+    max-width: none;
+    margin: 0;
+}
+
+.theme_sleeper .shutter_print_fragment {
+    padding: 0;
+}
+
+.theme_sleeper .shutter_story_date {
+    display: none;
+}
+
+.theme_sleeper .shutter_story {
+    max-width: none;
+    margin: 0;
+    padding: 0 var(--sleeper-margin) 3rem;
+}
+
+.theme_sleeper .shutter_story > div {
+    justify-content: space-between;
+}
+
+.theme_sleeper .shutter_story > div > :not(.dead_beside) {
+    flex: 0 1 43rem;
+    padding: 0;
+    border: 0;
+}
+
+/* The title, date, and place are in the masthead already, so all that's beside a
+   story is what isn't. */
+.theme_sleeper .shutter_story .dead_beside {
+    flex-basis: 11rem;
+    border: 0;
+}
+
+.theme_sleeper .shutter_story > div > .dead_beside:last-child {
+    flex-basis: 15rem;
+}
+
+.theme_sleeper .shutter_colophon {
+    margin: 0;
+    color: var(--sleeper-soft);
+    font-size: 0.9375rem;
+    font-style: normal;
+    letter-spacing: 0;
+    line-height: 1.45;
+    text-align: left;
+    font-family: var(--sleeper-serif);
+}
+
+.theme_sleeper .shutter_colophon > div {
+    padding: 0 0 1rem;
+    border: 0;
+    font-style: normal;
+}
+
+.theme_sleeper .shutter_colophon > div:has(.mb-0\.5) {
+    display: none;
+}
+
+.theme_sleeper .shutter_colophon a {
+    border-bottom: 1px solid var(--sleeper-red);
+    color: var(--sleeper-ink);
+    font-weight: 400;
+}
+
+/* A fragment has no list of what's in it for the other side. */
+.theme_sleeper .shutter_story:has(.fragment_content) > div > .dead_beside {
+    display: none;
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+    .theme_sleeper .shutter_story .dead_beside:first-child {
+        display: none;
+    }
+
+    .theme_sleeper .shutter_story > div {
+        justify-content: flex-start;
+    }
+}
+
+/* What's in a story, as a line with a stop for each part of it. */
+.theme_sleeper .toc {
+    position: relative;
+    border: 0;
+    font-size: 0.875rem;
+}
+
+.theme_sleeper .toc.sticky {
+    position: sticky;
+    padding: 0.25rem 0 1rem;
+}
+
+.theme_sleeper .toc > ol {
+    position: relative;
+}
+
+.theme_sleeper .toc > ol::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: calc(3 * var(--sleeper-dot));
+    width: calc(7 * var(--sleeper-dot));
+    background: var(--sleeper-rail) 0 0 / calc(7 * var(--sleeper-dot)) calc(8 * var(--sleeper-dot));
+    image-rendering: pixelated;
+}
+
+.theme_sleeper .toc ol ol {
+    padding: 0;
+}
+
+:root.theme_sleeper .toc a {
+    position: relative;
+    padding-left: 2.4rem;
+    color: var(--sleeper-ink);
+    font-family: var(--sleeper-serif);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.35;
+}
+
+:root.theme_sleeper .toc ol ol a {
+    padding-left: 2.4rem;
+    color: var(--sleeper-soft);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.theme_sleeper .toc a::before {
+    content: '';
+    position: absolute;
+    top: -0.15rem;
+    left: 0;
+    width: calc(13 * var(--sleeper-dot));
+    height: calc(13 * var(--sleeper-dot));
+    background: var(--sleeper-stop) 0 0 / 100% 100%;
+    image-rendering: pixelated;
+}
+
+/* Smaller stops, where only some trains do. */
+.theme_sleeper .toc ol ol a::before {
+    top: 0.15rem;
+    left: calc(3 * var(--sleeper-dot));
+    width: calc(7 * var(--sleeper-dot));
+    height: calc(7 * var(--sleeper-dot));
+    background-image: var(--sleeper-minor);
+}
+
+:root.theme_sleeper .toc .sleeper_here > a {
+    color: var(--sleeper-brass);
+}
+
+.theme_sleeper .toc .sleeper_here > a::before {
+    top: -0.15rem;
+    left: 0;
+    width: calc(13 * var(--sleeper-dot));
+    height: calc(13 * var(--sleeper-dot));
+    background-image: var(--sleeper-lamp);
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+    .theme_sleeper .toc.float-right {
+        margin-right: 0;
+        background: var(--sleeper-paper);
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .theme_sleeper .toc.float-right {
+        margin-right: -14rem;
+        max-width: 12.5rem;
+    }
+}
+
+/* What's below a story. */
+.theme_sleeper .shutter_endnote {
+    padding: 2rem var(--sleeper-margin) 2.5rem;
+    border-top: 1px solid var(--sleeper-hair);
+}
+
+.theme_sleeper .shutter_endnote > .container {
+    max-width: 43rem;
+    margin: 0 auto;
+}
+
+/* In line with the story above it. */
+@media (min-width: 1280px) {
+    .theme_sleeper .shutter_story:has(.toc) ~ .shutter_endnote > .container {
+        margin-left: 14.5rem;
+    }
+}
+
+@media (max-width: 1279px) {
+    .theme_sleeper .shutter_endnote > .container {
+        margin: 0;
+    }
+}
+
+.theme_sleeper .shutter_endnote > .container::before {
+    content: attr(data-sleeper-label);
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+}
+
+:root.theme_sleeper .shutter_endnote :is(.prose, .prose p) {
+    font-size: 0.9375rem;
+    font-style: normal;
+    line-height: 1.6;
+}
+
+/*
+ * Lists by year, which are boards of departures
+ */
+
+.theme_sleeper :is(.shutter_index, .shutter_log_books) {
+    max-width: none;
+    margin: 0;
+    padding: 0 var(--sleeper-margin);
+}
+
+/* The years to jump to. */
+.theme_sleeper :is(.shutter_index, .shutter_log) .font-mono {
+    margin: 0;
+    color: var(--sleeper-soft);
+    font-family: var(--sleeper-display);
+    font-size: 1.0625rem;
+    letter-spacing: 0.03em;
+}
+
+.theme_sleeper :is(.shutter_index, .shutter_log) .font-mono a:is(:hover, [aria-current='true']) {
+    text-decoration: underline;
+    text-decoration-color: var(--sleeper-red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+}
+
+.theme_sleeper .shutter_index div:has(> h2) {
+    --sleeper-at: 1.25rem;
+
+    padding: 0;
+    border: 0;
+}
+
+/* A year is a larger station on the same line. */
+.theme_sleeper .shutter_page .shutter_index h2 {
+    position: relative;
+    padding-left: 3.75rem;
+    font-size: 2rem;
+    line-height: calc(17 * var(--sleeper-dot));
+    letter-spacing: 0.04em;
+}
+
+.theme_sleeper .shutter_index h2::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(var(--sleeper-at) - 8.5 * var(--sleeper-dot));
+    width: calc(17 * var(--sleeper-dot));
+    height: calc(17 * var(--sleeper-dot));
+    background: var(--sleeper-station) 0 0 / 100% 100%;
+    image-rendering: pixelated;
+}
+
+.theme_sleeper .shutter_index ul:has(> li[class*="shutter_index"]) {
+    position: relative;
+    margin: 0;
+    padding: 0.5rem 0 2.25rem;
+}
+
+.theme_sleeper .shutter_index div:has(> h2) > ul:last-child {
+    padding-bottom: 0;
+}
+
+.theme_sleeper .shutter_index ul:has(> li[class*="shutter_index"])::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    left: calc(var(--sleeper-at) - 3.5 * var(--sleeper-dot));
+    width: calc(7 * var(--sleeper-dot));
+    background: var(--sleeper-rail) 0 0 / calc(7 * var(--sleeper-dot)) calc(8 * var(--sleeper-dot));
+    image-rendering: pixelated;
+}
+
+.theme_sleeper .shutter_index div:has(> h2) > ul:last-child::before {
+    bottom: 2rem;
+}
+
+.theme_sleeper .shutter_index li[class*="shutter_index"] {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem 6.75rem minmax(0, 1fr) auto;
+    column-gap: 1.25rem;
+    align-items: baseline;
+    margin: 0;
+    padding: 1.25rem 0;
+}
+
+.theme_sleeper .shutter_index li[class*="shutter_index"] + li {
+    border: 0;
+}
+
+.theme_sleeper .shutter_index li[class*="shutter_index"]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 3.75rem;
+    height: 1px;
+    background: var(--sleeper-hair);
+}
+
+.theme_sleeper .shutter_index li[class*="shutter_index"]:first-child::before {
+    display: none;
+}
+
+.theme_sleeper .shutter_index li[class*="shutter_index"]::after {
+    content: '';
+    position: absolute;
+    top: calc(1.25rem + 1.05em - 6.5 * var(--sleeper-dot));
+    left: calc(var(--sleeper-at) - 6.5 * var(--sleeper-dot));
+    width: calc(13 * var(--sleeper-dot));
+    height: calc(13 * var(--sleeper-dot));
+    background: var(--sleeper-stop) 0 0 / 100% 100%;
+    image-rendering: pixelated;
+}
+
+.theme_sleeper .shutter_index li[class*="shutter_index"]:has(a:hover)::after {
+    background-image: var(--sleeper-lamp);
+}
+
+.theme_sleeper .shutter_index_story > div {
+    display: contents;
+}
+
+.theme_sleeper .shutter_index li[class*="shutter_index"] span {
+    grid-row: 1;
+    grid-column: 2;
+    margin: 0;
+    color: var(--sleeper-brass);
+    font-family: var(--sleeper-sans);
+    font-size: 0.9375rem;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.theme_sleeper .shutter_index li[class*="shutter_index"] a:not(:has(img)) {
+    grid-row: 1;
+    grid-column: 3;
+    justify-self: start;
+    border: 0;
+    color: var(--sleeper-ink);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.005em;
+    text-wrap: pretty;
+    font-family: var(--sleeper-display);
+}
+
+.theme_sleeper .shutter_index .shutter_index_story a:not(:has(img)) { font-size: clamp(1.45rem, 1.15rem + 0.95vw, 1.95rem); }
+.theme_sleeper .shutter_index .shutter_index_line a { font-size: clamp(1.25rem, 1.1rem + 0.45vw, 1.5rem); }
+
+.theme_sleeper .shutter_index .shutter_index_line {
+    padding: 0.7rem 0;
+}
+
+.theme_sleeper .shutter_index .shutter_index_line::after {
+    top: calc(0.7rem + 0.95em - 6.5 * var(--sleeper-dot));
+}
+
+.theme_sleeper .shutter_index li a:not(:has(img)):hover {
+    text-decoration: underline;
+    text-decoration-color: var(--sleeper-red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+}
+
+.theme_sleeper .shutter_index_story p {
+    grid-row: 2;
+    grid-column: 3;
+    max-width: 42rem;
+    margin-top: 0.45rem;
+    color: var(--sleeper-soft);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-family: var(--sleeper-serif);
+}
+
+.theme_sleeper .shutter_index_story > a:has(img) {
+    grid-row: 1 / 3;
+    grid-column: 4;
+    align-self: start;
+}
+
+.theme_sleeper .shutter_index_story img {
+    float: none;
+    width: 6rem;
+    margin: 0.3rem 0 0;
+    border: calc(5 * var(--sleeper-dot)) solid transparent;
+    border-image: url('/assets/images/themes/sleeper/part-frame.webp') 28 stretch;
+    border-radius: 0;
+}
+
+/* Not running yet. */
+.theme_sleeper .shutter_index_draft::after {
+    opacity: 0.35;
+}
+
+@media (max-width: 767px) {
+    .theme_sleeper .shutter_index li[class*="shutter_index"] {
+        grid-template-columns: 2rem minmax(0, 1fr) auto;
+        row-gap: 0.15rem;
+        column-gap: 0.5rem;
+    }
+
+    .theme_sleeper .shutter_index div:has(> h2) {
+        --sleeper-at: 0.8125rem;
+    }
+
+    .theme_sleeper .shutter_page .shutter_index h2,
+    .theme_sleeper .shutter_index li[class*="shutter_index"] {
+        padding-left: 0;
+    }
+
+    .theme_sleeper .shutter_page .shutter_index h2 {
+        padding-left: 2.5rem;
+    }
+
+    .theme_sleeper .shutter_index li[class*="shutter_index"]::before {
+        left: 2.5rem;
+    }
+
+    .theme_sleeper .shutter_index li[class*="shutter_index"] a:not(:has(img)) {
+        grid-row: 2;
+        grid-column: 2;
+    }
+
+    .theme_sleeper .shutter_index_story p {
+        grid-row: 3;
+        grid-column: 2 / -1;
+    }
+
+    .theme_sleeper .shutter_index_story > a:has(img) {
+        grid-column: 3;
+    }
+
+    .theme_sleeper .shutter_index_story img {
+        width: 4rem;
+    }
+}
+
+/*
+ * Logs by year: /reading and /twitter
+ */
+
+.theme_sleeper .shutter_page .shutter_log h2 {
+    font-size: 2rem;
+}
+
+.theme_sleeper .shutter_log {
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: var(--sleeper-margin);
+}
+
+.theme_sleeper .shutter_log h3 {
+    color: var(--sleeper-ink);
+    font-family: var(--sleeper-sans);
+}
+
+.theme_sleeper .shutter_log nav.font-mono {
+    background: var(--sleeper-paper);
+}
+
+.theme_sleeper .shutter_log_books div:has(> div > h2) {
+    border-left: 0;
+}
+
+.theme_sleeper .shutter_log_books :is(div:has(> h2), ul > div) {
+    padding-left: 0;
+    border-color: var(--sleeper-hair);
+}
+
+.theme_sleeper .shutter_log_books div:has(> h2) {
+    border-bottom: var(--sleeper-dot) solid var(--sleeper-rule);
+}
+
+.theme_sleeper .shutter_log_books div:has(> h2):first-child {
+    padding-top: 0;
+}
+
+.theme_sleeper .shutter_log_books .font-semibold {
+    font-size: 1.375rem;
+    font-weight: 400;
+    line-height: 1.2;
+    text-wrap: balance;
+    font-family: var(--sleeper-display);
+}
+
+.theme_sleeper .shutter_log_books .italic {
+    color: var(--sleeper-soft);
+    font-family: var(--sleeper-serif);
+    font-size: 1rem;
+}
+
+.theme_sleeper .shutter_log_books [class*="basis-[40px]"] {
+    flex-basis: 3.5rem;
+    font-family: var(--sleeper-sans);
+    white-space: nowrap;
+}
+
+.theme_sleeper .shutter_log_books [class*="basis-[80px]"] {
+    color: var(--sleeper-rule);
+}
+
+:root.theme_sleeper .shutter_log_books .prose p {
+    font-size: 1rem;
+    line-height: 1.55;
+}
+
+/*
+ * Atoms
+ */
+
+/* A grand hotel, with a window for each day, and a light on in those when something
+   was published (theme_sleeper.js). The days' squares are over them, clear. */
+.theme_sleeper #contribution-grid {
+    max-width: none;
+    margin: 0 max(0.75rem, (100vw - 84rem) / 2) clamp(2.5rem, 4.5vw, 4rem);
+    padding: 0;
+    overflow: auto hidden;
+    border: calc(7 * var(--sleeper-dot)) solid transparent;
+    border-image: url('/assets/images/themes/sleeper/part-frame.webp') 28 stretch;
+    background: var(--sleeper-sheet) padding-box;
+    scrollbar-width: none;
+}
+
+.sleeper_hotel {
+    display: block;
+    max-width: none;
+}
+
+.theme_sleeper #contribution-grid > .grid {
+    position: absolute;
+    top: var(--sleeper-days-top);
+    left: var(--sleeper-days-left);
+    gap: 0;
+    grid-auto-columns: var(--sleeper-day-width) !important;
+    grid-template-rows: repeat(7, var(--sleeper-day-height)) !important;
+}
+
+.theme_sleeper #contribution-grid .contrib-cell {
+    aspect-ratio: auto;
+    border-radius: 0;
+    background: none;
+}
+
+.theme_sleeper #contribution-grid .contrib-cell:hover {
+    outline: var(--sleeper-dot) solid #f7dc98;
+    outline-offset: 0;
+}
+
+/* Months, under it. */
+.theme_sleeper #contribution-grid > .relative {
+    position: absolute;
+    top: calc(var(--sleeper-hotel-height) + 0.7rem);
+    left: var(--sleeper-days-left);
+    width: var(--sleeper-days-width);
+    margin: 0;
+}
+
+.theme_sleeper #contribution-grid > .relative span {
+    border: 0;
+    color: var(--sleeper-brass);
+    font-family: var(--sleeper-display);
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+}
+
+.theme_sleeper #contribution-grid::after {
+    content: '';
+    display: block;
+    height: 2.75rem;
+}
+
+.theme_sleeper #contrib-tooltip {
+    border: calc(6 * var(--sleeper-dot)) solid transparent;
+    border-image: url('/assets/images/themes/sleeper/part-ticket.webp') 32 fill round;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--sleeper-card-ink);
+    font-size: 0.8125rem;
+}
+
+.theme_sleeper .shutter_wire {
+    --sleeper-at: 1.25rem;
+
+    max-width: none;
+    padding: 0 var(--sleeper-margin);
+}
+
+.theme_sleeper .shutter_wire > div {
+    position: relative;
+    padding: 2.25rem 0 2.75rem 3.75rem;
+}
+
+/* The line, and a stop on it. */
+.theme_sleeper .shutter_wire > div::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    left: calc(var(--sleeper-at) - 3.5 * var(--sleeper-dot));
+    width: calc(7 * var(--sleeper-dot));
+    background: var(--sleeper-rail) 0 0 / calc(7 * var(--sleeper-dot)) calc(8 * var(--sleeper-dot));
+    image-rendering: pixelated;
+}
+
+.theme_sleeper .shutter_wire > div::after {
+    content: '';
+    position: absolute;
+    top: 2.3rem;
+    left: calc(var(--sleeper-at) - 6.5 * var(--sleeper-dot));
+    width: calc(13 * var(--sleeper-dot));
+    height: calc(13 * var(--sleeper-dot));
+    background: var(--sleeper-stop) 0 0 / 100% 100%;
+    image-rendering: pixelated;
+}
+
+.theme_sleeper .shutter_page > hr:has(+ .shutter_wire),
+.theme_sleeper .shutter_wire + hr {
+    max-width: none;
+    margin: 0 var(--sleeper-margin) 0 calc(var(--sleeper-margin) + 3.75rem);
+}
+
+.theme_sleeper .shutter_wire .font-bold.text-xs {
+    margin: 0;
+    color: var(--sleeper-soft);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.5;
+}
+
+.theme_sleeper .shutter_wire_number {
+    color: var(--sleeper-brass);
+    font-family: var(--sleeper-display);
+    font-size: 1.1875rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+}
+
+.theme_sleeper .shutter_wire .prose {
+    max-width: 42rem;
+    padding-inline: 0;
+    font-size: 1.125rem;
+    line-height: 1.65;
+}
+
+:root.theme_sleeper .shutter_wire .prose h1 {
+    margin: 0 0 0.5em;
+    font-size: 1.95rem;
+}
+
+.theme_sleeper .shutter_wire_title {
+    border: 0;
+}
+
+.theme_sleeper .shutter_wire .dead_wire_media {
+    width: calc(100% + 0.5rem);
+    margin: 2rem -0.5rem 0 0;
+}
+
+/* On its own page, what's in the masthead isn't said again, and there's no line,
+   because it's the only stop. */
+.theme_sleeper .shutter_hero + .shutter_wire :is(.shutter_wire_title, .font-bold.text-xs) { display: none; }
+.theme_sleeper .shutter_hero + .shutter_wire > div::before,
+.theme_sleeper .shutter_hero + .shutter_wire > div::after { display: none; }
+.theme_sleeper .shutter_hero + .shutter_wire > div { padding: 0 0 2rem; }
+.theme_sleeper .shutter_hero + .shutter_wire > div > :first-child { display: none; }
+.theme_sleeper .shutter_hero + .shutter_wire > div > :last-child { margin: 0; }
+.theme_sleeper .shutter_hero + .shutter_wire .shutter_wire_title + * { margin-top: 0; }
+
+@media (min-width: 768px) {
+    .theme_sleeper .shutter_wire > div > :first-child {
+        flex-basis: 7.5rem;
+        margin: 0 1.25rem 0 0;
+    }
+
+    .theme_sleeper .shutter_wire > div > :last-child {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .theme_sleeper .shutter_wire > div { padding-left: 2.5rem; }
+    .theme_sleeper .shutter_wire { --sleeper-at: 0.8125rem; }
+    .theme_sleeper .shutter_wire > div > :first-child { margin-bottom: 0.75rem; padding: 0; }
+    .theme_sleeper .shutter_page > hr:has(+ .shutter_wire),
+    .theme_sleeper .shutter_wire + hr { margin-left: calc(var(--sleeper-margin) + 2.5rem); }
+}
+
+/*
+ * Sequences and photos, which are what people came to see, so they're left alone
+ */
+
+:root.theme_sleeper .shutter_page > .shutter_plate_number {
+    font-size: 2rem;
+}
+
+.theme_sleeper .shutter_prints {
+    gap: 2.5rem;
+    padding: 0 max(0.75rem, (100vw - 84rem) / 2);
+}
+
+.theme_sleeper .shutter_mount {
+    max-width: 76rem;
+}
+
+.theme_sleeper .shutter_page > .shutter_plate_number {
+    color: var(--sleeper-brass);
+    font-family: var(--sleeper-display);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-align: left;
+    margin: 0 var(--sleeper-margin) 0.75rem;
+}
+
+/* It's in the masthead. */
+.theme_sleeper .shutter_hero:has(.shutter_headline_long) + .shutter_plate_number {
+    display: none;
+}
+
+.theme_sleeper .shutter_mount_caption {
+    max-width: none;
+    margin: 1.75rem 0;
+    padding-inline: var(--sleeper-margin);
+}
+
+.theme_sleeper .shutter_mount_caption > div {
+    max-width: 43rem;
+}
+
+:root.theme_sleeper .shutter_mount_caption h2 {
+    margin: 0 0 0.5em;
+    font-size: 1.95rem;
+}
+
+.theme_sleeper .shutter_mount_caption .not-prose p {
+    color: var(--sleeper-soft);
+    font-size: 0.9375rem;
+}
+
+.theme_sleeper .shutter_hero:has(.shutter_headline_long) ~ .shutter_mount_caption :is(a:has(> h2), .not-prose) {
+    display: none;
+}
+
+/*
+ * Newsletter: a reservation
+ */
+
+.theme_sleeper .shutter_coupon,
+.theme_sleeper #subscribe form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    max-width: 40rem;
+    margin: 1.5rem 0 2rem;
+    padding: 0.75rem 1rem;
+}
+
+.theme_sleeper .shutter_coupon::before {
+    content: 'Reservation';
+    flex-basis: 100%;
+    font-family: var(--sleeper-display);
+    font-size: 1.75rem;
+    line-height: 1;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #8c2f28;
+}
+
+.theme_sleeper .shutter_coupon::after {
+    content: 'Valid on all services. Delivered with breakfast.';
+    flex-basis: 100%;
+    font-family: var(--sleeper-serif);
+    font-size: 0.9375rem;
+    font-style: italic;
+}
+
+/* Over the newsletters' layouts, which are very specific about theirs. */
+:root.theme_sleeper :is(.shutter_coupon, #subscribe form) input:is([type="email"], [type="submit"]) {
+    height: 2.75rem !important;
+    margin: 0 !important;
+    border: var(--sleeper-dot) solid #8a5626 !important;
+    border-radius: 0 !important;
+    font-family: var(--sleeper-sans) !important;
+    font-size: 1rem !important;
+}
+
+:root.theme_sleeper :is(.shutter_coupon, #subscribe form) input[type="email"] {
+    flex: 1 1 13rem !important;
+    min-width: 0 !important;
+    padding: 0 0.75rem !important;
+    background: #fbf3df !important;
+    color: var(--sleeper-card-ink) !important;
+}
+
+:root.theme_sleeper :is(.shutter_coupon, #subscribe form) input[type="submit"] {
+    padding: 0 1.1rem !important;
+    background: #7c2a24 !important;
+    color: #fbe9c4 !important;
+    font-size: 0.9375rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    cursor: pointer !important;
+}
+
+/*
+ * Stats
+ */
+
+:root.theme_sleeper .viz-all { --viz: #6d6a86; }
+:root.theme_sleeper .viz-human { --viz: #3b5796; }
+:root.theme_sleeper .viz-feed { --viz: #a8452f; }
+:root.theme_sleeper .viz-bot { --viz: #4b7a68; }
+:root.theme_sleeper.dark .viz-all { --viz: #9a95b8; }
+:root.theme_sleeper.dark .viz-human { --viz: #6f8fd6; }
+:root.theme_sleeper.dark .viz-feed { --viz: #d0664a; }
+:root.theme_sleeper.dark .viz-bot { --viz: #5f9f88; }
+
+/* Drawn as mountains instead. */
+.theme_sleeper .viz-chart svg path {
+    display: none;
+}
+
+.sleeper_chart {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+:root.theme_sleeper .viz-dot {
+    border-color: var(--sleeper-paper);
+}
+
+:root.theme_sleeper .viz-tip {
+    border: 1px solid var(--sleeper-rule);
+    border-radius: 0;
+    background: var(--sleeper-sheet);
+    color: var(--sleeper-ink);
+}
+
+:root.theme_sleeper :is(p.stats-caption, .stats-tables p.stats-caption) {
+    color: var(--sleeper-soft);
+    font-size: 1rem;
+}
+
+/* In line with the masthead. */
+.theme_sleeper .shutter_page > :is(.stats-tables, .stats-caption, figure, div:has(> figure)) {
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: var(--sleeper-margin);
+}
+
+.theme_sleeper .stats-tables > :not(figure, :has(figure)) {
+    max-width: 50rem;
+    margin-inline: 0;
+}
+
+:root.theme_sleeper :is(p.stats-caption, .stats-tables p.stats-caption) {
+    max-width: 50rem;
+    text-align: left;
+    text-wrap: pretty;
+}
+
+:root.theme_sleeper .stats-tables p.stats-caption {
+    padding-inline: 0;
+}
+
+:root.theme_sleeper .shutter_page > p.stats-caption {
+    max-width: calc(50rem + 2 * var(--sleeper-margin));
+}
+
+.theme_sleeper .stats-nav {
+    justify-content: flex-start;
+    width: auto;
+    max-width: none;
+    margin: 1.75rem 0 0;
+    padding: 0.9rem 0 0;
+    border-width: 1px 0 0;
+    border-color: var(--sleeper-hair);
+    font-size: 1.125rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    font-family: var(--sleeper-display);
+}
+
+.theme_sleeper .stats-nav > a {
+    color: var(--sleeper-ink);
+}
+
+.theme_sleeper .stats-nav > a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--sleeper-red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+}
+
+:root.theme_sleeper .stats-tables h2 {
+    letter-spacing: -0.012em;
+    text-transform: none;
+    font-size: 2rem;
+}
+
+.theme_sleeper .shutter_page figure:has(> .viz-chart) > figcaption {
+    font-size: 1.5rem;
+    letter-spacing: 0;
+    font-family: var(--sleeper-display);
+}
+
+/*
+ * The /search page
+ */
+
+.theme_sleeper #search_page > div {
+    max-width: none;
+}
+
+.theme_sleeper #search_page > div > :not(.shutter_hero) {
+    margin-right: var(--sleeper-margin);
+    margin-left: var(--sleeper-margin);
+}
+
+.theme_sleeper #search_page {
+    padding-inline: 0;
+}
+
+.theme_sleeper #search_page > div {
+    padding-inline: 0;
+}
+
+.theme_sleeper #search_page [data-search-input] {
+    border: calc(6 * var(--sleeper-dot)) solid transparent;
+    border-image: var(--sleeper-fine) 24 stretch;
+    border-radius: 0;
+    background: var(--sleeper-sheet) padding-box;
+    box-shadow: none;
+    color: var(--sleeper-ink);
+    caret-color: var(--sleeper-red);
+}
+
+.theme_sleeper #search_page aside h2 {
+    font-family: var(--sleeper-display);
+    font-size: 1.5rem;
+}
+
+.theme_sleeper :is(#search_page, #search_modal) mark {
+    border-radius: 0;
+    background: color-mix(in srgb, var(--sleeper-rule) 35%, transparent);
+    color: inherit;
+}
+
+/*
+ * Newsletter issues, whose own styles are in their layouts
+ */
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) {
+    color: var(--sleeper-ink);
+    font-size: 1.1875rem;
+    font-weight: 400;
+    font-family: var(--sleeper-serif);
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) :is(h1, h2, h3, h4) {
+    color: var(--sleeper-ink);
+    font-family: var(--sleeper-display);
+    font-weight: 400;
+    letter-spacing: 0.005em;
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) > .shutter_hero h1 {
+    max-width: 24ch;
+    margin: 0;
+    font-size: clamp(2.3rem, 4.9vw, 4.1rem);
+    line-height: 1.06;
+    letter-spacing: 0;
+    text-align: left;
+}
+
+/* As wide as other pages, over the layouts' own sizes. */
+:root.theme_sleeper .web_only .shutter_page > div[class*="_section"] {
+    max-width: none;
+    margin: 0;
+    padding: 0 var(--sleeper-margin);
+}
+
+:root.theme_sleeper .web_only .shutter_page > div[class*="_section"]:not(.shutter_hero, [class*="_highlight"]) > * {
+    max-width: 43rem;
+    margin-inline: 0;
+}
+
+:root.theme_sleeper .web_only .shutter_page > div.shutter_hero {
+    margin-bottom: clamp(2.5rem, 4.5vw, 4rem);
+    padding-block: clamp(1.75rem, 3vw, 2.75rem) clamp(1.75rem, 3vw, 2.5rem);
+}
+
+:root.theme_sleeper .web_only .shutter_page > div[class*="_highlight"] {
+    margin-bottom: clamp(2.5rem, 4.5vw, 4rem);
+}
+
+:root.theme_sleeper .web_only .shutter_page > div[class*="_highlight"] img {
+    width: 100%;
+    margin: 0;
+}
+
+:root.theme_sleeper .web_only .shutter_page > div[class*="_highlight_portrait"] img {
+    max-width: 43rem;
+}
+
+:root.theme_sleeper .web_only .shutter_hero #header > p {
+    max-width: 40rem;
+}
+
+/* The newsletter's name and the issue's number, on a sign. */
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) > .shutter_hero:not(:has(.issue-list)) #header {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 0.9rem;
+    justify-content: flex-end;
+    align-items: center;
+    margin: 0 0 1.25rem;
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) > .shutter_hero :is(#issue, #nanoglyph, #passages) {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.25;
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) > .shutter_hero #issue {
+    color: var(--sleeper-soft);
+    font-family: var(--sleeper-serif);
+    font-style: italic;
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) > .shutter_hero:not(:has(.issue-list)) :is(#nanoglyph, #passages) {
+    color: var(--sleeper-brass);
+    font-family: var(--sleeper-display);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) > .shutter_hero #header a {
+    border: 0;
+    font-weight: inherit;
+}
+
+/* The lists of issues have no title but the newsletter's name. */
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) > .shutter_hero:has(.issue-list) :is(#nanoglyph, #passages) {
+    color: var(--sleeper-title);
+    font-family: var(--sleeper-display);
+    font-size: clamp(3.1rem, 7vw, 6rem);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: 0.035em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) > .shutter_hero:has(.issue-list) {
+    border-bottom: 0;
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) > .shutter_hero #header > p {
+    text-align: left;
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) .issue-list {
+    --sleeper-at: 1.25rem;
+
+    position: relative;
+    margin: 3rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+:root.theme_sleeper .issue-list li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.5rem;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0;
+    padding: 1.1rem 0 1.1rem 3.75rem;
+    font-size: clamp(1.35rem, 1.1rem + 0.7vw, 1.75rem);
+    font-family: var(--sleeper-display);
+}
+
+:root.theme_sleeper .issue-list li + li {
+    border: 0;
+}
+
+:root.theme_sleeper .issue-list li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--sleeper-at) - 3.5 * var(--sleeper-dot));
+    width: calc(7 * var(--sleeper-dot));
+    background: var(--sleeper-rail) 0 0 / calc(7 * var(--sleeper-dot)) calc(8 * var(--sleeper-dot));
+    image-rendering: pixelated;
+}
+
+:root.theme_sleeper .issue-list li:last-child::before {
+    bottom: auto;
+    height: 2rem;
+}
+
+:root.theme_sleeper .issue-list li::after {
+    content: '';
+    position: absolute;
+    top: calc(1.1rem + 0.8em - 6.5 * var(--sleeper-dot));
+    left: calc(var(--sleeper-at) - 6.5 * var(--sleeper-dot));
+    width: calc(13 * var(--sleeper-dot));
+    height: calc(13 * var(--sleeper-dot));
+    background: var(--sleeper-stop) 0 0 / 100% 100%;
+    image-rendering: pixelated;
+}
+
+:root.theme_sleeper .issue-list a {
+    border: 0;
+    font-weight: 400;
+}
+
+:root.theme_sleeper .web_only .shutter_hero #subscribe {
+    display: block;
+    margin: 0;
+}
+
+:root.theme_sleeper .web_only .shutter_page .shutter_hero .published-date {
+    margin: 0;
+    color: var(--sleeper-brass);
+    font-family: var(--sleeper-sans);
+    font-size: 0.9375rem;
+    font-style: normal;
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) :is(a, a:hover, a:visited) {
+    border-color: var(--sleeper-red);
+    color: inherit;
+    font-weight: inherit;
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) :is(strong, blockquote) {
+    color: inherit;
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) :not(pre) > code {
+    background: color-mix(in srgb, var(--sleeper-ink) 9%, transparent);
+    color: inherit;
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) blockquote {
+    border-left: calc(2 * var(--sleeper-dot)) solid var(--sleeper-rule);
+    font-style: normal;
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) hr {
+    border-top: 1px solid var(--sleeper-hair);
+}
+
+:root.theme_sleeper :is(.nanoglyph_content, .passages_content) li::marker {
+    color: var(--sleeper-red);
+}
+
+/*
+ * Search popup, from views/_search.tmpl.html and search.js.
+ */
+
+.theme_sleeper #search_modal > [data-search-close] + div {
+    border: calc(7 * var(--sleeper-dot)) solid transparent;
+    border-image: url('/assets/images/themes/sleeper/part-frame.webp') 28 stretch;
+    border-radius: 0;
+    background: var(--sleeper-sheet) padding-box;
+    color: var(--sleeper-ink);
+}
+
+.theme_sleeper #search_modal form .search_icon {
+    color: var(--sleeper-red);
+}
+
+.theme_sleeper #search_modal [data-search-input] {
+    caret-color: var(--sleeper-red);
+}
+
+.theme_sleeper #search_modal :is([data-search-input], [data-search-results]) {
+    font-family: var(--sleeper-sans);
+}
+
+.theme_sleeper #search_modal [data-search-results] a {
+    border-radius: 0;
+}
+
+.theme_sleeper #search_modal [data-search-results] [aria-selected="true"] a {
+    background: color-mix(in srgb, var(--sleeper-rule) 16%, transparent);
+    box-shadow: inset calc(2 * var(--sleeper-dot)) 0 0 var(--sleeper-red);
+}
+
+/*
+ * Lightbox, from views/_lightbox.tmpl.html.
+ */
+
+.theme_sleeper .lightbox {
+    --lightbox-background: rgb(4 7 31 / 0.97);
+    --lightbox-color: #fbf3e0;
+    --lightbox-shadow: 0 10px 60px black;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sleeper_canvas,
+    :is(.sleeper_view, .sleeper_foot) canvas,
+    .sleeper_windows span,
+    .sleeper_line li::after {
+        transition: none;
+    }
+
+    .sleeper_clock_second {
+        display: none;
+    }
+}

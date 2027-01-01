@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- The card for /sleeper on Twitter and the like. Drawn by scripts/theme_social_cards.py. -->
+<html lang="en" class="theme_sleeper sleeper_cover dark">
+<meta charset="utf-8">
+<link href="/assets/stylesheets/theme_sleeper.css" rel="stylesheet">
+<style>
+    * { margin: 0; box-sizing: border-box; }
+    :root.theme_sleeper body { display: block; position: relative; width: 1200px; height: 630px; overflow: hidden; }
+    canvas { position: absolute; inset: 0; width: 1200px; height: 630px; image-rendering: pixelated; }
+    h1.sleeper_wordmark { position: absolute; left: 48px; top: 54px; font-size: 130px; -webkit-text-stroke: 0.014em; }
+    h1 span { text-shadow: 0 0 0.35em rgb(255 177 61 / 0.55); }
+</style>
+<body>
+    <canvas width="600" height="315"></canvas>
+    <h1 class="sleeper_wordmark">Night Servi<span>c</span>e</h1>
+    <script>
+        // The cover's scene, in the same places (views/_sleeper_scene.tmpl.html), but still.
+        var context = document.querySelector('canvas').getContext('2d');
+        var TOP = 22;
+        var names = ['sky-night', 'peaks-night', 'hills-night', 'firs-night', 'bed-night', 'car-night', 'passengers'];
+        Promise.all(names.map(function(name) {
+            var image = new Image();
+            image.src = '/assets/images/themes/sleeper/' + name + '.webp';
+            return image.decode().then(function() { return image; });
+        })).then(function(images) {
+            context.drawImage(images[0], -384, -TOP);
+            context.drawImage(images[1], 40, -TOP);
+            context.drawImage(images[2], 30, -TOP);
+            context.drawImage(images[3], -60, -TOP);
+            context.drawImage(images[4], 0, 302 - TOP);
+            context.fillStyle = '#a79be0';
+            context.fillRect(0, 313 - TOP, 600, 1);
+            context.fillStyle = '#2a2450';
+            context.fillRect(0, 314 - TOP, 600, 2);
+            context.fillStyle = '#191629';
+            [72, 156].forEach(function(x) { context.beginPath(); context.arc(x, 298 - TOP, 14, 0, 7); context.fill(); });
+            context.drawImage(images[5], 0, 150 - TOP);
+            // Who's in each window: its row, and which poses, back to front.
+            [[26, 81, [0]], [121, 81, [4, 3, 0]], [216, 86, [2, 0]], [316, 80, [0, 2]], [410, 81, [0]], [505, 69, [2]]].forEach(function(place, i) {
+                place[2].forEach(function(pose) {
+                    context.drawImage(images[6], pose * 96, i * 59, place[1], 59, place[0], 193 - TOP, place[1], 59);
+                });
+            });
+        });
+    </script>
+</body>

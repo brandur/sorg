@@ -79,6 +79,15 @@ const (
 	shutterDescription = "Sequences & Shutter, the magazine edition of brandur.org. " +
 		"The world’s finest gazette of the typeset word and the silver print, in a vintage 1950s newspaper style."
 
+	// sleeperDescription describes /sleeper in search, where it's indexed by
+	// this alone for the same reason.
+	sleeperDescription = "Night Service, the sleeper train edition of brandur.org. " +
+		"A European night train crosses the Alps in pixel art, with someone in every window and a board of departures."
+
+	// Number of departures on /sleeper, which are recent writing, sequences,
+	// and atoms with titles.
+	sleeperNumDepartures = 12
+
 	// Maximum length of an atom's rendered description, as specified by
 	// Spring '83, even though they're also posted off Spring '83. Atoms with
 	// LengthExempted can be longer.
@@ -1236,11 +1245,42 @@ func featherExcerpt(descriptionHTML template.HTML, maxLen int) string {
 
 type recentWriting struct {
 	Hook        template.HTML
-	Kind        string // "article", "fragment", or "nanoglyph"
+	Kind        string // "article", "fragment", or "nanoglyph" ("atom" or "sequence" on /sleeper)
 	KindURL     string // index page for the kind, e.g. "/articles"
 	PublishedAt time.Time
 	Title       string
 	URL         string
+}
+
+// sleeperDepartures merges sequences and atoms with titles into recent writing,
+// newest first, for the board of departures on /sleeper.
+func sleeperDepartures(writings []recentWriting, atoms []*Atom, sequences []*SequenceEntry) []recentWriting {
+	departures := slices.Clone(writings)
+	for _, a := range atoms {
+		if a.Title == nil {
+			continue
+		}
+		departures = append(departures, recentWriting{
+			Kind:        "atom",
+			KindURL:     "/atoms",
+			PublishedAt: a.PublishedAt,
+			Title:       *a.Title,
+			URL:         "/atoms/" + a.Slug,
+		})
+	}
+	for _, s := range sequences {
+		departures = append(departures, recentWriting{
+			Kind:        "sequence",
+			KindURL:     "/sequences",
+			PublishedAt: s.PublishedAt,
+			Title:       s.Title,
+			URL:         "/sequences/" + s.Slug,
+		})
+	}
+	slices.SortStableFunc(departures, func(a, b recentWriting) int {
+		return b.PublishedAt.Compare(a.PublishedAt)
+	})
+	return departures[:min(len(departures), sleeperNumDepartures)]
 }
 
 // twitterCard represents a Twitter "card" (i.e. one of those rich media boxes
@@ -1444,7 +1484,7 @@ func renderArticle(ctx context.Context, c *builder.Context, source string,
 	sourceTmpl := common.ViewsDir + "/articles/show.tmpl.html"
 
 	sourceChanged := c.Changed(source)
-	viewsChanged := viewChanged(c, sourceTmpl)
+	viewsChanged := viewChanged(c, sourceTmpl) || c.Changed(routesFile)
 	if !sourceChanged && !viewsChanged {
 		return false, nil
 	}
@@ -1492,9 +1532,15 @@ func renderArticle(ctx context.Context, c *builder.Context, source string,
 		}
 	}
 
+	routes, err := loadRoutes(routesFile)
+	if err != nil {
+		return true, err
+	}
+
 	locals := getLocals(map[string]any{
 		"Article":        article,
 		"PublishingInfo": article.publishingInfo(),
+		"Routes":         routesThrough(routes, "/"+article.Slug),
 		"TwitterCard":    card,
 	})
 
@@ -1697,7 +1743,7 @@ func renderFragment(ctx context.Context, c *builder.Context, source string,
 	sourceTmpl := common.ViewsDir + "/fragments/show.tmpl.html"
 
 	sourceChanged := c.Changed(source)
-	viewsChanged := viewChanged(c, sourceTmpl)
+	viewsChanged := viewChanged(c, sourceTmpl) || c.Changed(routesFile)
 	if !sourceChanged && !viewsChanged {
 		return false, nil
 	}
@@ -1741,9 +1787,15 @@ func renderFragment(ctx context.Context, c *builder.Context, source string,
 		}
 	}
 
+	routes, err := loadRoutes(routesFile)
+	if err != nil {
+		return true, err
+	}
+
 	locals := getLocals(map[string]any{
 		"Fragment":       fragment,
 		"PublishingInfo": fragment.publishingInfo(),
+		"Routes":         routesThrough(routes, "/fragments/"+fragment.Slug),
 		"TwitterCard":    card,
 	})
 
@@ -1816,10 +1868,12 @@ func renderHome(ctx context.Context, c *builder.Context,
 		deadSourceTmpl    = common.ViewsDir + "/themes/dead/index.tmpl.html"
 		featherSourceTmpl = common.ViewsDir + "/feather.tmpl.html"
 		shutterSourceTmpl = common.ViewsDir + "/themes/shutter/index.tmpl.html"
+		sleeperSourceTmpl = common.ViewsDir + "/themes/sleeper/index.tmpl.html"
 	)
 
 	viewsChanged := viewChanged(c, sourceTmpl) || viewChanged(c, deadSourceTmpl) ||
-		viewChanged(c, featherSourceTmpl) || viewChanged(c, shutterSourceTmpl)
+		viewChanged(c, featherSourceTmpl) || viewChanged(c, shutterSourceTmpl) ||
+		viewChanged(c, sleeperSourceTmpl)
 	if !articlesChanged && !atomsChanged && !fragmentsChanged && !nanoglyphsChanged && !photosChanged &&
 		!sequencesChanged && !viewsChanged {
 		return false, nil
@@ -1880,7 +1934,8 @@ func renderHome(ctx context.Context, c *builder.Context,
 	}
 
 	locals := getLocals(map[string]any{
-		"RecentAtoms":    atoms[:min(len(atoms), homeNumAtoms)], // stored newest first
+		"Departures":     sleeperDepartures(writings, atoms, sequences), // for /sleeper
+		"RecentAtoms":    atoms[:min(len(atoms), homeNumAtoms)],         // stored newest first
 		"RecentWritings": writings[:min(len(writings), homeNumWritings)],
 		"Sequence":       sequence,
 	})
@@ -1914,6 +1969,16 @@ func renderHome(ctx context.Context, c *builder.Context,
 			Title:       "Dead Letters",
 			Description: "A magazine for the hours after midnight, set in whatever ink was left.",
 			ImageURL:    "/assets/images/themes/dead/card@2x.jpg",
+		})); err != nil {
+		return true, err
+	}
+
+	// /sleeper is the same in the Night Service theme.
+	if err := dependencies.renderGoTemplate(ctx, c, sleeperSourceTmpl,
+		path.Join(c.TargetDir, "sleeper"), withCard(&twitterCard{
+			Title:       "Night Service",
+			Description: "A sleeper train crosses the Alps, with a light on in every window.",
+			ImageURL:    "/assets/images/themes/sleeper/card@2x.jpg",
 		})); err != nil {
 		return true, err
 	}

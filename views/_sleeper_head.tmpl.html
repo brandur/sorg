@@ -1,0 +1,96 @@
+{{- /*
+    Puts a page in the Night Service theme for visitors who came by /sleeper or a
+    link with ?sleeper, until they leave it with the × in the nav (see
+    docs/themes.md). Goes in <head> before any stylesheets.
+
+    It comes before the other themes' scripts. Only one of the three is ever on,
+    and the last one asked for wins.
+*/ -}}
+<script>
+    (function() {
+        var root = document.documentElement;
+        var isCover = root.classList.contains('sleeper_cover'); // /sleeper, which always has the theme
+
+        function isOn() {
+            return localStorage.getItem('sleeper') === 'on';
+        }
+
+        function turnOn() {
+            localStorage.setItem('sleeper', 'on');
+            ['shutter', 'dead', 'dead_lights'].forEach(function(key) { localStorage.removeItem(key); });
+        }
+
+        // Back to the normal site, without reloading or losing one's place.
+        function leave() {
+            localStorage.removeItem('sleeper');
+            root.classList.remove('theme_sleeper', 'sleeper_board_page');
+            document.querySelectorAll('[data-sleeper-only]').forEach(function(element) { element.remove(); });
+        }
+
+        // Going back or forward can bring back a page as it was before the theme was
+        // turned on or off.
+        window.addEventListener('pageshow', function(e) {
+            if (!e.persisted) return;
+            if (isCover) {
+                turnOn();
+            } else if (isOn() !== root.classList.contains('theme_sleeper')) {
+                isOn() ? window.location.reload() : leave();
+            }
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('[data-sleeper-exit]')) return;
+            localStorage.removeItem('sleeper');
+            if (!isCover) {
+                e.preventDefault();
+                leave();
+            }
+        });
+
+        // Like the others', it's then taken out of the address.
+        var url = new URL(window.location.href);
+        if (!isCover && (url.searchParams.has('shutter') || url.searchParams.has('dead') ||
+            root.classList.contains('theme_shutter') || root.classList.contains('theme_dead'))) {
+            localStorage.removeItem('sleeper');
+            return;
+        }
+        if (url.searchParams.has('sleeper')) {
+            turnOn();
+            url.searchParams.delete('sleeper');
+            history.replaceState(history.state, '', url);
+        }
+
+        if (isCover) {
+            turnOn();
+            return; // it has a layout of its own
+        } else if (!isOn()) {
+            return;
+        } else if (window.location.pathname === '/') {
+            window.location.replace('/sleeper');
+            return;
+        }
+
+        // Which part of the train a page is in, by the name of its art in the first
+        // theme. A single piece of writing isn't in the train, which is far away.
+        root.dataset.sleeperView = root.dataset.sleeperArt || {
+            'rotary-press': 'reading',
+            'teletype': 'writing',
+            'notebook': 'dining',
+            'carrier-pigeon': 'mail',
+            'filmstrip': 'camera',
+            'atomic-laptop': 'luggage',
+            'airliner': 'berth',
+            'mainframe': 'cab',
+            'plain': 'valley',
+        }[root.dataset.shutterArt] || 'corridor';
+
+        root.classList.add('theme_sleeper');
+        // Written into the page so that the browser waits for the stylesheet, and the
+        // normal page is never seen.
+        document.write('<link href="/assets/' + {{.Release}} + '/stylesheets/theme_sleeper.css" rel="stylesheet" data-sleeper-only>' +
+            '<link rel="preload" href="/assets/fonts/archivo/latin.woff2" as="font" type="font/woff2" crossorigin data-sleeper-only>' +
+            '<link rel="preload" href="/assets/fonts/night_service/title.woff2" as="font" type="font/woff2" crossorigin data-sleeper-only>' +
+            '<link rel="preload" href="/assets/fonts/night_service/headings.woff2" as="font" type="font/woff2" crossorigin data-sleeper-only>' +
+            '<script src="/assets/' + {{.Release}} + '/javascripts/theme_sleeper.js" defer data-sleeper-only><\/script>');
+    })();
+</script>

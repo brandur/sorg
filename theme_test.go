@@ -255,3 +255,85 @@ func TestDeadOutfits(t *testing.T) {
 	require.Contains(t, string(code), "deadToggleSecret('aurelia')")
 	require.Contains(t, string(head), "aurelia: 'dead_")
 }
+
+// Everything that the Night Service theme asks for is there, and its windows are
+// in the same places in the art, the script that draws it, and the links over it.
+func TestSleeperScene(t *testing.T) {
+	t.Parallel()
+
+	read := func(file string) string {
+		t.Helper()
+		data, err := os.ReadFile(file)
+		require.NoError(t, err)
+		return string(data)
+	}
+
+	var (
+		css   = read("content/stylesheets/theme_sleeper.css")
+		page  = read("views/themes/sleeper/index.tmpl.html")
+		scene = read("views/_sleeper_scene.tmpl.html")
+	)
+
+	pictures := regexp.MustCompile(`PICTURES = \[(.+)\]`).FindStringSubmatch(scene)
+	require.Len(t, pictures, 2)
+	for picture := range strings.SplitSeq(pictures[1], ", ") {
+		for _, mode := range []string{"day", "night"} {
+			require.FileExists(t, "content/images/themes/sleeper/"+strings.Trim(picture, "'")+"-"+mode+".webp")
+		}
+	}
+	require.FileExists(t, "content/images/themes/sleeper/passengers.webp")
+
+	fonts := regexp.MustCompile(`/assets/(fonts/[a-z0-9_/-]+\.woff2)`).FindAllStringSubmatch(css+read("layouts/themes/sleeper.tmpl.html"), -1)
+	require.NotEmpty(t, fonts)
+	for _, font := range fonts {
+		require.FileExists(t, "content/"+font[1])
+	}
+
+	pairs := func(text, list, pair string) [][]string {
+		t.Helper()
+		match := regexp.MustCompile(list).FindString(text)
+		require.NotEmpty(t, match)
+		matches := regexp.MustCompile(pair).FindAllStringSubmatch(match, -1)
+		windows := make([][]string, 0, len(matches))
+		for _, window := range matches {
+			windows = append(windows, window[1:])
+		}
+		return windows
+	}
+
+	// What the script for other pages asks for, and what every page's art in the
+	// first theme is in this one.
+	script := read("content/javascripts/theme_sleeper.js")
+	head := read("views/_sleeper_head.tmpl.html")
+	views := regexp.MustCompile(`(?s)sleeperView = .+?\|\| 'corridor'`).FindString(head)
+	require.NotEmpty(t, views)
+	for _, view := range regexp.MustCompile(`'[a-z-]+': '([a-z]+)'`).FindAllStringSubmatch(views+" 'x': 'corridor'", -1) {
+		if view[1] == "valley" {
+			continue
+		}
+		require.FileExists(t, "content/images/themes/sleeper/in-"+view[1]+".webp")
+		require.Contains(t, script, view[1]+": ", "needs somewhere to look on a phone")
+	}
+	// Parts of pages that are pictures.
+	parts := regexp.MustCompile(`/assets/(images/themes/sleeper/part-[a-z-]+\.webp)`).FindAllStringSubmatch(css+read("views/_sleeper_end.tmpl.html"), -1)
+	require.Greater(t, len(parts), 20)
+	for _, part := range parts {
+		require.FileExists(t, "content/"+part[1])
+	}
+	for _, name := range []string{"valley", "express", "train", "hotel", "hotel-windows"} {
+		for _, mode := range []string{"day", "night"} {
+			require.FileExists(t, "content/images/themes/sleeper/"+name+"-"+mode+".webp")
+		}
+	}
+	for _, match := range regexp.MustCompile(`"shutter_art" -?}}([a-z-]+){{`).FindAllStringSubmatch(
+		read("pages/newsletter.tmpl.html")+read("pages/uses.tmpl.html")+read("views/articles/index.tmpl.html")+
+			read("views/atoms/index.tmpl.html")+read("views/fragments/index.tmpl.html")+read("views/now/show.tmpl.html")+
+			read("views/stats/index.tmpl.html"), -1) {
+		require.Contains(t, views, "'"+match[1]+"'")
+	}
+
+	windows := pairs(scene, `WINDOWS = .+`, `\[(\d+), (\d+)\]`)
+	require.Len(t, windows, 8)
+	require.Equal(t, windows, pairs(read("scripts/theme_sleeper_art.py"), `WINDOWS = .+`, `\((\d+), (\d+)\)`))
+	require.Equal(t, windows, pairs(page, `(?s)<ul class="sleeper_windows">.+?</ul>`, `--left: (\d+); --right: (\d+)`))
+}

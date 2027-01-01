@@ -1,0 +1,18 @@
+{{- /* The lines that a piece of writing is a stop on (content/routes.toml), at its
+   top. Only shown in the Night Service theme. Takes a list of routeView. */ -}}
+{{- range $route := .}}
+<nav class="sleeper_route hidden" data-search-skip aria-label="{{$route.Name}}">
+    <p class="sleeper_route_name">{{$route.Name}}</p>
+    <ol>
+        {{- range $route.Stops}}
+        <li{{if eq . $route.Current}} aria-current="page"{{end}}{{if .Connections}} class="sleeper_route_change"{{end}}>
+            <span class="sleeper_route_year">{{.Year}}</span>
+            {{if eq . $route.Current}}<span>{{.Title}}</span>{{else}}<a href="{{.Path}}">{{.Title}}</a>{{end}}
+            {{- with .Connections}}
+            <small>Change here for {{range $i, $name := .}}{{if $i}} and {{end}}{{$name}}{{end}}</small>
+            {{- end}}
+        </li>
+        {{- end}}
+    </ol>
+</nav>
+{{- end}}

@@ -1,0 +1,36 @@
+{{- /* A Swiss railway clock. Its second hand goes around in 58.5 seconds and then
+     waits at the top for the minute hand, like the real ones, which wait for a
+     signal from a master clock. It starts at 23:14, or 06:42 in the morning. */ -}}
+<svg class="sleeper_clock" viewBox="-50 -50 100 100" aria-hidden="true" data-sleeper-clock>
+    <circle class="sleeper_clock_face" r="47"></circle>
+    <path class="sleeper_clock_marks" d="M0-41v11M0 30v11M-41 0h11M30 0h11M20.5-35.5l-5.5 9.5M35.5-20.5l-9.5 5.5M35.5 20.5l-9.5-5.5M20.5 35.5l-5.5-9.5M-20.5 35.5l5.5-9.5M-35.5 20.5l9.5-5.5M-35.5-20.5l9.5 5.5M-20.5-35.5l5.5 9.5"></path>
+    <path class="sleeper_clock_hour" d="M-3.4-26h6.8l.8 36h-8.4z" transform="rotate(337)"></path>
+    <path class="sleeper_clock_minute" d="M-2.6-40h5.2l.9 50h-7z" transform="rotate(84)"></path>
+    <g class="sleeper_clock_second"><path d="M-.9-31h1.8V15h-1.8z"></path><circle cy="-28" r="5.5"></circle></g>
+</svg>
+<script>
+    (function() {
+        var clock = document.querySelector('[data-sleeper-clock]');
+        var hands = ['hour', 'minute', 'second'].map(function(name) { return clock.querySelector('.sleeper_clock_' + name); });
+        var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var root = document.documentElement;
+        var started = performance.now();
+        var shown = '';
+
+        function tick() {
+            var digits = document.querySelector('[data-sleeper-time]');
+            var seconds = still.matches ? 0 : (performance.now() - started) / 1000;
+            var minutes = Math.floor(seconds / 60) + (root.classList.contains('dark') ? 23 * 60 + 14 : 6 * 60 + 42);
+            hands[0].setAttribute('transform', 'rotate(' + minutes % 720 / 2 + ')');
+            hands[1].setAttribute('transform', 'rotate(' + minutes % 60 * 6 + ')');
+            hands[2].setAttribute('transform', 'rotate(' + Math.min(360, seconds % 60 / 58.5 * 360) + ')');
+
+            var time = ('0' + Math.floor(minutes / 60) % 24).slice(-2) + ':' + ('0' + minutes % 60).slice(-2);
+            if (digits && time !== shown) digits.textContent = shown = time;
+        }
+
+        tick();
+        document.addEventListener('DOMContentLoaded', tick);
+        setInterval(function() { if (!document.hidden) tick(); }, 100);
+    })();
+</script>

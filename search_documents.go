@@ -171,6 +171,7 @@ func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 	docs = append(docs, chunk(deadSearchSource())...)
 	docs = append(docs, chunk(featherSearchSource())...)
 	docs = append(docs, chunk(shutterSearchSource())...)
+	docs = append(docs, chunk(sleeperSearchSource())...)
 	docs = append(docs, chunk(statsSearchSource())...)
 	for _, src := range pageSources {
 		pageDocs := chunk(src)
@@ -227,6 +228,18 @@ func shutterSearchSource() *search.Source {
 		Title: "Sequences & Shutter",
 		URL:   "/shutter",
 		Text:  shutterDescription,
+	}
+}
+
+// sleeperSearchSource is /sleeper, the home page as a night train. Like
+// /feather, it's rendered with the home page.
+func sleeperSearchSource() *search.Source {
+	return &search.Source{
+		Type:  search.TypePage,
+		Slug:  "sleeper",
+		Title: "Night Service",
+		URL:   "/sleeper",
+		Text:  sleeperDescription,
 	}
 }
 
