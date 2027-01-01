@@ -27,7 +27,7 @@ import threading
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SIZE = (1200, 630)  # the same as other cards, in internal/socialcard
-THEMES = ["dead", "shutter", "soundings"]
+THEMES = {"dead": "card", "shutter": "card", "soundings": "card-2"}  # and the names of their images
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -43,7 +43,7 @@ def draw(theme, port, tmp, out):
                     f"--screenshot={png}", f"http://127.0.0.1:{port}/{theme}.html"],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     out.mkdir(parents=True, exist_ok=True)
-    target = out / "card@2x.jpg"
+    target = out / f"{THEMES[theme]}@2x.jpg"
     subprocess.run(["magick", png, "-resize", "%dx%d!" % SIZE, "-strip", "-sampling-factor", "4:4:4",
                     "-quality", "88", target], check=True)
     print(f"{target} ({target.stat().st_size // 1024} KB)")

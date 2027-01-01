@@ -31,7 +31,7 @@ It covers every page with the site's nav, including newsletter issues on the web
 
 ## Social cards
 
-`/shutter`, `/dead`, and `/soundings` each have a card for when they're shared on Twitter and the like: a small cover, in `card@2x.jpg` next to the theme's art. Other pages have the same cards whether or not a theme is on, because the sites that show them don't run the scripts that turn it on.
+`/shutter`, `/dead`, and `/soundings` each have a card for when they're shared on Twitter and the like: a small cover, in `card@2x.jpg` next to the theme's art (`card-2@2x.jpg` for Soundings, since a new one needs a new name: see `scripts/theme_social_cards.py`). Other pages have the same cards whether or not a theme is on, because the sites that show them don't run the scripts that turn it on.
 
 They're drawn from `originals/themes/<theme>/card.html`, with the site's own art, fonts, and colors:
 

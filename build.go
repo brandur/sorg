@@ -1994,7 +1994,7 @@ func renderHome(ctx context.Context, c *builder.Context,
 		path.Join(c.TargetDir, "soundings"), withCard(&twitterCard{
 			Title:       "Soundings",
 			Description: "Depth is time. A dive through everything written here, from a reef in Sogod Bay to the sea floor.",
-			ImageURL:    "/assets/images/themes/soundings/card@2x.jpg",
+			ImageURL:    "/assets/images/themes/soundings/card-2@2x.jpg",
 		})); err != nil {
 		return true, err
 	}
