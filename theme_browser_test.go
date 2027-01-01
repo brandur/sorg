@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -21,6 +22,10 @@ import (
 // page to the next. So this tests it on real pages in headless Chrome. The tests
 // themselves are in testdata/dead_outfits.html.
 //
+// They mostly wait for pages to load, so they're split between a few browsers
+// that run at the same time. Each has its own profile, so that what one stores
+// isn't seen by the others.
+//
 // Skipped with -short, and where there's no Chrome, except in CI.
 func TestDeadOutfitsInBrowser(t *testing.T) {
 	if testing.Short() {
@@ -35,15 +40,20 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 		t.Skip("Chrome not found; set CHROME_BIN to run this test")
 	}
 
-	type result struct {
-		Name  string `json:"name"`
-		Error string `json:"error"`
+	const numBrowsers = 4
+
+	type browserResults struct {
+		Total   int `json:"total"` // tests there are between all browsers
+		Results []struct {
+			Name  string `json:"name"`
+			Error string `json:"error"`
+		} `json:"results"`
 	}
 
 	var (
 		dir     = t.TempDir()
 		mux     = http.NewServeMux()
-		results = make(chan []result, 1)
+		results = make(chan browserResults, numBrowsers)
 	)
 
 	c := builder.NewContext(&builder.Args{
@@ -107,7 +117,7 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 		http.ServeFile(w, r, "testdata/dead_outfits.html")
 	})
 	mux.HandleFunc("POST /results", func(w http.ResponseWriter, r *http.Request) {
-		var res []result
+		var res browserResults
 		if err := json.NewDecoder(r.Body).Decode(&res); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
@@ -118,32 +128,44 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 	server := httptest.NewServer(mux)
 	defer server.Close()
 
-	// Not t.TempDir, which fails the test if Chrome's still writing to it.
-	profile, err := os.MkdirTemp("", "sorg-chrome-") //nolint:usetesting
-	require.NoError(t, err)
-	defer os.RemoveAll(profile)
+	for i := range numBrowsers {
+		// Not t.TempDir, which fails the test if Chrome's still writing to it.
+		profile, err := os.MkdirTemp("", "sorg-chrome-") //nolint:usetesting
+		require.NoError(t, err)
 
-	cmd := exec.CommandContext(t.Context(), chrome,
-		"--headless", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
-		"--remote-debugging-port=0", // or else it exits once the page has loaded
-		"--user-data-dir="+profile,
-		server.URL+"/test")
-	cmd.Stdout, cmd.Stderr = io.Discard, io.Discard
-	require.NoError(t, cmd.Start())
-	defer func() {
-		_ = cmd.Process.Kill()
-		_ = cmd.Wait()
-	}()
-
-	select {
-	case res := <-results:
-		require.NotEmpty(t, res)
-		for _, r := range res {
-			t.Run(r.Name, func(t *testing.T) { require.Empty(t, r.Error) })
-		}
-	case <-time.After(60 * time.Second):
-		t.Fatal("timed out waiting for the browser")
+		cmd := exec.CommandContext(t.Context(), chrome,
+			"--headless", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+			"--remote-debugging-port=0", // or else it exits once the page has loaded
+			"--user-data-dir="+profile,
+			fmt.Sprintf("%s/test?shard=%d&shards=%d", server.URL, i, numBrowsers))
+		cmd.Stdout, cmd.Stderr = io.Discard, io.Discard
+		require.NoError(t, cmd.Start())
+		defer func() {
+			_ = cmd.Process.Kill()
+			_ = cmd.Wait()
+			_ = os.RemoveAll(profile)
+		}()
 	}
+
+	var (
+		numRun  int
+		timeout = time.After(60 * time.Second)
+		total   int
+	)
+	for range numBrowsers {
+		select {
+		case res := <-results:
+			numRun += len(res.Results)
+			total = res.Total
+			for _, r := range res.Results {
+				t.Run(r.Name, func(t *testing.T) { require.Empty(t, r.Error) })
+			}
+		case <-timeout:
+			t.Fatal("timed out waiting for the browsers")
+		}
+	}
+	require.Positive(t, total)
+	require.Equal(t, total, numRun)
 }
 
 func findChrome() string {

@@ -1,0 +1,27 @@
+name: Install Go
+description: >
+  Installs the version of Go in go.mod, and restores a cache of modules and
+  compiled packages that's only for the given name.
+
+inputs:
+  cache-name:
+    description: >
+      Which cache to use. A cache is never updated after it's first saved, so
+      jobs that compile different things each need their own, or else whichever
+      finishes first decides what's in it for all of them.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v7
+      with:
+        cache: false # below instead
+        go-version-file: "go.mod"
+
+    - uses: actions/cache@v6
+      with:
+        key: go-${{ inputs.cache-name }}-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum') }}
+        path: |
+          ~/.cache/go-build
+          ~/go/pkg/mod

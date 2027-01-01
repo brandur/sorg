@@ -27,8 +27,10 @@ one means deleting the oldest.
 ## How a day gets onto /stats
 
 sorg CI runs on every push to master and daily at 04:10 UTC. In its production
-job, before building, it runs `make stats-update`
-(`scripts/stats_update.sh update`), which:
+job, it does what `make stats-update` does, in two halves: `make
+stats-summarize` (steps 1 to 4) before building, and `make stats-upload` (step
+5) after checks have passed and the site's been deployed. In
+`scripts/stats_update.sh`, those:
 
 1. Syncs every summary from S3 into `STATS_DIR`. Only new ones download.
 2. Runs `sorg stats-missing --log-patterns` to find days in the last

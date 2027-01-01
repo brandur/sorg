@@ -36,47 +36,33 @@ jobs:
     timeout-minutes: 3
 
     steps:
+      # Most of this repository is images, and fetching them all takes longer
+      # than anything else here, so its .git directory is cached. The checkout
+      # below then only fetches what's changed since. A new cache each week
+      # keeps that small.
+      - name: "Cache: Week"
+        id: week
+        run: echo "week=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: "Cache: Repository"
+        uses: actions/cache@v6
+        with:
+          key: git-${{ runner.os }}-${{ steps.week.outputs.week }}
+          path: .git
+
       - name: Checkout
         uses: actions/checkout@v7
 
       - name: Install Go
-        uses: actions/setup-go@v7
+        uses: ./.github/actions/install-go
         with:
-          check-latest: true
-          go-version-file: "go.mod"
+          cache-name: test
 
-      # It'd be nice to take apt-get back out of the flow since it's so slow,
-      # but we seem to need it for a few things:
-      #
-      #   * pngquant has no particularly easy alternative install options.
-      #
-      #   * WebPs are run through `cbwebp` (which comes from the webp package)
-      #     by ImageMagick.
-      #
-      - name: Install PNGQuant + WebP
-        run: sudo apt-get install pngquant webp
-
-      # The copy of ImageMagick we could get from apt-get is ancient and
-      # doesn't handle niceties like `.heic` files, so here we get a binary
-      # directly. When Ubuntu is upgraded at some point in the probably-distant
-      # future, we can probably get rid of this.
-      - name: Install ImageMagick
-        run: |
-          curl --fail -L -o /tmp/imagemagick.tar.xz "https://github.com/ImageMagick/ImageMagick/releases/download/${MAGICK_RELEASE}/ImageMagick-${MAGICK_RELEASE}-portable-Q16-HDRI-linux-x64.tar.xz"
-          echo "${MAGICK_SHA256}  /tmp/imagemagick.tar.xz" | sha256sum --check
-          mkdir -p /home/runner/imagemagick
-          tar -xJf /tmp/imagemagick.tar.xz -C /home/runner/imagemagick --strip-components=1
+      - name: Install image tools
+        uses: ./.github/actions/install-image-tools
 
       - name: ImageMagick format options
         run: ${{ env.MAGICK_BIN }} identify -list format
-
-      # Uses an artifact built by:
-      #
-      # https://github.com/brandur/mozjpeg-builder
-      - name: Install MozJPEG
-        run: |
-          curl --compressed -L -O https://github.com/brandur/mozjpeg-builder/releases/download/master/mozjpeg_amd64.deb
-          sudo dpkg -i mozjpeg_amd64.deb
 
       - name: Debug
         run: |
@@ -122,6 +108,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # Everything but images and fonts, which Tailwind doesn't look at.
+          sparse-checkout: |
+            /*
+            !/content/fonts/
+            !/content/images/
+            !/originals/
+          sparse-checkout-cone-mode: false
 
       - name: Install Tailwind
         run: |
@@ -139,6 +133,10 @@ jobs:
           echo "Please make sure that all Tailwind changes are checked in!"
           git diff --exit-code .
 
+  # Starts at the same time as the checks and builds the site while they run, but
+  # doesn't change anything until they've all succeeded. Anything that writes to
+  # S3 or elsewhere has to go after "Wait for checks", and a new check has to be
+  # added to what it waits for.
   deploy_dev:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -149,48 +147,42 @@ jobs:
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWSSecretAccessKey }}
       PHOTOS_PUBLISHED_FILE: /tmp/photos-published.txt
       VIDEOS_PUBLISHED_FILE: /tmp/videos-published.txt
+      # Photos that are only on drafts are only in the development bucket.
+      # Without this they'd be made again by every build.
+      ASSETS_PUBLISHED_EXTRA_BUCKET: brandur.org-dev
 
-    needs:
-      - check_and_test
-      - check_tailwind
-      - golangci-lint
+    permissions:
+      actions: read # for wait_for_jobs.sh
+      contents: read
 
     steps:
       # See notes in check_and_test.
-      - name: Install PNGQuant + WebP
-        run: sudo apt-get install pngquant webp
+      - name: "Cache: Week"
+        id: week
+        run: echo "week=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
 
-      # See notes in check_and_test.
-      - name: Install ImageMagick
-        run: |
-          curl --fail -L -o /tmp/imagemagick.tar.xz "https://github.com/ImageMagick/ImageMagick/releases/download/${MAGICK_RELEASE}/ImageMagick-${MAGICK_RELEASE}-portable-Q16-HDRI-linux-x64.tar.xz"
-          echo "${MAGICK_SHA256}  /tmp/imagemagick.tar.xz" | sha256sum --check
-          mkdir -p /home/runner/imagemagick
-          tar -xJf /tmp/imagemagick.tar.xz -C /home/runner/imagemagick --strip-components=1
-
-      # See notes in check_and_test.
-      - name: Install MozJPEG
-        run: |
-          curl --compressed -L -O https://github.com/brandur/mozjpeg-builder/releases/download/master/mozjpeg_amd64.deb
-          sudo dpkg -i mozjpeg_amd64.deb
+      - name: "Cache: Repository"
+        uses: actions/cache@v6
+        with:
+          key: git-${{ runner.os }}-${{ steps.week.outputs.week }}
+          path: .git
 
       - name: Checkout
         uses: actions/checkout@v7
 
       - name: Install Go
-        uses: actions/setup-go@v7
+        uses: ./.github/actions/install-go
         with:
-          check-latest: true
-          go-version-file: "go.mod"
+          cache-name: deploy-dev
 
-      # List the photos and videos that production already has so that the
-      # build only fetches new ones. See docs/photographs.md.
-      - name: "List published assets"
-        run: make assets-list-published
+      - name: Install image tools
+        uses: ./.github/actions/install-image-tools
 
-      # Summaries for /stats. Production is what adds new ones.
-      - name: "Stats: Sync"
-        run: make stats-sync
+      # List the photos and videos that are already deployed so that the build
+      # only fetches new ones (see docs/photographs.md), and get summaries for
+      # /stats. Production is what adds new ones.
+      - name: Prepare
+        run: make -j --output-sync=target assets-list-published stats-sync
 
       - name: "Build: Development"
         run: make build
@@ -198,12 +190,22 @@ jobs:
           DRAFTS: true
           TARGET_DIR: ./public-dev
 
+      # Most uploads are small pages, and the default is 10 at once.
+      - name: Configure AWS CLI
+        run: aws configure set default.s3.max_concurrent_requests 30
+
+      - name: Wait for checks
+        run: scripts/wait_for_jobs.sh check_and_test check_tailwind golangci-lint
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: "Deploy: Development"
         run: make deploy
         env:
           S3_BUCKET: brandur.org-dev
           TARGET_DIR: ./public-dev
 
+  # See notes in deploy_dev.
   deploy_prod:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -217,52 +219,55 @@ jobs:
       # Set at the job level so that steps can check for its presence in `if`.
       TURBOPUFFER_API_KEY: ${{ secrets.TURBOPUFFER_API_KEY }}
 
-    needs:
-      - check_and_test
-      - check_tailwind
-      - golangci-lint
+    permissions:
+      actions: read # for wait_for_jobs.sh
+      contents: read
 
     steps:
       # See notes in check_and_test.
-      - name: Install PNGQuant + WebP
-        run: sudo apt-get install pngquant webp
+      - name: "Cache: Week"
+        id: week
+        run: echo "week=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
 
-      # See notes in check_and_test.
-      - name: Install ImageMagick
-        run: |
-          curl --fail -L -o /tmp/imagemagick.tar.xz "https://github.com/ImageMagick/ImageMagick/releases/download/${MAGICK_RELEASE}/ImageMagick-${MAGICK_RELEASE}-portable-Q16-HDRI-linux-x64.tar.xz"
-          echo "${MAGICK_SHA256}  /tmp/imagemagick.tar.xz" | sha256sum --check
-          mkdir -p /home/runner/imagemagick
-          tar -xJf /tmp/imagemagick.tar.xz -C /home/runner/imagemagick --strip-components=1
-
-      # See notes in check_and_test.
-      - name: Install MozJPEG
-        run: |
-          curl --compressed -L -O https://github.com/brandur/mozjpeg-builder/releases/download/master/mozjpeg_amd64.deb
-          sudo dpkg -i mozjpeg_amd64.deb
+      - name: "Cache: Repository"
+        uses: actions/cache@v6
+        with:
+          key: git-${{ runner.os }}-${{ steps.week.outputs.week }}
+          path: .git
 
       - name: Checkout
         uses: actions/checkout@v7
 
       - name: Install Go
-        uses: actions/setup-go@v7
+        uses: ./.github/actions/install-go
         with:
-          check-latest: true
-          go-version-file: "go.mod"
+          cache-name: deploy-prod
 
-      # List the photos and videos that production already has so that the
-      # build only fetches new ones. See docs/photographs.md.
-      - name: "List published assets"
-        run: make assets-list-published
+      - name: Install image tools
+        uses: ./.github/actions/install-image-tools
 
-      # Summarizes CloudFront logs for days /stats doesn't have yet.
-      - name: "Stats: Update"
-        run: make stats-update
+      # All of what has to happen before the build, and what else can be done
+      # before the checks finish, at the same time:
+      #
+      # * List the photos and videos that production already has so that the
+      #   build only fetches new ones. See docs/photographs.md.
+      # * Summarize CloudFront logs for days /stats doesn't have yet.
+      # * Compile the search API's Lambda.
+      - name: Prepare
+        run: make -j --output-sync=target assets-list-published stats-summarize search-lambda-build
 
       - name: "Build: Production"
         run: make build
         env:
           TARGET_DIR: ./public
+
+      - name: Configure AWS CLI
+        run: aws configure set default.s3.max_concurrent_requests 30
+
+      - name: Wait for checks
+        run: scripts/wait_for_jobs.sh check_and_test check_tailwind golangci-lint
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: "Deploy: Production"
         run: make deploy
@@ -270,23 +275,21 @@ jobs:
           S3_BUCKET: brandur.org
           TARGET_DIR: ./public
 
-      # Publish the lists of photos and videos that production has, now
-      # including this deploy's new ones, for builds without AWS access like
-      # on development machines. See docs/photographs.md.
-      - name: "Publish asset lists"
-        run: make assets-publish-list
-
-      # Sync search documents produced by the build to Turbopuffer. Runs after
-      # deploy so that new results never link to pages that don't exist yet.
-      # Skipped until the TURBOPUFFER_API_KEY secret is configured.
-      - name: "Search: Index"
-        if: env.TURBOPUFFER_API_KEY != ''
-        run: make search-index
-
-      # Deploy the search API's Lambda, which must have been created first
-      # with scripts/search_lambda_setup.sh.
-      - name: "Search: Deploy Lambda"
-        run: make search-lambda-deploy
+      # After the site so that new search results never link to pages that don't
+      # exist yet, and lists of assets include this deploy's. At the same time:
+      #
+      # * Upload the summaries of CloudFront logs made above.
+      # * Publish the lists of photos and videos that production has for builds
+      #   without AWS access, like on development machines. See
+      #   docs/photographs.md.
+      # * Deploy the search API's Lambda, which must have been created first
+      #   with scripts/search_lambda_setup.sh.
+      # * Sync search documents produced by the build to Turbopuffer. Skipped
+      #   until the TURBOPUFFER_API_KEY secret is configured.
+      - name: "Deploy: Stats, asset lists, and search"
+        run: >
+          make -j --output-sync=target stats-upload assets-publish-list search-lambda-update
+          ${{ env.TURBOPUFFER_API_KEY != '' && 'search-index' || '' }}
         env:
           SEARCH_LAMBDA_FUNCTION: brandur-org-search
 
@@ -297,12 +300,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # Everything but the site's content, which has no Go in it.
+          sparse-checkout: |
+            /*
+            !/content/
+            !/originals/
+          sparse-checkout-cone-mode: false
 
       - name: Install Go
-        uses: actions/setup-go@v7
+        uses: ./.github/actions/install-go
         with:
-          check-latest: true
-          go-version-file: "go.mod"
+          cache-name: lint
 
       - name: "Check: golangci-lint"
         # Pinned to a full version because the action has no floating `v10`

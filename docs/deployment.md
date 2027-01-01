@@ -18,6 +18,32 @@ IAM:
 * `brandur-org-user` (user): User with `brandur-org-policy` attached. Owner of
   the credentials encrypted in `.travis.yml`.
 
+## CI
+
+Every push to master is deployed by GitHub Actions
+(`.github/workflows/ci.yaml`). It's set up to be fast:
+
+* **Deploys don't wait to start.** `deploy_dev` and
+  `deploy_prod` build the site while the checks run, then
+  wait for them to succeed (`scripts/wait_for_jobs.sh`)
+  before changing anything. That's instead of `needs`, which
+  would only start them afterwards. So anything that writes
+  to S3 or elsewhere has to go after "Wait for checks", and a
+  new check has to be added to the jobs that it waits for.
+* **Uploads happen at once.** `make deploy` uploads CSS and
+  JavaScript first, then everything else in parallel, as
+  `deploy-*` targets.
+* **The repository is cached.** It's mostly images, so jobs
+  that need them start from a `.git` directory that's cached
+  once a week, and only fetch what's changed since. Jobs that
+  don't need them leave them out with `sparse-checkout`.
+* **Tools are cached.** ImageMagick and the like are
+  downloaded again when the runner's image is updated
+  (`.github/actions/install-image-tools`), and each job has a
+  cache of compiled Go packages
+  (`.github/actions/install-go`) that lasts until `go.mod`
+  or `go.sum` changes.
+
 ## Caching
 
 `make deploy` sets a `Cache-Control` on each object, which
