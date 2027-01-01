@@ -58,7 +58,7 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 	}
 	_, err := renderStats(t.Context(), c, nil, nil, nil, nil, true)
 	require.NoError(t, err)
-	for _, section := range []string{"articles", "atoms", "fragments"} {
+	for _, section := range []string{"articles", "atoms", "fragments", "sequences"} {
 		require.NoError(t, os.MkdirAll(dir+"/"+section, 0o755))
 	}
 	_, err = renderArticlesIndex(t.Context(), c, nil, true)
@@ -66,6 +66,8 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 	_, err = renderAtomIndex(t.Context(), c, nil, true)
 	require.NoError(t, err)
 	_, err = renderFragmentsIndex(t.Context(), c, nil, true)
+	require.NoError(t, err)
+	_, err = renderSequencesIndex(t.Context(), c, nil, true)
 	require.NoError(t, err)
 	_, err = renderHome(t.Context(), c, nil, nil, nil, nil, nil, true, true, true, true, true, true)
 	require.NoError(t, err)
@@ -83,6 +85,7 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 		"newsletter":      "newsletter",
 		"now":             "now/index.html",
 		"search":          "search",
+		"sequences":       "sequences/index.html",
 		"stats":           "stats",
 		"uses":            "uses",
 	} {

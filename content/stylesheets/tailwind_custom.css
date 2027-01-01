@@ -647,3 +647,137 @@ html.dark :is(.prose, .nanoglyph_content, .passages_content) pre.chroma {
     stroke-width: 1.75;
     width: 1.75rem;
 }
+
+/*
+ * Contact sheets on /sequences
+ */
+
+/* Room for the large photos before they've loaded, or a link to what's below them
+   ends up somewhere else once they have. */
+.shutter_mount.photographs img {
+    width: 100%;
+    aspect-ratio: auto 3 / 2;
+}
+
+.shutter_mount.photographs .sequences_portrait img {
+    aspect-ratio: auto 2 / 3;
+}
+
+.sequences_sheets {
+    max-width: 1300px;
+    margin: 0 auto 6rem;
+    scroll-margin-top: 2rem;
+}
+
+.sequences_sheet {
+    margin-bottom: 4rem;
+    scroll-margin-top: 1rem;
+}
+
+/* Like a real one, it's black, with each frame's number under it. */
+.sequences_frames {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem 0.4rem;
+    padding: 0.6rem;
+    background: #0e0d0c;
+    color: #b5afa6;
+}
+
+@media (min-width: 640px) {
+    .sequences_frames {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.9rem 0.7rem;
+        padding: 1.1rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .sequences_frames {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+
+/* On a black page, it has an edge instead. */
+.dark .sequences_frames {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13);
+}
+
+.sequences_frames li {
+    position: relative;
+    scroll-margin-top: 35vh;
+}
+
+.sequences_frames a {
+    display: block;
+}
+
+/* Portraits are cropped to fill the same frame as the others. */
+.sequences_frames img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+
+.sequences_frames a > span {
+    display: block;
+    overflow: hidden;
+    margin-top: 0.3rem;
+    font: 0.68rem / 1.3 var(--font-sans, sans-serif);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sequences_frames b {
+    color: #eda338; /* like the numbers on film */
+    font-weight: 600;
+}
+
+.sequences_frames a:is(:hover, :focus-visible) > span {
+    color: #fff;
+}
+
+/* Circled with a grease pencil, when it's what was linked to. */
+.sequences_frames li:target::after {
+    content: '';
+    position: absolute;
+    inset: -3% -3% 6%;
+    border: 3px solid #e0262b;
+    border-radius: 47% 53% 49% 51% / 55% 46% 54% 45%;
+    rotate: -2deg;
+    pointer-events: none;
+}
+
+.sequences_enlarged > summary {
+    width: fit-content;
+    margin: 1.25rem auto;
+    padding: 0.45rem 1rem;
+    border: 1px solid rgb(128 128 128 / 0.5);
+    font-size: 0.75rem;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+}
+
+.dark .sequences_enlarged > summary {
+    color: #fff;
+}
+
+.sequences_enlarged > summary::-webkit-details-marker {
+    display: none;
+}
+
+/* While it's open, the way back stays at the top of the window. */
+.sequences_enlarged[open] > summary {
+    position: sticky;
+    z-index: 5;
+    top: 0.75rem;
+    background: #0e0d0c;
+    color: #fff;
+}
+
+.sequences_enlarged:not([open]) > summary > span:last-child,
+.sequences_enlarged[open] > summary > span:first-child {
+    display: none;
+}

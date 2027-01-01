@@ -42,7 +42,7 @@ It makes:
     cyber*.webp         all of the same for cybergoth mode, in neon
     victorian*.webp, plaid*.webp, ballet*.webp, cyan*.webp, glacier*.webp,
     cobalt*.webp, ultraviolet*.webp, nocturne*.webp, hiker*.webp,
-    academia*.webp, attendant*.webp, operator*.webp, atomic*.webp, keeper*.webp, waitress*.webp, herald*.webp, aurelia*.webp  and for her other outfits
+    academia*.webp, attendant*.webp, operator*.webp, atomic*.webp, keeper*.webp, waitress*.webp, herald*.webp, aurelia*.webp, photographer*.webp  and for her other outfits
 
 For the rest of the site, each as -goth and -cyber:
 
@@ -53,13 +53,14 @@ For the rest of the site, each as -goth and -cyber:
 
 And:
 
+    film-*.webp  what's worn on film: all over, and along its top and bottom
     stroke.webp  a dry brushstroke, to use as a mask on rules
     stroke-down.webp  the same from top to bottom
     wear.webp   scratches and dropouts, to use as a mask on large type
     grain.webp  a photocopier's noise, which tiles
 
-Each also has an AVIF next to it, but for the last three. It's what nearly every
-browser gets.
+Each also has an AVIF next to it, but for film-wear and the last four. It's what
+nearly every browser gets.
 
 Everything random is seeded, so it paints the same picture every time.
 """
@@ -204,6 +205,7 @@ class Painting:
     fair: float = None  # above this, her hair is lightened, for a drawing where it's a darker blonde
     plaid: tuple = None  # top and bottom of a plaid skirt, whose colored threads are painted red
     tights: tuple = None  # left and top of large, plain, dark ones (and right, if there's a hand there), which are painted smoothly
+    plain: tuple = None  # top and bottom of plain black clothes that are one flat, dark wash, without any light on their folds
     chrome: float = None  # below this, anything silver is dark, polished metal, so that it isn't mistaken for skin
     emblem: tuple = None  # center and radii of a black one on it, which is painted red
     armor: tuple = None  # she's in it all over, and it's painted as dark, polished metal, but for these outlines of skin and hair, and then those of what's metal on them
@@ -212,6 +214,7 @@ class Painting:
     at: tuple = FIGURE_AT
     crop: bool = False  # the drawing has different margins than its other version's, so ignore them
     drips: tuple = ()  # ink running from her clothes: x and y on the figure, length, and width
+    sight: tuple = None  # center and width of what's cut out for her portrait and strip, when her eyes can't both be seen to measure it by: 4.1 of these across the strip, and 5.6 across the portrait
     down: int = 0      # how far to move her down the canvas, to line up with her other version
 
 
@@ -267,6 +270,10 @@ AURELIA = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (100, 150), "face":
 # Her shell is as black as clothes, so it needs nothing special, and what's between its plates is red.
 ANDROID = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (480, 140), "face": (.48, .143), "chest": (.54, .211, .13, .02), "satin": .01, "scarlet": True, "lids": True,
            "drips": ((40, 1640, 420, 9), (105, 1690, 300, 7), (850, 1710, 460, 9), (910, 1640, 260, 7), (960, 1240, 380, 8), (1040, 740, 420, 8), (300, 2880, 160, 7), (1080, 2850, 160, 7))}
+# Her back is to us, with one eye at the viewfinder. Her clothes are plain and all
+# black, so they need more light on their folds.
+PHOTOGRAPHER = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (360, 170), "face": (.70, .14), "sight": (.725, .137, .098), "folds": 2, "tights": (0, .46), "plain": (.462, .905),
+                "drips": ((60, 2540, 420, 9), (330, 1290, 300, 7), (800, 1330, 520, 10), (560, 2620, 380, 8), (1010, 980, 420, 8), (1060, 960, 260, 7), (150, 2200, 360, 7))}
 PLAID = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (455, 150), "face": (.527, .142), "chest": (.535, .243, .2, .035), "plaid": (.345, .535),
          "drips": ((110, 1530, 420, 9), (300, 1540, 260, 7), (560, 1555, 520, 10), (820, 1530, 640, 11), (930, 1470, 330, 7), (40, 1600, 300, 6))}
 BALLET = {"inks": GOTH, "crop": True, "lip_red": .33, "canvas": (1900, 2400), "height": 1353, "at": (330, 300), "face": (.294, .285),
@@ -342,6 +349,11 @@ PAINTINGS = {
                         eyes=[(.4369, .1333, .0081), (.5100, .1208, .0083)], brush=.62, **ANDROID),
     "android-fine": Painting("astrid-android-showcase-4096.webp", lips=(.4856, .1625),
                              eyes=[(.4269, .1348, .0095), (.4991, .1224, .0100)], **ANDROID, **LARGE),
+    # Both are from the larger drawing, because the smaller one has no eye behind the camera.
+    "photographer": Painting("astrid-photographer-showcase-4096.webp", lips=(.7320, .1722),
+                             eyes=[(.7385, .1347, .0034)], solid=.04, **PHOTOGRAPHER),
+    "photographer-fine": Painting("astrid-photographer-showcase-4096.webp", lips=(.7320, .1722),
+                                  eyes=[(.7385, .1347, .0034)], **PHOTOGRAPHER, **LARGE),
     "plaid": Painting("astrid-plaid-mary-janes-v2.png", lips=(.509, .1573),
                       eyes=[(.4880, .1281, .0087), (.5665, .1377, .0082)], **PLAID),
     "plaid-fine": Painting("astrid-plaid-mary-janes-v2-showcase-4096.webp", lips=(.504, .1584),
@@ -650,6 +662,11 @@ def paint_figure(painting):
         if len(painting.tights) > 2:
             tights = tights * (1 - smoothstep(0, .02, x / shape[1] - painting.tights[2]))
         tone = tone * (1 - .4 * tights)
+
+    if painting.plain:
+        plain = smoothstep(-.006, .006, y / shape[0] - painting.plain[0]) * (1 - smoothstep(-.006, .006, y / shape[0] - painting.plain[1]))
+        plain = plain * (1 - smoothstep(.1, .2, blur(r - b, 3 * f)))  # not skin
+        tone = tone * (1 - .9 * plain) + .1 * .9 * plain
 
     # Only the brightest of it shines. Skin and hair are much warmer.
     if painting.chrome:
@@ -988,6 +1005,16 @@ STANDING_ANDROID = STANDING | {
     "stain_runs": [(260, 1000, 620, 9), (350, 1160, 1040, 14), (450, 1050, 460, 8), (210, 920, 420, 7)],
     "stain_flecks": [((400, 800), (290, 340), 190, 15)],
 }
+# She's all in black with her back to us, so there's paint behind all of her, and the
+# red is behind her, away from where she's pointing the camera.
+STANDING_PHOTOGRAPHER = STANDING | {
+    "seed": 2600,
+    "pale": [(1020, 760, 780, 740, 1), (900, 1700, 740, 950, .95), (880, 2800, 760, 380, .85)],
+    "halo": [(1080, 620, 540, 460, 1), (1200, 1150, 420, 420, .85), (900, 1750, 460, 520, .9), (760, 2450, 480, 460, .85)],
+    "stain": [(420, 760, 290, 310, 1), (330, 1100, 180, 230, .8)],
+    "stain_runs": [(240, 1020, 620, 9), (330, 1180, 1040, 14), (430, 1070, 460, 8), (190, 940, 420, 7)],
+    "stain_flecks": [((380, 820), (290, 340), 190, 15)],
+}
 # There's paint behind all of her coat, which is wide, and black.
 STANDING_ACADEMIA = STANDING | {
     "seed": 1700,
@@ -1188,11 +1215,15 @@ def cut_out(name, size, across, middle, level=False):
     height = painting.height * painting.scale
     width = height * drawing.width / drawing.height
     left, top = [side * painting.scale for side in painting.at]
-    (x1, y1), (x2, y2) = [(left + x * width, top + painting.down + y * height) for x, y, _ in painting.eyes]
-    # Her far eye is closer to her nose, so this is a little toward the near one.
-    x, y = x1 + .46 * (x2 - x1), y1 + .46 * (y2 - y1)
-    step = np.hypot(x2 - x1, y2 - y1) * across / size[0]
-    angle = np.arctan2(y2 - y1, x2 - x1) if level else 0
+    if painting.sight:
+        x, y = left + painting.sight[0] * width, top + painting.sight[1] * height
+        step, angle = painting.sight[2] * width * across / size[0], 0
+    else:
+        (x1, y1), (x2, y2) = [(left + x * width, top + painting.down + y * height) for x, y, _ in painting.eyes]
+        # Her far eye is closer to her nose, so this is a little toward the near one.
+        x, y = x1 + .46 * (x2 - x1), y1 + .46 * (y2 - y1)
+        step = np.hypot(x2 - x1, y2 - y1) * across / size[0]
+        angle = np.arctan2(y2 - y1, x2 - x1) if level else 0
     across_x, across_y = step * np.cos(angle), step * np.sin(angle)
     image = Image.open(OUT_DIR / f"{name}-fine.webp").convert("RGBa")  # so that clear pixels' colors don't bleed in
     return image.transform(size, Image.AFFINE, (
@@ -1233,8 +1264,12 @@ def tear_eyes(name):
         # Everything's violet there, but her irises are the most saturated.
         blue = smoothstep(.5, .75, rgb[..., 2] - rgb[..., 0])
     near = np.zeros((height, width))
-    for side in (-.46, .54):
-        spot = np.hypot(x - width / 2 - side * width / 4.1, y - height * .55)
+    sides = [(-.46, 0), (.54, 0)]
+    if PAINTINGS[name].sight:
+        drawing, (at_x, at_y, unit) = open_drawing(PAINTINGS[name]), PAINTINGS[name].sight
+        sides = [((eye_x - at_x) / unit, (eye_y - at_y) / unit * drawing.height / drawing.width) for eye_x, eye_y, _ in PAINTINGS[name].eyes]
+    for side, down in sides:
+        spot = np.hypot(x - width / 2 - side * width / 4.1, y - height * .55 - down * width / 4.1)
         near = np.maximum(near, smoothstep(62, 50, spot))
     blue = (blue * near)[..., None]
     color = color * (1 - blue) + rgb * 255 * blue
@@ -1592,12 +1627,38 @@ def make_grain():
     return Image.fromarray(np.dstack([value] * 3 + [alpha]).astype("uint8"), "RGBA")
 
 
+def light_on_black(image):
+    """Something pale on black, as only what's pale, on transparency."""
+    color = np.asarray(image.convert("RGB"), float)
+    light = color.max(axis=2)
+    alpha = smoothstep(16, 200, light) * light
+    color = color / np.maximum(light, 1)[..., None] * 255
+    return Image.fromarray(np.dstack([color, alpha]).astype("uint8"), "RGBA")
+
+
+def make_film_wear():
+    """Scratches, dust, and a fingerprint, to go over film. Tiles."""
+    scan = np.asarray(Image.open(ORIGINALS / "film-wear.webp").convert("L"), float)
+    for _ in range(2):  # fade each edge into the one that it meets
+        lap = 120
+        mix = smoothstep(0, 1, np.linspace(0, 1, lap))[:, None]
+        scan = np.vstack([np.maximum(scan[:lap] * mix, scan[-lap:] * (1 - mix)), scan[lap:-lap]]).T
+    return light_on_black(Image.fromarray(scan.astype("uint8")))
+
+
+def make_film_rim(top, bottom):
+    """The edge of a strip of film, outside of its holes, where its silver has worn."""
+    strip = Image.open(ORIGINALS / "film-strip.webp")
+    strip.paste(strip.crop((1380, 590, 1510, 640)), (1730, 590))  # most of a fingerprint there is cut off
+    return light_on_black(strip.crop((0, top, 2172, bottom)))
+
+
 def avif_quality(name):
     """Of the AVIF that nearly every browser gets, which looks the same as the WebP
     in a third of its size. The softer the paint, the less it needs."""
     if name.startswith("splash"):
         return 30
-    if name.endswith("-eyes") or name.rpartition("-")[0] in THINGS:
+    if name.endswith("-eyes") or name.startswith("film") or name.rpartition("-")[0] in THINGS:
         return 45
     if "-fog" in name:
         return 50
@@ -1637,7 +1698,7 @@ def main():
                              ("atomic", GOTH, STANDING_ATOMIC), ("keeper", GOTH, STANDING_KEEPER),
                              ("waitress", GOTH, STANDING_WAITRESS),
                              ("herald", GOTH, STANDING_HERALD), ("aurelia", GOTH, STANDING_AURELIA),
-                             ("android", GOTH, STANDING_ANDROID),
+                             ("android", GOTH, STANDING_ANDROID), ("photographer", GOTH, STANDING_PHOTOGRAPHER),
                              ("plaid", GOTH, STANDING_PLAID), ("ballet", GOTH, SEATED),
                              ("cyber", CYBERGOTH, STANDING), ("cyan", CYBERGOTH_CYAN, STANDING_CYAN),
                              ("glacier", CYBERGOTH_GLACIER, STANDING_GLACIER),
@@ -1662,18 +1723,25 @@ def main():
             splash_inks = CYBERGOTH_SPLASH if mode == "cyber" else GOTH_SPLASH
             art[f"splash-{number}-{mode}"] = (lambda number=number, inks=splash_inks: paint_splash(number, inks), 50)
 
+    art |= {
+        "film-wear": (make_film_wear, 70),
+        "film-top": (lambda: make_film_rim(109, 135), 80),
+        "film-bottom": (lambda: make_film_rim(602, 628), 80),
+    }
+
     for name in args.names or art:
         make, quality = art[name]
         image = make()
         # Paint is as soft in its transparency as in its color, and is much smaller for it.
         clear = 45 if name.startswith("splash") else 100
         small = image.resize((round(image.width * SMALL), round(image.height * SMALL)), Image.LANCZOS)
-        versions = {"": image, "-small": small}
+        versions = {"": image} if name.startswith("film") else {"": image, "-small": small}
         if name in outfits:  # for the photo booth, where she's tiny
             versions["-frame"] = image.resize((FRAME, round(image.height * FRAME / image.width)), Image.LANCZOS)
         for suffix, version in versions.items():
             version.save(args.out / f"{name}{suffix}.webp", quality=quality, alpha_quality=clear, method=6)
-            version.save(args.out / f"{name}{suffix}.avif", quality=avif_quality(name), speed=3)
+            if name != "film-wear":  # dust is smaller as a WebP
+                version.save(args.out / f"{name}{suffix}.avif", quality=avif_quality(name), speed=3)
     if args.names:
         return
     make_wear().save(args.out / "wear.webp", lossless=True, quality=100, method=6)

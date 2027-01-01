@@ -2348,6 +2348,10 @@ func renderSequencesFeed(ctx context.Context, c *builder.Context, entries []*Seq
 	return true, writeFeed(c, feed, "sequences.atom")
 }
 
+// sequencesIndexLarge is how many of the newest sequence entries are at full size
+// on `/sequences`.
+const sequencesIndexLarge = 10
+
 func renderSequencesIndex(ctx context.Context, c *builder.Context, entries []*SequenceEntry,
 	sequencesChanged bool,
 ) (bool, error) {
@@ -2358,8 +2362,13 @@ func renderSequencesIndex(ctx context.Context, c *builder.Context, entries []*Se
 		return false, nil
 	}
 
+	// Only the newest are at full size, or the page is so long that no one gets to
+	// the end of it. The rest are small, on a contact sheet for each year.
+	numLarge := min(sequencesIndexLarge, len(entries))
+
 	locals := getLocals(map[string]any{
-		"Entries": entries,
+		"Entries":      entries[:numLarge],
+		"SheetsByYear": groupByYear(entries[numLarge:], func(e *SequenceEntry) int { return e.PublishedAt.Year() }),
 	})
 
 	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
