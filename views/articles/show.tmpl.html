@@ -45,7 +45,7 @@
                 {{- /* All that's shown of these in Dead Letters. */}}
                 <div class="dead_vitals hidden" data-search-skip>
                     <time datetime="{{FormatTime .Article.PublishedAt "2006-01-02"}}"><b>{{FormatTime .Article.PublishedAt "2"}}</b> {{FormatTime .Article.PublishedAt "January 2006"}}</time>
-                    <a class="dead_vitals_title" href="/{{.Article.Slug}}">{{.Article.Title}}</a>
+                    <div class="dead_vitals_title">{{.Article.Title}}</div>
                     {{with .Article.Location}}<p class="dead_vitals_place">{{.}}</p>{{end}}
                     {{with .Article.HNLink}}<p>Reactions <a href="{{.}}">on Hacker News</a>.</p>{{end}}
                     <p>I'm on X/Twitter at <a href="https://twitter.com/brandur">@brandur</a>.</p>
@@ -53,11 +53,7 @@
 
                 <div class="border-b px-4 pb-4 dark:border-night-700">
                     <div class="font-bold mb-0.5 text-proseLinks dark:text-proseInvertLinks">Article</div>
-                    <div>
-                        <a href="/{{.Article.Slug}}">
-                            {{.Article.Title}} <span class="mx-0.5 opacity-60">🔗</span>
-                        </a>
-                    </div>
+                    <div>{{.Article.Title}}</div>
                 </div>
 
                 <!--

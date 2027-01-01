@@ -11,8 +11,8 @@
         {{- /* Kickers and the last are only shown in themes. */}}
         <div class="shutter_meta hidden" data-search-skip>Plate III · {{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
         <div class="dead_kicker hidden" data-search-skip><a href="/fragments">Fragment</a> † {{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
-        <h1 class="shutter_headline shutter_headline_long font-normal font-serif leading-[1.1] my-8 text-balance text-center text-4xl text-proseLinks tracking-tight dark:text-proseInvertLinks md:text-5xl">
-            {{.Fragment.Title}}
+        <h1 class="shutter_headline shutter_headline_long font-normal font-serif leading-[1.1] my-8 text-balance text-center text-4xl text-proseLinks tracking-tight dark:text-proseInvertLinks md:leading-[1.08] md:text-[3.5rem]">
+            {{SmartQuotes .Fragment.Title}}
         </h1>
         {{- if ne .Fragment.Hook "UNWRITTEN. This should not appear on the front page."}}
         <p class="shutter_dek shutter_dek_wide hidden" data-search-skip>{{.Fragment.Hook}}</p>
@@ -50,17 +50,14 @@
                 {{- /* All that's shown of these in Dead Letters. */}}
                 <div class="dead_vitals hidden" data-search-skip>
                     <time datetime="{{FormatTime .Fragment.PublishedAt "2006-01-02"}}"><b>{{FormatTime .Fragment.PublishedAt "2"}}</b> {{FormatTime .Fragment.PublishedAt "January 2006"}}</time>
-                    <a class="dead_vitals_title" href="/fragments/{{.Fragment.Slug}}">{{.Fragment.Title}}</a>
+                    <div class="dead_vitals_title">{{SmartQuotes .Fragment.Title}}</div>
                     <p>I'm on X/Twitter at <a href="https://twitter.com/brandur">@brandur</a>.</p>
                 </div>
 
+                {{- /* Repeats the title as a reminder of what's being read after scrolling past the headline. */}}
                 <div class="border-b px-4 pb-4 dark:border-night-700">
                     <div class="font-bold mb-0.5 text-proseLinks dark:text-proseInvertLinks">Fragment</div>
-                    <div>
-                        <a href="/fragments/{{.Fragment.Slug}}">
-                            <span class="mx-0.5 opacity-60">🔗</span> {{.Fragment.Title}}
-                        </a>
-                    </div>
+                    <div class="text-balance">{{SmartQuotes .Fragment.Title}}</div>
                 </div>
 
                 <div class="border-b px-4 py-4 dark:border-night-700">
@@ -69,12 +66,12 @@
                 </div>
 
                 <div class="italic px-4 py-4 dark:border-night-700">
-                    <p class="mb-2">I'm on X/Twitter at <a href="https://twitter.com/brandur" class="font-bold text-proseLinks dark:text-proseInvertLinks">@brandur</a>.</p>
+                    <p class="mb-2">I’m on X/Twitter at <a href="https://twitter.com/brandur" class="font-bold text-proseLinks dark:text-proseInvertLinks">@brandur</a>.</p>
                 </div>
             </div>
         </div>
 
-        <div class="shutter_story_date font-bold my-1 text-proseLinks text-sm dark:text-proseInvertLinks md:hidden">{{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
+        <div class="shutter_story_date -mt-6 mb-8 text-center text-proseBody text-sm tracking-tight dark:text-proseInvertBody md:hidden">{{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
 
         <div class="pb-8 dark:border-night-700 md:border-l md:grow md:min-w-0 md:pl-8">
             <div class="fragment_content hyphens-auto

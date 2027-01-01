@@ -2309,10 +2309,6 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     color: var(--dead-bone);
 }
 
-.theme_dead .shutter_colophon > :first-child a > span {
-    display: none; /* an emoji of a link */
-}
-
 .theme_dead .shutter_colophon a:hover {
     color: var(--dead-wet);
 }

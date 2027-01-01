@@ -1520,10 +1520,6 @@ html.dark .shutter_toggle svg {
     text-wrap: balance;
 }
 
-.theme_shutter .shutter_colophon > :first-child a > span {
-    display: none; /* an emoji of a link */
-}
-
 .theme_shutter .shutter_colophon a:hover {
     color: var(--shutter-red);
 }
