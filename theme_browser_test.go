@@ -61,17 +61,18 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 	for _, section := range []string{"articles", "atoms", "fragments", "sequences"} {
 		require.NoError(t, os.MkdirAll(dir+"/"+section, 0o755))
 	}
-	_, err = renderArticlesIndex(t.Context(), c, nil, true)
+	depths := func() (*soundingsDepths, error) { return newSoundingsDepths(nil), nil }
+	_, err = renderArticlesIndex(t.Context(), c, depths, nil, true)
 	require.NoError(t, err)
-	_, err = renderAtomIndex(t.Context(), c, nil, true)
+	_, err = renderAtomIndex(t.Context(), c, depths, nil, true)
 	require.NoError(t, err)
-	_, err = renderFragmentsIndex(t.Context(), c, nil, true)
+	_, err = renderFragmentsIndex(t.Context(), c, depths, nil, true)
 	require.NoError(t, err)
-	_, err = renderSequencesIndex(t.Context(), c, nil, true)
+	_, err = renderSequencesIndex(t.Context(), c, depths, nil, true)
 	require.NoError(t, err)
 	_, err = renderHome(t.Context(), c, nil, nil, nil, nil, nil, true, true, true, true, true, true)
 	require.NoError(t, err)
-	_, err = renderNow(t.Context(), c, map[string]*Page{}, &sync.RWMutex{})
+	_, err = renderNow(t.Context(), c, depths, map[string]*Page{}, &sync.RWMutex{})
 	require.NoError(t, err)
 
 	for page, file := range map[string]string{

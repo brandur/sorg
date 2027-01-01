@@ -33,7 +33,7 @@ func TestRenderSequencesIndex(t *testing.T) {
 
 	c := builder.NewContext(&builder.Args{Concurrency: 1, Log: getLog(), SourceDir: ".", TargetDir: dir})
 	require.NoError(t, os.MkdirAll(dir+"/sequences", 0o755))
-	_, err := renderSequencesIndex(t.Context(), c, entries, true)
+	_, err := renderSequencesIndex(t.Context(), c, func() (*soundingsDepths, error) { return newSoundingsDepths(nil), nil }, entries, true)
 	require.NoError(t, err)
 
 	data, err := os.ReadFile(dir + "/sequences/index.html")

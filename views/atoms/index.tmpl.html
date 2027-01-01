@@ -2,9 +2,13 @@
 
 {{- define "shutter_art" -}}teletype{{- end -}}
 
+{{- define "soundings_page" -}}survey{{- end -}}
+
 {{- define "title" -}}Atoms{{if not .IndexMax}} archive{{end}}{{.TitleSuffix}}{{- end -}}
 
 {{- define "atoms_content" -}}
+
+{{template "views/_soundings_survey.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Resident" "cuttlefish"))}}
 
 <div class="shutter_hero mb-12 mt-0 md:mb-24 md:mt-16 px-4">
     {{template "views/_shutter_kicker.tmpl.html" "Plate II · The wire desk"}}
@@ -139,6 +143,8 @@
     <a href="/atoms/archive" class="font-bold">Archive ⭢</a>
 </p>
 {{- end -}}
+
+{{template "views/_soundings_survey_end.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Gauge" (gt (len .Soundings.Years) 3)))}}
 
 {{template "views/_dead_eyes.tmpl.html" "Don’t blink."}}
 

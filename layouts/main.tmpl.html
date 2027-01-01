@@ -1,8 +1,9 @@
 <!doctype html>
 
 {{- /* The class and data-shutter-art are for the Sequences & Shutter theme, and
-   data-dead-art is for Dead Letters. See docs/themes.md. */}}
-<html lang="en" class="{{block "html_class" .}}{{end}}" data-shutter-art="{{block "shutter_art" .}}{{end}}" data-dead-art="{{block "dead_page_art" .}}{{end}}">
+   data-dead-art is for Dead Letters. data-soundings is for pages that are in Soundings.
+   See docs/themes.md. */}}
+<html lang="en" class="{{block "html_class" .}}{{end}}" data-shutter-art="{{block "shutter_art" .}}{{end}}" data-dead-art="{{block "dead_page_art" .}}{{end}}" data-soundings="{{block "soundings_page" .}}{{end}}">
 
 <head>
     <meta charset="utf-8">

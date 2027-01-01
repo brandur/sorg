@@ -3,12 +3,16 @@
 {{- define "shutter_art" -}}teletype{{- end -}}
 {{- define "dead_page_art" -}}plain{{- end -}}
 
+{{- define "soundings_page" -}}survey{{- end -}}
+
 {{- define "title" -}}{{if .Top}}Top Tweets — {{end}}Twitter{{.TitleSuffix}}{{- end -}}
 
 {{- define "javascripts" -}}
 {{- end -}}
 
 {{- define "atoms_content" -}}
+
+{{template "views/_soundings_survey.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Resident" "gannet"))}}
 
 <div class="shutter_hero mb-10 mt-0 md:mb-14 md:mt-16 px-4">
     {{template "views/_shutter_kicker.tmpl.html" "Plate II · Wires of yesteryear"}}
@@ -429,6 +433,8 @@
         </div>
     </div>
 </div>
+
+{{template "views/_soundings_survey_end.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Gauge" false))}}
 
 {{template "views/_dead_eyes.tmpl.html" "She still calls it Twitter."}}
 

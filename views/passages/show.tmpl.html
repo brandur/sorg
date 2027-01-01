@@ -2,11 +2,15 @@
 
 {{- define "shutter_art" -}}plain{{- end -}}
 
+{{- define "soundings_page" -}}article{{- end -}}
+
 {{- define "title" -}}{{.Issue.Title}}{{.TitleSuffix}}{{- end -}}
 
 {{- define "content" -}}
 
+{{if not .InEmail}}{{template "views/_soundings_place.tmpl.html" .Soundings}}{{end}}
 <div class="passages_section{{if not .InEmail}} shutter_hero{{end}}">
+    {{if not .InEmail}}{{template "views/_soundings_creature.tmpl.html" .Soundings.Creature}}{{template "views/_soundings_meta.tmpl.html" (Map (MapVal "URL" "/passages") (MapVal "Kind" (print "Passages " .Issue.Number)) (MapVal "Soundings" .Soundings))}}{{end}}
     <div id="header">
         <p id="issue">
             <a href="{{.URLPrefix}}/passages/{{.Issue.Slug}}">{{.Issue.Number}}</a>

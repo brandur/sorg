@@ -1,0 +1,10 @@
+{{- /* How deep something with a date is in Soundings, with a pointer at the line that it's
+     beside. The year goes to the same place in the dive. It's given Soundings, which is a
+     soundingsPlace, and for articles, Location and HNLink. */ -}}
+<div class="soundings_reading hidden" data-search-skip>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 1.5 18.5 10 2 18.5z"></path></svg>
+    <a class="soundings_reading_year" href="/soundings#y{{.Soundings.LocalPublishedAt.Year}}" title="See it in the dive">{{.Soundings.LocalPublishedAt.Year}}</a>
+    <p>{{NumberWithDelimiter ',' .Soundings.Days}} day{{if ne .Soundings.Days 1}}s{{end}} down</p>
+    {{with .Location}}<p>{{.}}</p>{{end}}
+    {{with .HNLink}}<p><a href="{{.}}">On Hacker News</a></p>{{end}}
+</div>

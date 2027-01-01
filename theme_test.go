@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -9,7 +10,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/brandur/sorg/internal/builder"
 	"github.com/brandur/sorg/internal/common"
+	"github.com/brandur/sorg/internal/newsletter"
 )
 
 func TestCheckThemeCharacter(t *testing.T) {
@@ -132,6 +135,119 @@ func TestDeadAssets(t *testing.T) {
 		for _, match := range matches {
 			require.FileExists(t, "content/"+match[1])
 		}
+	}
+}
+
+// Everything that Soundings asks for is there, including the smaller art that phones get.
+func TestSoundingsAssets(t *testing.T) {
+	t.Parallel()
+
+	css, err := os.ReadFile("content/stylesheets/theme_soundings.css")
+	require.NoError(t, err)
+	layout, err := os.ReadFile("layouts/themes/soundings.tmpl.html")
+	require.NoError(t, err)
+	var view []byte
+	files, err := filepath.Glob("views/_soundings_*.tmpl.html")
+	require.NoError(t, err)
+	for _, file := range append(files, "pages/search.tmpl.html", "views/themes/soundings/index.tmpl.html") {
+		data, err := os.ReadFile(file)
+		require.NoError(t, err)
+		view = append(view, data...)
+	}
+
+	assets := regexp.MustCompile(`/assets/((?:fonts|images)/[a-z0-9_/-]+\.(?:avif|webp|woff2))`).
+		FindAllStringSubmatch(string(css)+string(layout), -1)
+	require.NotEmpty(t, assets)
+	for _, match := range assets {
+		require.FileExists(t, "content/"+match[1])
+	}
+
+	art := regexp.MustCompile(`"views/_soundings_art.tmpl.html" \(Map \(MapVal "Name" "([a-z0-9-]+)"\) \(MapVal "Small" (true|false)\)`).
+		FindAllStringSubmatch(string(view), -1)
+	require.NotEmpty(t, art)
+	require.Len(t, art, strings.Count(string(view), `template "views/_soundings_art.tmpl.html"`))
+	for _, match := range art {
+		for _, extension := range []string{".avif", ".webp"} {
+			require.FileExists(t, "content/images/themes/soundings/"+match[1]+extension)
+			if match[2] == "true" {
+				require.FileExists(t, "content/images/themes/soundings/"+match[1]+"-small"+extension)
+			}
+		}
+	}
+
+	// The script draws the water down to where the stylesheet says it is.
+	script, err := os.ReadFile("content/javascripts/soundings.js")
+	require.NoError(t, err)
+	bands := regexp.MustCompile(`--soundings-band: (\d+)px;`).FindAllStringSubmatch(string(css), -1)
+	require.Len(t, bands, 2)
+	require.Contains(t, string(script), "BAND = "+bands[0][1]+", BAND_PHONE = "+bands[1][1]+";")
+}
+
+// Every page that has the themes is in Soundings too, as one of the kinds of page
+// that its stylesheet knows about.
+func TestSoundingsPages(t *testing.T) {
+	t.Parallel()
+
+	var (
+		kind   = regexp.MustCompile(`{{- define "soundings_page" -}}(.+){{- end -}}`)
+		kinds  = regexp.MustCompile(`^(article|deck|survey|{{if \.IsIndex}}deck{{else}}article{{end}})$`)
+		themed = regexp.MustCompile(`template "(layouts/(atoms|nanoglyphs|passages|sequences)|views/_themes_head)\.tmpl\.html"`)
+		num    int
+	)
+	for _, pattern := range []string{"pages/*.tmpl.html", "views/*/*.tmpl.html"} {
+		files, err := filepath.Glob(pattern)
+		require.NoError(t, err)
+		for _, file := range files {
+			data, err := os.ReadFile(file)
+			require.NoError(t, err)
+			if !themed.Match(data) {
+				continue
+			}
+			num++
+			match := kind.FindSubmatch(data)
+			require.NotNil(t, match, "%s has to define soundings_page", file)
+			require.Regexp(t, kinds, string(match[1]), file)
+		}
+	}
+	require.NotZero(t, num)
+}
+
+// The crew's hats are for animals that exist.
+func TestSoundingsHats(t *testing.T) {
+	t.Parallel()
+
+	js, err := os.ReadFile("content/javascripts/soundings.js")
+	require.NoError(t, err)
+
+	_, hats, found := strings.Cut(string(js), "var HATS = {")
+	require.True(t, found)
+	hats, _, found = strings.Cut(hats, "};")
+	require.True(t, found)
+
+	names := regexp.MustCompile(`'([a-z0-9-]+)': \[\[`).FindAllStringSubmatch(hats, -1)
+	require.NotEmpty(t, names)
+	for _, name := range names {
+		require.FileExists(t, "content/images/themes/soundings/"+name[1]+".webp")
+	}
+	require.FileExists(t, "content/images/themes/soundings/beanie.webp")
+}
+
+// Newsletter emails have none of it.
+func TestSoundingsEmail(t *testing.T) {
+	t.Parallel()
+
+	c := builder.NewContext(&builder.Args{Log: getLog(), SourceDir: ".", TargetDir: t.TempDir()})
+	for _, view := range []string{"nanoglyphs", "passages"} {
+		var b bytes.Buffer
+		err := NewDependencyRegistry().renderGoTemplateWriter(t.Context(), c, "views/"+view+"/show.tmpl.html", &b, map[string]any{
+			"InEmail":   true,
+			"Issue":     &newsletter.Issue{Title: "An issue"},
+			"Title":     "An issue",
+			"URLPrefix": "https://example.com",
+		})
+		require.NoError(t, err)
+		require.Contains(t, b.String(), "An issue")
+		require.NotContains(t, b.String(), "soundings")
 	}
 }
 

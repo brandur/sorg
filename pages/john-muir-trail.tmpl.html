@@ -2,6 +2,8 @@
 
 {{- define "shutter_art" -}}john-muir-trail{{- end -}}
 
+{{- define "soundings_page" -}}deck{{- end -}}
+
 {{- define "title" -}}
 The John Muir Trail{{.TitleSuffix}}
 {{- end -}}
@@ -29,6 +31,7 @@ The John Muir Trail{{.TitleSuffix}}
 <main class="shutter_page">
 <div class="shutter_flush my-16">
     <div class="shutter_hero mx-auto prose prose-lg">
+        {{template "views/_soundings_deck.tmpl.html" "boots"}}
         {{template "views/_shutter_kicker.tmpl.html" "The walking papers"}}
         {{template "views/_dead_kicker.tmpl.html" "The long walk"}}
         <h1 class="shutter_headline shutter_headline_long text-center text-base text-proseLinks dark:text-proseInvertLinks">The John Muir Trail</h1>
@@ -59,6 +62,8 @@ The John Muir Trail{{.TitleSuffix}}
         {{IncludeMarkdown "content/markdown/john-muir-trail/main.md"}}
     </div>
 </div>
+
+{{template "views/_soundings_boat.tmpl.html"}}
 
 {{template "views/_dead_eyes.tmpl.html" "She only hikes at night."}}
 </main>

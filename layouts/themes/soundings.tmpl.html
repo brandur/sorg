@@ -1,0 +1,37 @@
+{{- /*
+    Layout for Soundings, the archive as a dive. Pages define "soundings_content",
+    and are put together from the pieces in content/stylesheets/theme_soundings.css.
+    See docs/themes.md.
+
+    Unlike the other themes' layouts, it only has this theme's part of
+    views/_themes_head.tmpl.html, which turns the others off.
+*/ -}}
+{{- template "layouts/main.tmpl.html" . -}}
+
+{{- define "html_class" -}}theme_soundings{{- end -}}
+
+{{- define "before_stylesheets" -}}
+{{- template "views/_soundings_head.tmpl.html" . -}}
+<script>
+    // Who's diving, before there's anyone to see.
+    document.documentElement.dataset.soundingsDiver = localStorage.getItem('soundings_diver') === 'astrid' ? 'astrid' : 'ned';
+</script>
+<meta name="theme-color" content="#f6b293" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050d22" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="/assets/fonts/playfair/masthead.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/newsreader/latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/plex_mono/latin.woff2" as="font" type="font/woff2" crossorigin>
+{{- end -}}
+
+{{- define "javascripts" -}}
+{{- /* Served as it's written, comments and all. */}}
+<script src="/assets/{{.Release}}/javascripts/soundings.js" defer></script>
+{{- end -}}
+
+{{- define "stylesheets" -}}
+<link href="/assets/{{.Release}}/stylesheets/theme_soundings.css" media="screen" rel="stylesheet" type="text/css">
+{{- end -}}
+
+{{- define "content" -}}
+{{block "soundings_content" .}}{{end}}
+{{- end -}}

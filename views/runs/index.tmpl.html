@@ -1,11 +1,14 @@
 {{- template "layouts/atoms.tmpl.html" . -}}
 
+{{- define "soundings_page" -}}deck{{- end -}}
+
 {{- define "title" -}}Running{{.TitleSuffix}}{{- end -}}
 
 {{- define "atoms_content" -}}
 
 <div class="shutter_flush mb-12 mt-0 md:mb-24 md:mt-16 px-4">
     <div class="shutter_hero my-16">
+        {{template "views/_soundings_deck.tmpl.html" "sanderlings"}}
         {{template "views/_shutter_kicker.tmpl.html" "The sports page"}}
         {{template "views/_dead_kicker.tmpl.html" "Fleeing the scene"}}
         <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
@@ -41,5 +44,7 @@
     </div>
 
 </div>
+
+{{template "views/_soundings_boat.tmpl.html"}}
 
 {{- end -}}

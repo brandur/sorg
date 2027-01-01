@@ -2,15 +2,20 @@
 
 {{- define "shutter_art" -}}plain{{- end -}}
 
+{{- define "soundings_page" -}}article{{- end -}}
+
 {{- define "title" -}}{{.Article.Title}}{{.TitleSuffix}}{{- end -}}
 
 {{- define "atoms_content" -}}
+
+{{template "views/_soundings_place.tmpl.html" .Soundings}}
 
 <div class="shutter_hero mb-12 mt-0 px-4 md:mb-24 md:mt-16">
     <div class="container max-w-[950px] mx-auto">
         {{- /* Kickers and the last are only shown in themes. */}}
         <div class="shutter_meta hidden" data-search-skip>Plate I · {{with .Article.Location}}{{.}} · {{end}}{{FormatTime .Article.PublishedAt "Jan 2, 2006"}}</div>
         <div class="dead_kicker hidden" data-search-skip><a href="/articles">Article</a> † {{with .Article.Location}}{{.}} † {{end}}{{FormatTime .Article.PublishedAt "Jan 2, 2006"}}</div>
+        <p class="soundings_meta hidden" data-search-skip><time datetime="{{.Soundings.LocalPublishedAt.Format "2006-01-02"}}">{{.Soundings.LocalPublishedAt.Format "02 Jan 2006"}}</time> <a href="/articles">Article</a></p>
         <h1 class="shutter_headline shutter_headline_long font-semibold font-sans leading-none my-8 text-center text-6xl text-proseLinks tracking-tighter dark:text-proseInvertLinks md:font-normal md:text-8xl">
             {{.Article.Title}}
         </h1>
@@ -18,6 +23,8 @@
         <p class="shutter_dek hidden" data-search-skip>{{.Article.Hook}}</p>
         {{- end}}
     </div>
+
+    {{template "views/_soundings_creature.tmpl.html" .Soundings.Creature}}
 
     {{if ne .Article.Hook "UNWRITTEN. This should not appear on the front page."}}
     <!-- <div class="container max-w-[625px] mx-auto
@@ -50,6 +57,8 @@
                     {{with .Article.HNLink}}<p>Reactions <a href="{{.}}">on Hacker News</a>.</p>{{end}}
                     <p>I'm on X/Twitter at <a href="https://twitter.com/brandur">@brandur</a>.</p>
                 </div>
+
+                {{template "views/_soundings_reading.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Location" .Article.Location) (MapVal "HNLink" .Article.HNLink))}}
 
                 <div class="border-b px-4 pb-4 dark:border-night-700">
                     <div class="font-bold mb-0.5 text-proseLinks dark:text-proseInvertLinks">Article</div>

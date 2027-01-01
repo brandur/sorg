@@ -1,6 +1,6 @@
 # Search
 
-Search at [/search](https://brandur.org/search) is powered by [Turbopuffer](https://turbopuffer.com). Every article, fragment, atom, newsletter, and sequence entry is indexed, along with static pages like /about and /uses. /dead, /feather, /shutter, and /stats are indexed by a short description instead of their content (`deadDescription`, `featherDescription`, `shutterDescription`, and `statsDescription`), because the first three repeat other content and the last is numbers that change daily. An atom is indexed with the descriptions of its photos, each starting with "Photo:", so it can be found by what they show. Standalone photos are left out because their short captions carry too little context and tend to crowd out better results.
+Search at [/search](https://brandur.org/search) is powered by [Turbopuffer](https://turbopuffer.com). Every article, fragment, atom, newsletter, and sequence entry is indexed, along with static pages like /about and /uses. /dead, /feather, /shutter, /soundings, and /stats are indexed by a short description instead of their content (`deadDescription`, `featherDescription`, `shutterDescription`, `soundingsDescription`, and `statsDescription`), because the first four repeat other content and the last is numbers that change daily. An atom is indexed with the descriptions of its photos, each starting with "Photo:", so it can be found by what they show. Standalone photos are left out because their short captions carry too little context and tend to crowd out better results.
 
 ## How it works
 

@@ -1,0 +1,12 @@
+{{- /* The end of a page that's above the water in Soundings: the boat, and the way in. */ -}}
+<div class="soundings_afloat hidden" data-water data-shallows data-scene data-search-skip>
+    <div class="soundings_sea" data-sea aria-hidden="true"></div>
+    <canvas class="soundings_light" data-light aria-hidden="true"></canvas>
+    <div class="soundings_mooring" aria-hidden="true">
+        <svg class="soundings_rope" data-rope><path></path></svg>
+        <div class="soundings_buoy" data-buoy>{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "buoy") (MapVal "Small" false) (MapVal "Width" 160) (MapVal "Height" 111) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+    </div>
+    <div class="soundings_boat" data-boat aria-hidden="true">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "boat") (MapVal "Small" true) (MapVal "Width" 1300) (MapVal "Height" 407) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+    <div class="soundings_school soundings_school_far" aria-hidden="true">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "school") (MapVal "Small" true) (MapVal "Width" 1600) (MapVal "Height" 477) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+    <a class="soundings_dive" href="/soundings">The water’s fine</a>
+</div>

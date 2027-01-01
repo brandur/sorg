@@ -1,0 +1,16 @@
+{{- /* The years beside a page in Soundings, for content/javascripts/soundings.js to put a
+     pointer on. It's given a soundingsGauge. */ -}}
+<nav class="soundings_gauge hidden" data-search-skip aria-label="Years" data-gauge>
+    <div class="soundings_scale" data-scale data-newest="{{.NewestYear}}" data-oldest="{{.OldestYear}}">
+        <ol>
+            {{- range .Years}}
+            <li><a href="#{{.Anchor}}" data-year="{{.Year}}">{{.Year}}</a></li>
+            {{- end}}
+        </ol>
+        <div class="soundings_pointer" data-pointer hidden role="slider" tabindex="0" aria-orientation="vertical"
+            aria-label="Year being read" aria-valuemin="{{.OldestYear}}" aria-valuemax="{{.NewestYear}}" aria-valuenow="{{.NewestYear}}">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 1.5 18.5 10 2 18.5z"></path></svg>
+            <span data-pointer-label aria-hidden="true"></span>
+        </div>
+    </div>
+</nav>
