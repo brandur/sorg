@@ -2598,6 +2598,12 @@
     max-width: calc(50vw - 21rem);
 }
 
+/* Keeps a margin at the end of a page inside of <body>, which the water's as tall as.
+   Otherwise, there's sky under it. */
+[data-soundings="article"].theme_soundings body {
+    display: flow-root;
+}
+
 [data-soundings="article"].theme_soundings .shutter_page {
     overflow-x: clip;
 }
@@ -2825,14 +2831,21 @@
 
 
 /*
- * Search's popup, and photos that are opened
+ * Search's popup
+ *
+ * Opening it turns out the lights on the page, whatever its depth is, and the anglerfish
+ * from /search comes in from the right with its lure over the corner of the panel. The
+ * panel's lit from there.
  */
 
 :root.theme_soundings #search_modal {
     --soundings-text-color: #e9e2d2;
     --soundings-strong: var(--soundings-ivory);
     --soundings-muted: #b9c6c2;
+    --soundings-label: var(--soundings-amber);
     --soundings-hair: rgb(248 236 214 / .2);
+    --panel-top: 1rem;
+    overflow: clip;
     color: var(--soundings-text-color);
 }
 
@@ -2844,32 +2857,334 @@
 }
 
 .theme_soundings #search_modal > [data-search-close] {
-    background: rgb(1 8 20 / .5);
+    background: linear-gradient(rgb(4 20 41 / .92), rgb(2 8 22 / .96) 70%);
+    backdrop-filter: none;
+    animation: soundings_lights_out 320ms ease-out;
+}
+
+@keyframes soundings_lights_out {
+    from { opacity: 0; }
 }
 
 .theme_soundings #search_modal > [data-search-close] + div {
-    border-color: rgb(248 236 214 / .3);
+    z-index: 1;
+    margin-top: var(--panel-top);
+    border-color: rgb(248 236 214 / .28);
     border-radius: 4px;
-    background: #08253a;
+    background: #051628;
+    box-shadow: 0 30px 80px rgb(0 2 8 / .8);
+}
+
+/* The light on it. */
+.theme_soundings #search_modal > [data-search-close] + div::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(34rem 20rem at 100% 0, rgb(255 176 84 / .2), rgb(255 150 60 / .06) 50%, transparent);
+    transition: opacity 400ms ease-out;
 }
 
 .theme_soundings #search_modal > [data-search-close] + div > :last-child {
-    background: rgb(1 6 16 / .3);
+    background: rgb(1 6 16 / .35);
+    font: 500 .68rem / 1.5 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 .theme_soundings #search_modal [data-search-input] {
     font-family: 'Newsreader', Georgia, serif;
-    font-size: 1.25rem;
+    font-size: 1.4rem;
+}
+
+.theme_soundings #search_modal [data-search-results]:empty {
+    padding: 0;
 }
 
 .theme_soundings #search_modal [data-search-results] .truncate:first-child {
     font-family: 'Newsreader', Georgia, serif;
-    font-size: 1.05rem;
+    font-size: 1.1rem;
+}
+
+/* On a phone, it's under the panel, and results cover it. */
+.theme_soundings #search_modal .soundings_lurker {
+    display: block;
+    position: absolute;
+    right: -24%;
+    bottom: 1rem;
+    width: min(112vw, 40rem);
+    pointer-events: none;
+    animation: soundings_lurk_in 800ms cubic-bezier(.16, .8, .3, 1) backwards;
+}
+
+.soundings_lurker_fish {
+    position: relative;
+    animation: soundings_lurk 9s ease-in-out infinite alternate;
+}
+
+.soundings_lurker img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+@keyframes soundings_lurk_in {
+    from { opacity: 0; transform: translate(22%, 5%); }
+}
+
+@keyframes soundings_lurk {
+    from { transform: none; }
+    to { transform: translate(1%, 2%) rotate(-.7deg); }
+}
+
+@media (min-width: 900px) {
+    :root.theme_soundings #search_modal {
+        --panel-top: clamp(5.5rem, 15vh, 10rem);
+    }
+
+    .theme_soundings #search_modal [data-search-body] {
+        max-height: min(100vh - var(--panel-top) - 15rem, 560px);
+    }
+
+    /* The lure's just above the panel's top right corner (half of 680px from the middle),
+       and its teeth are just past the edge. Both are in fractions of the fish. */
+    .theme_soundings #search_modal .soundings_lurker {
+        --fish: 40rem;
+        z-index: 2;
+        top: calc(var(--panel-top) - var(--fish) * .222);
+        right: auto;
+        bottom: auto;
+        left: calc(50% + 340px - var(--fish) * .1);
+        width: var(--fish);
+    }
+}
+
+
+/*
+ * What the popup and /search have in common
+ */
+
+.theme_soundings :is(#search_page, #search_modal) [data-search-input] {
+    caret-color: var(--soundings-amber);
+}
+
+.theme_soundings :is(#search_page, #search_modal) .search_icon {
+    color: var(--soundings-amber);
+}
+
+.theme_soundings :is(#search_page, #search_modal) [data-search-spinner] {
+    border-color: rgb(242 176 79 / .25);
+    border-top-color: var(--soundings-amber);
+}
+
+.theme_soundings :is(#search_page, #search_modal) [data-search-empty] button {
+    border-color: rgb(248 236 214 / .3);
+    border-radius: 3px;
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 1rem;
+    line-height: 1.5rem;
+}
+
+/* Newsreader sits high in its line, so this moves it down to look centered. */
+.theme_soundings #search_modal [data-search-empty] button {
+    padding-block: calc(.25rem + 1.5px) calc(.25rem - 1.5px);
+}
+
+.theme_soundings #search_page [data-search-empty] button {
+    padding-block: calc(.375rem + 1.5px) calc(.375rem - 1.5px);
+}
+
+.theme_soundings :is(#search_page, #search_modal) [data-search-empty] button:hover {
+    border-color: var(--soundings-amber);
+    color: var(--soundings-ivory);
+}
+
+/* Timings are read off of instruments. */
+.theme_soundings :is([data-search-stats], [data-search-stats-panel]) .uppercase.text-center,
+.theme_soundings :is([data-search-stats], [data-search-stats-panel]) .text-center > .uppercase {
+    color: var(--soundings-amber);
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-weight: 500;
+}
+
+/* From the top, so that labels and numbers line up however many lines are under them. */
+.theme_soundings :is([data-search-stats], [data-search-stats-panel]) .text-center {
+    justify-content: flex-start;
+}
+
+.theme_soundings :is([data-search-stats], [data-search-stats-panel]) .text-center > .uppercase {
+    line-height: 1rem;
+}
+
+/* The number, and then what's under it. Newsreader sits high in its line, so the number needs
+   more room above it than below to be evenly between the two. */
+.theme_soundings :is([data-search-stats], [data-search-stats-panel]) .text-center > .font-serif {
+    margin-top: .5rem;
+    font-family: 'Newsreader', Georgia, serif;
+    font-variant-numeric: lining-nums;
+    line-height: 1.1;
+}
+
+.theme_soundings :is([data-search-stats], [data-search-stats-panel]) .text-center > .italic {
+    margin-top: .2rem;
+    line-height: 1.35;
+}
+
+/* What a result is, its date, and how it was found. */
+.theme_soundings #search_modal [data-search-results] a > .shrink-0,
+.theme_soundings #search_page [data-search-results] .font-sans:is(.uppercase, .flex-wrap) {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-weight: 500;
+}
+
+.theme_soundings #search_modal [data-search-results] a > .shrink-0 {
+    font-size: .68rem;
+}
+
+.theme_soundings #search_modal [data-search-results] a > .shrink-0 [data-term] {
+    background: none;
+    padding: 0;
+    margin-left: .5rem;
+    color: var(--soundings-muted);
+}
+
+/* Results are on a sounding line, and the pointer's at the one that's picked. */
+.theme_soundings :is(#search_page, #search_modal) [data-search-results] > li {
+    --line: .7rem;
+    position: relative;
+}
+
+.theme_soundings #search_modal [data-search-results] > li {
+    padding-left: 1.25rem;
+}
+
+.theme_soundings :is(#search_page, #search_modal) [data-search-results] > li::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--line);
+    width: 7px;
+    border-left: 1px solid rgb(248 236 214 / .4);
+    background: linear-gradient(rgb(248 236 214 / .4) 0 0) 0 1.4rem / 7px 1px no-repeat;
+    pointer-events: none;
+}
+
+.theme_soundings :is(#search_page, #search_modal) [data-search-results] > li::after {
+    content: "";
+    position: absolute;
+    top: calc(1.4rem - 6px);
+    left: calc(var(--line) + 1px);
+    width: 13px;
+    height: 13px;
+    background: var(--soundings-vermilion);
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.theme_soundings #search_modal [data-search-results] > [aria-selected="true"]::after,
+.theme_soundings #search_page [data-search-results] > li:is(:hover, :focus-within)::after {
+    opacity: 1;
+}
+
+.theme_soundings #search_modal [data-search-results] a {
+    border-radius: 3px;
 }
 
 .theme_soundings #search_modal [data-search-results] [aria-selected="true"] a {
-    background: rgb(248 236 214 / .1);
+    background: linear-gradient(90deg, rgb(255 190 110 / .15), rgb(255 190 110 / .05));
 }
+
+/* There's no room for it on /search until there's a margin. */
+.theme_soundings #search_page [data-search-results] > li {
+    --line: -2.4rem;
+}
+
+@media (max-width: 1279px) {
+    .theme_soundings #search_page [data-search-results] > li:is(::before, ::after) {
+        display: none;
+    }
+}
+
+.theme_soundings #search_page [data-search-results] > li::before {
+    background-position-y: 2.05rem;
+}
+
+.theme_soundings #search_page [data-search-results] > li::after {
+    top: calc(2.05rem - 6px);
+}
+
+.theme_soundings #search_page [data-search-results] > li > div {
+    border-radius: 3px;
+}
+
+.theme_soundings #search_page [data-search-results] > li > div:is(:hover, :focus-visible) {
+    background: linear-gradient(90deg, rgb(255 190 110 / .11), rgb(255 190 110 / .03));
+}
+
+/* Definitions of terms, on paper. */
+.theme_soundings #search_tooltip {
+    border-radius: 3px;
+    background: var(--soundings-ivory);
+    color: #26304a;
+    font: 500 .85rem / 1.4 'Newsreader', Georgia, serif;
+}
+
+.theme_soundings #search_tooltip > :first-child {
+    color: var(--soundings-ink);
+}
+
+/* The lure burns brighter while a search is running, and goes out if nothing was found.
+   The wait keeps it from going out between the first letter typed and its results. */
+.soundings_lurker_fish::after,
+.soundings_creature_anglerfish::after {
+    content: "";
+    position: absolute;
+    top: 36%;
+    left: 7.4%;
+    width: 46%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, rgb(255 226 160 / .75), rgb(255 170 70 / .32) 22%, rgb(255 140 40 / .1) 55%, transparent);
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 500ms ease-out;
+    pointer-events: none;
+}
+
+:is(#search_page, #search_modal):has([data-search-spinner]:not(.hidden)) :is(.soundings_lurker_fish, .soundings_creature_anglerfish)::after {
+    opacity: 1;
+    transition-duration: 120ms;
+}
+
+/* The left side fades out because the picture ends before the light from the lure does. */
+:is(.soundings_lurker_fish, .soundings_creature_anglerfish) picture img {
+    mask-image: linear-gradient(90deg, transparent, #000 5.5%);
+    transition: filter 400ms ease-out;
+}
+
+#search_modal:has([data-search-input]:not(:placeholder-shown)):has([data-search-empty]:not(.hidden)):has([data-search-spinner].hidden) .soundings_lurker_fish picture img,
+#search_page:has([data-search-input]:not(:placeholder-shown)):has([data-search-empty]:not(:empty)):has([data-search-spinner].hidden) .soundings_creature_anglerfish picture img {
+    filter: brightness(.22) saturate(.6);
+    transition: filter 900ms ease-in 700ms;
+}
+
+#search_modal:has([data-search-input]:not(:placeholder-shown)):has([data-search-empty]:not(.hidden)):has([data-search-spinner].hidden) > [data-search-close] + div::before {
+    opacity: 0;
+    transition: opacity 900ms ease-in 700ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme_soundings #search_modal > [data-search-close],
+    .theme_soundings #search_modal .soundings_lurker,
+    .soundings_lurker_fish {
+        animation: none;
+    }
+}
+
+
+/*
+ * Photos that are opened
+ */
 
 .theme_soundings .lightbox {
     --lightbox-background: rgb(1 8 20 / .96);

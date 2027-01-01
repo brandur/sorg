@@ -369,6 +369,12 @@ The chart is real: it's the sea around the Visayas in the Philippines, with dept
 
 The art on these pages is `loading="lazy"` and hidden outside of the theme, so that it's only downloaded in it.
 
+### Searching
+
+Opening the search popup (`views/_search.tmpl.html`) turns out the lights on the page, and `/search`'s anglerfish comes in with its lure over the panel's corner (`soundings_lurker`), or under the panel on phones. It's only downloaded once the popup's opened. Where it goes is in fractions of its picture, so they need changing if it's redrawn. Results are on a sounding line, with the red pointer at the one that's picked.
+
+The popup and `/search` share most of their styles ("What the popup and /search have in common" in the stylesheet). On both, the lure's brighter while a search is running, and goes out when nothing's found or there's an error. That's all CSS, going by which of `search.js`'s elements are showing, so changing how it hides its spinner or messages needs a change there too.
+
 ### Who lives where
 
 | Depth | Who |

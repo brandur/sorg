@@ -21,6 +21,7 @@ func TestDependencyRegistryParseGoTemplate(t *testing.T) {
 			"views/_twitter.tmpl.html",
 			"views/_dark_mode_js.tmpl.html",
 			"views/_search.tmpl.html",
+			"views/_soundings_art.tmpl.html",
 		}, dependencies)
 	}
 
@@ -34,6 +35,7 @@ func TestDependencyRegistryParseGoTemplate(t *testing.T) {
 			"views/_twitter.tmpl.html",
 			"views/_dark_mode_js.tmpl.html",
 			"views/_search.tmpl.html",
+			"views/_soundings_art.tmpl.html",
 		}, dependencies)
 	}
 
@@ -48,6 +50,7 @@ func TestDependencyRegistryParseGoTemplate(t *testing.T) {
 			"views/_twitter.tmpl.html",
 			"views/_dark_mode_js.tmpl.html",
 			"views/_search.tmpl.html",
+			"views/_soundings_art.tmpl.html",
 		}, dependencies)
 	}
 }

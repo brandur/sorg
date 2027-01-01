@@ -947,6 +947,12 @@
         // Someone who wasn't on the page before is, without theirs.
         document.addEventListener('soundings:swap', function() { if (isCrew) dress(false); });
 
+        // Neither is the anglerfish in search's popup, until it's opened.
+        var search = document.getElementById('search_modal');
+        if (search) new MutationObserver(function() {
+            if (isCrew && !search.classList.contains('hidden')) dress(false);
+        }).observe(search, { attributes: true, attributeFilter: ['class'] });
+
         if (localStorage.getItem('soundings_crew') === 'on') {
             remember(true);
             dress(false);
