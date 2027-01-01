@@ -10,7 +10,7 @@
     {{template "views/_shutter_kicker.tmpl.html" "Plate I · The press room"}}
     {{template "views/_dead_kicker.tmpl.html" "Last words † Side A"}}
     <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
-        Articles
+        {{template "views/_yohaku_kanji.tmpl.html" "文章"}} Articles
     </h1>
 
     <div class="container max-w-[625px] mx-auto
@@ -57,8 +57,9 @@
                     <div class="mb-2">
                         <a href="/{{.Slug}}"
                             class="border-b-[1px] border-b-slate-200 font-semibold text-proseLinks dark:text-proseInvertLinks dark:border-b-night-700 hover:border-b-black dark:hover:border-b-proseInvertLinks">{{.Title}}</a>
+                        {{template "views/_yohaku_date.tmpl.html" .PublishedAt}}
                         <span
-                            class="italic ml-0.5 text-slate-500 text-xs">{{FormatTime .PublishedAt "Jan 2, 2006"}}</span>
+                            class="yohaku_gone italic ml-0.5 text-slate-500 text-xs">{{FormatTime .PublishedAt "Jan 2, 2006"}}</span>
                     </div>
                     <p class="font-serif leading-7">{{.Hook}}</p>
                 </li>

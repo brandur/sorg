@@ -9,7 +9,8 @@ Shippori Mincho's Latin letters, and the Japanese characters that the theme uses
     uv run scripts/theme_yohaku_font.py
 
 It downloads the whole font (8 MB, because it's Japanese) from Google Fonts'
-repository. Two things are changed for text in English:
+repository. It's the medium weight, because the regular one's thin strokes look
+much paler than their color on a screen. Two things are changed for text in English:
 
   - Ellipses are in the middle of a line in Japanese, so they're replaced with one
     made of three periods.
@@ -23,13 +24,13 @@ from fontTools import subset
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
-SOURCE = "https://raw.githubusercontent.com/google/fonts/main/ofl/shipporimincho/ShipporiMincho-Regular.ttf"
+SOURCE = "https://raw.githubusercontent.com/google/fonts/main/ofl/shipporimincho/ShipporiMincho-Medium.ttf"
 TARGET = "content/fonts/shippori_mincho/latin.woff2"
 
 UNICODES = "0020-007E,00A0-017F,2010-2015,2018-201E,2020-2022,2026,2032,2033,2039,203A,20AC,2122,2190-2193,2212"
 
 # What the theme says in Japanese. Anything else would be in a different font.
-JAPANESE = "余白文章原子連作"
+JAPANESE = "余白文章原子連作断片写真今読書呟き自己紹介講演道具通信検索統計走る奥付・★"
 
 font = TTFont(io.BytesIO(urllib.request.urlopen(SOURCE).read()))
 for table in ("vhea", "vmtx", "VORG"):  # for vertical text

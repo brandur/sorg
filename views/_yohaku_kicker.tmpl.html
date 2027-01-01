@@ -1,0 +1,10 @@
+{{- /* What a single piece is, beside its title: its section, when it was published, and
+   optionally where, and its Hacker News discussion. Only shown in the Yohaku
+   theme. */ -}}
+<div class="yohaku_kicker hidden" data-search-skip>
+    {{- /* The Japanese isn't part of the link, because a selection can't be started on one. */}}
+    <div><span lang="ja" aria-hidden="true">{{.Kanji}}</span> <a href="{{.URL}}">{{.Name}}</a></div>
+    {{with .PublishedAt}}<time datetime="{{.Format "2006-01-02"}}">{{FormatTimeLocalNumeric .}}</time>{{end}}
+    {{with .Location}}<span>{{.}}</span>{{end}}
+    {{with .HNLink}}<a class="yohaku_link" href="{{.}}">Hacker News</a>{{end}}
+</div>

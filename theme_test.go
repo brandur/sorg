@@ -240,3 +240,37 @@ func TestDeadOutfits(t *testing.T) {
 	require.Contains(t, string(code), "deadToggleSecret('aurelia')")
 	require.Contains(t, string(head), "aurelia: 'dead_")
 }
+
+// A Japanese character that isn't in Yohaku's font would be in a different one.
+func TestYohakuFontCharacters(t *testing.T) {
+	t.Parallel()
+
+	script, err := os.ReadFile("scripts/theme_yohaku_font.py")
+	require.NoError(t, err)
+	match := regexp.MustCompile(`(?m)^JAPANESE = "(.+)"$`).FindSubmatch(script)
+	require.NotNil(t, match)
+	inFont := string(match[1])
+
+	var (
+		characterRE = regexp.MustCompile(`[\p{Han}\p{Hiragana}\p{Katakana}]`)
+		numFound    int
+		usesRE      = regexp.MustCompile(`_yohaku_kanji\.tmpl\.html" "([^"]+)"|MapVal "Kanji" "([^"]+)"`)
+	)
+	for _, pattern := range []string{"pages/*.html", "views/*/*.html"} {
+		files, err := filepath.Glob(pattern)
+		require.NoError(t, err)
+
+		for _, file := range files {
+			data, err := os.ReadFile(file)
+			require.NoError(t, err)
+
+			for _, use := range usesRE.FindAllStringSubmatch(string(data), -1) {
+				numFound++
+				for _, character := range characterRE.FindAllString(use[1]+use[2], -1) {
+					require.Contains(t, inFont, character, "In %s, but not the font", file)
+				}
+			}
+		}
+	}
+	require.NotZero(t, numFound)
+}

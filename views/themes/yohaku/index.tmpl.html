@@ -7,7 +7,7 @@
 <p class="yohaku_opening">I’m Brandur. This is my sandbox, where I mainly publish thoughts on DX and software.</p>
 
 <section class="yohaku_list">
-    <h2><a href="/articles"><span lang="ja" aria-hidden="true">文章</span> Writing</a></h2>
+    <h2><span lang="ja" aria-hidden="true">文章</span> <a href="/articles">Writing</a></h2>
 
     <div>
         {{- range .RecentWritings}}
@@ -24,7 +24,7 @@
 
 {{- if .RecentAtoms}}
 <section class="yohaku_list">
-    <h2><a href="/atoms"><span lang="ja" aria-hidden="true">原子</span> Atoms</a></h2>
+    <h2><span lang="ja" aria-hidden="true">原子</span> <a href="/atoms">Atoms</a></h2>
 
     <div>
         {{- range .RecentAtoms}}
@@ -54,7 +54,7 @@
 {{- if .Sequence}}
 {{- $photo := index .Sequence.Photos 0}}
 <section class="yohaku_list">
-    <h2><a href="/sequences"><span lang="ja" aria-hidden="true">連作</span> Sequences</a></h2>
+    <h2><span lang="ja" aria-hidden="true">連作</span> <a href="/sequences">Sequences</a></h2>
 
     <div>
         <a class="yohaku_plate" href="/sequences/{{.Sequence.Slug}}">

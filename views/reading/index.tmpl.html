@@ -8,7 +8,7 @@
     {{template "views/_shutter_kicker.tmpl.html" "The book review"}}
     {{template "views/_dead_kicker.tmpl.html" "Read by candlelight"}}
     <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
-        Reading
+        {{template "views/_yohaku_kanji.tmpl.html" "読書"}} Reading
     </h1>
 
     <div class="container max-w-[625px] mx-auto
@@ -70,7 +70,8 @@
                                     {{end}}
                                 </div>
                                 <div class="basis-[40px] flex-grow-0 flex-shrink-0 hidden text-proseBody text-xs dark:text-proseInvertBody sm:block">
-                                    <span>{{FormatTime .ReadAt "Jan 2"}}</span>
+                                    {{template "views/_yohaku_date.tmpl.html" .ReadAt}}
+                                    <span class="yohaku_gone">{{FormatTime .ReadAt "Jan 2"}}</span>
                                 </div>
                                 {{if .ReviewHTML}}
                                     <div class="hidden

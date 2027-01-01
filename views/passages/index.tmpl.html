@@ -17,8 +17,9 @@
     <ul class="issue-list">
         {{range .Issues}}
             <li>
+                {{template "views/_yohaku_date.tmpl.html" .PublishedAt}}
                 <a href="/passages/{{.Slug}}">{{.Number}} &mdash; {{.Title}}</a>
-                <span class="published-date">{{FormatTimeLocal .PublishedAt}}</span>
+                <span class="published-date yohaku_gone">{{FormatTimeLocal .PublishedAt}}</span>
             </li>
         {{end}}
     </ul>

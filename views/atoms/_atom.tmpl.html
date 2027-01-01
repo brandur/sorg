@@ -3,8 +3,9 @@
         <div class="px-4 md:basis-[98px] md:flex-grow-0 md:flex-shrink-0 md:mr-4 md:px-0">
             <div class="font-bold my-1 leading-normal text-xs text-proseLinks tracking-tighter dark:text-proseInvertLinks">
                 {{- /* Links to its own page, so only has an icon elsewhere. In themes, that page has it in or above its headline instead. */}}
-                <a href="/atoms/{{.Atom.Slug}}" class="shutter_wire_number mr-1 md:block md:mr-0" data-search-skip>No. {{.Number}}{{if .IsIndex}} <span class="link_icon ml-0.5 opacity-60" aria-hidden="true"></span>{{end}}</a>
-                <a href="#{{.Atom.Slug}}" class="leading-3">
+                <a href="/atoms/{{.Atom.Slug}}" class="shutter_wire_number yohaku_gone mr-1 md:block md:mr-0" data-search-skip>No. {{.Number}}{{if .IsIndex}} <span class="link_icon ml-0.5 opacity-60" aria-hidden="true"></span>{{end}}</a>
+                <a href="/atoms/{{.Atom.Slug}}" class="yohaku_permalink hidden" data-search-skip>{{template "views/_yohaku_date.tmpl.html" .Atom.PublishedAt}}</a>
+                <a href="#{{.Atom.Slug}}" class="yohaku_gone leading-3">
                     {{FormatTime .Atom.PublishedAt "2006 / Jan 2"}}
                     {{FormatTime .Atom.PublishedAt "15:04"}} {{TimeZoneAbbr .Atom.PublishedAt}}
                 </a>

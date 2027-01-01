@@ -1,20 +1,35 @@
 /*
- * Yohaku, an ultra-minimal theme. See "Yohaku" in docs/themes.md.
+ * Yohaku, an ultra-minimal theme. Loaded by /yohaku, and by every other page for
+ * visitors who came by there (views/_yohaku_head.tmpl.html). See "Yohaku" in
+ * docs/themes.md.
  *
  * Its rules. Something that seems to need an exception usually needs more space
  * around it, or to be taken out:
  *
- *   - One typeface, one size, and one weight, for everything.
- *   - No lines, boxes, shadows, capitals, or underlines, except for the nav's
- *     controls, which are shaped like other themes' so that they're easy to find.
- *   - Vertical distances are in lines (--line), or halves of one.
+ *   - One typeface, one size, and one weight, for everything. Code is the
+ *     exception, because its columns have to line up.
+ *   - One grid. What something is (its section, date, or contents) goes in the side
+ *     column, and what there is to read starts on the same line on every page.
+ *   - Vertical distances are in lines (--line), or halves of one. Space is what
+ *     makes a heading, and what separates one thing from the next.
  *   - Two inks: what can be read next, and everything about it. The paler one is
- *     at least 4.5:1 against the paper.
+ *     at least 6:1 against the paper, and the other about 2.5:1 against it, so that they're
+ *     easy to read and to tell apart. The nav is in the paler one.
+ *   - No lines or boxes, but for two things that wouldn't be found without them:
+ *     links in running text are underlined, and what can be operated (the light
+ *     and dark toggle, fields, and buttons) has an outline.
+ *   - Emphasis is slanted, whether it's bold or italic elsewhere.
  *   - Nothing is hidden until it's pointed at.
+ *
+ * It's in three parts: what's shared, the home page, and what dresses up the
+ * site's other pages, whose markup is Tailwind's. Tailwind's utilities are in a
+ * cascade layer, so anything here beats them. The site's other stylesheets aren't,
+ * and are loaded after this one, so what overrides those starts with :root.
  */
 
 /* A Japanese typeface's Latin letters, and the few characters that the theme
-   uses. For others, add them to scripts/theme_yohaku_font.py. */
+   uses. For others, add them to scripts/theme_yohaku_font.py. It's the medium
+   weight, which is the only one, so it's used for everything. */
 @font-face {
     font-family: "Shippori Mincho";
     font-style: normal;
@@ -25,12 +40,47 @@
 
 .theme_yohaku {
     --yohaku-paper: #fcfcfa;
-    --yohaku-ink: #1d1c1a;
-    --yohaku-ink-pale: #65635e;
+    --yohaku-ink: #141312;
+    --yohaku-ink-pale: #605d57;
+    --yohaku-outline: rgb(0 0 0 / 0.2);
+    --yohaku-ink-off: #918e88; /* what isn't chosen, which isn't text */
+    --yohaku-underline: rgb(0 0 0 / 0.42);
 
     --yohaku-type: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
     --line: 1.75rem;
+    --opening: calc(var(--line) * 4); /* above and below what a page opens with */
     --margin: 1.5rem;
+    --aside: 0px; /* the side column, where there's room for one */
+    --main: calc(100vw - var(--margin) * 2 - var(--aside)); /* the main column */
+    --measure: 36rem; /* of text */
+
+    /* The colors that the site's pages use. */
+    --color-white: var(--yohaku-paper);
+    --color-black: var(--yohaku-ink);
+    --color-proseBody: var(--yohaku-ink);
+    --color-proseLinks: var(--yohaku-ink);
+    --color-proseInvertBody: var(--yohaku-ink);
+    --color-proseInvertLinks: var(--yohaku-ink);
+
+    --color-slate-50: var(--yohaku-paper);
+    --color-slate-200: var(--yohaku-outline);
+    --color-slate-300: var(--yohaku-outline);
+    --color-slate-400: var(--yohaku-ink-pale);
+    --color-slate-500: var(--yohaku-ink-pale);
+    --color-slate-600: var(--yohaku-ink-pale);
+    --color-slate-700: var(--yohaku-ink-pale);
+    --color-slate-800: var(--yohaku-ink);
+    --color-slate-900: var(--yohaku-ink);
+
+    --color-night-100: var(--yohaku-ink);
+    --color-night-200: var(--yohaku-ink);
+    --color-night-300: var(--yohaku-ink-pale);
+    --color-night-400: var(--yohaku-ink-pale);
+    --color-night-500: var(--yohaku-ink-pale);
+    --color-night-600: var(--yohaku-outline);
+    --color-night-700: var(--yohaku-outline);
+    --color-night-800: var(--yohaku-paper);
+    --color-night-900: var(--yohaku-paper);
 
     background: var(--yohaku-paper);
 }
@@ -38,36 +88,68 @@
 /* White ink on black paper, and a little softer, because white glows. */
 .theme_yohaku.dark {
     --yohaku-paper: #131312;
-    --yohaku-ink: #eceae5;
-    --yohaku-ink-pale: #96938c;
+    --yohaku-ink: #f2f0eb;
+    --yohaku-ink-pale: #9d9a92;
+    --yohaku-outline: rgb(255 255 255 / 0.25);
+    --yohaku-ink-off: #6a6862;
+    --yohaku-underline: rgb(255 255 255 / 0.42);
 }
 
-.theme_yohaku body {
+:root.theme_yohaku body {
+    min-height: 100vh;
+    padding: calc(var(--line) * 1.5) var(--margin) calc(var(--line) * 4);
     background: var(--yohaku-paper);
     color: var(--yohaku-ink);
-}
-
-.yohaku_page {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    padding: calc(var(--line) * 1.5) var(--margin);
     font: 400 1rem/var(--line) var(--yohaku-type);
-    font-synthesis: none;
+    font-synthesis: style;
     font-variant-numeric: lining-nums tabular-nums;
     text-wrap: pretty;
+    -webkit-font-smoothing: auto; /* the site's usual antialiased makes dark letters thinner */
+    -moz-osx-font-smoothing: auto;
 }
 
-.yohaku_page a {
-    color: inherit;
-    text-decoration: none;
+:root.theme_yohaku.dark body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Everything's the same type, without lines or boxes, until something here says
+   otherwise. */
+.theme_yohaku body *:where(:not(svg, svg *, code, code *, pre, pre *, .shutter_nav, .shutter_nav *, [data-search-spinner])) {
+    border-width: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font: inherit;
+    font-variant-numeric: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.theme_yohaku body :where(em, i, cite, strong, b) {
+    font-style: italic;
+}
+
+.theme_yohaku ::selection {
+    background: var(--yohaku-ink);
+    color: var(--yohaku-paper);
+}
+
+.theme_yohaku body a {
     transition: color 300ms ease;
 }
 
-.yohaku_page a:focus-visible {
-    outline: 1px solid currentColor;
+.theme_yohaku :is(a, button, input, summary):focus-visible {
+    outline: 2px solid currentColor;
     outline-offset: 0.25rem;
+}
+
+/* A date, or something else that's only in this theme, and what it replaces. */
+.theme_yohaku :is(.yohaku_kanji, .yohaku_date, .yohaku_permalink) {
+    display: inline;
+}
+
+.theme_yohaku .yohaku_gone {
+    display: none;
 }
 
 /*
@@ -75,12 +157,13 @@
  */
 
 .theme_yohaku .shutter_nav {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr auto;
     gap: var(--line) 0;
     padding: 0;
     font: inherit;
-    color: var(--yohaku-ink-pale);
+    color: var(--yohaku-ink-pale); /* it's on every page, and isn't what any of them is about */
 }
 
 .theme_yohaku .shutter_nav > div {
@@ -102,8 +185,12 @@
     text-transform: none;
 }
 
-.theme_yohaku .shutter_nav a:hover {
+.theme_yohaku .shutter_nav li :is(a, button):hover {
     color: var(--yohaku-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--yohaku-underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
 }
 
 .theme_yohaku .nav_home {
@@ -117,41 +204,34 @@
     color: var(--yohaku-ink);
 }
 
-/* Shaped like the light and dark toggle. */
-.theme_yohaku .yohaku_nav_exit {
+.theme_yohaku .shutter_nav .yohaku_nav_exit {
     position: relative;
     top: 2px; /* looks centered on the name, whose letters are mostly lowercase */
     display: grid;
     place-items: center;
-    width: 18px;
-    height: 18px;
-    border: 1px solid rgb(0 0 0 / 0.2);
-    border-radius: 6px;
+    width: 12px;
+    height: 12px;
     color: var(--yohaku-ink-pale);
 }
 
-.theme_yohaku.dark .yohaku_nav_exit {
-    border-color: rgb(255 255 255 / 0.25);
-}
-
-.theme_yohaku .yohaku_nav_exit:hover {
-    border-color: currentColor;
+.theme_yohaku .shutter_nav .yohaku_nav_exit:hover {
+    color: var(--yohaku-ink);
 }
 
 /* Easier to tap than it looks. */
 .yohaku_nav_exit::after {
     content: "";
     position: absolute;
-    inset: -10px;
+    inset: -13px;
 }
 
 .theme_yohaku .yohaku_nav_exit svg {
-    width: 8px;
-    height: 8px;
+    width: 12px;
+    height: 12px;
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
-    stroke-width: 2;
+    stroke-width: 1.5;
     filter: none;
 }
 
@@ -191,13 +271,25 @@
     display: none;
 }
 
+/* The one that's chosen is the dark one, without a box around it. */
+:root.theme_yohaku .theme_toggle::before {
+    display: none;
+}
+
+:root.theme_yohaku .theme_toggle label {
+    color: var(--yohaku-ink-off);
+}
+
+:root.theme_yohaku .theme_toggle label:is(:hover, :has(input:checked)) {
+    color: var(--yohaku-ink);
+}
+
 .theme_yohaku .theme_toggle label::after {
     content: "";
     width: 10px;
     height: 10px;
     border: 1px solid currentColor;
     border-radius: 50%;
-    background-clip: padding-box; /* the color's translucent, so it would be darker under the border */
 }
 
 .theme_yohaku .theme_toggle label:nth-of-type(2)::after {
@@ -209,11 +301,11 @@
 }
 
 /*
- * The page
+ * The home page
  */
 
 .yohaku_opening {
-    margin: calc(var(--line) * 4) 0;
+    margin: var(--opening) 0;
     max-width: 27rem;
 }
 
@@ -236,7 +328,7 @@
 }
 
 .yohaku_entry + .yohaku_entry {
-    margin-top: calc(var(--line) * 2);
+    margin-top: calc(var(--line) * 2.5);
 }
 
 .yohaku_entry p {
@@ -246,10 +338,6 @@
 /* With no bold, space is what makes a title one. */
 .yohaku_entry h3 + p {
     margin-top: calc(var(--line) / 2);
-}
-
-.yohaku_entry code {
-    font: inherit;
 }
 
 /* In an entry, the darkest ink is always a link, so it turns paler instead. */
@@ -316,6 +404,7 @@
 /* With room for it, what each section is goes in a column of its own. */
 @media (min-width: 1024px) {
     .theme_yohaku {
+        --opening: calc(var(--line) * 6);
         --margin: 3rem;
         --aside: calc((100vw - 6rem) * 0.28);
     }
@@ -323,6 +412,10 @@
     .theme_yohaku .shutter_nav {
         grid-template-columns: var(--aside) 1fr auto;
         gap: 0;
+    }
+
+    .theme_yohaku .shutter_nav ul {
+        column-gap: 1.125rem; /* so that the toggle has as much room beside it */
     }
 
     .theme_yohaku .shutter_nav > :nth-child(2) {
@@ -333,15 +426,10 @@
         margin-left: var(--aside);
     }
 
-    .yohaku_opening {
-        margin-top: calc(var(--line) * 5);
-        margin-bottom: calc(var(--line) * 5);
-    }
-
     .yohaku_list {
         display: grid;
         grid-template-columns: var(--aside) minmax(0, 1fr);
-        margin-bottom: calc(var(--line) * 4);
+        margin-bottom: calc(var(--line) * 5);
     }
 
     .yohaku_plate {
@@ -363,8 +451,1531 @@
     }
 }
 
+/*
+ * The rest of the site
+ *
+ * .shutter_page starts at the main column, and what belongs beside it is pulled
+ * back into the side column.
+ */
+
+.theme_yohaku .shutter_page {
+    padding: 0 0 0 var(--aside);
+}
+
+.theme_yohaku .shutter_page :where(div, figure, header, form, nav, h1, h2, h3, p, ol, ul):where(:not(.viz-chart *)) {
+    margin-inline: 0;
+    padding-inline: 0;
+    text-align: inherit;
+}
+
+.theme_yohaku .shutter_page :where(.container, [class*="max-w-"]) {
+    max-width: none;
+}
+
+.theme_yohaku .shutter_page a:hover {
+    color: var(--yohaku-ink-pale);
+}
+
+/* Introductions: a section's name beside it, like on the home page. */
+.theme_yohaku .shutter_page .shutter_hero {
+    max-width: none !important; /* a newsletter's is set after this */
+    margin: var(--opening) 0 calc(var(--line) * 3);
+}
+
+.theme_yohaku .shutter_flush {
+    margin-block: 0;
+}
+
+.theme_yohaku .shutter_page .shutter_hero .shutter_headline.shutter_headline {
+    margin: 0 0 var(--line);
+}
+
+.theme_yohaku .shutter_headline:has(.yohaku_kanji) {
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku .shutter_headline .yohaku_kanji {
+    margin-right: 0.125rem;
+    color: var(--yohaku-ink);
+}
+
+/* Only a title, so what's below it is what it's about. */
+.theme_yohaku .shutter_page .shutter_hero:has(> .shutter_headline:not(:has(.yohaku_kanji))):not(:has(> .container)) {
+    margin-bottom: var(--line);
+}
+
+.theme_yohaku .shutter_hero .prose {
+    max-width: var(--measure);
+}
+
+/* A single piece has its section and date there, and its title and summary where
+   it's read. */
+.theme_yohaku .yohaku_kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin-bottom: var(--line);
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku .yohaku_kicker a:hover {
+    color: var(--yohaku-ink);
+}
+
+.theme_yohaku .yohaku_kicker [lang] {
+    margin-right: 0.125rem;
+    color: var(--yohaku-ink);
+}
+
+.theme_yohaku .shutter_headline_long {
+    max-width: var(--measure);
+    text-wrap: balance;
+}
+
+.theme_yohaku .shutter_page .shutter_hero > div > .shutter_headline_long.shutter_headline {
+    margin: 0;
+}
+
+.theme_yohaku .shutter_dek:not(.hidden .shutter_dek) {
+    display: block;
+    max-width: var(--measure);
+    margin-top: calc(var(--line) / 2);
+    color: var(--yohaku-ink-pale);
+}
+
+/* Atoms and sequences have their own titles below, and only need what's beside
+   them. */
+.theme_yohaku .shutter_hero.hidden {
+    display: block;
+    margin-bottom: 0;
+}
+
+.theme_yohaku .shutter_hero.hidden > :not(.yohaku_kicker) {
+    display: none;
+}
+
+/*
+ * Text
+ */
+
+.theme_yohaku :is(.prose, .nanoglyph_content, .passages_content) {
+    --tw-prose-body: var(--yohaku-ink);
+    --tw-prose-headings: var(--yohaku-ink);
+    --tw-prose-links: var(--yohaku-ink);
+    --tw-prose-bold: var(--yohaku-ink);
+    --tw-prose-code: var(--yohaku-ink);
+    --tw-prose-quotes: var(--yohaku-ink-pale);
+    --tw-prose-captions: var(--yohaku-ink-pale);
+    --tw-prose-counters: var(--yohaku-ink-pale);
+    --tw-prose-bullets: var(--yohaku-ink-pale);
+    --tw-prose-invert-body: var(--yohaku-ink);
+    --tw-prose-invert-headings: var(--yohaku-ink);
+    --tw-prose-invert-links: var(--yohaku-ink);
+    --tw-prose-invert-bold: var(--yohaku-ink);
+    --tw-prose-invert-code: var(--yohaku-ink);
+    --tw-prose-invert-quotes: var(--yohaku-ink-pale);
+    --tw-prose-invert-captions: var(--yohaku-ink-pale);
+    --tw-prose-invert-counters: var(--yohaku-ink-pale);
+    --tw-prose-invert-bullets: var(--yohaku-ink-pale);
+
+    color: var(--yohaku-ink);
+}
+
+.theme_yohaku .shutter_page :is(div, p) {
+    hyphens: manual;
+}
+
+.theme_yohaku .shutter_page :is(.prose, .nanoglyph_section, .passages_section) {
+    max-width: var(--measure);
+}
+
+.theme_yohaku .shutter_page :where(.prose, .nanoglyph_section, .passages_section) :where(p, ul, ol, li, pre, figure, blockquote, table, .table_wrap, hr, picture, img, h1, h2, h3, h4) {
+    margin-block: 0;
+}
+
+.theme_yohaku .shutter_page :is(.prose, .nanoglyph_section, .passages_section, blockquote, .prose figure, .footnotes) > :where(p, ul, ol, pre, figure, blockquote, table, .table_wrap, picture, img, form, div) + *,
+.theme_yohaku .shutter_page :is(.prose, .nanoglyph_section, .passages_section) li > pre + * {
+    margin-top: var(--line);
+}
+
+.theme_yohaku .shutter_page :is(.prose, .nanoglyph_section, .passages_section) li > * + p,
+.theme_yohaku .shutter_page :is(.prose, .nanoglyph_section, .passages_section) li > :is(ul, ol) {
+    margin-top: calc(var(--line) / 2);
+}
+
+.theme_yohaku .shutter_page :is(.prose, .nanoglyph_section, .passages_section) a:has(> h2) {
+    display: block;
+}
+
+/* When a talk was */
+.theme_yohaku .shutter_page .prose li > span.block {
+    color: var(--yohaku-ink-pale);
+}
+
+/* Each one gets less space than the last, since they can't be smaller. */
+.theme_yohaku .shutter_page :is(.prose, .nanoglyph_section, .passages_section) * + :is(h1, h2, a:has(> h2)) {
+    margin-top: calc(var(--line) * 2.5);
+}
+
+.theme_yohaku .shutter_page :is(.prose, .nanoglyph_section, .passages_section) * + :is(h3, h4) {
+    margin-top: calc(var(--line) * 1.5);
+}
+
+.theme_yohaku .shutter_page :is(.prose, .nanoglyph_section, .passages_section) :is(h1, h2, h3, h4, a:has(> h1, > h2)) + * {
+    margin-top: calc(var(--line) / 2);
+}
+
+.theme_yohaku .shutter_page :is(h3, h4),
+.theme_yohaku .shutter_page :is(h3, h4) a {
+    color: var(--yohaku-ink-pale);
+}
+
+/* A photo that's wider than the text goes across the main column, like all of them. */
+.theme_yohaku .shutter_page .prose > div[class*="w-[calc"] {
+    width: var(--main);
+}
+
+/* Nothing's wider than the column it's in, including long links and commands. */
+.theme_yohaku .shutter_page img {
+    max-width: 100%;
+}
+
+.theme_yohaku .shutter_page {
+    overflow-wrap: break-word;
+}
+
+/* A break is only that. */
+.theme_yohaku .shutter_page hr {
+    width: auto;
+    height: var(--line);
+    visibility: hidden;
+}
+
+.theme_yohaku .shutter_page :is(.prose, .nanoglyph_section, .passages_section, .footnotes, .tweet_text, .shutter_endnote, .tweet_meta) a:not(:has(img, h1, h2, h3), h1 *, h2 *, h3 *, h4 *, sup *),
+.theme_yohaku .shutter_page .yohaku_link,
+.theme_yohaku #changelog li a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--yohaku-underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+}
+
+.theme_yohaku .shutter_page a:hover {
+    text-decoration-color: currentColor;
+}
+
+/* An article's first letter is a large one. */
+:root.theme_yohaku .article-content > p:first-child::first-letter {
+    float: none;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+}
+
+:root.theme_yohaku .shutter_page a.feed_icon::after,
+:root.theme_yohaku .fragment_content .link > a::before {
+    content: none;
+}
+
+.theme_yohaku .shutter_page :is(.prose, .nanoglyph_section, .passages_section, .footnotes) ul:not(.issue-list) {
+    padding-left: 1.5rem;
+    list-style: "・";
+}
+
+.theme_yohaku .shutter_page :is(.prose, .nanoglyph_section, .passages_section) ol {
+    padding-left: 1.5rem;
+    list-style: decimal;
+}
+
+.theme_yohaku .shutter_page li::marker {
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku .shutter_page :is(.prose, .nanoglyph_section, .passages_section) li {
+    padding-left: 0.25rem;
+}
+
+.theme_yohaku .shutter_page :is(.prose, .nanoglyph_section, .passages_section) li + li {
+    margin-top: calc(var(--line) / 2);
+}
+
+.theme_yohaku .shutter_page blockquote {
+    padding: 0 0 0 1.75rem;
+    color: var(--yohaku-ink-pale);
+    quotes: none;
+}
+
+.theme_yohaku .shutter_page blockquote :is(p, li) {
+    color: inherit;
+}
+
+.theme_yohaku .shutter_page blockquote p::before,
+.theme_yohaku .shutter_page blockquote p::after {
+    content: none;
+}
+
+.theme_yohaku .shutter_page :is(figcaption, p.stats-caption) {
+    margin: calc(var(--line) / 2) 0 0;
+    padding: 0;
+    color: var(--yohaku-ink-pale);
+    font: inherit;
+    text-align: inherit;
+    text-wrap: pretty;
+}
+
+:root.theme_yohaku .shutter_page :is(.fragment_content figcaption, p.stats-caption) {
+    max-width: var(--measure);
+    margin-top: calc(var(--line) / 2);
+    padding: 0;
+    color: var(--yohaku-ink-pale);
+    font: inherit;
+    text-align: inherit;
+}
+
+/* The only things that are smaller are these, and labels in charts that are drawn by
+   a script, which doesn't leave room for larger ones. */
+.theme_yohaku .shutter_page sup {
+    position: static;
+    font-size: 0.6875rem;
+    line-height: 0;
+    vertical-align: 0.4em;
+}
+
+.theme_yohaku .shutter_page sup a {
+    padding: 0.5rem 0.125rem;
+    color: var(--yohaku-ink-pale);
+    text-decoration: none;
+}
+
+/* Code. Comments are about the rest of it, so they're in the paler ink. */
+.theme_yohaku :is(code, pre) {
+    border-radius: 0;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+:root.theme_yohaku .shutter_page :not(pre) > code {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: 0.875em;
+    font-weight: 400;
+}
+
+:root.theme_yohaku .shutter_page code::before,
+:root.theme_yohaku .shutter_page code::after {
+    content: none;
+}
+
+:root.theme_yohaku .shutter_page pre:is(.chroma, pre) {
+    padding: 0;
+    overflow-x: auto;
+    border: 0;
+    background: none;
+    color: var(--yohaku-ink);
+    line-height: 1.375rem;
+}
+
+:root.theme_yohaku .shutter_page pre code {
+    color: inherit;
+    font-size: inherit;
+}
+
+:root.theme_yohaku .shutter_page pre.chroma span {
+    background: none;
+    color: inherit;
+    font-style: normal;
+    font-weight: 400;
+}
+
+:root.theme_yohaku .shutter_page pre.chroma :is(.c, .c1, .cm, .ch, .cs, .cp, .cpf) {
+    color: var(--yohaku-ink-pale);
+}
+
+/* Tables. Their rows are short enough to follow across without lines. */
+:root.theme_yohaku .shutter_page .prose :is(table, thead, tbody tr) {
+    border: 0;
+    font-size: 1rem;
+    line-height: var(--line);
+}
+
+:root.theme_yohaku .shutter_page .prose :is(th, td) {
+    padding: 0 1.25rem calc(var(--line) / 4) 0;
+    font: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    vertical-align: baseline;
+}
+
+:root.theme_yohaku .shutter_page .prose :is(th, td):last-child {
+    padding-right: 0;
+}
+
+:root.theme_yohaku .shutter_page .prose thead th {
+    padding-bottom: calc(var(--line) / 2);
+    color: var(--yohaku-ink-pale);
+}
+
+/*
+ * Articles and fragments
+ */
+
+/* A photo at the top goes all the way across the main column. */
+.theme_yohaku .shutter_print > div {
+    margin-block: 0 calc(var(--line) * 2);
+}
+
+.theme_yohaku .shutter_story {
+    margin-block: 0;
+}
+
+.theme_yohaku .shutter_story .pb-8 {
+    padding-bottom: 0;
+}
+
+/* The same as in the kicker, and a table of contents for where there's no side
+   column. */
+.theme_yohaku :is(.dead_beside:has(.shutter_colophon), .shutter_story_date, .shutter_story .float-right.toc) {
+    display: none;
+}
+
+.theme_yohaku .shutter_endnote {
+    position: relative;
+    max-width: var(--measure);
+    margin-top: calc(var(--line) * 3);
+    padding: 0;
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku .shutter_endnote .prose {
+    --tw-prose-body: var(--yohaku-ink-pale);
+    --tw-prose-invert-body: var(--yohaku-ink-pale);
+
+    color: inherit;
+}
+
+.theme_yohaku .shutter_endnote .yohaku_label {
+    display: block;
+    margin-bottom: calc(var(--line) / 2);
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku .yohaku_label span {
+    margin-right: 0.125rem;
+    color: var(--yohaku-ink);
+}
+
+/*
+ * Lists: a date, what it is, and maybe a picture, like on the home page
+ */
+
+.theme_yohaku :is(.shutter_index, .shutter_log) {
+    margin-block: 0;
+}
+
+/* Every entry has its year. The headings are still there for links to them. */
+.theme_yohaku .shutter_index h2 {
+    height: 0;
+    overflow: hidden;
+    scroll-margin-top: var(--line);
+}
+
+.theme_yohaku .shutter_index h2 + ul {
+    margin-bottom: calc(var(--line) * 2);
+}
+
+.theme_yohaku :is(.shutter_index, .shutter_log) :is(.font-mono, .twitter-nav) {
+    margin-block: 0;
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku :is(.shutter_index, .shutter_log) .font-mono li {
+    padding: 0;
+}
+
+.theme_yohaku .shutter_page :is(.shutter_index, .shutter_log) .font-mono a:hover {
+    color: var(--yohaku-ink);
+}
+
+.theme_yohaku .shutter_index :where(li:has(.yohaku_date)) {
+    display: grid;
+    margin: 0;
+}
+
+.theme_yohaku .shutter_index_story + .shutter_index_story {
+    margin-top: calc(var(--line) * 2);
+}
+
+.theme_yohaku .shutter_index_line + .shutter_index_line {
+    margin-top: calc(var(--line) / 2);
+}
+
+.theme_yohaku .shutter_index_story > div {
+    display: contents;
+}
+
+.theme_yohaku .shutter_index .yohaku_date {
+    order: -1;
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku .shutter_index_story > p {
+    margin-top: calc(var(--line) / 2);
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku .shutter_index_story img {
+    float: none;
+    width: 7rem;
+    height: auto;
+    margin: calc(var(--line) / 2) 0 0;
+}
+
+.theme_yohaku .shutter_index_draft :is(.yohaku_date)::after {
+    content: " draft";
+}
+
+/* Books */
+.theme_yohaku .shutter_log_books :is([id^="year_"]) {
+    height: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.theme_yohaku .shutter_log_books ul > div {
+    margin-bottom: calc(var(--line) * 1.5);
+}
+
+.theme_yohaku .shutter_log_books ul > div > .flex {
+    display: grid;
+    gap: 0;
+    padding: 0;
+}
+
+.theme_yohaku .shutter_log_books ul > div > .flex > * {
+    display: block;
+    margin-top: 0;
+}
+
+.theme_yohaku .shutter_log_books ul > div > .flex > :has(.yohaku_date) {
+    order: -1;
+}
+
+.theme_yohaku .shutter_log_books .flex-col {
+    gap: 0;
+}
+
+.theme_yohaku .shutter_log_books .italic,
+.theme_yohaku .shutter_log_books .text-xs {
+    color: var(--yohaku-ink-pale);
+}
+
+/* The same review again, for small screens. */
+.theme_yohaku .shutter_log_books ul > div > .prose {
+    display: none;
+}
+
+.theme_yohaku .shutter_log_books .flex > .prose {
+    margin-top: calc(var(--line) / 2);
+}
+
+/* Tweets */
+.theme_yohaku .shutter_log:not(.shutter_log_books) :is(h2, h3) {
+    margin: 0;
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku .shutter_log [data-month-section] > a,
+.theme_yohaku .shutter_log .w-fit:has(h2) {
+    display: block;
+    margin: 0 0 var(--line);
+}
+
+.theme_yohaku .shutter_log [data-month-section] > ol {
+    max-width: var(--measure);
+    margin: 0 0 calc(var(--line) * 3);
+}
+
+.theme_yohaku .shutter_log .tweet {
+    margin: 0;
+    padding: 0;
+}
+
+.theme_yohaku .shutter_log .tweet + .tweet {
+    margin-top: calc(var(--line) * 1.5);
+}
+
+.theme_yohaku .shutter_log .tweet:target {
+    background: none;
+}
+
+.theme_yohaku .shutter_log .tweet_text p {
+    margin: 0;
+}
+
+.theme_yohaku .shutter_log .tweet_text p + p {
+    margin-top: calc(var(--line) / 2);
+}
+
+.theme_yohaku .shutter_log .tweet_meta {
+    gap: 0 1.25rem;
+    margin-top: 0;
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku .shutter_page .shutter_log .tweet a:has(> img) {
+    margin-block: calc(var(--line) / 2);
+}
+
+.theme_yohaku .shutter_page .shutter_log .tweet .tweet_meta a:not(:hover) {
+    text-decoration: none;
+}
+
+.theme_yohaku .shutter_log .tweet_thread {
+    margin: calc(var(--line) / 2) 0 0;
+    padding-left: 1.75rem;
+}
+
+.theme_yohaku .shutter_page #twitter-years-bar {
+    margin-bottom: var(--line);
+    padding: calc(var(--line) / 2) 0;
+    background: var(--yohaku-paper);
+}
+
+.theme_yohaku .shutter_page [aria-current] {
+    color: var(--yohaku-ink);
+}
+
+.theme_yohaku #tweets-chart text {
+    font: 400 0.75rem var(--yohaku-type);
+}
+
+.theme_yohaku #tweets-chart {
+    margin-bottom: calc(var(--line) * 3);
+    color: var(--yohaku-ink);
+}
+
+/*
+ * Atoms
+ */
+
+.theme_yohaku .shutter_wire {
+    padding: 0;
+}
+
+.theme_yohaku .shutter_wire > div {
+    display: block;
+}
+
+.theme_yohaku .shutter_wire .my-1 {
+    margin-block: 0;
+}
+
+.theme_yohaku .shutter_wire .yohaku_date {
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku .shutter_page .shutter_wire + hr {
+    height: calc(var(--line) * 3);
+}
+
+/* As wide as there's room for. */
+.theme_yohaku .shutter_page .dead_wire_media {
+    width: auto;
+    max-width: 60rem;
+    margin: var(--line) 0 0;
+}
+
+.theme_yohaku .dead_wire_media > div {
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.theme_yohaku .dead_wire_media > div > div {
+    margin: 0;
+}
+
+.theme_yohaku .shutter_page > p.text-center {
+    margin: calc(var(--line) * 3) 0;
+    color: var(--yohaku-ink-pale);
+}
+
+/* A year on three and a half lines, so that days are about as far apart down as
+   across. Each atom is the same amount of ink, so a day
+   with more of them is a larger dot, and one without any is left blank. */
+.theme_yohaku #contribution-grid {
+    --dot: 4px; /* across, for one atom */
+    margin-bottom: calc(var(--line) * 3);
+}
+
+.theme_yohaku .shutter_page #contribution-grid .relative {
+    height: var(--line);
+    margin-bottom: calc(var(--line) / 4);
+}
+
+.theme_yohaku #contribution-grid span {
+    color: var(--yohaku-ink-pale);
+    white-space: nowrap;
+}
+
+.theme_yohaku #contribution-grid .grid {
+    gap: 0;
+    height: calc(var(--line) * 3.5);
+}
+
+.theme_yohaku #contribution-grid .contrib-cell {
+    position: relative;
+    aspect-ratio: auto;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 0;
+    background: none !important; /* the page has its own for when it's pointed at */
+    outline: none !important;
+}
+
+/* A gradient, because a box this small is rounded to whole pixels, and isn't round. */
+.theme_yohaku #contribution-grid .contrib-cell::before {
+    --radius: calc(var(--dot) / 2 * sqrt(min(var(--count, 1), 5)));
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, var(--dot-ink, color-mix(in srgb, var(--yohaku-ink-pale) 90%, var(--yohaku-paper))) calc(var(--radius) - 0.25px), transparent calc(var(--radius) + 0.25px));
+    pointer-events: none;
+    transition: scale 0.15s, opacity 0.15s;
+}
+
+.theme_yohaku #contribution-grid .contrib-empty::before {
+    --dot-ink: var(--yohaku-outline);
+    opacity: 0;
+}
+
+/* The day that's pointed at comes forward, and the others step back. One without
+   any atoms shows where it is. */
+.theme_yohaku #contribution-grid .grid:has(.contrib-cell:hover) .contrib-cell:not(.contrib-empty, :hover)::before {
+    opacity: 0.4;
+}
+
+.theme_yohaku #contribution-grid .contrib-cell:hover::before {
+    opacity: 1;
+    scale: 1.75;
+}
+
+.theme_yohaku #contribution-grid .contrib-cell:not(.contrib-empty):hover::before {
+    --dot-ink: var(--yohaku-ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .yohaku_page * {
+    .theme_yohaku #contribution-grid .contrib-cell::before {
+        transition: none;
+    }
+}
+
+/* Under the year, rather than over the days around the one it's about. */
+.theme_yohaku #contribution-grid #contrib-tooltip {
+    top: calc(100% + var(--line) / 2) !important;
+    padding: 0;
+}
+
+/* What's over something else only has the paper under it. */
+.theme_yohaku :is(#contrib-tooltip, .viz-tip, [data-chart-tooltip]) {
+    padding: 0 0.5rem;
+    background: var(--yohaku-paper);
+    color: var(--yohaku-ink);
+}
+
+/*
+ * Photos
+ */
+
+.theme_yohaku .shutter_page .photographs > div {
+    max-width: none;
+}
+
+.theme_yohaku .shutter_page .photographs img {
+    width: 100%;
+}
+
+.theme_yohaku .shutter_plate_number {
+    display: none;
+}
+
+.theme_yohaku .shutter_mount_caption {
+    margin-block: calc(var(--line) / 2) 0;
+}
+
+.theme_yohaku .shutter_mount_caption + .my-24 {
+    margin-block: 0 calc(var(--line) * 4);
+}
+
+.theme_yohaku .shutter_mount_caption .yohaku_date {
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku .shutter_page .shutter_mount_caption .yohaku_date + a {
+    margin-top: 0;
+}
+
+.theme_yohaku .shutter_prints {
+    gap: calc(var(--line) * 2);
+}
+
+/*
+ * Pages of their own
+ */
+
+/* /now's archive, and /uses' changelog */
+.theme_yohaku :is(#now-archive, #changelog) {
+    margin-top: calc(var(--line) * 3);
+}
+
+.theme_yohaku :is(#now-archive, #changelog) > .flex {
+    margin-bottom: var(--line);
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku :is(#now-archive, #changelog) .h-px {
+    display: none;
+}
+
+.theme_yohaku :is(#now-archive, #changelog) li {
+    max-width: var(--measure);
+    margin: 0 0 calc(var(--line) / 2);
+    padding: 0;
+}
+
+.theme_yohaku #now-archive li > span:not(:last-child) {
+    width: auto;
+    min-width: 3.25rem;
+    margin: 0;
+    color: var(--yohaku-ink-pale);
+    text-align: left;
+}
+
+.theme_yohaku #now-archive li > span:nth-child(2) {
+    min-width: 4.25rem;
+}
+
+.theme_yohaku #now-archive a + span {
+    background: none;
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku #changelog li > strong:first-child {
+    position: static;
+    display: block;
+    color: var(--yohaku-ink-pale);
+    font-style: normal;
+}
+
+/* Fields and buttons, shaped like the light and dark toggle. */
+.theme_yohaku .shutter_page :is(.shutter_coupon, #subscribe form) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+:root.theme_yohaku .shutter_page :is(input[type="email"], input[type="submit"]) {
+    height: 2.25rem !important;
+    margin: 0 !important;
+    padding: 0 0.875rem !important;
+    border: 1px solid var(--yohaku-outline) !important;
+    border-radius: 12px;
+    background: none !important;
+    color: var(--yohaku-ink) !important;
+    font: inherit !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+}
+
+:root.theme_yohaku .shutter_page input[type="submit"]:hover {
+    border-color: currentColor !important;
+    cursor: pointer;
+}
+
+.theme_yohaku ::placeholder {
+    color: var(--yohaku-ink-pale);
+    opacity: 1;
+}
+
+/* Newsletters, whose own styles are in the page, after this, and by ID. */
+.theme_yohaku .shutter_page :is(.nanoglyph_section, .passages_section):not(.shutter_hero) {
+    max-width: var(--measure) !important;
+    margin: 0;
+    padding: 0;
+}
+
+.theme_yohaku .shutter_page :is(.nanoglyph_section, .passages_section).shutter_hero {
+    padding: 0;
+}
+
+.theme_yohaku .shutter_page :is(#header, #header p, #footer, #about, #issue, #nanoglyph, #passages, #signature, #subscribe) {
+    display: block !important;
+    margin: 0 !important;
+    color: inherit !important;
+    font: inherit !important;
+    text-align: left !important;
+    text-transform: none !important;
+}
+
+/* What it is goes beside it, as on other pages. */
+.theme_yohaku .shutter_page.shutter_page :is(#issue, #nanoglyph, #passages) {
+    color: var(--yohaku-ink-pale) !important;
+}
+
+.theme_yohaku .shutter_page :is(#issue, #nanoglyph, #passages) a {
+    color: inherit;
+    text-decoration: none !important;
+}
+
+.theme_yohaku .shutter_page .shutter_hero > h1 {
+    max-width: var(--measure);
+    margin: 0;
+}
+
+.theme_yohaku .shutter_page .shutter_hero > h1:not(.shutter_headline) {
+    margin-top: var(--line);
+}
+
+.theme_yohaku .shutter_page.shutter_page :is(#about, #signature) {
+    margin-top: calc(var(--line) * 2) !important;
+    color: var(--yohaku-ink-pale) !important;
+}
+
+.theme_yohaku .shutter_page.shutter_page #subscribe {
+    margin-top: var(--line) !important;
+}
+
+.theme_yohaku .shutter_page :is(#about) p + p {
+    margin-top: calc(var(--line) / 2);
+}
+
+:root.theme_yohaku .shutter_page:is(.nanoglyph_content, .passages_content) :is(h1, h2, h3, h4, a:not(sup *), strong:not(sup *), p, li, blockquote) {
+    border: 0;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: var(--line);
+    text-align: left;
+}
+
+:root.theme_yohaku .shutter_page:is(.nanoglyph_content, .passages_content) :is(h1, h2, a, strong) {
+    color: inherit;
+}
+
+:root.theme_yohaku .shutter_page:is(.nanoglyph_content, .passages_content) img {
+    width: 100% !important;
+    max-width: none !important;
+    margin-inline: 0 !important;
+    margin-block: 0;
+}
+
+:root.theme_yohaku .shutter_page:is(.nanoglyph_content, .passages_content) * + :is(img, picture > img) {
+    margin-top: var(--line);
+}
+
+:root.theme_yohaku .shutter_page:is(.nanoglyph_content, .passages_content) img.wide {
+    width: var(--main) !important;
+}
+
+.theme_yohaku .shutter_page :is(.nanoglyph_section_highlight, .nanoglyph_section_highlight_portrait, .passages_section_highlight, .passages_section_highlight_portrait) {
+    max-width: none !important;
+    margin: 0 0 calc(var(--line) * 2) !important;
+    padding: 0 !important;
+}
+
+.theme_yohaku .shutter_page .issue-list {
+    margin-top: calc(var(--line) * 3);
+    padding: 0;
+    list-style: none;
+}
+
+.theme_yohaku .shutter_page .issue-list li {
+    padding: 0;
+}
+
+.theme_yohaku .shutter_page .issue-list a {
+    text-decoration: none !important;
+}
+
+.theme_yohaku .issue-list .yohaku_date {
+    display: block;
+    color: var(--yohaku-ink-pale);
+}
+
+/* Photos on the John Muir Trail go across the main column. */
+.theme_yohaku .shutter_page .shutter_prose {
+    padding-block: 0;
+}
+
+.theme_yohaku .shutter_prose + .shutter_prose {
+    margin-top: calc(var(--line) * 2.5);
+}
+
+.theme_yohaku .shutter_page .shutter_prose figure {
+    width: var(--main);
+}
+
+/* The history of jobs on /about, whose bars are the companies' colors elsewhere */
+.theme_yohaku .shutter_page .prose .not-prose :is(ol, li) {
+    padding-left: 0;
+}
+
+.theme_yohaku .shutter_page .not-prose li > [style*="--c:"] {
+    --c: var(--yohaku-ink) !important;
+    --cd: var(--yohaku-ink) !important;
+}
+
+/*
+ * Stats. Each chart is one series with a label, so none of them need a color.
+ */
+
+:root.theme_yohaku :is(.viz-all, .viz-human, .viz-feed, .viz-bot) {
+    --viz: var(--yohaku-ink);
+}
+
+.theme_yohaku .shutter_page .stats-nav {
+    display: block;
+    max-width: none;
+    margin-top: var(--line);
+    padding: 0;
+}
+
+.theme_yohaku .stats-nav a {
+    display: inline-block;
+    margin-right: 1.25rem;
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku .stats-nav-tip,
+.theme_yohaku .shutter_page figcaption > .rounded-full {
+    display: none;
+}
+
+.theme_yohaku .shutter_page .stats-tables {
+    max-width: 44rem;
+}
+
+.theme_yohaku .shutter_page .stats-tables h2 {
+    margin-top: calc(var(--line) * 4);
+}
+
+.theme_yohaku .shutter_page .stats-tables h2#visitors {
+    margin-top: 0;
+}
+
+.theme_yohaku .shutter_page figure:has(.viz-chart) {
+    margin-block: calc(var(--line) * 2.5);
+}
+
+.theme_yohaku .shutter_page figure:has(.viz-chart) > figcaption {
+    margin: 0 0 var(--line);
+    color: var(--yohaku-ink);
+}
+
+.theme_yohaku .shutter_page .grid:has(> figure .viz-small):not(.lg\:grid-cols-3) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+
+.theme_yohaku .shutter_page .grid > figure:has(.viz-chart) {
+    margin-block: 0;
+}
+
+.theme_yohaku .shutter_page .viz-chart {
+    margin: 0 0 calc(var(--line) * 1.5) 4rem;
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku .shutter_page .viz-units {
+    margin-left: 5rem;
+}
+
+.theme_yohaku .shutter_page .viz-key {
+    margin-top: calc(var(--line) * 2.5);
+}
+
+.theme_yohaku .shutter_page .viz-dot {
+    border: 2px solid var(--yohaku-paper);
+    border-radius: 50%;
+}
+
+.theme_yohaku .shutter_page .viz-spike {
+    width: 1.25rem;
+    height: var(--line);
+    background: none;
+    color: var(--yohaku-ink);
+    font: inherit;
+}
+
+.theme_yohaku .shutter_page .viz-bar {
+    padding: 0;
+}
+
+.theme_yohaku .shutter_page .viz-bar::before {
+    top: auto;
+    height: 2px;
+    border-radius: 0;
+    opacity: 0.35;
+}
+
+.theme_yohaku .shutter_page .viz-bar .w-10 {
+    width: 3.5rem;
+}
+
+/*
+ * Search, on its own page and in the popup, which is a sheet of paper over the page
+ */
+
+.theme_yohaku #search_modal > [data-search-close] {
+    background: var(--yohaku-paper);
+    backdrop-filter: none;
+}
+
+.theme_yohaku #search_modal > .relative {
+    background: none;
+}
+
+.theme_yohaku [data-search-form] input {
+    color: var(--yohaku-ink);
+}
+
+.theme_yohaku #search_modal [data-search-form],
+.theme_yohaku #search_page [data-search-input] {
+    border: 1px solid var(--yohaku-outline);
+    border-radius: 12px;
+    background: none;
+}
+
+.theme_yohaku [data-search-form]:focus-within,
+.theme_yohaku #search_page [data-search-input]:focus {
+    border-color: var(--yohaku-ink-pale);
+    outline: none;
+}
+
+.theme_yohaku #search_modal [data-search-form] input {
+    padding-block: calc(var(--line) / 2);
+    outline: none;
+}
+
+.theme_yohaku #search_page [data-search-input] {
+    padding: calc(var(--line) / 2) 8rem calc(var(--line) / 2) 3.25rem;
+}
+
+.theme_yohaku #search_page form .search_icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.theme_yohaku :is(#search_modal, #search_page) mark {
+    background: none;
+    color: var(--yohaku-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--yohaku-underline);
+    text-underline-offset: 0.3em;
+}
+
+.theme_yohaku :is(#search_modal, #search_page) .search_kbd {
+    min-width: 0;
+    background: none;
+    color: inherit;
+}
+
+.theme_yohaku :is(#search_modal, #search_page) [data-search-results] span {
+    background: none;
+}
+
+.theme_yohaku #search_modal [aria-selected="true"] > a {
+    background: color-mix(in srgb, var(--yohaku-ink) 6%, transparent);
+}
+
+.theme_yohaku #search_page [data-search-facets] > * {
+    padding: 0 0.75rem 0.25rem; /* the typeface sits low on its line */
+    border: 1px solid var(--yohaku-outline);
+    border-radius: 12px;
+    background: none;
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku #search_page [data-search-facets] > [aria-pressed="true"] {
+    background: color-mix(in srgb, var(--yohaku-ink) 8%, transparent);
+    color: var(--yohaku-ink);
+}
+
+.theme_yohaku #search_page [data-search-facets] span {
+    color: inherit;
+}
+
+/* Searches to try, which are words to click on like links in running text. */
+.theme_yohaku :is(#search_modal, #search_page) [data-search-empty] div {
+    gap: 0 1.5rem;
+}
+
+.theme_yohaku :is(#search_modal, #search_page) [data-search-empty] button {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    text-decoration: underline;
+    text-decoration-color: var(--yohaku-underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+}
+
+.theme_yohaku :is(#search_modal, #search_page) [data-search-empty] button:hover {
+    color: var(--yohaku-ink);
+}
+
+/* A color for each type, which is also written out. */
+.theme_yohaku :is(#search_modal, #search_page) .rounded-full.h-2:not([data-search-spinner]) {
+    display: none;
+}
+
+.theme_yohaku #search_page aside,
+.theme_yohaku #search_page aside section {
+    padding-inline: 0;
+    color: var(--yohaku-ink-pale);
+}
+
+.theme_yohaku #search_page aside ul {
+    padding-left: 1rem;
+    list-style: "・";
+}
+
+.theme_yohaku #search_page [data-search-empty] div {
+    justify-content: flex-start;
+}
+
+/* Lightbox */
+:root.theme_yohaku {
+    --lightbox-background: color-mix(in srgb, var(--yohaku-paper) 97%, transparent);
+    --lightbox-color: var(--yohaku-ink);
+    --lightbox-shadow: none;
+}
+
+@media (max-width: 639px) {
+    /* What's shown when a job in /about's history is tapped */
+    .theme_yohaku .shutter_page .pointer-events-none.invisible {
+        max-width: 7.5rem;
+    }
+
+    /* To the edges of the screen, but in line with the text until it's scrolled. */
+    :root.theme_yohaku .shutter_page pre.chroma:not(:is(li, blockquote, td) pre) {
+        padding-inline: var(--margin);
+    }
+
+    .theme_yohaku #contribution-grid {
+        --dot: 2.5px;
+    }
+
+    /* Every other month, and then every other one of those */
+    .theme_yohaku #contribution-grid .relative > span:nth-child(even),
+    .theme_yohaku .shutter_page .viz-chart .viz-x:nth-child(4n + 3),
+    .theme_yohaku .viz-small .viz-marker:not(.viz-marker-flip) {
+        display: none;
+    }
+
+    .theme_yohaku .shutter_page .stats-tables table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .theme_yohaku .shutter_page .stats-tables td:first-child:not(:only-child) {
+        min-width: 8rem;
+        white-space: normal;
+    }
+}
+
+@media (min-width: 640px) {
+    .theme_yohaku .shutter_index li:has(.yohaku_date) {
+        grid-template-columns: 7.5rem minmax(0, 34rem) 9rem;
+    }
+
+    .theme_yohaku .shutter_index li > :is(p, a:not(:has(img))),
+    .theme_yohaku .shutter_index_story > div > a {
+        grid-column: 2;
+    }
+
+    .theme_yohaku .shutter_index .yohaku_date {
+        grid-area: 1 / 1;
+    }
+
+    .theme_yohaku .shutter_index_story > a:has(img) {
+        grid-area: 1 / 3 / span 2;
+        margin: 0.4375rem 0 0 2rem;
+    }
+
+    .theme_yohaku .shutter_index_story img {
+        margin: 0;
+    }
+
+    .theme_yohaku .shutter_log_books ul > div > .flex {
+        grid-template-columns: 7.5rem minmax(0, 34rem) 7rem;
+    }
+
+    .theme_yohaku .shutter_log_books ul > div > .flex > * {
+        grid-column: 2;
+    }
+
+    .theme_yohaku .shutter_log_books ul > div > .flex > :has(.yohaku_date) {
+        grid-area: 1 / 1;
+    }
+
+    .theme_yohaku .shutter_log_books ul > div > .flex > .text-xs:not(:has(.yohaku_date)) {
+        grid-area: 1 / 3;
+        margin-left: 2rem;
+    }
+
+    .theme_yohaku .shutter_log_books ul > div > .flex > .text-xs:nth-child(3) {
+        margin-top: var(--line);
+    }
+
+    .theme_yohaku .shutter_wire > div {
+        display: grid;
+        grid-template-columns: 7.5rem minmax(0, 1fr);
+    }
+
+    .theme_yohaku .shutter_mount_caption .prose {
+        position: relative;
+        max-width: calc(var(--measure) + 7.5rem);
+        padding-left: 7.5rem;
+    }
+
+    .theme_yohaku .shutter_mount_caption .yohaku_date {
+        position: absolute;
+        left: 0;
+    }
+
+    .theme_yohaku #changelog li {
+        max-width: calc(var(--measure) + 7.5rem);
+        padding-left: 7.5rem;
+    }
+
+    .theme_yohaku #changelog li > strong:first-child {
+        position: absolute;
+        top: 0;
+    }
+
+    .theme_yohaku .shutter_page .issue-list li {
+        display: grid;
+        grid-template-columns: 7.5rem minmax(0, 1fr);
+    }
+}
+
+/* Lists by year only need the years beside them where there's a side column. */
+@media (max-width: 1023px) {
+    .theme_yohaku :is(.shutter_index, .shutter_log) > .md\:flex {
+        display: block;
+    }
+
+    .theme_yohaku :is(.shutter_index, .shutter_log) > .md\:flex > :first-child {
+        display: none;
+    }
+
+    .theme_yohaku #twitter-years-bar {
+        display: block;
+    }
+}
+
+@media (min-width: 1024px) {
+    .theme_yohaku .shutter_page .shutter_hero {
+        display: grid;
+        grid-template-columns: var(--aside) minmax(0, 1fr);
+        margin: var(--opening) 0 calc(var(--line) * 4) calc(var(--aside) * -1);
+    }
+
+    .theme_yohaku .shutter_hero > * {
+        grid-column: 2;
+    }
+
+    .theme_yohaku .shutter_hero > .shutter_headline:has(.yohaku_kanji) {
+        grid-area: 1 / 1;
+    }
+
+    /* Without an introduction, the page starts beside its name. */
+    .theme_yohaku .shutter_page .shutter_hero:has(> .shutter_headline .yohaku_kanji):not(:has(> .container)) {
+        float: left;
+        width: var(--aside);
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+
+    .theme_yohaku .shutter_flush:has(> .shutter_hero > .shutter_headline .yohaku_kanji):not(:has(> .shutter_hero > .container)) {
+        padding-top: var(--opening);
+    }
+
+    .theme_yohaku .shutter_flush:has(> .shutter_hero > .shutter_headline .yohaku_kanji):not(:has(> .shutter_hero > .container)) > .shutter_hero + .container {
+        margin-top: 0;
+    }
+
+    /* A newsletter, or a list of them */
+    .theme_yohaku .shutter_page .shutter_hero > #header {
+        grid-area: 1 / 1;
+    }
+
+    .theme_yohaku .shutter_page .shutter_hero > h1:not(.shutter_headline) {
+        margin-top: 0;
+    }
+
+    .theme_yohaku .shutter_page .shutter_hero:has(> .issue-list) > #header {
+        display: contents !important;
+    }
+
+    .theme_yohaku .shutter_page .shutter_hero:has(> .issue-list) > #header > * {
+        grid-column: 2;
+        max-width: var(--measure);
+    }
+
+    .theme_yohaku .shutter_page .shutter_hero:has(> .issue-list) > #header > :is(#nanoglyph, #passages) {
+        grid-area: 1 / 1;
+    }
+
+    /* A single piece, whose title is in a container with what's beside it. */
+    .theme_yohaku .shutter_page .shutter_hero:has(> div > .yohaku_kicker) {
+        display: block;
+    }
+
+    .theme_yohaku .shutter_hero > div:has(> .yohaku_kicker) {
+        position: relative;
+        padding-left: var(--aside);
+    }
+
+    .theme_yohaku .yohaku_kicker {
+        display: block;
+        margin: 0;
+    }
+
+    .theme_yohaku .yohaku_kicker > * {
+        display: block;
+        width: fit-content;
+    }
+
+    .theme_yohaku .shutter_hero > div > .yohaku_kicker {
+        position: absolute;
+        left: 0;
+        width: var(--aside);
+    }
+
+    .theme_yohaku .shutter_page .shutter_hero.hidden {
+        float: left;
+        display: block;
+        width: var(--aside);
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+
+    .theme_yohaku .shutter_page:has(> .shutter_hero.hidden) {
+        padding-top: var(--opening);
+    }
+
+    .theme_yohaku :is(.shutter_index, .shutter_log) > .md\:flex > :first-child,
+    .theme_yohaku .shutter_story .dead_beside:has(.toc) {
+        flex: 0 0 var(--aside);
+        width: var(--aside);
+        margin-left: calc(var(--aside) * -1);
+    }
+
+    /* On a single piece, this is where its contents are. */
+    .theme_yohaku .shutter_story .dead_beside:has(.toc) {
+        display: block;
+        order: -1;
+    }
+
+    .theme_yohaku .shutter_story .dead_beside .toc {
+        top: calc(var(--line) * 1.5);
+        max-height: calc(100vh - var(--line) * 3);
+        margin: 0 0 0 calc(var(--margin) * -1);
+        padding: 0.1875rem 2rem calc(var(--line) * 2) var(--margin);
+        scrollbar-width: none;
+
+        /* Fades out at the bottom if there's more to scroll to. At its end, only
+           the padding is under this. */
+        mask-image: linear-gradient(to top, transparent, #000 calc(var(--line) * 2));
+    }
+
+    .theme_yohaku .shutter_endnote .yohaku_label {
+        position: absolute;
+        left: calc(var(--aside) * -1);
+        width: var(--aside);
+    }
+
+    .theme_yohaku .shutter_page #twitter-nav {
+        text-align: left;
+    }
+
+    .theme_yohaku #twitter-nav a[aria-current] {
+        color: var(--yohaku-ink);
+    }
+
+    .theme_yohaku :is(#now-archive, #changelog) {
+        position: relative;
+    }
+
+    .theme_yohaku :is(#now-archive, #changelog) > .flex {
+        position: absolute;
+        left: calc(var(--aside) * -1);
+        width: var(--aside);
+    }
+
+    .theme_yohaku #twitter-years-bar {
+        display: none;
+    }
+}
+
+/* An article's contents. Entries are a line apart like everything else, but one
+   that wraps has its lines closer together, so that it reads as one. */
+:root.theme_yohaku .toc,
+:root.theme_yohaku .toc ol ol a {
+    font-size: 1rem;
+    line-height: 1.375rem;
+}
+
+/* As wide as its text rather than the column, because a selection can't be started
+   on a link. */
+:root.theme_yohaku .toc a {
+    display: inline;
+    color: var(--yohaku-ink-pale);
+    font-weight: 400;
+    text-decoration: none;
+}
+
+:root.theme_yohaku .toc a:hover {
+    color: var(--yohaku-ink);
+}
+
+:root.theme_yohaku .toc li {
+    text-wrap: pretty;
+}
+
+:root.theme_yohaku .toc ol ol {
+    margin-top: 0.375rem;
+    padding-left: 1rem;
+}
+
+:root.theme_yohaku .toc li + li {
+    margin-top: 0.375rem;
+}
+
+/* What's in the side column goes to the edge of the screen, so that it can be
+   selected starting from the margin. Otherwise, that's the empty page, and the
+   browser guesses at the nearest text. */
+@media (min-width: 1024px) {
+    .theme_yohaku .shutter_page .shutter_hero > .shutter_headline.shutter_headline:has(.yohaku_kanji),
+    .theme_yohaku .shutter_page .shutter_hero .yohaku_kicker,
+    .theme_yohaku .shutter_page .shutter_endnote .yohaku_label,
+    .theme_yohaku .shutter_page .shutter_hero > #header,
+    .theme_yohaku .shutter_page .shutter_hero:has(> .issue-list) > #header > :is(#nanoglyph, #passages),
+    .theme_yohaku .shutter_page :is(#now-archive, #changelog) > .flex,
+    .theme_yohaku .yohaku_list > h2 {
+        box-sizing: content-box;
+        margin-left: calc(var(--margin) * -1) !important; /* a newsletter's is too */
+        padding-left: var(--margin);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme_yohaku body * {
         transition: none !important;
     }
 }

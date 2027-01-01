@@ -8,11 +8,7 @@
 {{- define "html_class" -}}theme_yohaku{{- end -}}
 
 {{- define "before_stylesheets" -}}
-<script>
-    // Only one theme is ever on, and the last one asked for wins. Otherwise, the ×
-    // in the nav would go to another theme's home page instead of the normal one.
-    ['dead', 'dead_lights', 'shutter'].forEach(function(key) { localStorage.removeItem(key); });
-</script>
+{{- template "views/_themes_head.tmpl.html" . }}
 <link rel="preload" href="/assets/fonts/shippori_mincho/latin.woff2" as="font" type="font/woff2" crossorigin>
 {{- end -}}
 

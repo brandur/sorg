@@ -9,6 +9,7 @@
 <div class="shutter_hero mb-8 mt-0 px-4 md:mb-14 md:mt-16">
     <div class="container max-w-[800px] mx-auto">
         {{- /* Kickers and the last are only shown in themes. */}}
+        {{template "views/_yohaku_kicker.tmpl.html" (Map (MapVal "URL" "/fragments") (MapVal "Kanji" "断片") (MapVal "Name" "Fragments") (MapVal "PublishedAt" .Fragment.PublishedAt))}}
         <div class="shutter_meta hidden" data-search-skip>Plate III · {{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
         <div class="dead_kicker hidden" data-search-skip><a href="/fragments">Fragment</a> † {{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
         <h1 class="shutter_headline shutter_headline_long font-normal font-serif leading-[1.1] my-8 text-balance text-center text-4xl text-proseLinks tracking-tight dark:text-proseInvertLinks md:leading-[1.08] md:text-[3.5rem]">
@@ -105,6 +106,7 @@
 {{if .Fragment.Footnotes}}
 <div class="shutter_endnote border-t p-8 w-vp dark:border-night-700">
     <div class="container max-w-[550px] mx-auto" data-shutter-label="Notes" data-dead-label="Liner Notes">
+        {{template "views/_yohaku_label.tmpl.html" (Map (MapVal "Kanji" "") (MapVal "Name" "Notes"))}}
         <div class="hyphens-auto
                 max-w-none
                 prose prose-sm dark:prose-invert
@@ -122,6 +124,7 @@
 
 <div class="shutter_endnote border-t pb-20 p-8 w-vp dark:border-night-700">
     <div class="container max-w-[550px] mx-auto" data-shutter-label="Bylines &amp; Corrections" data-dead-label="Sins &amp; Corrections" data-dead-cyber-label="Stains &amp; Corrections">
+        {{template "views/_yohaku_label.tmpl.html" (Map (MapVal "Kanji" "奥付") (MapVal "Name" "Colophon"))}}
         <div class="italic max-w-none
             prose prose-sm dark:prose-invert
             prose-a:border-b prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline

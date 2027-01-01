@@ -10,7 +10,7 @@
     {{template "views/_shutter_kicker.tmpl.html" "Plate II · The wire desk"}}
     {{template "views/_dead_kicker.tmpl.html" "Half-lives"}}
     <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
-        Atoms
+        {{template "views/_yohaku_kanji.tmpl.html" "原子"}} Atoms
     </h1>
 
     <div class="container max-w-[625px] mx-auto
@@ -52,13 +52,13 @@
                 {{- else if eq .Level 0 -}}
                 <div class="contrib-cell contrib-empty aspect-square rounded-xs" data-date="{{ .Date }}" data-count="0"></div>
                 {{- else if eq .Level 1 -}}
-                <div class="contrib-cell aspect-square rounded-xs bg-emerald-200 dark:bg-emerald-900" data-date="{{ .Date }}" data-count="{{ .Count }}"></div>
+                <div class="contrib-cell aspect-square rounded-xs bg-emerald-200 dark:bg-emerald-900" data-date="{{ .Date }}" data-count="{{ .Count }}" style="--count: {{ .Count }}"></div>
                 {{- else if eq .Level 2 -}}
-                <div class="contrib-cell aspect-square rounded-xs bg-emerald-400 dark:bg-emerald-700" data-date="{{ .Date }}" data-count="{{ .Count }}"></div>
+                <div class="contrib-cell aspect-square rounded-xs bg-emerald-400 dark:bg-emerald-700" data-date="{{ .Date }}" data-count="{{ .Count }}" style="--count: {{ .Count }}"></div>
                 {{- else if eq .Level 3 -}}
-                <div class="contrib-cell aspect-square rounded-xs bg-emerald-500 dark:bg-emerald-500" data-date="{{ .Date }}" data-count="{{ .Count }}"></div>
+                <div class="contrib-cell aspect-square rounded-xs bg-emerald-500 dark:bg-emerald-500" data-date="{{ .Date }}" data-count="{{ .Count }}" style="--count: {{ .Count }}"></div>
                 {{- else -}}
-                <div class="contrib-cell aspect-square rounded-xs bg-emerald-700 dark:bg-emerald-300" data-date="{{ .Date }}" data-count="{{ .Count }}"></div>
+                <div class="contrib-cell aspect-square rounded-xs bg-emerald-700 dark:bg-emerald-300" data-date="{{ .Date }}" data-count="{{ .Count }}" style="--count: {{ .Count }}"></div>
                 {{- end -}}
             {{- end -}}
         {{- end -}}
@@ -113,7 +113,7 @@
             var tipWidth = tooltip.offsetWidth;
             var left = cellRect.left - gridRect.left + cellRect.width / 2 - tipWidth / 2;
             var top = cellRect.top - gridRect.top - tooltip.offsetHeight - 4;
-            tooltip.style.left = Math.max(0, left) + 'px';
+            tooltip.style.left = Math.max(0, Math.min(left, gridRect.width - tipWidth)) + 'px';
             tooltip.style.top = top + 'px';
         });
 

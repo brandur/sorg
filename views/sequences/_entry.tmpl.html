@@ -72,13 +72,14 @@
             prose-a:hover:border-b-0
             prose-p:font-serif
             prose-strong:font-sans">
+        {{template "views/_yohaku_date.tmpl.html" .Entry.PublishedAt}}
         <a href="/sequences/{{.Entry.Slug}}" class="no-underline">
             <h2 class="font-bold text-sm tracking-tighter">{{.Entry.Title}}</h2>
         </a>
 
         {{.Entry.DescriptionHTML}}
 
-        <div class="not-prose">
+        <div class="yohaku_gone not-prose">
             <p class="font-sans italic my-1 leading-normal not-prose text-proseBody text-xs tracking-tighter dark:text-proseInvertBody">Published
                 <span class="font-bold">{{FormatTime .Entry.PublishedAt "January 2, 2006"}}</span>.
             </p>

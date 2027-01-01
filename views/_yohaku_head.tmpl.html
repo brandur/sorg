@@ -1,0 +1,77 @@
+{{- /*
+    Puts a page in the Yohaku theme for visitors who came by /yohaku or a link with
+    ?yohaku, until they leave it with the × in the nav (see docs/themes.md). Goes in
+    <head> before any stylesheets.
+
+    It comes before the other themes' scripts. Only one theme is ever on, and the
+    last one asked for wins, so it either turns them off or itself off.
+*/ -}}
+<script>
+    (function() {
+        var root = document.documentElement;
+        var isCover = root.classList.contains('theme_yohaku'); // /yohaku, which always has the theme
+
+        function isOn() {
+            return localStorage.getItem('yohaku') === 'on';
+        }
+
+        function turnOn() {
+            localStorage.setItem('yohaku', 'on');
+            ['dead', 'dead_lights', 'shutter'].forEach(function(key) { localStorage.removeItem(key); });
+        }
+
+        // Back to the normal site, without reloading or losing one's place.
+        function leave() {
+            localStorage.removeItem('yohaku');
+            root.classList.remove('theme_yohaku');
+            document.querySelectorAll('[data-yohaku-stylesheet]').forEach(function(link) { link.remove(); });
+        }
+
+        // Going back or forward can bring back a page as it was before the
+        // theme was turned on or off.
+        window.addEventListener('pageshow', function(e) {
+            if (!e.persisted) return;
+            if (isCover) {
+                turnOn();
+            } else if (isOn() !== root.classList.contains('theme_yohaku')) {
+                isOn() ? window.location.reload() : leave();
+            }
+        });
+
+        // Like ?shutter, it's then taken out of the address.
+        var url = new URL(window.location.href);
+        if (isCover) {
+            turnOn();
+        } else if (url.searchParams.has('yohaku')) {
+            turnOn();
+            url.searchParams.delete('yohaku');
+            history.replaceState(history.state, '', url);
+        } else if (['dead', 'shutter'].some(function(theme) { return url.searchParams.has(theme) || root.classList.contains('theme_' + theme); })) {
+            localStorage.removeItem('yohaku');
+        }
+
+        if (!isOn()) {
+            return;
+        } else if (window.location.pathname === '/') {
+            window.location.replace('/yohaku');
+            return;
+        }
+
+        // Written into the page, because unlike a link that's added to it, the
+        // browser waits for it, so the normal page is never seen.
+        if (!isCover) {
+            root.classList.add('theme_yohaku');
+            document.write('<link rel="preload" href="/assets/fonts/shippori_mincho/latin.woff2" as="font" type="font/woff2" crossorigin>' +
+                '<link href="/assets/' + {{.Release}} + '/stylesheets/theme_yohaku.css" rel="stylesheet" data-yohaku-stylesheet>');
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('[data-yohaku-exit]')) return;
+            localStorage.removeItem('yohaku');
+            if (!isCover) {
+                e.preventDefault();
+                leave();
+            }
+        });
+    })();
+</script>

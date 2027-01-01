@@ -1,0 +1,4 @@
+{{- /* What a note at the end of a piece is, like its colophon. Only shown in the
+   Yohaku theme. The others draw theirs with CSS, from `data-shutter-label` and the
+   like, but text that CSS draws can't be selected. */ -}}
+<p class="yohaku_label hidden" data-search-skip>{{with .Kanji}}<span lang="ja" aria-hidden="true">{{.}}</span> {{end}}{{.Name}}</p>

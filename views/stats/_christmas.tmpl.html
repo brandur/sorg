@@ -19,7 +19,7 @@
     const isChristmas = (month == 12 && day >= 20) || (month == 1 && day == 1 && now.getHours() < 11);
     // It's too much along with a theme (see docs/themes.md), so there it's only
     // shown when asked for.
-    const isThemed = ["theme_dead", "theme_shutter"].some((c) => document.documentElement.classList.contains(c));
+    const isThemed = ["theme_dead", "theme_shutter", "theme_yohaku"].some((c) => document.documentElement.classList.contains(c));
     if ((!isChristmas || isThemed) && location.hash != "#xmas") return;
 
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;

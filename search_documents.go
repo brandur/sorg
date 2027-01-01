@@ -172,6 +172,7 @@ func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 	docs = append(docs, chunk(featherSearchSource())...)
 	docs = append(docs, chunk(shutterSearchSource())...)
 	docs = append(docs, chunk(statsSearchSource())...)
+	docs = append(docs, chunk(yohakuSearchSource())...)
 	for _, src := range pageSources {
 		pageDocs := chunk(src)
 
@@ -314,4 +315,16 @@ func searchPageSources(sourceDir string, pages map[string]*Page) ([]*search.Sour
 		})
 	}
 	return sources, nil
+}
+
+// yohakuSearchSource is /yohaku, the home page in the Yohaku theme. Like
+// /shutter, it's rendered with the home page.
+func yohakuSearchSource() *search.Source {
+	return &search.Source{
+		Type:  search.TypePage,
+		Slug:  "yohaku",
+		Title: "Yohaku",
+		URL:   "/yohaku",
+		Text:  yohakuDescription,
+	}
 }

@@ -30,6 +30,7 @@
             if (!e.persisted) return;
             if (isCover) {
                 localStorage.setItem('shutter', 'on');
+                localStorage.removeItem('yohaku');
             } else if (isOn() !== root.classList.contains('theme_shutter')) {
                 isOn() ? window.location.reload() : leave();
             }

@@ -79,6 +79,11 @@ const (
 	shutterDescription = "Sequences & Shutter, the magazine edition of brandur.org. " +
 		"The world’s finest gazette of the typeset word and the silver print, in a vintage 1950s newspaper style."
 
+	// yohakuDescription describes /yohaku in search, where it's indexed by this
+	// alone for the same reason.
+	yohakuDescription = "Yohaku (余白), the blank edition of brandur.org. " + //nolint:gosmopolitan // its name
+		"An ultra-minimal Japanese theme with one typeface, one size, one weight, and a great deal of nothing."
+
 	// Maximum length of an atom's rendered description, as specified by
 	// Spring '83, even though they're also posted off Spring '83. Atoms with
 	// LengthExempted can be longer.

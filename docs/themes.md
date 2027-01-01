@@ -293,18 +293,29 @@ The theme is almost all pictures and distressed type, so these keep pages light:
 
 ## Yohaku
 
-An ultra-minimal theme at `/yohaku`, with a Japanese accent. 余白 (*yohaku*) is the blank space left on a page, like its margins or the unpainted part of a painting. It's the case for minimalism, so being easy to use comes first. So far it's only the home page: visiting it turns off any other theme, but doesn't turn anything on for the rest of the site, and it isn't in search.
+An ultra-minimal theme at `/yohaku`, with a Japanese accent. 余白 (*yohaku*) is the blank space left on a page, like its margins or the unpainted part of a painting. It's the case for minimalism, so being easy to use and to read comes first. It has a home page of its own, and dresses up every other page in the visitor's browser like the other themes do: `/yohaku`, or any page with `?yohaku`, turns it on, the × in the nav turns it off, and only one theme is ever on.
 
-* `layouts/themes/yohaku.tmpl.html`: the layout, with the usual nav and search. The nav has 余白 Yohaku in place of "brandur.org", and a small × that goes to the normal home page, like in the other themes.
-* `views/themes/yohaku/index.tmpl.html`: the page, with the home page's locals.
+For its history, what was tried and turned down, and how to pick it up again, see `yohaku/context.md`. `scripts/theme_yohaku_check.py` checks it in a browser.
+
+* `layouts/themes/yohaku.tmpl.html` and `views/themes/yohaku/index.tmpl.html`: the home page, with the usual home page's locals.
+* `views/_yohaku_head.tmpl.html`: the script at the top of every page that turns the theme on and off.
 * `content/stylesheets/theme_yohaku.css`: all of its styles, with its rules at the top.
+* `views/_yohaku_kanji.tmpl.html`, `_yohaku_kicker.tmpl.html`, `_yohaku_label.tmpl.html`, and `_yohaku_date.tmpl.html`: what it adds to ordinary pages, which is hidden without it: a section's name in Japanese, the line that says what a single piece is, what a note at its end is, and a date. `yohaku_gone` is for what they replace.
 * `content/fonts/shippori_mincho/`: a Japanese typeface's Latin letters, and the few Japanese characters that the theme uses, under the Open Font License. `scripts/theme_yohaku_font.py` makes it.
 
 With so little on the page, any exception shows, so it has strict rules:
 
-* **One of everything:** one typeface, one size, and one weight, in two inks. Only where something is, the space around it, and how dark it is say what it is. The paler ink is at least 4.5:1 against the paper in both modes.
-* **No lines or boxes,** except for the nav's controls, which are placed and shaped like they are in the other themes. The light and dark toggle has an empty, half, and full circle for icons.
+* **One of everything:** one typeface, one size, and one weight, in two inks. Only where something is, the space around it, and how dark it is say what it is. The paler ink is at least 6:1 against the paper in both modes, and the other ink is about 2.5:1 or more against it. Any closer together, and a title is hard to tell from its summary. Any further apart, and summaries look gray. The nav is in the paler one, so that on every page, the darkest thing is what the page is about. The typeface is its medium weight, because thin strokes look paler than their color, and the regular weight was hard to read. Code is the exception, in a monospaced typeface because its columns have to line up.
+* **One grid.** The side column says what something is: its section, date, or contents, or the years in a list. What there is to read starts on the same line on every page, below the nav's links. Lists are all a date, then a title and summary, then a picture if there is one. Below 1024 pixels there's one column, and the side column's contents go above.
+* **Space is in lines** (`--line`), or halves of one. There's more of it above a heading than below, which is all that makes it a heading.
+* **No lines or boxes,** except where something would be hard to find without one: links in running text are underlined, and controls, fields, and buttons have an outline. The light and dark toggle has an empty, half, and full circle for icons, and the one that's chosen is darker rather than in a box.
+* **No colors** but the photos'. Charts are in ink, since each is one series with a label, and so is code, with its comments paler.
+* **What's empty is blank.** In the year of atoms on `/atoms`, a day without any isn't drawn, and a day with some is a dot with the same amount of ink for each atom. An empty square for each of the other 300 days was the darkest thing in the theme.
 * **Nothing's hidden.** An earlier version only showed summaries and photos when an entry was pointed at, in an empty half of the page. It was strange to use, and didn't work on phones.
-* **Japanese** only goes with the English for the same thing, and only for names: 余白 Yohaku, 文章 (prose) for writing, 原子 for atoms, and 連作 (a connected series of works) for sequences. A new character has to be added to the font's script. Dates are largest to smallest, as in Japan. Brush circles, cherry blossoms, and red suns would be decoration.
+* **Japanese** only goes with the English for the same thing, and only for names: 余白 Yohaku, and sections' names, like 文章 (prose) for articles and 連作 (a connected series of works) for sequences. The note at the end of a piece is its 奥付 (*okuzuke*), the page at the back of a Japanese book that says who made it and how, or its colophon. Pages that aren't a section don't have one. A new character has to be added to the font's script, which a test checks. Dates are largest to smallest, as in Japan. Brush circles, cherry blossoms, and red suns would be decoration.
+
+**Text in the side column has to be easy to select.** It's real text, rather than drawn by CSS, its boxes go to the edge of the screen so that a selection can be started in the margin, and the Japanese isn't part of a name's link, since a selection can't be started on a link.
+
+A new page's `shutter_headline` needs a `_yohaku_kanji` if it's a section. Check it at 390, 800, and 1440 pixels wide: nothing should be wider than the screen.
 
 Dark mode is the same page with white as the ink.

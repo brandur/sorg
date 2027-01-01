@@ -1,4 +1,5 @@
 {{- /* The themes that a visitor can turn on, which go in <head> before any
-   stylesheets. Dead Letters is first, because it picks between them. */ -}}
+   stylesheets. The order matters: each turns off the ones after it, or itself. */ -}}
+{{- template "views/_yohaku_head.tmpl.html" . -}}
 {{- template "views/_dead_head.tmpl.html" . -}}
 {{- template "views/_shutter_head.tmpl.html" . -}}

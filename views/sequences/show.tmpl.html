@@ -8,6 +8,7 @@
 
 {{- /* Only shown in themes. */}}
 <div class="shutter_hero hidden" data-search-skip>
+    {{template "views/_yohaku_kicker.tmpl.html" (Map (MapVal "URL" "/sequences") (MapVal "Kanji" "連作") (MapVal "Name" "Sequences"))}}
     <p class="shutter_meta"><a href="/sequences">Plate V · The darkroom</a></p>
     <p class="dead_kicker hidden"><a href="/sequences">Last seen</a> † No. {{.Entry.Slug}}</p>
     <p class="shutter_headline shutter_headline_long">{{.Entry.Title}}</p>
