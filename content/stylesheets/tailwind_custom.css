@@ -441,6 +441,25 @@ html.dark .prose tbody tr {
 }
 
 /*
+ * Themes have much bigger headings, and a line at the left of the text. There, the
+ * # is small, and in the middle of the 2rem between them, level with the heading's
+ * first line. There's no room for it on phones.
+ */
+html:is(.theme_shutter, .theme_dead, .theme_soundings) .fragment_content .link > a::before {
+    width: 2rem;
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1lh; /* the heading's */
+    text-align: center;
+}
+
+@media (max-width: 767px) {
+    html:is(.theme_shutter, .theme_dead, .theme_soundings) .fragment_content .link > a::before {
+        content: none;
+    }
+}
+
+/*
  * Inline code in fragments: no literal backticks (Tailwind Typography adds
  * them), normal weight, and a soft background instead. Code blocks are
  * unaffected.
