@@ -48,6 +48,11 @@ photo files it has:
   uploads a fresh list to
   [brandur.org/photographs/_published.txt][list].
 
+  The development site's build also lists its own bucket
+  (`ASSETS_PUBLISHED_EXTRA_BUCKET`), because photos that are
+  only on drafts are only there. Like anywhere else, a
+  draft's photo needs a new name to be replaced.
+
 * **Elsewhere**, like on a development machine, the build
   fetches that list from production instead. A photo that's
   not in it is checked against production directly, because

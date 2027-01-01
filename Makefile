@@ -48,6 +48,16 @@ PHOTOS_CACHE := max-age=2592000
 # that are expected to change more frequently like any HTML file.
 SHORT_TTL := 3600
 
+# Keeps the output of targets that run at the same time apart. The version of
+# Make that comes with macOS doesn't support it.
+OUTPUT_SYNC := $(if $(filter output-sync,$(.FEATURES)),--output-sync=target)
+
+S3_CP := aws s3 cp --acl public-read --no-progress $(AWS_CLI_FLAGS)
+
+# `--size-only` because mtimes may vary as they're not preserved by Git. Any
+# updates to a static asset are likely to change its size though.
+S3_SYNC := aws s3 sync --acl public-read --no-progress --follow-symlinks --size-only $(AWS_CLI_FLAGS)
+
 .PHONY: deploy
 deploy: check-target-dir
 # Note that AWS_ACCESS_KEY_ID will only be set for builds on the master branch
@@ -57,79 +67,12 @@ deploy: check-target-dir
 ifdef AWS_ACCESS_KEY_ID
 	aws --version
 
-	@echo "\n=== Syncing CSS and JavaScript\n"
-
-	# Before HTML, so that pages never link to a version that isn't there yet.
-	# Old versions are kept for pages that are still cached.
-	aws s3 sync $(TARGET_DIR)/assets/ s3://$(S3_BUCKET)/assets/ --acl public-read --cache-control '$(VERSIONED_CACHE)' --follow-symlinks --size-only --exclude '*' --include '*.css' --include '*.js' $(AWS_CLI_FLAGS)
-
-	@echo "\n=== Syncing HTML files\n"
-
-	# Force text/html for HTML because we're not using an extension.
-	#
-	# Note that we don't delete because it could result in a race condition in
-	# that files that are uploaded with special directives below could be
-	# removed even while the S3 bucket is actively in-use.
-	aws s3 sync $(TARGET_DIR) s3://$(S3_BUCKET)/ --acl public-read --cache-control max-age=$(SHORT_TTL) --content-type text/html --exclude 'assets*' --exclude 'photographs*' --exclude 'videos*' $(AWS_CLI_FLAGS)
-
-	@echo "\n=== Syncing media assets\n"
-
-	# Then move on to other assets and allow S3 to detect content type.
-	#
-	# Note use of `--size-only` because mtimes may vary as they're not
-	# preserved by Git. Any updates to a static asset are likely to change its
-	# size though.
-	aws s3 sync $(TARGET_DIR)/assets/ s3://$(S3_BUCKET)/assets/ --acl public-read --cache-control '$(IMAGES_CACHE)' --follow-symlinks --size-only --exclude '*.avif' --exclude '*.css' --exclude '*.js' --exclude 'fonts/*' $(AWS_CLI_FLAGS)
-
-	# AVIF is new enough that the AWS CLI may not know its content type.
-	aws s3 sync $(TARGET_DIR)/assets/ s3://$(S3_BUCKET)/assets/ --acl public-read --cache-control '$(IMAGES_CACHE)' --follow-symlinks --size-only --exclude '*' --include '*.avif' --content-type image/avif $(AWS_CLI_FLAGS)
-
-	aws s3 sync $(TARGET_DIR)/assets/fonts/ s3://$(S3_BUCKET)/assets/fonts/ --acl public-read --cache-control '$(FONTS_CACHE)' --follow-symlinks --size-only $(AWS_CLI_FLAGS)
-
-	@echo "\n=== Syncing photographs\n"
-
-	# Photographs are identical to assets above except without `--delete`
-	# because any given build probably doesn't have the entire set.
-	aws s3 sync $(TARGET_DIR)/photographs/ s3://$(S3_BUCKET)/photographs/ --acl public-read --cache-control '$(PHOTOS_CACHE)' --follow-symlinks --size-only --exclude '*.avif' $(AWS_CLI_FLAGS)
-
-	# With their content type, as above.
-	aws s3 sync $(TARGET_DIR)/photographs/ s3://$(S3_BUCKET)/photographs/ --acl public-read --cache-control '$(PHOTOS_CACHE)' --follow-symlinks --size-only --exclude '*' --include '*.avif' --content-type image/avif $(AWS_CLI_FLAGS)
-
-	@echo "\n=== Syncing videos\n"
-
-	# Same as photographs. Videos must be excluded from the HTML sync above, or
-	# they'd get an HTML content type.
-	aws s3 sync $(TARGET_DIR)/videos/ s3://$(S3_BUCKET)/videos/ --acl public-read --cache-control '$(PHOTOS_CACHE)' --follow-symlinks --size-only $(AWS_CLI_FLAGS)
-
-	@echo "\n=== Syncing Atom feeds\n"
-
-	# Upload Atom feed files with their proper content type.
-	find $(TARGET_DIR) -name '*.atom' | sed "s|^\$(TARGET_DIR)/||" | xargs -I{} -n1 aws s3 cp $(TARGET_DIR)/{} s3://$(S3_BUCKET)/{} --acl public-read --cache-control max-age=$(SHORT_TTL) --content-type application/xml
-
-	@echo "\n=== Syncing index HTML files\n"
-
-	# This one is a bit tricker to explain, but what we're doing here is
-	# uploading directory indexes as files at their directory name. So for
-	# example, 'articles/index.html` gets uploaded as `articles`.
-	#
-	# We do all this work because CloudFront/S3 has trouble with index files.
-	# An S3 static site can have index.html set to indexes, but CloudFront only
-	# has the notion of a "root object" which is an index at the top level.
-	#
-	# We do this during deploy instead of during build for two reasons:
-	#
-	# 1. Some directories need to have an index *and* other files. We must name
-	#    index files with `index.html` locally though because a file and
-	#    directory cannot share a name.
-	# 2. The `index.html` files are useful for emulating a live server locally:
-	#    Golang's http.FileServer will respect them as indexes.
-	find $(TARGET_DIR) -name index.html | egrep -v '$(TARGET_DIR)/index.html' | sed "s|^$(TARGET_DIR)/||" | xargs -I{} -n1 dirname {} | xargs -I{} -n1 aws s3 cp $(TARGET_DIR)/{}/index.html s3://$(S3_BUCKET)/{} --acl public-read --cache-control max-age=$(SHORT_TTL) --content-type text/html
-
-	@echo "\n=== Fixing robots.txt content type\n"
-
-	# Give robots.txt (if it exists) a Content-Type of text/plain. Twitter is
-	# rabid about this.
-	[ -f $(TARGET_DIR)/robots.txt ] && aws s3 cp $(TARGET_DIR)/robots.txt s3://$(S3_BUCKET)/ --acl public-read --cache-control max-age=$(SHORT_TTL) --content-type text/plain $(AWS_CLI_FLAGS) || echo "no robots.txt"
+	@# CSS and JavaScript go before everything else so that pages never link to
+	@# a version that isn't there yet. The rest doesn't depend on each other, so
+	@# it's uploaded all at once.
+	$(MAKE) deploy-versioned-assets
+	$(MAKE) -j $(OUTPUT_SYNC) deploy-avif-images deploy-avif-photographs deploy-feeds deploy-fonts \
+		deploy-images deploy-indexes deploy-pages deploy-photographs deploy-robots deploy-videos
 
 	@echo "\n=== Setting redirects\n"
 
@@ -169,6 +112,95 @@ ifdef AWS_ACCESS_KEY_ID
 else
 	# No AWS access key. Skipping deploy.
 endif
+
+# The parts of `make deploy`. None of them delete anything, because that could
+# remove files that another part uploads even while the bucket is actively in
+# use, and because any given build probably doesn't have every photograph.
+
+# Old versions are kept for pages that are still cached.
+.PHONY: deploy-versioned-assets
+deploy-versioned-assets:
+	$(S3_SYNC) $(TARGET_DIR)/assets/ s3://$(S3_BUCKET)/assets/ --cache-control '$(VERSIONED_CACHE)' --exclude '*' --include '*.css' --include '*.js'
+
+# Forces text/html for HTML because we're not using an extension.
+#
+# Copied rather than synced because a build writes every page again, so a sync
+# would upload them all anyway, after taking a while to list the bucket.
+.PHONY: deploy-pages
+deploy-pages:
+	$(S3_CP) $(TARGET_DIR) s3://$(S3_BUCKET)/ --recursive --cache-control max-age=$(SHORT_TTL) --content-type text/html --exclude 'assets*' --exclude 'photographs*' --exclude 'videos*' --exclude '*.atom' --exclude robots.txt
+
+# Lets the AWS CLI detect content type.
+.PHONY: deploy-images
+deploy-images:
+	$(S3_SYNC) $(TARGET_DIR)/assets/ s3://$(S3_BUCKET)/assets/ --cache-control '$(IMAGES_CACHE)' --exclude '*.avif' --exclude '*.css' --exclude '*.js' --exclude 'fonts/*'
+
+# AVIF is new enough that the AWS CLI may not know its content type.
+.PHONY: deploy-avif-images
+deploy-avif-images:
+	$(S3_SYNC) $(TARGET_DIR)/assets/ s3://$(S3_BUCKET)/assets/ --cache-control '$(IMAGES_CACHE)' --exclude '*' --include '*.avif' --content-type image/avif
+
+.PHONY: deploy-fonts
+deploy-fonts:
+	$(S3_SYNC) $(TARGET_DIR)/assets/fonts/ s3://$(S3_BUCKET)/assets/fonts/ --cache-control '$(FONTS_CACHE)'
+
+.PHONY: deploy-photographs
+deploy-photographs:
+	$(S3_SYNC) $(TARGET_DIR)/photographs/ s3://$(S3_BUCKET)/photographs/ --cache-control '$(PHOTOS_CACHE)' --exclude '*.avif'
+
+.PHONY: deploy-avif-photographs
+deploy-avif-photographs:
+	$(S3_SYNC) $(TARGET_DIR)/photographs/ s3://$(S3_BUCKET)/photographs/ --cache-control '$(PHOTOS_CACHE)' --exclude '*' --include '*.avif' --content-type image/avif
+
+.PHONY: deploy-videos
+deploy-videos:
+	$(S3_SYNC) $(TARGET_DIR)/videos/ s3://$(S3_BUCKET)/videos/ --cache-control '$(PHOTOS_CACHE)'
+
+# Atom feeds, with their proper content type.
+.PHONY: deploy-feeds
+deploy-feeds:
+	$(S3_CP) $(TARGET_DIR) s3://$(S3_BUCKET)/ --recursive --cache-control max-age=$(SHORT_TTL) --content-type application/xml --exclude '*' --include '*.atom'
+
+# This one is a bit tricker to explain, but what we're doing here is
+# uploading directory indexes as files at their directory name. So for
+# example, 'articles/index.html` gets uploaded as `articles`.
+#
+# We do all this work because CloudFront/S3 has trouble with index files.
+# An S3 static site can have index.html set to indexes, but CloudFront only
+# has the notion of a "root object" which is an index at the top level.
+#
+# We do this during deploy instead of during build for two reasons:
+#
+# 1. Some directories need to have an index *and* other files. We must name
+#    index files with `index.html` locally though because a file and
+#    directory cannot share a name.
+# 2. The `index.html` files are useful for emulating a live server locally:
+#    Golang's http.FileServer will respect them as indexes.
+#
+# They're copied to a temporary directory under their new names so that one
+# command can upload them all, which is much faster than one each. That would
+# fail for an index inside another index's directory, but there are none.
+.PHONY: deploy-indexes
+deploy-indexes:
+	set -e; \
+	dir="$$(mktemp -d)"; \
+	trap 'rm -rf "$$dir"' EXIT; \
+	for index in $$(cd $(TARGET_DIR) && find . -mindepth 2 -name index.html); do \
+		name="$${index%/index.html}"; \
+		mkdir -p "$$dir/$$(dirname "$$name")"; \
+		cp "$(TARGET_DIR)/$$index" "$$dir/$$name"; \
+	done; \
+	$(S3_CP) "$$dir" s3://$(S3_BUCKET)/ --recursive --cache-control max-age=$(SHORT_TTL) --content-type text/html
+
+# Gives robots.txt (if it exists) a Content-Type of text/plain. Twitter is
+# rabid about this.
+.PHONY: deploy-robots
+deploy-robots:
+	if [ -f $(TARGET_DIR)/robots.txt ]; then \
+		$(S3_CP) $(TARGET_DIR)/robots.txt s3://$(S3_BUCKET)/ --cache-control max-age=$(SHORT_TTL) --content-type text/plain; \
+	else \
+		echo "no robots.txt"; \
+	fi
 
 # Applies the cache times above to fonts, images, photographs, and videos that
 # are already in S3, which `make deploy` skips. Only needed after changing them.
@@ -211,6 +243,16 @@ search-index:
 stats-sync:
 	scripts/stats_update.sh sync
 
+# The two halves of `make stats-update`, so that CI can summarize logs for a
+# build, but only upload the summaries once its checks have passed.
+.PHONY: stats-summarize
+stats-summarize:
+	scripts/stats_update.sh summarize
+
+.PHONY: stats-upload
+stats-upload:
+	scripts/stats_update.sh upload
+
 # Syncs summaries, then summarizes CloudFront logs for recent days that have
 # none and uploads them. Set STATS_DAYS to look further back than a week.
 .PHONY: stats-update
@@ -238,9 +280,14 @@ search-lambda-build:
 		-o $(SEARCH_LAMBDA_BUILD_DIR)/bootstrap ./lambdas/search
 	cd $(SEARCH_LAMBDA_BUILD_DIR) && zip -q search-lambda.zip bootstrap
 
-# Deploys new code to the existing search Lambda.
+# Builds and deploys new code to the existing search Lambda.
 .PHONY: search-lambda-deploy
 search-lambda-deploy: check-aws-keys search-lambda-build
+	$(MAKE) search-lambda-update
+
+# Deploys what `make search-lambda-build` last built.
+.PHONY: search-lambda-update
+search-lambda-update: check-aws-keys
 	aws lambda update-function-code --region $(SEARCH_LAMBDA_REGION) \
 		--function-name $(SEARCH_LAMBDA_FUNCTION) \
 		--zip-file fileb://$(SEARCH_LAMBDA_BUILD_DIR)/search-lambda.zip \
@@ -319,6 +366,12 @@ dev:
 ASSETS_PUBLISHED_BUCKET := brandur.org
 ASSETS_PUBLISHED_LIST := _published.txt
 
+# Another bucket whose files count as published too. Only for building the
+# development site, whose own bucket has photos of drafts that production
+# doesn't. Don't set it for `make assets-publish-list`, which would publish a
+# list with files that production doesn't have.
+ASSETS_PUBLISHED_EXTRA_BUCKET ?=
+
 # Lists the files of each kind of asset that production already has (into
 # PHOTOS_PUBLISHED_FILE and VIDEOS_PUBLISHED_FILE) so that a build skips them.
 .PHONY: assets-list-published
@@ -336,7 +389,7 @@ assets-publish-list: photographs-publish-list videos-publish-list
 .PHONY: photographs-list-published
 photographs-list-published: check-photos-published-file
 ifdef AWS_ACCESS_KEY_ID
-	scripts/list_published.sh $(ASSETS_PUBLISHED_BUCKET) photographs $(PHOTOS_PUBLISHED_FILE) --require-nonempty
+	scripts/list_published.sh $(ASSETS_PUBLISHED_BUCKET) photographs $(PHOTOS_PUBLISHED_FILE) --require-nonempty $(ASSETS_PUBLISHED_EXTRA_BUCKET)
 else
 	# No AWS access key. Skipping photographs-list-published.
 endif
@@ -355,7 +408,7 @@ endif
 .PHONY: videos-list-published
 videos-list-published: check-videos-published-file
 ifdef AWS_ACCESS_KEY_ID
-	scripts/list_published.sh $(ASSETS_PUBLISHED_BUCKET) videos $(VIDEOS_PUBLISHED_FILE)
+	scripts/list_published.sh $(ASSETS_PUBLISHED_BUCKET) videos $(VIDEOS_PUBLISHED_FILE) --allow-empty $(ASSETS_PUBLISHED_EXTRA_BUCKET)
 else
 	# No AWS access key. Skipping videos-list-published.
 endif

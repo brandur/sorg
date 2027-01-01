@@ -510,9 +510,14 @@
         equal(get(), expected);
     }
 
+    // Each of a few browsers runs its share of the tests: every `shards`th one,
+    // starting with number `shard`.
     (async function() {
+        const params = new URLSearchParams(location.search);
+        const [shard, shards] = [Number(params.get('shard')), Number(params.get('shards') ?? 1)];
+        const all = Object.entries(tests);
         const results = [];
-        for (const [name, test] of Object.entries(tests)) {
+        for (const [name, test] of all.filter((_, i) => i % shards === shard)) {
             localStorage.clear();
             localStorage.setItem('dead', 'on');
             localStorage.setItem('theme', 'dark');
@@ -524,6 +529,6 @@
             }
             results.push({ name, error });
         }
-        await fetch('/results', { method: 'POST', body: JSON.stringify(results) });
+        await fetch('/results', { method: 'POST', body: JSON.stringify({ total: all.length, results }) });
     })();
 </script>
