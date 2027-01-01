@@ -1,4 +1,4 @@
-<div id="{{.Atom.Slug}}" class="shutter_wire shutter_typed container max-w-[900px] mx-auto py-8">
+<div id="{{.Atom.Slug}}" class="shutter_wire shutter_typed container max-w-[900px] mx-auto py-8"{{if .IsIndex}} data-date="{{.Atom.PublishedAt.Format "2006-01-02"}}"{{end}}>
     <div class="md:flex md:px-4">
         <div class="px-4 md:basis-[98px] md:flex-grow-0 md:flex-shrink-0 md:mr-4 md:px-0">
             <div class="font-bold my-1 leading-normal text-xs text-proseLinks tracking-tighter dark:text-proseInvertLinks">

@@ -2,12 +2,18 @@
 
 {{- define "shutter_art" -}}plain{{- end -}}
 
+{{- define "soundings_page" -}}article{{- end -}}
+
 {{- define "title" -}}{{.Title}}{{.TitleSuffix}}{{- end -}}
 
 {{- define "atoms_content" -}}
 
+{{template "views/_soundings_place.tmpl.html" .Soundings}}
+
 {{- /* Only shown in themes. */}}
 <div class="shutter_hero hidden" data-search-skip>
+    {{template "views/_soundings_creature.tmpl.html" .Soundings.Creature}}
+    {{template "views/_soundings_meta.tmpl.html" (Map (MapVal "URL" "/atoms") (MapVal "Kind" "Atom") (MapVal "Soundings" .Soundings))}}
     <p class="shutter_meta"><a href="/atoms">Plate II · The wire desk</a>{{if .Atom.Title}} · <span class="shutter_wire_plate">No. {{.AtomNumber}}</span>{{end}}</p>
     <p class="dead_kicker hidden"><a href="/atoms">Half-lives</a> †{{if .Atom.Title}} No. {{.AtomNumber}} †{{end}} {{FormatTime .Atom.PublishedAt "Jan 2, 2006"}}</p>
     {{- if .Atom.Title}}

@@ -1,8 +1,12 @@
 {{- template "layouts/sequences.tmpl.html" . -}}
 
+{{- define "soundings_page" -}}survey{{- end -}}
+
 {{- define "title" -}}Sequences{{.TitleSuffix}}{{- end -}}
 
 {{- define "sequences_content" -}}
+
+{{template "views/_soundings_survey.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Resident" "camera"))}}
 
 <div class="shutter_hero mb-24 mt-16 px-4">
     {{template "views/_shutter_kicker.tmpl.html" "Plate V · The darkroom"}}
@@ -51,7 +55,7 @@
 <div id="contact-sheets" class="sequences_sheets">
     {{- range .SheetsByYear}}
     <section id="year_{{.Year}}" class="sequences_sheet" aria-label="{{.Year}}">
-        <h2 class="shutter_plate_number font-bold my-8 text-center text-proseLinks text-xs tracking-tighter dark:text-proseInvertLinks">{{.Year}}</h2>
+        <h2 class="shutter_plate_number font-bold my-8 text-center text-proseLinks text-xs tracking-tighter dark:text-proseInvertLinks">{{.Year}}<span class="soundings_tally hidden" data-search-skip>{{len .Items}} {{if eq (len .Items) 1}}frame{{else}}frames{{end}}</span></h2>
 
         <ol class="sequences_frames">
             {{- range $i, $entry := .Items}}
@@ -87,6 +91,8 @@
         });
     });
 </script>
+
+{{template "views/_soundings_survey_end.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Gauge" false))}}
 
 {{template "views/_dead_eyes.tmpl.html" "She’s never in any of these."}}
 

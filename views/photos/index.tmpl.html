@@ -2,6 +2,8 @@
 
 {{- define "shutter_art" -}}filmstrip{{- end -}}
 
+{{- define "soundings_page" -}}survey{{- end -}}
+
 {{- define "title" -}}Photos{{.TitleSuffix}}{{- end -}}
 
 {{- define "before_stylesheets" -}}
@@ -15,6 +17,7 @@
 {{- template "views/_nav.tmpl.html" . -}}
 
 <main class="shutter_page">
+{{template "views/_soundings_survey.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Resident" "manta"))}}
 <div class="shutter_hero mb-24 mt-16 px-4">
     {{template "views/_shutter_kicker.tmpl.html" "Plate V · The print archive"}}
     {{template "views/_dead_kicker.tmpl.html" "Exhumed negatives"}}
@@ -45,6 +48,7 @@
         </div>
     {{- end -}}
 </div>
+{{template "views/_soundings_survey_end.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Gauge" false))}}
 </main>
 
 {{template "views/_dead_booth.tmpl.html" "She doesn’t show up in mirrors. Film’s fine."}}

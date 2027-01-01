@@ -102,7 +102,7 @@ func groupNowEntriesByYear(entries []*NowEntry) []*nowYear {
 //
 // Rendered pages are added to pageMeta like static pages so that they're
 // indexed for search.
-func renderNow(ctx context.Context, c *builder.Context, pageMeta map[string]*Page, mu *sync.RWMutex) (bool, error) {
+func renderNow(ctx context.Context, c *builder.Context, depths func() (*soundingsDepths, error), pageMeta map[string]*Page, mu *sync.RWMutex) (bool, error) {
 	// Not cached like other content directories, which would miss a newly
 	// added entry for a while in a build loop. There are few entries, so
 	// listing them is cheap.
@@ -143,6 +143,11 @@ func renderNow(ctx context.Context, c *builder.Context, pageMeta map[string]*Pag
 	slices.SortFunc(entries, func(a, b *NowEntry) int { return b.Date.Compare(a.Date) })
 	years := groupNowEntriesByYear(entries)
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
 	if err := os.MkdirAll(path.Join(c.TargetDir, "now"), 0o755); err != nil {
 		return true, fmt.Errorf("error creating directory: %w", err)
 	}
@@ -154,10 +159,11 @@ func renderNow(ctx context.Context, c *builder.Context, pageMeta map[string]*Pag
 		}
 
 		locals := getLocals(map[string]any{
-			"Current": entries[0],
-			"Entry":   entry,
-			"IsIndex": isIndex,
-			"Years":   years,
+			"Current":   entries[0],
+			"Entry":     entry,
+			"IsIndex":   isIndex,
+			"Soundings": soundings.place(entry.Date.Add(12*time.Hour), time.Now()), // the same day in any time zone,
+			"Years":     years,
 		})
 		if err := dependencies.renderGoTemplate(ctx, c, nowView, target, locals); err != nil {
 			return err

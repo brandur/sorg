@@ -1,8 +1,12 @@
 {{- template "layouts/nanoglyphs.tmpl.html" . -}}
 
+{{- define "soundings_page" -}}survey{{- end -}}
+
 {{- define "title" -}}Nanoglyph{{.TitleSuffix}}{{- end -}}
 
 {{- define "content" -}}
+
+{{template "views/_soundings_survey.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Resident" "nautilus"))}}
 
 <div class="nanoglyph_section shutter_hero">
     {{template "views/_shutter_kicker.tmpl.html" "Plate IV · Back issues"}}
@@ -26,6 +30,8 @@
         <img src="https://nanoglyph-signup.brandur.org/public/tiny-preload-image.png" style="margin: 0; opacity: 0; width: auto;">
     </div>
 </div>
+
+{{template "views/_soundings_survey_end.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Gauge" false))}}
 
 {{template "views/_dead_eyes.tmpl.html" "She kept every issue."}}
 

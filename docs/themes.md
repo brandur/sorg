@@ -31,7 +31,7 @@ It covers every page with the site's nav, including newsletter issues on the web
 
 ## Social cards
 
-`/shutter` and `/dead` each have a card for when they're shared on Twitter and the like: a small cover, in `card@2x.jpg` next to the theme's art. Other pages have the same cards whether or not a theme is on, because the sites that show them don't run the scripts that turn it on.
+`/shutter`, `/dead`, and `/soundings` each have a card for when they're shared on Twitter and the like: a small cover, in `card@2x.jpg` next to the theme's art. Other pages have the same cards whether or not a theme is on, because the sites that show them don't run the scripts that turn it on.
 
 They're drawn from `originals/themes/<theme>/card.html`, with the site's own art, fonts, and colors:
 
@@ -302,3 +302,139 @@ The theme is almost all pictures and distressed type, so these keep pages light:
 ### Remaking the Dead Letters art
 
 `scripts/theme_dead_art.py` repaints the drawings as ink washes. See `dead_letters_art.md` for how to add an outfit, and change Astrid's eyes, the watercolor effect, and the paint behind everything.
+
+## Soundings
+
+The archive as a dive, at `/soundings`, in the style of an oceanographic expedition's book from the 1960s. **Depth is time.** It starts at the boat from [Sequence 113](https://brandur.org/sequences/113) just before sunset, and goes down through recent pieces of every kind, and then every article, to the first one on the sea floor.
+
+Like the others, it's on from visiting `/soundings`, or any page with `?soundings` in its URL, until the × in the nav, and turning on another theme turns it off (`views/_soundings_head.tmpl.html`). See [Other pages](#other-pages) for how the rest of the site's dressed up, and how to add a page.
+
+* `soundings.go`: what's on `/soundings`, from the site's own data. The number of recent pieces, and how much water a day is worth, are constants at its top.
+* `layouts/themes/soundings.tmpl.html` and `views/themes/soundings/index.tmpl.html`: the page. All of the words and links are HTML, and it works without scripts.
+* `content/stylesheets/theme_soundings.css`: how it's composed, described at the top.
+* `content/javascripts/soundings.js`: everything that moves. It's served as it's written, because it's meant to be read.
+* `content/images/themes/soundings/`: the art, which is made from `originals/themes/soundings/` by `scripts/theme_soundings_art.py`.
+* `content/fonts/`: Playfair for the names of pages (only letters and ’, so no numbers), Newsreader, and IBM Plex Mono, made by `scripts/theme_soundings_fonts.py`. All are under the Open Font License.
+
+### The writing
+
+Each piece has its date, what it is, and its title. The date's first, because depth is time, and because in a monospaced font it's always as wide. It's the measure for the rest: the line above is exactly as wide as it is, and what the piece is always starts at the same place after it, in another color instead of after a big space. Pages with a date have the same at their tops (`views/_soundings_meta.tmpl.html`), and indexes have dates first too.
+
+Hooks are always there, in softer ivory than the titles, which fills out the water without competing with them. Pointing anywhere at a piece brings its hook up to full strength, and a red line goes across it from the line over its date, like the one on `/articles`. Only the title's a link, because a link stretched over the rest would keep it from being selected. Sequences don't have hooks, so they have the start of their descriptions (`soundingsSequenceHook`). Writing stays off of the coral and the fish.
+
+### Depth
+
+Each piece has open water above it for every day since the next newer one (`soundingsGapPerDay`), up to a limit. The years on the gauge are evenly spaced, so the script works out where the pointer goes from the dates around the middle of the window. A year that nothing was written in goes to the next older piece.
+
+Scenes are placed by what's written, not by distance, so they stay in the right places as more is (`soundingsStretches`). The whales go by in the longest silence in the archive. On desktops, they're beside or behind their stretch of writing, and on phones, they're after it.
+
+### Other pages
+
+Each page says which of three kinds it is by defining `soundings_page` in its view, which goes in `data-soundings` on `<html>` for the stylesheet to use. `TestSoundingsPages` checks that every page with themes does.
+
+They aren't dives, which would make the real one less special, and be slow to scan. But they're in the same water: a date is as deep everywhere, and so the same color, as it is on `/soundings`. `soundings_depth.go` works that out from when articles were published and about how tall things are on `/soundings` (`soundingsDepthEntry` and the others, which need changing if its layout does), and writes the colors into the page. Its tables of colors have to match `--soundings-water` in the stylesheet, which `TestSoundingsWater` checks.
+
+* **Indexes** (`data-soundings="survey"`) are a list with the gauge beside it. The water gets darker by each year's depth, from the surface to the sea floor. Each has one resident at its top that isn't anywhere else. `_soundings_survey.tmpl.html` and `_soundings_survey_end.tmpl.html` go around the page, with what `newSoundingsSurvey` returns for a list that's in years, or `newSoundingsLog` for one that isn't. What an article's about is in the margin when it's pointed at, on the article's own line, which turns red and goes on across to it, on screens that are wide enough and have a pointer.
+* **Anything with a date** (`data-soundings="article"`), like articles, fragments, atoms, sequences, newsletter issues, and old `/now`s, stays at one depth, with who lives there by the title (`soundingsCreatures`). Those at the same depth take turns (see [Who lives where](#who-lives-where)). The line on the left is the sounding line, and the year by the pointer goes to the same place in the dive. Its days down are counted when the site's built. Pictures are on paper like plates in a book, because most were made for a white page, and are multiplied with it so that their white is the paper's. SVGs aren't (see [Diagrams](#diagrams)).
+
+* **Anything without one** (`data-soundings="deck"`) is above the water, on a chart, with something from the boat at its top (`_soundings_deck.tmpl.html`) and the boat at its foot, where there's a way into the dive (`_soundings_boat.tmpl.html`). `/now` is one of these until it's replaced, when it sinks to its date.
+
+| Page | Who or what's there |
+|---|---|
+| `/articles` | Sea turtle |
+| `/fragments` | Plankton |
+| `/atoms` | Cuttlefish |
+| `/sequences` | A camera that fell in |
+| `/photos` | Manta ray |
+| `/reading` | Octopus, reading |
+| `/twitter` | Diving gannet |
+| `/nanoglyphs` | Nautilus |
+| `/passages` | Whales |
+| `/search` | Anglerfish. It has no date, but it's in the deepest water because it's for finding things. |
+| `/about` | Diving helmet |
+| `/human` | Logbook |
+| `/john-muir-trail` | Boots |
+| `/newsletter` | Message in a bottle |
+| `/now` | Sextant |
+| `/runs` | Sanderlings |
+| `/stats` | Echo sounder |
+| `/talks` | Megaphone |
+| `/uses` | Diving gear |
+
+On `/fragments`, plankton drifts in the margin on wide screens, and there's more of it beside years with more fragments, compared to the year with the most (`data-plankton`, and "Plankton" in the script).
+
+The gauge isn't on lists that are too short for it, or beside ones with photos as wide as the page. `/twitter` has years of its own. Those with photos or posts of different heights only have about the right water beside each, since their heights aren't known when the site's built.
+
+The chart is real: it's the sea around the Visayas in the Philippines, with depths in meters, and a small red × at each place there's been diving. `chart` in the art script draws it from a survey of the whole ocean ([GEBCO's](https://www.gebco.net/) grid for 2020, with a cell for each 15 seconds of arc), at a scale that puts Moalboal and Dauin in the left margin, and Sogod Bay in the right. It repeats every 2500px by fading from Mindanao back into Samar, which is the only part that isn't true. It's two SVGs, `chart` (about 130 KB compressed) and `chart-far` (70 KB), which has its sides, and is only downloaded by windows wide enough to see them. Ones under 900px, where there's only writing, get neither, and what's always behind the writing isn't drawn at all. The first chart was of nowhere, and is still there (`chart-invented`). How to go back to it is next to `--soundings-charts` in the stylesheet. It's left off `/stats`, where it'd be confused with what's being charted. Its charts have darker colors in light mode than usual, because its paper's darker, and were checked on it for color blindness and contrast.
+
+The art on these pages is `loading="lazy"` and hidden outside of the theme, so that it's only downloaded in it.
+
+### Who lives where
+
+| Depth | Who |
+|---|---|
+| The top (to .13) | Leafy seadragon, lionfish, zebra shark, ocean sunfish, Spanish dancer |
+| Open water (to .42) | Sperm whale and calf, blanket octopus, thresher shark, paper nautilus, oarfish |
+| Midnight (to .77) | Giant squid, barreleye, gulper eel, vampire squid, ghost shark |
+| The dark (to .91) | Lanternfish, comb jelly, black dragonfish |
+| The bottom | Deep-sea jellyfish, coelacanth, dumbo octopus |
+
+Articles and fragments each take turns in the order that they were published (`soundingsTurns`), so two in a row at the same depth never have the same one. They're counted from the oldest, so publishing something doesn't change who's beside anything else. Adding someone to a depth does, though. Everything else with a date goes by the day, and so do drafts.
+
+They're mostly in the middle because that's where the writing is: before there were more of them, the whale and the squid had 80% of articles and fragments between them.
+
+### The wave
+
+`WAVES` in the script is a sum of five sines, and everything at the surface follows from it: the water's edge, how the boat and buoy float, and the light underneath. Light is bent where the surface is curved, so how bright it is at any depth is worked out from the wave's second derivative above it, in a fragment shader. Nothing about the shafts of light is animated by itself.
+
+The canvas (`.soundings_light`) is over the reef, and adds light to it by writing colors with an alpha of 0. Above the water's edge, it's the painting of the sea, moved around a little, with the boat's reflection. `.soundings_sea` is a still of that for before it's ready, or for browsers without WebGL, whose mask is the wave's first frame. `BAND` in the script has to be the same as `--soundings-band` in the CSS, which `TestSoundingsAssets` checks.
+
+### The torch
+
+At night, the reef is drawn twice: nearly dark, and over it, `reef-night`, the same coral with everything that hides during the day, which is masked to a circle. It follows a pointer or a finger, and wanders otherwise. The yellow frogfish, by the violet sponges, [signs up the crew](#the-crew) in both modes.
+
+### Contact sheets
+
+The years on `/sequences` are plates from the expedition's photo album, strung on two ropes that go down to the sea floor, with prints held by their corners. They're the same markup as in other themes (`.sequences_sheet`), and each is a mat in two pieces, its heading and its frames, with no gap between them. A mat's colored card with an edge of marbled paper. Color goes away with depth, and red's the first to, so the newest year's is vermilion, and they go through orange, gold, green, and teal to indigo, which any past the seventh are too. It's by position (`:nth-child`), so they all sink by one each January. The water beside each is as deep as its year (`newSoundingsSheets`), from about how tall they and the full-size entries above them are, so its constants need changing if either does. The paper was drawn once, in gray, and is printed in each year's inks by `marble` in the art script (`MARBLES`). At night a mat's color only comes back where there's a light on it, and a pointer's a torch: `--soundings-beam` is how wide it is, and the script only says where. Each year's paper is downloaded when its mat's near the window (`is_close`), and is a plain color until then.
+
+### Diagrams
+
+Articles' diagrams are black lines on nothing, made for white paper. Here they're drawn straight on the water in ivory, like the writing, by inverting any `img` whose `src` ends in `.svg`, and then turning its hues halfway around so that its colors are still themselves. They're as wide as the writing, without a sheet of paper behind them like a photo's. A new one should be drawn the same way: dark lines, and no background.
+
+### Loading
+
+It's a lot of art, and some of its visitors are a long way from a server.
+
+* The sky and sea are backgrounds, which a browser doesn't know about until it has the stylesheet, so `views/_soundings_head.tmpl.html` preloads them. It has to pick the same files as the CSS does, or both are downloaded. They're at normal priority, so as not to hold up the stylesheet.
+* `First` in `views/_soundings_art.tmpl.html` is for the picture that a page opens on, which goes ahead of other images.
+* Anything that's out of view or hidden is lazy, and phones get `-small` files.
+* AVIFs are encoded as slowly as possible and tuned for how they look (`OPTIONS` in the art script), which takes about half an hour for all of them. What's transparent is filled with the colors next to it first (`bleed`), since it's stored whether it can be seen or not.
+
+Measure changes with compression and HTTP/2, like CloudFront's. The development server has neither, and so makes anything extra look worse than it is.
+
+### Wrecks
+
+Two things on the sea floor are links to the other themes, and nothing says so. A press camera goes to `/shutter`, and a black iron cross goes to `/dead`. They're as dark as what's around them until they're pointed at, when the camera's bulb sputters and something's alight in the cross's stone. Clicking them ends with a flash, or with the lights going out. There's also a letterbox with a raven on it, which is where dead letters would end up, to use instead of the cross. It's in a comment in the view, and everything else for it is still there.
+
+The boat has a name on its bow, for anyone who's looking very closely. It's painted on by the art script, so to change it or take it off, set `BOAT_NAME` there and run it for `boat`. The original drawing doesn't have one.
+
+### Buddies
+
+Nobody dives alone, so there are two divers: Astrid, on a day off from Dead Letters, and Ned, who's named after the newest member of the crew in *The Life Aquatic*. Ned's the one in the water to begin with, so that finding her is a small discovery. One's in the water with the torch, and the other's on the boat with their arms on its rail. Clicking either swaps them: whoever's on the boat goes over the side, and the other swims up. It's remembered in `soundings_diver` in `localStorage`, and is in `data-soundings-diver` on `<html>` before the page is drawn, so that it never shows the wrong one first. Each has two drawings, `diver-<name>` and `resting-<name>`, and only the two that are showing are downloaded until someone reaches for the button.
+
+There's also a diver in a hood (`diver`), who isn't used.
+
+### The crew
+
+Clicking the frogfish gives every animal a red knit cap, like the ones that Cousteau's divers wore. They fall from the boat, each once its animal is in view, and stay on around the rest of the site (`soundings_crew` in `localStorage`) until it's clicked again. `HATS` in the script has where each animal's head is, in fractions of its picture, so new art of an animal needs an entry there. `TestSoundingsHats` checks that they're for art that exists.
+
+### The art
+
+To draw more of it in the same style, see [Art for Soundings](soundings_art.md), which has the prompts.
+
+Each drawing was made on its own with an image model (Codex's), on a transparent background, or on black for what glows, which the script turns into light with transparency (`glow`). `reef-night` and `sky-night` are edits of `reef` and `sky`, so they line up, and have to be made again if those are. The cable is an SVG, since it has to reach from the repeater to the gauge at any width, and so that light can run along it. Its end is inside the repeater's collar, and the little of it that's drawn there is cut off (`octopus` in the art script). The other end is inside the collar of the brass fitting that's the way back up (`ascend`), which has to come down on it straight, so the last of the path is vertical. `--fitting` is how wide that is, and its collar is about a fifth of it.
+
+    uv run scripts/theme_soundings_art.py          # all of it
+    uv run scripts/theme_soundings_art.py reef     # just some
+
+When checking a change, look at it in light and dark mode at 390, 820, 1440, and 1920px wide, at the top, the reef's foot, the whales, and the bottom.

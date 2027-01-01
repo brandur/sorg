@@ -1,0 +1,4114 @@
+/*
+ * Soundings: everything that's been written here as a dive, in the style of an
+ * oceanographic expedition's book from the 1960s. Depth is time. See "Soundings" in
+ * docs/themes.md.
+ *
+ * The page is one picture, from back to front:
+ *
+ *   .soundings_surface   the sky, with the nav and the masthead
+ *   .soundings_water     everything under the horizon, whose color is the depth
+ *     .soundings_sea       the surface of the sea, cut open along its front edge
+ *     .soundings_scene     an illustration, which is beside the writing, or after it on
+ *                          a phone: _reef, _wall, _whales, _squid, _drifters,
+ *                          _jellyfish
+ *     .soundings_light     the canvas that the waves and the light from them are on
+ *     .soundings_boat      and its .soundings_mooring
+ *     .soundings_snow      the canvas that marine snow is on
+ *     .soundings_stretch   a run of writing, which is in .soundings_entry
+ *     .soundings_line      the sounding line, and .soundings_gauge, the years on it
+ *     .soundings_abyss     the sea floor
+ *
+ * Dark mode is a night dive, with the reef in the dark except for where a torch is
+ * pointed. content/javascripts/soundings.js has everything that moves with the waves.
+ *
+ * Other pages are the usual ones, dressed up by what's under "Other pages" at the end.
+ *
+ * The type never moves, and nothing's ever behind it but water.
+ */
+
+@font-face {
+    font-family: 'Soundings Masthead';
+    font-display: swap;
+    font-style: italic;
+    font-weight: 900;
+    src: url('/assets/fonts/playfair/masthead.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Newsreader';
+    font-display: swap;
+    font-weight: 500;
+    src: url('/assets/fonts/newsreader/latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Newsreader';
+    font-display: swap;
+    font-style: italic;
+    font-weight: 500;
+    src: url('/assets/fonts/newsreader/latin-italic.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'IBM Plex Mono';
+    font-display: swap;
+    font-weight: 500;
+    src: url('/assets/fonts/plex_mono/latin.woff2') format('woff2');
+}
+
+:root.theme_soundings {
+    --soundings-amber: #f2b04f;
+    --soundings-ink: #0d1a33;
+    --soundings-ivory: #f8ecd6;
+    --soundings-vermilion: #ef5a33;
+
+    /* How far down the horizon is, and how far from there the water is cut open.
+       BAND in soundings.js must be the same as the second. */
+    --soundings-horizon: clamp(16rem, 21vw, 23rem);
+    --soundings-band: 76px;
+
+    --soundings-reef: min(63vw, 76rem);
+
+    /* Where the sounding line is, and the writing. */
+    --soundings-line: clamp(4.25rem, 5.7vw, 7rem);
+    --soundings-text: clamp(6.75rem, 9.6vw, 12rem);
+
+    --soundings-water:
+        linear-gradient(#17696a 0, #10565f 16rem, #0b4453 44rem, #093c50 90rem, #08334b 24%, #062642 38%, #051a33 54%, #041023 72%, #020813 88%, #01040b 100%);
+
+    background: #f6b293;
+    scroll-behavior: auto;
+}
+
+:root.theme_soundings.dark {
+    --soundings-water:
+        linear-gradient(#0a2c40 0, #072235 18rem, #051b2e 44rem, #05182c 24%, #041225 45%, #030c1a 65%, #020813 85%, #01040b 100%);
+
+    background: #050d22;
+}
+
+.theme_soundings body {
+    background: #01040b;
+}
+
+.soundings {
+    position: relative;
+    overflow: clip;
+    color: var(--soundings-ivory);
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 500;
+}
+
+.soundings img {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+}
+
+/* Dark mode inverts SVGs elsewhere on the site, for diagrams. */
+:root.theme_soundings.dark .soundings svg {
+    filter: none;
+}
+
+/* Paper, over all of it. */
+.soundings::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    background: url('/assets/images/themes/soundings/paper.webp') 0 0 / 176px;
+    background-image: image-set(url('/assets/images/themes/soundings/paper.avif') type('image/avif'), url('/assets/images/themes/soundings/paper.webp') type('image/webp'));
+    pointer-events: none;
+}
+
+
+/*
+ * The surface
+ */
+
+.soundings_surface {
+    position: relative;
+    height: var(--soundings-horizon);
+    background: #f9bd9b url('/assets/images/themes/soundings/sky.webp') right bottom / max(100%, 62rem) auto no-repeat;
+    background-image: image-set(url('/assets/images/themes/soundings/sky.avif') type('image/avif'), url('/assets/images/themes/soundings/sky.webp') type('image/webp'));
+    color: var(--soundings-ink);
+}
+
+.dark .soundings_surface {
+    background-color: #050d22;
+    background-image: url('/assets/images/themes/soundings/sky-night.webp');
+    background-image: image-set(url('/assets/images/themes/soundings/sky-night.avif') type('image/avif'), url('/assets/images/themes/soundings/sky-night.webp') type('image/webp'));
+    color: var(--soundings-ivory);
+}
+
+.soundings_masthead {
+    position: absolute;
+    left: 1.6vw;
+    bottom: .05em;
+    margin: 0;
+    font-family: 'Soundings Masthead', 'Playfair Display', Didot, 'Bodoni 72', serif;
+    font-size: clamp(5rem, 13.4vw, 15.5rem);
+    font-style: italic;
+    font-weight: 900;
+    letter-spacing: -.022em;
+    line-height: 1.16;
+    outline: none;
+}
+
+.soundings_birds {
+    position: absolute;
+    right: 21vw;
+    bottom: 62%;
+    width: clamp(5rem, 10vw, 10rem);
+    fill: #4b3a4c;
+}
+
+.dark .soundings_birds {
+    display: none;
+}
+
+/* The nav, which is the same one as everywhere else. */
+.theme_soundings .shutter_nav {
+    position: relative;
+    z-index: 3;
+}
+
+.theme_soundings .shutter_nav a {
+    color: var(--soundings-ink);
+}
+
+.theme_soundings.dark .shutter_nav a {
+    color: var(--soundings-ivory);
+}
+
+.theme_soundings .shutter_nav .nav_home {
+    display: none;
+}
+
+/* The masthead in miniature, and a button to go back to the normal site. */
+.theme_soundings .soundings_nav_name {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    white-space: nowrap;
+}
+
+.soundings_nav_logo {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.soundings_nav_logo svg {
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+.soundings_nav_logo span {
+    font: italic 900 1.2rem / 1 'Soundings Masthead', Didot, serif;
+    letter-spacing: -.01em;
+}
+
+/* Shaped like the light and dark toggle. */
+.soundings_nav_exit {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border: 1px solid rgb(13 26 51 / .4);
+    border-radius: 5px;
+    transition: border-color 150ms ease;
+}
+
+.dark .soundings_nav_exit {
+    border-color: rgb(248 236 214 / .4);
+}
+
+.soundings_nav_exit:hover {
+    border-color: currentColor;
+}
+
+/* Easier to tap than it looks. */
+.soundings_nav_exit::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+}
+
+.soundings_nav_exit svg {
+    width: 8px;
+    height: 8px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2;
+}
+
+@media (min-width: 1024px) {
+    /* Centered on the line of links, which is shorter than the logo. */
+    .soundings_nav_name {
+        height: 1.25rem;
+    }
+
+    /* The name needs more room than "brandur.org". */
+    .theme_soundings .shutter_nav div:has(> .soundings_nav_name) {
+        justify-content: flex-start;
+        width: 11rem;
+        padding-right: 0;
+    }
+
+    .theme_soundings .shutter_nav div:has(> .theme_toggle) {
+        justify-content: flex-end;
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+    .theme_soundings .shutter_nav ul {
+        column-gap: .6rem;
+    }
+}
+
+/* The other side matches where there's space, to keep the links centered. */
+@media (min-width: 1200px) {
+    .theme_soundings .shutter_nav div:has(> .theme_toggle) {
+        width: 11rem;
+    }
+}
+
+.theme_soundings .theme_toggle {
+    border-color: rgb(13 26 51 / .28);
+}
+
+.theme_soundings .theme_toggle label {
+    color: rgb(13 26 51 / .65);
+}
+
+.theme_soundings.dark .theme_toggle {
+    border-color: rgb(248 236 214 / .28);
+}
+
+.theme_soundings.dark .theme_toggle label {
+    color: rgb(248 236 214 / .65);
+}
+
+.soundings a:focus-visible,
+.soundings [role="slider"]:focus-visible {
+    outline: 2px solid var(--soundings-amber);
+    outline-offset: 5px;
+    border-radius: 2px;
+}
+
+.soundings_surface a:focus-visible {
+    outline-color: currentColor;
+}
+
+
+/*
+ * The water
+ */
+
+.soundings_water {
+    position: relative;
+    isolation: isolate;
+    background: var(--soundings-water);
+}
+
+.soundings_sea {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+    height: calc(var(--soundings-band) + 8px);
+    background: #4c5f74 url('/assets/images/themes/soundings/sea.webp') center top / 100% 150%;
+    background-image: image-set(url('/assets/images/themes/soundings/sea.avif') type('image/avif'), url('/assets/images/themes/soundings/sea.webp') type('image/webp'));
+    /* The wave in soundings.js as it starts. */
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 84' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1440V69.2L1428 69.9L1416 71.2L1404 73.2L1392 76.9L1380 80.0L1368 81.4L1356 82.1L1344 81.9L1332 81.4L1320 79.7L1308 77.4L1296 76.6L1284 76.2L1272 75.8L1260 74.6L1248 72.5L1236 70.8L1224 68.2L1212 64.8L1200 61.8L1188 60.0L1176 60.2L1164 60.9L1152 61.3L1140 62.6L1128 63.7L1116 64.3L1104 63.5L1092 61.8L1080 61.6L1068 61.8L1056 62.0L1044 62.4L1032 62.9L1020 64.1L1008 64.0L996 62.2L984 60.3L972 58.6L960 58.0L948 57.6L936 57.8L924 60.0L912 62.9L900 65.5L888 67.2L876 68.1L864 69.9L852 71.2L840 72.0L828 73.6L816 75.9L804 79.2L792 81.4L780 82.0L768 82.2L756 81.4L744 79.8L732 77.2L720 74.3L708 73.4L696 73.1L684 72.8L672 72.4L660 71.7L648 71.6L636 70.3L624 68.0L612 66.5L600 66.1L588 66.9L576 67.7L564 68.3L552 69.8L540 70.5L528 69.9L516 67.8L504 64.9L492 63.3L480 61.6L468 59.8L456 58.9L444 58.7L432 59.3L420 58.7L408 56.8L396 55.7L384 54.9L372 54.8L360 55.1L348 56.3L336 59.8L324 63.5L312 66.5L300 68.7L288 70.2L276 71.8L264 72.3L252 72.0L240 72.7L228 74.1L216 76.1L204 77.1L192 77.0L180 77.1L168 76.3L156 74.5L144 72.3L132 70.5L120 70.8L108 71.7L96 72.5L84 73.9L72 75.2L60 76.6L48 76.3L36 74.7L24 74.0L12 73.7L0 73.7Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.dark .soundings_sea {
+    background-color: #1c3050;
+    background-image: url('/assets/images/themes/soundings/sea-night.webp');
+    background-image: image-set(url('/assets/images/themes/soundings/sea-night.avif') type('image/avif'), url('/assets/images/themes/soundings/sea-night.webp') type('image/webp'));
+}
+
+.soundings_light {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 4;
+    width: 100%;
+    height: calc(var(--soundings-band) + var(--soundings-reef));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 900ms ease;
+}
+
+.soundings_light.is_lit {
+    opacity: 1;
+}
+
+.soundings_boat {
+    position: absolute;
+    left: 62%;
+    z-index: 5;
+    width: min(29vw, 36rem);
+    aspect-ratio: 1300 / 407;
+    /* Floating a little in front of the horizon. */
+    top: 17px;
+    margin-top: calc(min(29vw, 36rem) * -.313);
+    clip-path: inset(0 0 4.5% 0);
+    transform-origin: 50% 92%;
+}
+
+/* One of the two divers is in the water, and the other's here, with their arms on the
+   rail. Each is in both places, and shown in one. */
+.soundings_diver > span,
+.soundings_resting > span {
+    display: block;
+    position: relative; /* so that a hat is in its wearer's, and goes when they do */
+}
+
+:root:not([data-soundings-diver="astrid"]) .soundings_diver > .soundings_astrid,
+:root:not([data-soundings-diver="astrid"]) .soundings_resting > .soundings_ned,
+:root[data-soundings-diver="astrid"] .soundings_diver > .soundings_ned,
+:root[data-soundings-diver="astrid"] .soundings_resting > .soundings_astrid {
+    display: none;
+}
+
+.soundings_resting {
+    position: absolute;
+    left: 49.2%;
+    bottom: 25.9%;
+    width: 11.2%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    clip-path: inset(-70% -70% 0); /* behind the rail, on the way in or out */
+    transition: transform 260ms cubic-bezier(.3, 1.6, .5, 1);
+}
+
+.soundings_resting::before {
+    content: "";
+    position: absolute;
+    inset: -65% -65% 0; /* big enough for a thumb */
+}
+
+.soundings_resting:hover {
+    transform: translateY(-4%) scale(1.06);
+}
+
+.soundings_resting picture,
+.soundings_resting img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.soundings_diver {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.dark .soundings_boat > picture img,
+.dark .soundings_buoy {
+    filter: brightness(.42) saturate(.7) hue-rotate(-12deg);
+}
+
+.theme_soundings .soundings_buoy img {
+    margin: 0 !important; /* newsletters have a style of their own for images */
+}
+
+/* In the moonlight. */
+.dark .soundings_resting {
+    filter: brightness(.74) saturate(.8);
+}
+
+.soundings_mooring {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 5;
+}
+
+.soundings_buoy {
+    position: absolute;
+    left: calc(62% + min(29vw, 36rem) * 1.11);
+    top: 30px;
+    width: clamp(1.4rem, 2.5vw, 2.6rem);
+    translate: 0 -100%;
+}
+
+.soundings_rope {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    overflow: visible;
+}
+
+.soundings_rope path {
+    fill: none;
+    stroke: #57402f;
+    stroke-width: 1.6;
+}
+
+.dark .soundings_rope path {
+    stroke: #1b2433;
+}
+
+
+/*
+ * The writing
+ */
+
+.soundings main {
+    position: relative; /* but not a layer of its own, since the light goes over its scenes */
+    padding: calc(var(--soundings-band) + 3.6rem) 0 0 var(--soundings-text);
+    pointer-events: none; /* except for writing, so that what's behind it can be clicked */
+}
+
+.soundings_entry {
+    pointer-events: auto;
+}
+
+.soundings_entries {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.soundings_entry {
+    position: relative;
+    z-index: 6;
+    width: min(37vw, 40rem);
+    --soundings-above: 1.9rem; /* from its line to its date */
+    padding-top: var(--soundings-above);
+    /* A day's worth of water for each day that nothing was written. */
+    margin-top: calc(1.9rem + var(--gap) * 1rem);
+    scroll-margin-top: 32vh;
+}
+
+/* Beside the foot of the reef, which is as far left as it goes. */
+.soundings_stretch_wall .soundings_entry {
+    width: min(31vw, 40rem);
+}
+
+/* As wide as the date, whatever size that is. */
+.soundings_entry time::before {
+    content: "";
+    position: absolute;
+    top: calc(-1 * var(--soundings-above));
+    left: 0;
+    right: var(--soundings-tracking);
+    border-top: 2px solid rgb(248 236 214 / .82);
+}
+
+.soundings_stretch_reef .soundings_entry:first-child {
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.soundings_stretch_reef .soundings_entry:first-child::before {
+    top: -1.1rem;
+}
+
+.soundings_stretch_reef .soundings_entry:first-child time::before {
+    content: none;
+}
+
+/* The date's first because depth is time, and because it's always 11 letters of the same
+   width. That makes it the measure for what's around it: the line above is as wide as it
+   is, and what something is always starts at the same place. They're told apart by color
+   instead of by a lot of space. */
+.soundings_meta {
+    --soundings-tracking: .13em; /* there's some after the last letter too */
+    display: flex;
+    column-gap: calc(1.5em - var(--soundings-tracking));
+    margin: 0 0 .5rem;
+    color: rgb(248 236 214 / .78);
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .875rem;
+    letter-spacing: var(--soundings-tracking);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.soundings_meta time {
+    position: relative;
+    color: var(--soundings-amber);
+}
+
+.soundings_title {
+    margin: 0;
+    font-size: clamp(1.6rem, 2.35vw, 2.5rem);
+    font-weight: 500;
+    letter-spacing: -.008em;
+    line-height: 1.14;
+    text-wrap: balance;
+}
+
+.soundings_stretch_reef .soundings_title {
+    font-size: clamp(1.9rem, 3.3vw, 3.5rem);
+    line-height: 1.1;
+}
+
+/* Hooks fill out the water, but quietly. They come up to full strength for whichever's
+   being pointed at, and the line over its date goes red and on across it, like on
+   /articles. */
+.soundings_hook {
+    max-width: 33rem;
+    margin: .7rem 0 0;
+    color: rgb(248 236 214 / .74);
+    font-size: 1.1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    text-wrap: pretty;
+    transition: color 220ms ease;
+}
+
+.soundings_stretch_reef .soundings_hook {
+    max-width: min(29rem, 31vw); /* as far as the coral */
+    margin-top: .9rem;
+    font-size: 1.15rem;
+}
+
+/* Code in hooks, here and wherever else they are. At the same size, it'd look bigger than
+   what it's in, because its letters are taller and wider. */
+.theme_soundings :is(.soundings_hook, .shutter_dek, .shutter_index_story > p) code {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .84em;
+    font-weight: 500;
+    letter-spacing: -.02em;
+}
+
+.soundings_hook a {
+    text-decoration: underline rgb(248 236 214 / .4) 1px;
+    text-underline-offset: .18em;
+}
+
+.soundings_entry::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 100%;
+    height: 2px;
+    background: var(--soundings-vermilion);
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+@media (hover: hover) {
+    .soundings_entry:hover::before {
+        transform: none;
+        transition: transform 380ms cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .soundings_entry:hover .soundings_hook {
+        color: var(--soundings-ivory);
+    }
+}
+
+.soundings_entry:has(.soundings_title a:focus-visible)::before {
+    transform: none;
+}
+
+.soundings_title a,
+.soundings_meta a {
+    text-decoration: underline transparent 1px;
+    text-underline-offset: .18em;
+    transition: text-decoration-color 200ms ease;
+}
+
+.soundings_meta a:hover {
+    text-decoration-color: var(--soundings-vermilion);
+}
+
+
+/*
+ * The reef
+ */
+
+.soundings_scene {
+    position: absolute;
+    z-index: 1;
+}
+
+.soundings_reef {
+    /* main starts at the horizon, and is what this is placed in */
+    top: var(--soundings-band);
+    right: -1.5vw;
+    width: var(--soundings-reef);
+    aspect-ratio: 1;
+    z-index: 2;
+}
+
+.soundings_coral {
+    position: absolute;
+    inset: 0;
+    /* It doesn't end, it only gets too dark to see. */
+    mask-image: linear-gradient(#000 80%, transparent 97%), linear-gradient(68deg, transparent 7%, #000 20%);
+    mask-composite: intersect;
+}
+
+.soundings_coral_night {
+    display: none;
+    position: absolute;
+    inset: 0;
+    --reach: calc(var(--soundings-reef) * .17);
+    mask-image: radial-gradient(circle var(--reach) at var(--torch-x, 62%) var(--torch-y, 58%), #000 30%, rgb(0 0 0 / .75) 55%, transparent);
+}
+
+.dark .soundings_coral_night {
+    display: block;
+}
+
+.dark .soundings_coral_day {
+    filter: brightness(.27) saturate(.55) hue-rotate(-18deg);
+}
+
+.soundings_diver {
+    position: absolute;
+    top: 13%;
+    left: 25%;
+    width: 31%;
+    animation: soundings_hover 13s ease-in-out infinite alternate;
+}
+
+.soundings_diver picture {
+    display: block;
+    rotate: 6deg;
+}
+
+@media (min-width: 1100px) {
+    .soundings_diver {
+        left: 21.5%;
+        width: 37.5%;
+    }
+}
+
+.dark .soundings_diver img {
+    filter: brightness(.74);
+}
+
+.soundings_bubbles {
+    position: absolute;
+    left: 95%; /* in front of her */
+    top: 44%;
+}
+
+.soundings_bubbles i {
+    position: absolute;
+    width: var(--size, 9px);
+    aspect-ratio: 1;
+    border: 1.3px solid rgb(226 240 224 / .9);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgb(240 250 235 / .75) 12%, transparent 30%);
+    opacity: 0;
+    animation: soundings_bubble 7s linear infinite;
+}
+
+.soundings_bubbles i:nth-child(3n) { --size: 6px; --drift: 15px; }
+.soundings_bubbles i:nth-child(3n + 1) { --size: 11px; --drift: -9px; }
+.soundings_bubbles i:nth-child(4n) { --size: 4px; --drift: 7px; }
+.soundings_bubbles i:nth-child(5n) { --size: 14px; --drift: 3px; }
+.soundings_bubbles i:nth-child(1) { animation-delay: -.3s; }
+.soundings_bubbles i:nth-child(2) { animation-delay: -.7s; }
+.soundings_bubbles i:nth-child(3) { animation-delay: -1.1s; }
+.soundings_bubbles i:nth-child(4) { animation-delay: -1.3s; }
+.soundings_bubbles i:nth-child(5) { animation-delay: -1.9s; }
+.soundings_bubbles i:nth-child(6) { animation-delay: -2.2s; }
+.soundings_bubbles i:nth-child(7) { animation-delay: -2.9s; }
+.soundings_bubbles i:nth-child(8) { animation-delay: -3.2s; }
+.soundings_bubbles i:nth-child(9) { animation-delay: -3.9s; }
+.soundings_bubbles i:nth-child(10) { animation-delay: -4.2s; }
+.soundings_bubbles i:nth-child(11) { animation-delay: -4.6s; }
+.soundings_bubbles i:nth-child(12) { animation-delay: -5.2s; }
+.soundings_bubbles i:nth-child(13) { animation-delay: -5.7s; }
+.soundings_bubbles i:nth-child(14) { animation-delay: -6.1s; }
+
+@keyframes soundings_bubble {
+    from { opacity: .95; transform: translate(0, 0) scale(.6); }
+    45% { transform: translate(calc(var(--drift, 0px) * 1.5), calc(var(--soundings-reef) * -.065)) scale(.9); }
+    88% { opacity: .85; }
+    to { opacity: 0; transform: translate(var(--drift, 0), calc(var(--soundings-reef) * -.15)) scale(1.1); }
+}
+
+@keyframes soundings_hover {
+    from { transform: translate(0, 0) rotate(-.6deg); }
+    to { transform: translate(1.6%, 5%) rotate(.8deg); }
+}
+
+.soundings_school {
+    position: absolute;
+    top: 42%;
+    left: 11%; /* not behind the writing */
+    width: 48%;
+    opacity: .95;
+    animation: soundings_school 31s ease-in-out infinite alternate;
+}
+
+.soundings_school_far {
+    top: 9%;
+    left: 15%;
+    width: 24%;
+    opacity: .6;
+    rotate: 14deg;
+    animation-duration: 43s;
+    animation-delay: -17s;
+}
+
+.dark .soundings_school {
+    filter: brightness(.5) saturate(.75);
+}
+
+@keyframes soundings_school {
+    from { transform: translate(-3%, 5%); }
+    to { transform: translate(5%, -6%); }
+}
+
+.soundings_anthias {
+    position: absolute;
+    top: 45%;
+    left: 33%;
+    width: 9%;
+    animation: soundings_hover 9s ease-in-out infinite alternate;
+}
+
+.soundings_anthias ~ .soundings_anthias {
+    top: 56.5%;
+    left: 24%;
+    width: 11%;
+    animation-duration: 11s;
+    animation-delay: -4s;
+}
+
+.soundings_anthias ~ .soundings_anthias ~ .soundings_anthias {
+    top: 76%;
+    left: 49%;
+    width: 10%;
+    animation-delay: -7s;
+}
+
+.dark .soundings_anthias {
+    filter: brightness(.35) saturate(.6);
+}
+
+.soundings_frogfish {
+    position: absolute;
+    top: 65.5%;
+    left: 79.5%;
+    width: 10%;
+    padding: 0;
+    border: 0;
+    background: none;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: transform 500ms cubic-bezier(.3, 1.6, .5, 1);
+}
+
+.soundings_frogfish:hover,
+.soundings_frogfish:focus-visible {
+    transform: translate(-4%, -6%);
+}
+
+.dark .soundings_frogfish img {
+    filter: brightness(.4) saturate(.7);
+    transition: filter 400ms ease;
+}
+
+.dark .soundings_frogfish.is_found img,
+.dark .soundings_frogfish:hover img,
+.dark .soundings_frogfish:focus-visible img {
+    filter: none;
+}
+
+.soundings_burp {
+    position: absolute;
+    top: 42%;
+    left: 4%;
+    aspect-ratio: 1;
+    border: 1.3px solid rgb(226 240 224 / .9);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgb(240 250 235 / .75) 12%, transparent 30%);
+    pointer-events: none;
+}
+
+/* The crew's hats, which are in whatever moves the animal that's wearing one. */
+.soundings_hat {
+    position: absolute;
+    z-index: 1;
+    translate: -50% -100%;
+    transform-origin: 50% 100%;
+    pointer-events: none;
+}
+
+.soundings_hat img {
+    display: block;
+    width: 100% !important; /* newsletters have a style of their own for images */
+    height: auto;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0;
+}
+
+.soundings_hat.is_worn img {
+    opacity: 1;
+}
+
+/* Down through the water, from the boat. */
+.soundings_hat.is_falling img {
+    animation: soundings_hat 2.3s both;
+}
+
+@keyframes soundings_hat {
+    0% { opacity: 0; transform: translate(-60%, -52vh) rotate(-34deg); animation-timing-function: ease-in-out; }
+    12% { opacity: 1; }
+    30% { transform: translate(70%, -36vh) rotate(26deg); animation-timing-function: ease-in-out; }
+    58% { transform: translate(-45%, -17vh) rotate(-20deg); animation-timing-function: ease-in-out; }
+    84% { opacity: 1; transform: translate(0, 6%) scale(1.06, .86); animation-timing-function: ease-out; }
+    92% { transform: translate(0, -7%) scale(.97, 1.05); }
+    100% { opacity: 1; transform: none; }
+}
+
+.soundings_hat.is_leaving img {
+    opacity: 0;
+    transform: translate(30%, -160%) rotate(24deg);
+    transition: opacity 600ms ease-in, transform 700ms ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .soundings_hat img { animation: none !important; transition: none !important; }
+}
+
+.soundings_wall {
+    top: calc(var(--soundings-band) + var(--soundings-reef) * .86);
+    right: -2px;
+    width: calc(var(--soundings-reef) * .72);
+    mask-image: linear-gradient(transparent, #000 9%, #000 45%, rgb(0 0 0 / .15));
+}
+
+.dark .soundings_wall {
+    filter: brightness(.4);
+}
+
+
+/*
+ * Open water
+ */
+
+.soundings_stretch_whales,
+.soundings_stretch_squid,
+.soundings_stretch_drifters,
+.soundings_stretch_jellyfish {
+    position: relative;
+}
+
+.soundings_whales {
+    top: calc(100% + 9rem);
+    left: 12vw;
+    width: 62vw;
+    filter: brightness(.62);
+    opacity: .62;
+    animation: soundings_whales 90s ease-in-out infinite alternate;
+}
+
+@keyframes soundings_whales {
+    from { transform: translateX(14%); }
+    to { transform: translateX(-16%); }
+}
+
+.soundings_squid {
+    bottom: 3rem;
+    right: 9vw;
+    width: min(21vw, 23rem);
+    opacity: .5;
+    rotate: 7deg;
+    animation: soundings_hover 23s ease-in-out infinite alternate;
+}
+
+/* Other jellyfish, far off. */
+.soundings_drifters {
+    inset: 0;
+    pointer-events: none;
+}
+
+.soundings_drifters div {
+    position: absolute;
+    top: 22%;
+    left: 62%;
+    width: max(5vw, 3.5rem);
+    opacity: .5;
+    animation: soundings_hover 17s ease-in-out infinite alternate;
+}
+
+.soundings_drifters div:nth-child(2) {
+    top: 27%;
+    left: 84%;
+    width: max(2.6vw, 2rem);
+    opacity: .34;
+    animation-delay: -5s;
+}
+
+.soundings_drifters div:nth-child(3) {
+    top: 63%;
+    left: 76%;
+    width: max(8vw, 5rem);
+    opacity: .6;
+    animation-delay: -9s;
+}
+
+.soundings_drifters div:nth-child(4) {
+    top: 76%;
+    left: 57%;
+    width: max(2.2vw, 1.8rem);
+    opacity: .36;
+    animation-delay: -12s;
+}
+
+.soundings_snow {
+    position: absolute;
+    inset: 34% 0 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.soundings_snow canvas {
+    position: sticky;
+    top: 0;
+    display: block;
+    width: 100%;
+    height: 100vh;
+}
+
+
+/*
+ * The abyss
+ */
+
+.soundings_jellyfish {
+    bottom: -35vw; /* down to the sea floor */
+    right: 2vw;
+    width: 45vw;
+    transform-origin: 78% 12%;
+    animation: soundings_jellyfish 11s ease-in-out infinite;
+}
+
+.soundings_jellyfish_light {
+    position: absolute;
+    inset: 0;
+    filter: brightness(1.9) saturate(1.2);
+    mask: linear-gradient(200deg, transparent 38%, #000 48%, #000 51%, transparent 62%) 0 0 / 100% 300% no-repeat;
+    animation: soundings_jellyfish_light 11s ease-in infinite;
+}
+
+@keyframes soundings_jellyfish {
+    0%, 100% { transform: none; }
+    30% { transform: translate(.7%, -1.8%) scale(.975, 1.012); }
+    55% { transform: translate(.3%, -1%) scale(1.008, .996); }
+}
+
+@keyframes soundings_jellyfish_light {
+    0%, 25% { mask-position: 0 100%; }
+    90%, 100% { mask-position: 0 0; }
+}
+
+.soundings_abyss {
+    position: relative;
+    z-index: 5;
+    height: max(46vw, 40rem);
+}
+
+.soundings_seabed {
+    position: absolute;
+    inset: auto 0 0;
+}
+
+/* What's sunk from the other themes, which are ways to them: a camera whose flash still
+   goes off, and a cross with something in its stone (or a letterbox, which isn't used). They're as dark as what's
+   around them until they're pointed at. */
+.soundings_wreck {
+    position: absolute;
+    filter: brightness(.72);
+    transition: filter 500ms ease;
+}
+
+.soundings_wreck::before {
+    content: "";
+    position: absolute;
+    inset: -.6rem; /* big enough for a thumb */
+}
+
+.soundings_wreck:is(:hover, :focus-visible) {
+    filter: brightness(1.12);
+}
+
+.soundings_wreck img {
+    display: block;
+    width: 100%;
+    height: auto;
+    mask-image: linear-gradient(#000 88%, transparent 99%);
+}
+
+.soundings_wreck_camera {
+    left: 31vw;
+    bottom: 1.5vw;
+    width: max(5.6vw, 4.2rem);
+}
+
+.soundings_wreck_letterbox {
+    left: 49vw;
+    bottom: 7.4vw;
+    width: max(3.1vw, 2.4rem);
+}
+
+.soundings_wreck_cross {
+    left: 48.4vw;
+    bottom: 7.2vw;
+    width: max(4.3vw, 3.3rem);
+    filter: none; /* it's nearly black already */
+}
+
+/* The bulb, the slot, and the stone. */
+.soundings_wreck i {
+    position: absolute;
+    border-radius: 50%;
+    translate: -50% -50%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.soundings_wreck_camera i {
+    left: 86.6%;
+    top: 23.5%;
+    width: 190%;
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, #fff 4%, rgb(255 246 214 / .8) 10%, rgb(190 220 255 / .3) 28%, transparent);
+}
+
+.soundings_wreck_letterbox i {
+    left: 58%;
+    top: 41%;
+    width: 150%;
+    height: 34%;
+    background: radial-gradient(closest-side, rgb(214 240 255 / .95) 6%, rgb(120 190 255 / .55) 24%, rgb(80 130 255 / .16) 55%, transparent);
+    mix-blend-mode: screen;
+}
+
+.soundings_wreck_cross i {
+    left: 43.3%;
+    top: 29.8%;
+    width: 120%;
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, #f2faff 2%, rgb(126 196 255 / .95) 7%, rgb(64 132 255 / .42) 20%, rgb(40 90 255 / .12) 50%, transparent);
+    mix-blend-mode: screen;
+}
+
+.soundings_wreck_camera:is(:hover, :focus-visible) i {
+    animation: soundings_bulb 2.8s linear infinite;
+}
+
+.soundings_wreck:is(.soundings_wreck_cross, .soundings_wreck_letterbox):is(:hover, :focus-visible) i {
+    opacity: .75;
+    transition: opacity 1.4s ease;
+    animation: soundings_slot 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes soundings_bulb {
+    0%, 7% { opacity: 0; }
+    8% { opacity: .5; }
+    9%, 12% { opacity: .05; }
+    13% { opacity: .75; }
+    17% { opacity: .12; }
+    19% { opacity: .38; }
+    28%, 100% { opacity: 0; }
+}
+
+@keyframes soundings_slot {
+    from { scale: .8 .7; }
+    to { scale: 1.1 1.15; }
+}
+
+/* On the way out: a flash, or the lights going out. */
+.soundings_leaving {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.soundings_leaving_shutter {
+    background: #fffdf4;
+}
+
+.soundings_leaving_dead {
+    background: #050507;
+}
+
+.soundings_octopus::before {
+    content: "";
+    position: absolute;
+    inset: 78% 14% -12% 10%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(0 2 8 / .85), transparent);
+}
+
+.soundings_octopus picture {
+    position: relative;
+    display: block;
+}
+
+.soundings_octopus {
+    position: absolute;
+    right: -1px;
+    bottom: 6.5vw;
+    width: 37vw;
+}
+
+/* Its ends are inside the repeater's first collar, which is .667 of the way down it and
+   .085 of the way across, and at the gauge's foot. */
+.soundings_cable {
+    --top: calc(6.5vw + 37vw * .2907 * .333);
+    --end: calc(37vw * (1 - .085));
+    position: absolute;
+    left: var(--soundings-line);
+    right: var(--end);
+    bottom: calc(var(--top) - 6vw);
+    width: calc(100% - var(--soundings-line) - var(--end));
+    height: 10vw;
+    overflow: visible;
+    pointer-events: none;
+}
+
+/* Each is the whole path instead of a <use> of one, whose strokes would be stretched
+   with it. */
+.soundings_cable path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Strokes aren't stretched, but where they're moved to is, as if the cable were always
+   8px thick, so it always is as a fraction of the picture's height. */
+.soundings_cable { --weight: max(6.4px, .78vw); }
+.soundings_cable_shadow { stroke: rgb(0 3 10 / .55); stroke-width: calc(var(--weight) * 1.2); translate: 0 3.5px; filter: blur(3px); }
+.soundings_cable_edge { stroke: #2a0d0a; stroke-width: calc(var(--weight) + 3px); }
+.soundings_cable_jacket { stroke: #c4401f; stroke-width: var(--weight); }
+.soundings_cable_shade { stroke: #7c2413; stroke-width: calc(var(--weight) * .36); translate: 0 2.5px; }
+.soundings_cable_lay { stroke: rgb(70 18 10 / .6); stroke-width: var(--weight); stroke-dasharray: 1.3 5.2; }
+.soundings_cable_shine { stroke: #f58a5b; stroke-width: max(1.2px, .11vw); stroke-dasharray: 9 3 17 4; translate: 0 -2px; }
+.soundings_cable_collars,
+.soundings_cable_collars_shine { stroke: #3d3018; stroke-width: calc(var(--weight) + 7px); stroke-dasharray: 15 calc(13vw - 15px); stroke-dashoffset: -5vw; }
+.soundings_cable_collars_shine { stroke: #a08a52; stroke-width: calc(var(--weight) + 4px); stroke-dasharray: 2.5 2 6 calc(13vw - 10.5px); stroke-dashoffset: calc(-5vw - 2px); }
+
+.soundings_cable_pulse {
+    stroke: #ffe9b8;
+    stroke-width: calc(var(--weight) * .55);
+    stroke-linecap: round;
+    stroke-dasharray: 5 200;
+    stroke-dashoffset: 6;
+    filter: drop-shadow(0 0 6px #ffb45a) drop-shadow(0 0 16px #ff7b3a);
+    opacity: 0;
+}
+
+/* A brass fitting, like the repeater's at the other end. The cable comes up into its
+   collar, and the sounding line's tied to its ring, both of them straight. */
+.soundings {
+    --fitting: calc(4.4vw + .7rem); /* as wide as it needs for its collar to fit the cable */
+    --fitting-foot: calc(6.5vw + 37vw * .2907 * .333 + 4vw); /* where the cable ends */
+}
+
+.soundings_ascend {
+    position: absolute;
+    left: calc(var(--soundings-line) - var(--fitting) / 2);
+    bottom: calc(var(--fitting-foot) - var(--fitting) * .1);
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    color: var(--soundings-ivory);
+    font-size: 1.35rem;
+    font-style: italic;
+    font-weight: 400;
+    text-shadow: 0 0 12px #01040b, 0 0 4px #01040b;
+}
+
+.soundings_ascend picture {
+    display: block;
+    position: relative;
+    flex: none;
+    width: var(--fitting);
+}
+
+.soundings_ascend img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: brightness(.9);
+    transition: filter 300ms ease;
+}
+
+/* Its lamp, on what's around it. */
+.soundings_ascend picture::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 51.5%;
+    width: 190%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 160 50 / .34), rgb(255 130 40 / .1) 50%, transparent);
+    translate: -50% -50%;
+    opacity: .5;
+    pointer-events: none;
+    transition: opacity 300ms ease;
+}
+
+.soundings_ascend:hover img {
+    filter: brightness(1.18);
+}
+
+.soundings_ascend:hover picture::after {
+    opacity: 1;
+}
+
+.soundings_lanternfish,
+.soundings_hatchetfish {
+    position: absolute;
+    top: 24%;
+    left: 19vw;
+    width: clamp(6rem, 9vw, 9rem);
+    animation: soundings_hover 15s ease-in-out infinite alternate;
+}
+
+.soundings_lanternfish ~ .soundings_lanternfish {
+    top: 34%;
+    left: 27vw;
+    width: clamp(4rem, 6.5vw, 7rem);
+    animation-delay: -6s;
+}
+
+.soundings_hatchetfish {
+    top: 50%;
+    left: 41vw;
+    width: clamp(3rem, 4.6vw, 5rem);
+    opacity: .75;
+}
+
+
+/*
+ * The sounding line
+ */
+
+.soundings_line {
+    position: absolute;
+    top: calc(var(--soundings-band) + 1.8rem);
+    bottom: calc(var(--fitting-foot) + var(--fitting) * 1.41); /* its ring */
+    left: var(--soundings-line);
+    z-index: 5;
+    width: 2px;
+    margin-left: -1px;
+    background: rgb(248 236 214 / .8);
+}
+
+.theme_soundings .soundings_gauge {
+    display: block;
+}
+
+.soundings_gauge {
+    position: absolute;
+    top: calc(var(--soundings-band) + 3rem);
+    bottom: calc(var(--fitting-foot) + var(--fitting) * 1.45 + 1rem);
+    left: 0;
+    z-index: 7;
+    width: calc(var(--soundings-line) + 1.4rem);
+    pointer-events: none;
+}
+
+.soundings_scale {
+    --scale: clamp(20rem, 56vh, 42rem);
+    position: sticky;
+    top: calc((100vh - var(--scale)) / 2);
+    height: var(--scale);
+    cursor: ns-resize;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+}
+
+.soundings_scale ol {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* A year each, with a tick where it begins (which is its end, on the way down),
+   and another halfway through it. */
+.soundings_scale li {
+    position: relative;
+    flex: 1;
+}
+
+.soundings_scale li::before,
+.soundings_scale li::after,
+.soundings_scale ol::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--soundings-line) - 8px);
+    width: 16px;
+    border-top: 2px solid rgb(248 236 214 / .85);
+}
+
+.soundings_scale li::after {
+    top: 50%;
+    left: calc(var(--soundings-line) - 5px);
+    width: 10px;
+}
+
+.soundings_scale ol::after {
+    bottom: 0;
+}
+
+.soundings_scale li a {
+    position: absolute;
+    top: 0;
+    right: 2.35rem;
+    translate: 0 -50%;
+    padding: .2rem .15rem;
+    color: rgb(248 236 214 / .72);
+    font-size: 1rem;
+    font-variant-numeric: lining-nums tabular-nums;
+    line-height: 1;
+    -webkit-user-drag: none;
+}
+
+.soundings_scale li a:hover,
+.soundings_scale li a[aria-current] {
+    color: #fff8e8;
+}
+
+.soundings_pointer {
+    position: absolute;
+    top: 0;
+    left: var(--soundings-line);
+    width: 1.35rem;
+    margin-top: -.675rem;
+    cursor: grab;
+    will-change: transform;
+}
+
+.soundings_pointer:active {
+    cursor: grabbing;
+}
+
+.soundings_pointer svg {
+    display: block;
+    fill: var(--soundings-vermilion);
+}
+
+.soundings_pointer span {
+    display: none;
+}
+
+.soundings_pulse {
+    position: absolute;
+    top: 0;
+    left: calc(var(--soundings-line) - 2.5px);
+    z-index: 8;
+    width: 5px;
+    height: 6rem;
+    border-radius: 3px;
+    background: linear-gradient(#fff3d0, #ffb45a 30%, transparent);
+    box-shadow: 0 -2px 18px 3px rgb(255 150 70 / .65);
+    opacity: 0;
+    pointer-events: none;
+}
+
+
+/*
+ * Tablets
+ */
+
+@media (max-width: 1023px) {
+    :root.theme_soundings {
+        --soundings-horizon: 19rem;
+    }
+
+    .soundings_masthead {
+        bottom: .3em;
+        font-size: 16vw;
+    }
+
+    .soundings_entry {
+        width: min(40vw, 40rem);
+    }
+}
+
+
+/*
+ * Phones, where there's no margin for the animals, so they swim between the writing,
+ * and the line is on the right, where a thumb is.
+ */
+
+@media (max-width: 767px) {
+    :root.theme_soundings {
+        --soundings-band: 58px;
+        --soundings-horizon: 19rem;
+        --soundings-reef: 122vw;
+        --soundings-line: calc(100vw - 1.15rem);
+    }
+
+    .soundings_surface {
+        background-image: image-set(url('/assets/images/themes/soundings/sky-small.avif') type('image/avif'), url('/assets/images/themes/soundings/sky-small.webp') type('image/webp'));
+        background-position: right -3rem bottom;
+        background-size: auto 100%;
+    }
+
+    .dark .soundings_surface {
+        background-image: image-set(url('/assets/images/themes/soundings/sky-night-small.avif') type('image/avif'), url('/assets/images/themes/soundings/sky-night-small.webp') type('image/webp'));
+        background-position: 60% bottom; /* without the moon, which would be behind the masthead */
+    }
+
+    .soundings_sea {
+        background-image: image-set(url('/assets/images/themes/soundings/sea-small.avif') type('image/avif'), url('/assets/images/themes/soundings/sea-small.webp') type('image/webp'));
+        background-size: 220% 150%;
+        mask-size: 260% 100%;
+    }
+
+    .dark .soundings_sea {
+        background-image: image-set(url('/assets/images/themes/soundings/sea-night-small.avif') type('image/avif'), url('/assets/images/themes/soundings/sea-night-small.webp') type('image/webp'));
+    }
+
+    .soundings_masthead {
+        left: 3vw;
+        bottom: 4.3rem;
+        font-size: 20.4vw;
+        line-height: 1;
+    }
+
+    .soundings_birds {
+        display: none;
+    }
+
+    .soundings_boat {
+        left: 37%;
+        width: 50vw;
+        top: 13px;
+        margin-top: calc(50vw * -.313);
+    }
+
+    .soundings_buoy {
+        left: 92%;
+        top: 22px;
+        width: 1.15rem;
+    }
+
+    .soundings main {
+        padding: calc(var(--soundings-band) + 2.6rem) 0 0 1.25rem;
+    }
+
+    .soundings_entry,
+    .soundings_stretch_wall .soundings_entry {
+        width: auto;
+        padding-right: 4.6rem;
+        margin-top: calc(1.6rem + var(--gap) * .62rem);
+        --soundings-above: 1.6rem;
+        scroll-margin-top: 26vh;
+    }
+
+    .soundings_meta {
+        --soundings-tracking: .1em;
+        font-size: .78rem;
+    }
+
+    .soundings_title {
+        font-size: 1.6rem;
+    }
+
+    .soundings_hook,
+    .soundings_stretch_reef .soundings_hook {
+        max-width: none;
+        margin-top: .5rem;
+        font-size: 1.05rem;
+        line-height: 1.45;
+    }
+
+    .soundings_stretch_reef .soundings_title {
+        font-size: 2rem;
+    }
+
+    .soundings_light {
+        height: var(--light-height, 100vh);
+    }
+
+    .soundings_scene,
+    .soundings_stretch_whales,
+    .soundings_stretch_squid {
+        position: relative;
+    }
+
+    .soundings_scene {
+        inset: auto;
+        margin-left: -1.25rem;
+    }
+
+    .soundings_reef {
+        width: 122vw;
+        margin-top: -4vw;
+        margin-left: calc(-1.25rem - 20vw);
+    }
+
+    .soundings_diver {
+        top: 17%;
+        left: 22%;
+        width: 36%;
+    }
+
+    .soundings_school {
+        top: 44%;
+        left: 17%;
+        width: 40%;
+    }
+
+    .soundings_school_far {
+        top: 9%;
+        left: 18%;
+    }
+
+    .soundings_wall {
+        width: 82vw;
+        margin-top: -5rem;
+        margin-left: calc(18vw - 1.25rem);
+        margin-bottom: -14rem;
+        mask-image: linear-gradient(transparent 2%, #000 24%, #000 50%, transparent);
+    }
+
+    .soundings_drifters,
+    .soundings_stretch_drifters .soundings_scene {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+    }
+
+    .soundings_drifters div {
+        left: 66%;
+    }
+
+    .soundings_whales {
+        width: 118vw;
+        margin-top: 7rem;
+        margin-bottom: -12rem;
+        margin-left: -3rem;
+    }
+
+    .soundings_squid {
+        width: 44vw;
+        margin: 5rem 0 3rem 30vw;
+        opacity: .62;
+    }
+
+    .soundings_jellyfish {
+        inset: auto;
+        width: 104vw;
+        margin: 4rem 0 -6rem calc(-1.25rem - 6vw);
+    }
+
+    .soundings_abyss {
+        height: 27rem;
+    }
+
+    .soundings_seabed {
+        width: 190vw;
+        left: -90vw;
+    }
+
+    .soundings_wreck_camera {
+        left: 30vw;
+        bottom: .7rem;
+        width: 3.6rem;
+    }
+
+    .soundings_wreck_cross {
+        left: 68vw;
+        bottom: .7rem;
+        width: 2.3rem;
+    }
+
+    .soundings_wreck_letterbox {
+        left: 70vw;
+        bottom: .9rem;
+        width: 1.8rem;
+    }
+
+    .soundings_octopus {
+        right: auto;
+        left: -7vw;
+        bottom: 4.2rem;
+        width: 66vw;
+    }
+
+    /* The other way around, since the line's on the right. */
+    .soundings_cable {
+        left: calc(66vw * .917 - 7vw);
+        right: auto;
+        bottom: calc(4.2rem + 66vw * .2907 * .333 - 2.4rem);
+        width: calc(100% - 66vw * .917 + 7vw - 1.15rem);
+        height: 4rem;
+        scale: -1 1;
+        --weight: 5px;
+    }
+
+    .soundings_cable_collars,
+    .soundings_cable_collars_shine {
+        stroke-dasharray: 6 22vw;
+        stroke-dashoffset: -12vw;
+    }
+
+    .soundings {
+        --fitting: 2.6rem;
+        --fitting-foot: calc(4.2rem + 66vw * .2907 * .333 + 1.6rem);
+    }
+
+    .soundings_ascend {
+        left: auto;
+        right: calc(1.15rem - var(--fitting) / 2);
+        flex-direction: row-reverse;
+        gap: .7rem;
+        font-size: 1.15rem;
+    }
+
+    .soundings_lanternfish {
+        top: 8%;
+        left: 12vw;
+    }
+
+    .soundings_lanternfish ~ .soundings_lanternfish {
+        top: 20%;
+        left: 30vw;
+    }
+
+    .soundings_hatchetfish {
+        top: 26%;
+        left: 64vw;
+    }
+
+    .soundings_line {
+        z-index: 6; /* in front of the rocks */
+        bottom: calc(var(--fitting-foot) + var(--fitting) * 1.41);
+    }
+
+    .soundings_gauge {
+        right: 0;
+        left: auto;
+        width: 100vw;
+    }
+
+    .soundings_scale {
+        --scale: 62vh;
+        width: 3.4rem;
+        margin-left: auto;
+        --soundings-line: calc(3.4rem - 1.15rem);
+    }
+
+    .soundings_scale li a {
+        right: 2rem;
+        font-size: .72rem;
+        padding: .35rem .2rem;
+        text-shadow: 0 0 5px #04203a, 0 0 5px #04203a;
+    }
+
+    /* Only the year that's being read, until there's a thumb on it. */
+    .has_pointer:not(.is_sounding) .soundings_scale li a:not([aria-current]) {
+        opacity: 0;
+    }
+
+    .has_pointer .soundings_scale li a {
+        right: 2.3rem;
+        font-size: .85rem;
+        transition: opacity 200ms ease;
+    }
+
+    .soundings_pointer {
+        left: auto;
+        right: 1.3rem;
+        width: 1.15rem;
+        margin-top: -.575rem;
+    }
+
+    .soundings_pointer span {
+        position: absolute;
+        right: 2.6rem;
+        top: 50%;
+        translate: 0 -50%;
+        color: var(--soundings-ivory);
+        font-size: 2.6rem;
+        text-shadow: 0 0 14px #04203a, 0 0 6px #04203a;
+    }
+
+    .is_sounding .soundings_pointer span {
+        display: block;
+    }
+}
+
+
+/*
+ * Other pages
+ *
+ * They aren't dives of their own, but they're in the same water: a date is as deep, and
+ * so as dark, as it is on /soundings. How deep comes from soundings_depth.go, as --day
+ * and --night on .soundings_depths.
+ */
+
+:root.theme_soundings[data-soundings]:not([data-soundings=""]) {
+    --soundings-text-color: #e9e2d2;
+    --soundings-strong: var(--soundings-ivory);
+    --soundings-muted: #b9c6c2;
+    --soundings-label: var(--soundings-amber);
+    --soundings-hair: rgb(248 236 214 / .26);
+}
+
+/* Paper, in light mode. */
+:root.theme_soundings[data-soundings="deck"]:not(.dark) {
+    --soundings-text-color: #26304a;
+    --soundings-strong: var(--soundings-ink);
+    --soundings-muted: #5b5f6c;
+    --soundings-label: #a63c17;
+    --soundings-hair: rgb(13 26 51 / .24);
+}
+
+/* What the site's own styles use, which in light mode are for paper, but most of this is
+   dark water in both. Search pops up in the same colors everywhere. */
+:root.theme_soundings[data-soundings]:not([data-soundings=""]),
+:root.theme_soundings #search_modal {
+    --color-proseBody: var(--soundings-text-color);
+    --color-proseLinks: var(--soundings-strong);
+    --color-proseInvertBody: var(--soundings-text-color);
+    --color-proseInvertLinks: var(--soundings-strong);
+    --color-slate-200: var(--soundings-hair);
+    --color-slate-300: var(--soundings-hair);
+    --color-slate-400: var(--soundings-muted);
+    --color-slate-500: var(--soundings-muted);
+    --color-slate-600: var(--soundings-text-color);
+    --color-slate-700: var(--soundings-text-color);
+    --color-slate-800: var(--soundings-strong);
+    --color-slate-900: var(--soundings-strong);
+    --color-night-100: var(--soundings-strong);
+    --color-night-200: var(--soundings-strong);
+    --color-night-300: var(--soundings-text-color);
+    --color-night-400: var(--soundings-muted);
+    --color-night-500: var(--soundings-muted);
+    --color-night-600: var(--soundings-hair);
+    --color-night-700: var(--soundings-hair);
+}
+
+:root[data-soundings="article"] .soundings_depths,
+:root[data-soundings="survey"] .soundings_depths {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+}
+
+.theme_soundings .soundings_depths {
+    display: block;
+    background: var(--day);
+}
+
+.theme_soundings.dark .soundings_depths {
+    background: var(--night);
+}
+
+/* The same paper as the cover. */
+.soundings_depths::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url('/assets/images/themes/soundings/paper.webp') 0 0 / 176px;
+    background-image: image-set(url('/assets/images/themes/soundings/paper.avif') type('image/avif'), url('/assets/images/themes/soundings/paper.webp') type('image/webp'));
+}
+
+.theme_soundings .soundings_snow {
+    display: block;
+}
+
+.theme_soundings[data-soundings] .shutter_page :is(.soundings_depths, .soundings_snow, .soundings_shallows, .soundings_creature, .soundings_floor) img {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+}
+
+.theme_soundings .shutter_page a:focus-visible {
+    outline: 2px solid var(--soundings-amber);
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+/* Dark mode would invert these. */
+:root.theme_soundings :is(.soundings_reading, .soundings_gauge, .shutter_nav) svg {
+    filter: none;
+}
+
+
+/*
+ * Text, on all of them
+ */
+
+:root.theme_soundings[data-soundings] .prose {
+    --tw-prose-body: var(--soundings-text-color);
+    --tw-prose-headings: var(--soundings-strong);
+    --tw-prose-lead: var(--soundings-text-color);
+    --tw-prose-links: var(--soundings-strong);
+    --tw-prose-bold: var(--soundings-strong);
+    --tw-prose-counters: var(--soundings-label);
+    --tw-prose-bullets: var(--soundings-label);
+    --tw-prose-hr: var(--soundings-hair);
+    --tw-prose-quotes: var(--soundings-strong);
+    --tw-prose-quote-borders: var(--soundings-vermilion);
+    --tw-prose-captions: var(--soundings-muted);
+    --tw-prose-code: var(--soundings-strong);
+    --tw-prose-th-borders: var(--soundings-hair);
+    --tw-prose-td-borders: var(--soundings-hair);
+    --tw-prose-invert-body: var(--tw-prose-body);
+    --tw-prose-invert-headings: var(--tw-prose-headings);
+    --tw-prose-invert-lead: var(--tw-prose-lead);
+    --tw-prose-invert-links: var(--tw-prose-links);
+    --tw-prose-invert-bold: var(--tw-prose-bold);
+    --tw-prose-invert-counters: var(--tw-prose-counters);
+    --tw-prose-invert-bullets: var(--tw-prose-bullets);
+    --tw-prose-invert-hr: var(--tw-prose-hr);
+    --tw-prose-invert-quotes: var(--tw-prose-quotes);
+    --tw-prose-invert-quote-borders: var(--tw-prose-quote-borders);
+    --tw-prose-invert-captions: var(--tw-prose-captions);
+    --tw-prose-invert-code: var(--tw-prose-code);
+    --tw-prose-invert-th-borders: var(--tw-prose-th-borders);
+    --tw-prose-invert-td-borders: var(--tw-prose-td-borders);
+
+    color: var(--tw-prose-body);
+}
+
+:root.theme_soundings[data-soundings] .prose :is(blockquote, strong) {
+    color: var(--soundings-strong);
+    font-family: inherit;
+}
+
+:root.theme_soundings[data-soundings] .prose :is(p, li, dd, figcaption, td) a:not(:has(> :is(img, picture))) {
+    border-bottom: 1px solid var(--soundings-vermilion);
+    font-family: inherit;
+    transition: color 150ms ease;
+}
+
+:root.theme_soundings[data-soundings] .prose :is(p, li, dd, figcaption, td) a:hover {
+    color: var(--soundings-label);
+}
+
+:root.theme_soundings[data-soundings] .prose :is(h1, h2, h3, h4) {
+    color: var(--soundings-strong);
+    font: 500 1.35em / 1.18 'Newsreader', Georgia, serif;
+    letter-spacing: -.005em;
+    text-wrap: balance;
+}
+
+:root.theme_soundings[data-soundings] .prose :is(h1, h2) {
+    margin: 2em 0 .6em;
+    font-size: 1.85em;
+}
+
+:root.theme_soundings[data-soundings] .prose :is(h1, h2, h3, h4) a {
+    border: 0;
+    color: inherit;
+    font: inherit;
+}
+
+:root.theme_soundings[data-soundings] .article-content > p:first-child::first-letter {
+    color: var(--soundings-label);
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 500;
+    font-size: 5.3em;
+    line-height: .74;
+    padding: .09em .07em 0 0;
+}
+
+/* Pictures are plates from the book, since most were made for paper. Multiplying them
+   with it makes their white the paper's. */
+:root.theme_soundings[data-soundings] .prose :is(figure, p:has(> :is(img, picture, a):only-child > img, > img:only-child)):not(:has(img[src$=".svg"])) {
+    isolation: isolate;
+    padding: 1.1rem;
+    border-radius: 2px;
+    background: #f6e7cb;
+}
+
+:root.theme_soundings[data-soundings] .prose :is(figure, p:has(> :is(img, picture, a):only-child > img, > img:only-child)):not(:has(img[src$=".svg"])) :is(img, picture) {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    filter: none;
+    mix-blend-mode: multiply;
+}
+
+:root.theme_soundings[data-soundings] .prose figcaption {
+    margin: 1rem 0 0;
+    color: #47423d;
+    font: 400 1.02rem / 1.45 'Newsreader', Georgia, serif;
+    font-style: italic;
+}
+
+:root.theme_soundings[data-soundings] .prose figcaption :is(a, code, strong) {
+    color: var(--soundings-ink) !important;
+}
+
+:root.theme_soundings.dark[data-soundings] .prose :is(figure, p:has(> :is(img, picture, a):only-child > img, > img:only-child)):not(:has(img[src$=".svg"])) {
+    filter: brightness(.74);
+}
+
+/* Diagrams are black lines on nothing, so they're drawn straight on the water, in the same
+   ivory as the writing. Inverting them does it, and turning their colors halfway around
+   puts those back, only lighter: red's coral. */
+:root.theme_soundings[data-soundings] :is(.prose, .nanoglyph_content, .passages_content) img[src$=".svg"] {
+    display: block;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: none;
+    filter: invert(1) hue-rotate(180deg) saturate(2.6) sepia(.22) brightness(.98);
+}
+
+/* This one's a small square, and doesn't need the whole width. */
+:root.theme_soundings[data-soundings] :is(.prose, .nanoglyph_content, .passages_content) img[src$="zone-of-viability.svg"] {
+    max-width: 27rem;
+    margin-inline: auto;
+}
+
+:root.theme_soundings[data-soundings] :is(.prose, .nanoglyph_content, .passages_content) :is(figure, p, div):has(> img[src$=".svg"]) {
+    width: 100%;
+    margin-block: 2.6rem;
+}
+
+:root.theme_soundings[data-soundings] .prose figure:has(img[src$=".svg"]) figcaption {
+    margin-top: 1.3rem;
+    color: var(--soundings-muted);
+}
+
+:root.theme_soundings[data-soundings] .prose figure:has(img[src$=".svg"]) figcaption :is(a, code, strong) {
+    color: var(--soundings-strong) !important;
+}
+
+/* Code, in the same few colors as everything else. */
+:root.theme_soundings[data-soundings] pre.chroma {
+    border: 1px solid rgb(248 236 214 / .16);
+    background: rgb(1 6 16 / .42);
+    color: #e9e2d2;
+}
+
+:root.theme_soundings pre.chroma span { color: inherit; background: none; }
+:root.theme_soundings pre.chroma :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .ow, .nt) { color: #f2b04f; }
+:root.theme_soundings pre.chroma :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss) { color: #f6b293; }
+:root.theme_soundings pre.chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .l, .ld) { color: #ff9574; }
+:root.theme_soundings pre.chroma :is(.nf, .fm, .nb, .bp, .nc, .nd) { color: #8fd0c9; }
+:root.theme_soundings pre.chroma :is(.o, .p) { color: #b9c6c2; }
+:root.theme_soundings pre.chroma :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf) { color: #93a6ab; font-style: italic; }
+:root.theme_soundings pre.chroma :is(.gd) { color: #ff9574; }
+:root.theme_soundings pre.chroma :is(.gi) { color: #8fd0c9; }
+
+:root.theme_soundings .toc a {
+    color: var(--soundings-strong);
+}
+
+:root.theme_soundings .toc ol ol a {
+    color: var(--soundings-muted);
+}
+
+:root.theme_soundings .toc a:hover,
+:root.theme_soundings .toc ol ol a:hover {
+    color: var(--soundings-label);
+}
+
+:root.theme_soundings[data-soundings] .shutter_story :is(.border-l, .border-b, .dead_beside) {
+    border-color: var(--soundings-hair);
+}
+
+[data-soundings="article"].theme_soundings .shutter_story_date {
+    display: none;
+}
+
+.theme_soundings .shutter_endnote {
+    border-color: var(--soundings-hair);
+}
+
+/* The end, which is the mark from the nav. */
+.theme_soundings :is(.article-content, .fragment_content)::after {
+    content: "";
+    display: block;
+    width: 2.6rem;
+    aspect-ratio: 1;
+    margin: 3.5rem 0 1rem;
+    background: var(--soundings-label);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Ccircle cx='16' cy='16' r='14'/%3E%3Cpath d='M3 13q3.3-3.6 6.5 0t6.5 0 6.5 0 6.5 0M2.5 18q3.3-3.6 6.6 0t6.9 0 6.9 0 6.600 0M5 23q2.700-3.200 5.500 0t5.500 0 5.500 0 5.500 0'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+
+/*
+ * Indexes: a survey, which is a list with the years beside it like on the cover, but
+ * with no open water between things, and someone at the top who's only there.
+ */
+
+:root.theme_soundings[data-soundings="survey"] {
+    /* How tall what's above and below the list is, for --day and --night. */
+    --soundings-dive: clamp(27rem, 37vw, 40rem);
+    --soundings-floor: max(23vw, 12rem);
+    --soundings-row: min(51vw, 52rem);
+}
+
+/* The same sky as the cover, but only as much as is behind the nav. */
+[data-soundings="survey"].theme_soundings .shutter_nav {
+    padding-bottom: 2.3rem;
+    background: #f9bd9b url('/assets/images/themes/soundings/sky.webp') right bottom / max(100%, 62rem) auto no-repeat;
+    background-image: image-set(url('/assets/images/themes/soundings/sky.avif') type('image/avif'), url('/assets/images/themes/soundings/sky.webp') type('image/webp'));
+}
+
+[data-soundings="survey"].theme_soundings.dark .shutter_nav {
+    background-color: #050d22;
+    background-image: url('/assets/images/themes/soundings/sky-night.webp');
+    background-image: image-set(url('/assets/images/themes/soundings/sky-night.avif') type('image/avif'), url('/assets/images/themes/soundings/sky-night.webp') type('image/webp'));
+}
+
+[data-soundings="survey"].theme_soundings .shutter_page {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    color: var(--soundings-ivory);
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 500;
+}
+
+.theme_soundings .soundings_shallows {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 0;
+    height: var(--soundings-dive);
+}
+
+/* At the top of the sounding line. */
+.soundings_shallows .soundings_buoy {
+    left: var(--soundings-line);
+    top: 40px;
+    width: clamp(2rem, 2.9vw, 3rem);
+    translate: -50% -100%;
+}
+
+/* Who lives under it. Each page has someone else. */
+.soundings_resident {
+    position: absolute;
+    right: 4vw;
+    bottom: 1.5rem;
+    width: min(43vw, 46rem);
+    animation: soundings_resident 19s ease-in-out infinite alternate;
+}
+
+/* Level with the middle of the title and what's under it, which is further down the wider
+   the window is, until they stop growing. The gannet's on its way in, and plankton's
+   everywhere. */
+@media (min-width: 768px) {
+    .theme_soundings .soundings_resident:not(.soundings_resident_gannet, .soundings_resident_plankton) {
+        --words: calc(min(6.7vw + 10.8rem, 18.8rem) + var(--more, 0rem));
+        top: var(--words);
+        bottom: auto;
+        translate: 0 -50%;
+    }
+
+    .theme_soundings .soundings_resident_cuttlefish { --more: .9rem; } /* one more line */
+    .theme_soundings :is(.soundings_resident_manta, .soundings_resident_turtle) { --more: 1.8rem; } /* tall, and it's not that deep */
+    .theme_soundings :is(.soundings_resident_nautilus, .soundings_resident_whale) { --more: 2.2rem; } /* a form */
+}
+
+.dark .soundings_resident {
+    filter: brightness(.5) saturate(.75);
+}
+
+@keyframes soundings_resident {
+    from { transform: translate(2%, 2.5%) rotate(1.2deg); }
+    to { transform: translate(-3%, -2%) rotate(-1.4deg); }
+}
+
+.soundings_resident_camera { right: 7vw; width: min(32vw, 34rem); animation-duration: 13s; }
+.soundings_resident_cuttlefish { bottom: 4rem; }
+.soundings_resident_gannet { right: 9vw; bottom: auto; top: 1rem; width: min(31vw, 34rem); animation-name: soundings_plunge; animation-duration: 9s; }
+.soundings_resident_manta { right: 2vw; bottom: 1rem; width: min(47vw, 50rem); animation-duration: 27s; }
+.soundings_resident_nautilus { right: 6vw; width: min(35vw, 38rem); }
+.soundings_resident_reader { right: 5vw; bottom: 0; width: min(36vw, 38rem); animation-name: soundings_hover; }
+.soundings_resident_whale { right: 1vw; bottom: 5rem; width: min(42vw, 46rem); opacity: .75; animation-duration: 31s; }
+
+@keyframes soundings_plunge {
+    from { transform: translate(1.5%, -2.5%); }
+    to { transform: translate(-1.5%, 2.5%); }
+}
+
+.soundings_resident_plankton { inset: 24% 2vw 0 auto; width: 48vw; animation: none; }
+.theme_soundings .soundings_resident_plankton picture { display: block; position: absolute; animation: soundings_hover 11s ease-in-out infinite alternate; }
+.soundings_resident_plankton picture:nth-child(1) { left: 63%; top: 2%; width: 17%; rotate: 0deg; animation-duration: 13s; animation-delay: -6s; }
+.soundings_resident_plankton picture:nth-child(2) { left: 34%; top: 30%; width: 21%; rotate: -12deg; animation-duration: 9s; animation-delay: -4s; }
+.soundings_resident_plankton picture:nth-child(3) { left: 82%; top: 37%; width: 15%; rotate: 20deg; animation-duration: 17s; animation-delay: -8s; }
+.soundings_resident_plankton picture:nth-child(4) { left: 24%; top: 9%; width: 9%; rotate: 0deg; animation-duration: 11s; animation-delay: -6s; }
+.soundings_resident_plankton picture:nth-child(5) { left: 56%; top: 52%; width: 13%; rotate: 35deg; animation-duration: 15s; animation-delay: -8s; }
+.soundings_resident_plankton picture:nth-child(6) { left: 27%; top: 68%; width: 12%; rotate: 0deg; animation-duration: 19s; animation-delay: -10s; }
+.soundings_resident_plankton picture:nth-child(7) { left: 79%; top: 76%; width: 18%; rotate: 8deg; animation-duration: 10s; animation-delay: -5s; }
+.soundings_resident_plankton picture:nth-child(8) { left: 4%; top: 58%; width: 8%; rotate: 0deg; animation-duration: 14s; animation-delay: -7s; }
+.soundings_resident_plankton picture:nth-child(9) { left: 47%; top: 8%; width: 7%; rotate: 15deg; animation-duration: 12s; animation-delay: -6s; }
+.soundings_resident_plankton picture:nth-child(10) { left: 48%; top: 84%; width: 8%; rotate: 0deg; animation-duration: 16s; animation-delay: -8s; }
+
+[data-soundings="survey"].theme_soundings .shutter_hero {
+    position: relative;
+    z-index: 5;
+    height: var(--soundings-dive);
+    margin: 0;
+    padding: calc(var(--soundings-band) + clamp(2rem, 5vw, 5.5rem)) 0 0 var(--soundings-text);
+}
+
+:root[data-soundings="survey"].theme_soundings .shutter_headline {
+    margin: 0 0 0 -.04em;
+    color: var(--soundings-ivory);
+    font: italic 900 clamp(4.5rem, 10.6vw, 12rem) / 1 'Soundings Masthead', 'Playfair Display', Didot, serif;
+    letter-spacing: -.02em;
+    text-align: left;
+}
+
+[data-soundings="survey"].theme_soundings .shutter_hero .container {
+    max-width: min(30rem, 36vw);
+    margin: 1.4rem 0 0;
+}
+
+:root[data-soundings="survey"].theme_soundings .shutter_hero .container p {
+    margin: 0;
+    color: var(--soundings-ivory);
+    font: 400 1.22rem / 1.45 'Newsreader', Georgia, serif;
+    font-style: normal;
+    font-weight: 500;
+    text-align: left;
+    text-wrap: pretty;
+}
+
+:root[data-soundings="survey"].theme_soundings .shutter_hero .container a {
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline var(--soundings-vermilion) 1px;
+    text-underline-offset: .2em;
+}
+
+.theme_soundings a.feed_icon::after {
+    filter: invert(1) sepia(.3);
+}
+
+[data-soundings="survey"].theme_soundings .shutter_index {
+    position: relative;
+    z-index: 5;
+    max-width: none;
+    margin: 0;
+    padding: 0 0 0 var(--soundings-text);
+}
+
+/* The gauge has the years. */
+.theme_soundings .shutter_index > .md\:flex > :first-child {
+    display: none;
+}
+
+.theme_soundings .shutter_index > .md\:flex > :last-child {
+    border: 0;
+    padding: 0;
+}
+
+.theme_soundings .shutter_index h2 {
+    width: var(--soundings-row);
+    margin: 0;
+    padding: 2.6rem 0 .6rem;
+    border-bottom: 2px solid rgb(248 236 214 / .82);
+    color: var(--soundings-ivory);
+    font: 500 2.1rem / 1 'Newsreader', Georgia, serif;
+    font-variant-numeric: lining-nums;
+    letter-spacing: -.01em;
+    scroll-margin-top: 20vh;
+}
+
+.theme_soundings .shutter_index ul {
+    width: var(--soundings-row);
+    margin: 0;
+}
+
+.theme_soundings .shutter_index .shutter_index_story {
+    position: relative;
+    margin: 0;
+    border-bottom: 1px solid var(--soundings-hair);
+}
+
+.theme_soundings .shutter_index_story > a {
+    display: none; /* a photo */
+}
+
+.theme_soundings .shutter_index_story > div {
+    display: grid;
+    grid-template-columns: 8.4rem 1fr;
+    align-items: baseline;
+    margin: 0;
+}
+
+.theme_soundings .shutter_index_story > div a {
+    padding: .56rem 0 .5rem;
+    border: 0;
+    color: var(--soundings-ivory);
+    font: 500 1.34rem / 1.18 'Newsreader', Georgia, serif;
+    letter-spacing: -.004em;
+    text-decoration: underline transparent 1px;
+    text-underline-offset: .18em;
+    text-wrap: balance;
+    transition: text-decoration-color 200ms ease;
+}
+
+.theme_soundings .shutter_index_story > div a:hover {
+    text-decoration-color: var(--soundings-vermilion);
+}
+
+.theme_soundings .shutter_index_story > div span {
+    order: -1;
+    margin: 0;
+    color: var(--soundings-amber);
+    font: 500 .78rem / 1 'IBM Plex Mono', ui-monospace, monospace;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+
+/* Fragments, which there are many more of, so each is only a line. */
+/* Lines are closer together than articles, which have room of their own under the year. */
+.theme_soundings .shutter_index ul:has(> .shutter_index_line) {
+    padding-top: .8rem;
+}
+
+.theme_soundings .shutter_index .shutter_index_line {
+    display: grid;
+    grid-template-columns: 5.4rem 1fr;
+    align-items: baseline;
+    margin: 0;
+}
+
+/* Years, which are in the headings already. */
+.theme_soundings .soundings_redundant {
+    display: none;
+}
+
+.theme_soundings .shutter_index_line a {
+    padding: .3rem 0 .26rem;
+    border: 0;
+    color: var(--soundings-ivory);
+    font: 500 1.14rem / 1.2 'Newsreader', Georgia, serif;
+    text-decoration: underline transparent 1px;
+    text-underline-offset: .18em;
+    transition: text-decoration-color 200ms ease;
+}
+
+.theme_soundings .shutter_index_line a:hover {
+    text-decoration-color: var(--soundings-vermilion);
+}
+
+.theme_soundings .shutter_index_line span {
+    order: -1;
+    color: var(--soundings-amber);
+    font: 500 .72rem / 1 'IBM Plex Mono', ui-monospace, monospace;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+
+/* Plankton, where the list isn't. */
+.theme_soundings .soundings_bloom {
+    display: block;
+    position: absolute;
+    inset: var(--soundings-dive) 0 calc(var(--soundings-floor) * .55) calc(var(--soundings-text) + var(--soundings-row) + 2.5rem);
+    z-index: 1;
+    mask: linear-gradient(#000 calc(100% - 26rem), transparent calc(100% - 4rem)); /* it thins out above the floor */
+}
+
+.soundings_bloom canvas {
+    mask: linear-gradient(90deg, transparent, #000 7rem);
+    position: sticky;
+    top: 0;
+    display: block;
+    width: 100%;
+    height: 100vh;
+}
+
+.theme_soundings .shutter_index_story > p {
+    display: none;
+}
+
+@media (min-width: 1100px) and (hover: hover) {
+    /* What it's about, in the margin, for whichever's being pointed at. The line under it
+       is drawn over in red, and goes on across to the margin, where this is on it. */
+    .theme_soundings .shutter_index_story {
+        --gutter: 3.5vw;
+        --note: min(27vw, 27rem);
+    }
+
+    .theme_soundings .shutter_index_story > p {
+        display: block;
+        position: absolute;
+        bottom: .4rem; /* so that its last line is level with the title's */
+        left: calc(100% + var(--gutter));
+        width: var(--note);
+        color: var(--soundings-ivory);
+        font: 500 1.08rem / 1.5 'Newsreader', Georgia, serif;
+        opacity: 0;
+        pointer-events: none;
+        text-wrap: pretty;
+        transition: opacity 180ms ease;
+    }
+
+    .theme_soundings .shutter_index_story:has(> p)::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: calc(100% + var(--gutter) + var(--note));
+        height: 1px;
+        background: var(--soundings-vermilion);
+        pointer-events: none;
+        transform: scaleX(0);
+        transform-origin: left;
+    }
+
+    .theme_soundings .shutter_index_story:is(:hover, :focus-within) > p {
+        opacity: 1;
+        transition-delay: 90ms;
+    }
+
+    .theme_soundings .shutter_index_story:is(:hover, :focus-within)::after {
+        transform: none;
+        transition: transform 320ms cubic-bezier(.2, .7, .2, 1);
+    }
+
+    /* One red line's enough. */
+    .theme_soundings .shutter_index_story:has(> p) > div a:hover {
+        text-decoration-color: transparent;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme_soundings .shutter_index_story::after { transition: none !important; }
+}
+
+[data-soundings="survey"] .soundings_snow {
+    inset: 40% 0 0;
+    z-index: 1;
+}
+
+[data-soundings="survey"].theme_soundings .soundings_line {
+    display: block;
+    top: 44px;
+    bottom: calc(var(--soundings-floor) * .32);
+    z-index: 2;
+}
+
+[data-soundings="survey"] .soundings_gauge {
+    top: calc(var(--soundings-dive) * .5);
+    bottom: calc(var(--soundings-floor) * .6);
+}
+
+.theme_soundings .soundings_floor {
+    display: block;
+    position: relative;
+    z-index: 1;
+    height: var(--soundings-floor);
+}
+
+.theme_soundings .soundings_floor picture {
+    display: block;
+    position: absolute;
+    inset: auto 0 0;
+}
+
+/* The line ends in a weight. */
+[data-soundings="survey"] .soundings_line::after {
+    content: "";
+    position: absolute;
+    bottom: -1.5rem;
+    left: 50%;
+    width: .8rem;
+    height: 1.7rem;
+    translate: -50% 0;
+    border-radius: 45% 45% 30% 30% / 70% 70% 15% 15%;
+    background: linear-gradient(90deg, #6d7276, #c9c6b8 35%, #4a5158);
+}
+
+
+/*
+ * Articles: one place in the water. It's the color that it is there, and someone who
+ * lives that deep is at the top. What's read is over nothing but water.
+ */
+
+:root.theme_soundings[data-soundings="article"] body {
+    position: relative;
+    isolation: isolate;
+    background: #051a33;
+}
+
+[data-soundings="article"] .soundings_snow {
+    inset: 0;
+    z-index: -1;
+}
+
+/* None behind what's being read. */
+@media (min-width: 768px) {
+    [data-soundings="article"] .soundings_snow canvas {
+        mask: linear-gradient(90deg, #000, #000 max(0px, 50% - 36rem), transparent max(3rem, 50% - 30rem), transparent min(100% - 3rem, 50% + 30rem), #000 min(100%, 50% + 36rem));
+    }
+}
+
+[data-soundings="article"].theme_soundings .shutter_nav a {
+    color: var(--soundings-ivory);
+}
+
+[data-soundings="article"].theme_soundings .soundings_nav_exit,
+[data-soundings="article"].theme_soundings .theme_toggle {
+    border-color: rgb(248 236 214 / .35);
+}
+
+[data-soundings="article"].theme_soundings .theme_toggle label {
+    color: rgb(248 236 214 / .7);
+}
+
+[data-soundings="article"].theme_soundings .theme_toggle label:has(:checked) {
+    color: var(--soundings-ivory);
+}
+
+[data-soundings="article"].theme_soundings .theme_toggle::before {
+    background: rgb(248 236 214 / .16);
+}
+
+:root.theme_soundings .shutter_nav kbd {
+    border-color: currentColor;
+    color: inherit;
+    opacity: .6;
+}
+
+[data-soundings="article"].theme_soundings .shutter_hero {
+    position: relative;
+    overflow-x: clip;
+    margin: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+/* As wide as what's under it, so that the line goes on up. */
+[data-soundings="article"].theme_soundings .shutter_hero > .container {
+    position: relative;
+    max-width: 900px;
+    padding: clamp(2rem, 5vw, 4.5rem) 0 clamp(3rem, 5vw, 4.5rem);
+}
+
+[data-soundings="article"].theme_soundings :is(.soundings_meta, .shutter_hero .shutter_dek) {
+    display: flex;
+}
+
+:root[data-soundings="article"].theme_soundings .shutter_page .soundings_meta a {
+    border: 0;
+    color: inherit;
+}
+
+:root[data-soundings="article"].theme_soundings .shutter_headline {
+    margin: 0;
+    color: var(--soundings-ivory);
+    font: 500 clamp(2.6rem, 4.7vw, 4.6rem) / 1.04 'Newsreader', Georgia, serif;
+    letter-spacing: -.018em;
+    text-align: left;
+    text-wrap: balance;
+}
+
+[data-soundings="article"].theme_soundings .shutter_hero .shutter_dek {
+    display: block;
+    margin: 1.5rem 0 0;
+    color: var(--soundings-ivory);
+    font: 500 1.3rem / 1.42 'Newsreader', Georgia, serif;
+    text-wrap: pretty;
+}
+
+.theme_soundings .soundings_creature {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.theme_soundings .soundings_creature picture {
+    display: block;
+}
+
+.dark .soundings_creature {
+    filter: brightness(.7);
+}
+
+[data-soundings="article"].theme_soundings .shutter_story {
+    max-width: 900px;
+    margin-top: 0;
+}
+
+/* The same as the title's above it. */
+:root.theme_soundings[data-soundings="article"] .shutter_story {
+    padding-inline: 1rem;
+}
+
+/* Atoms and sequences, whose introduction is only text, and everything else without a
+   line beside it. */
+[data-soundings="article"].theme_soundings .shutter_hero:not(:has(> .container > .soundings_meta)) {
+    display: block;
+    overflow: visible;
+    max-width: 38rem;
+    margin: 0 auto;
+    padding: clamp(2rem, 5vw, 4.5rem) 0 2.5rem;
+    text-align: left;
+}
+
+/* They're beside a narrow column, so whoever's there is in what's left of the window. */
+:root[data-soundings="article"].theme_soundings .shutter_hero:not(:has(> .container > .soundings_meta)):not(#search_page *) {
+    position: static;
+}
+
+.shutter_hero:not(:has(> .container > .soundings_meta)) > .soundings_creature:not(.soundings_creature_anglerfish) {
+    top: 5rem;
+    max-width: calc(50vw - 21rem);
+}
+
+[data-soundings="article"].theme_soundings .shutter_page {
+    overflow-x: clip;
+}
+
+[data-soundings="article"].theme_soundings .shutter_hero > .shutter_meta {
+    display: none; /* the other themes' */
+}
+
+[data-soundings="article"].theme_soundings .shutter_mount_caption {
+    max-width: 46rem;
+}
+
+[data-soundings="article"].theme_soundings .shutter_hero:has(+ .shutter_plate_number) {
+    max-width: 44rem;
+}
+
+[data-soundings="article"].theme_soundings .shutter_hero > .shutter_dek {
+    display: none;
+}
+
+[data-soundings="article"].theme_soundings .shutter_hero > .container:has(> p):not(:has(> .soundings_meta)) {
+    max-width: none;
+    padding: 1.2rem 0 0;
+}
+
+[data-soundings="article"].theme_soundings .shutter_hero > .container:has(> p):not(:has(> .soundings_meta)) p {
+    margin: 0;
+    font: 500 1.2rem / 1.45 'Newsreader', Georgia, serif;
+    text-align: left;
+}
+
+[data-soundings="article"].theme_soundings .shutter_flush {
+    margin-block: 0 4rem;
+}
+
+[data-soundings="article"].theme_soundings .shutter_flush > .container {
+    max-width: 38rem;
+    margin-top: 0;
+}
+
+.theme_soundings .shutter_print img,
+.theme_soundings :is(.shutter_wire, .shutter_mount, .shutter_prints) :is(img, video) {
+    border-radius: 2px;
+}
+
+/* The sounding line, and how deep this is on it. */
+.theme_soundings .shutter_colophon > :not(.soundings_reading) {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    /* The line is drawn in two halves, beside the title and beside the writing, so these
+       have to be as wide as each other, with the same space inside, for them to meet. */
+    [data-soundings="article"].theme_soundings .shutter_hero > .container:has(> .soundings_meta) {
+        max-width: calc(900px - 2rem);
+        padding-left: calc(170px + 2px + 2rem);
+    }
+
+    [data-soundings="article"].theme_soundings .shutter_hero > .container:has(> .soundings_meta)::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 170px;
+        border-left: 2px solid rgb(248 236 214 / .8);
+    }
+
+    [data-soundings="article"].theme_soundings .shutter_hero > .container > * {
+        max-width: 34rem;
+    }
+
+    :root.theme_soundings[data-soundings="article"] .shutter_story > .md\:flex > .pb-8 {
+        border-left: 2px solid rgb(248 236 214 / .8);
+    }
+
+    .theme_soundings .dead_beside {
+        flex-basis: 170px;
+    }
+
+    .theme_soundings .shutter_colophon {
+        top: 42vh;
+        text-align: right;
+        letter-spacing: 0;
+    }
+
+    .theme_soundings .soundings_reading {
+        display: block;
+        position: relative;
+        padding-right: 2rem;
+        color: var(--soundings-muted);
+        font: 500 .74rem / 1.75 'IBM Plex Mono', ui-monospace, monospace;
+    }
+
+    .soundings_reading > svg {
+        position: absolute;
+        top: .2rem;
+        right: -1.35rem; /* like the gauge's, it's on the line's far side */
+        width: 1.35rem;
+        fill: var(--soundings-vermilion);
+    }
+
+    .soundings_reading_year {
+        display: block;
+        margin-bottom: .35rem;
+        color: var(--soundings-ivory);
+        font: 500 1.9rem / 1 'Newsreader', Georgia, serif;
+        font-variant-numeric: lining-nums;
+    }
+
+    .soundings_reading a:hover {
+        color: var(--soundings-amber);
+    }
+
+    .soundings_reading p a {
+        border-bottom: 1px solid var(--soundings-vermilion);
+    }
+}
+
+@media (min-width: 1280px) {
+    /* With a table of contents. */
+    [data-soundings="article"].theme_soundings .shutter_page:has(.article-content) .shutter_hero > .container:has(> .soundings_meta) {
+        max-width: calc(1125px - 2rem);
+    }
+
+    [data-soundings="article"].theme_soundings .shutter_page:has(.article-content) .shutter_story {
+        max-width: 1125px;
+    }
+}
+
+.soundings_creature.soundings_creature_beside {
+    top: 1rem;
+    right: max(1.5vw, 50vw - 54rem);
+    width: clamp(20vw, 50vw - 21.5rem, 31rem); /* what's left beside the title */
+    animation: soundings_hover 13s ease-in-out infinite alternate;
+}
+.theme_soundings .soundings_creature_dancer { margin-top: 3rem; animation-duration: 8s; }
+.theme_soundings .soundings_creature_shark { margin-top: 1rem; animation-duration: 17s; }
+.theme_soundings .soundings_creature_sunfish { scale: .84; transform-origin: top right; animation-duration: 21s; }
+.theme_soundings :is(.soundings_creature_coelacanth, .soundings_creature_dragonfish, .soundings_creature_ghostshark, .soundings_creature_gulper, .soundings_creature_oarfish, .soundings_creature_thresher) { margin-top: 3.6rem; } /* long and thin */
+.theme_soundings .soundings_creature_argonaut { scale: .9; transform-origin: top right; animation-duration: 15s; }
+.theme_soundings .soundings_creature_blanket { animation-duration: 19s; }
+.theme_soundings .soundings_creature_coelacanth { animation-duration: 27s; }
+.theme_soundings .soundings_creature_combjelly { margin-top: 1rem; animation-duration: 23s; }
+.theme_soundings .soundings_creature_dumbo { scale: .9; transform-origin: top right; animation-duration: 9s; }
+.theme_soundings .soundings_creature_gulper { animation-duration: 21s; }
+.theme_soundings .soundings_creature_oarfish { animation-duration: 25s; }
+.theme_soundings .soundings_creature_thresher { animation-duration: 16s; }
+.soundings_creature_whale { top: 1rem; right: 1vw; width: min(37vw, 44rem); opacity: .7; animation: soundings_hover 31s ease-in-out infinite alternate; }
+.soundings_creature_squid { top: -1.5rem; right: max(5.5vw, 50vw - 42rem); width: min(11.4vw, 11.5rem); opacity: .8; rotate: 21deg; animation: soundings_hover 23s ease-in-out infinite alternate; }
+.soundings_creature_lanternfish { top: 1rem; right: 5vw; width: min(25vw, 24rem); height: 20rem; }
+.soundings_creature_lanternfish picture { position: absolute; top: 12%; left: 20%; width: 58%; animation: soundings_hover 15s ease-in-out infinite alternate; }
+.soundings_creature_lanternfish picture:nth-child(2) { top: 44%; left: 0; width: 40%; animation-delay: -6s; }
+.soundings_creature_lanternfish picture:nth-child(3) { top: 66%; left: 56%; width: 26%; animation-delay: -9s; }
+.soundings_creature_jellyfish { top: 0; right: max(2vw, 50vw - 44rem); width: min(25vw, 25rem); animation: soundings_jellyfish 11s ease-in-out infinite; }
+
+
+/*
+ * Searching is done near the bottom, by whoever has a light.
+ */
+
+.soundings_depths_search {
+    --day: linear-gradient(#041429, #030d1e 60rem, #02081a);
+    --night: linear-gradient(#030e1c, #020914 60rem, #01050d);
+}
+
+.soundings_creature_anglerfish {
+    top: -1.5rem;
+    right: max(-26rem, 38rem - 50vw, -4vw);
+    width: min(40vw, 42rem);
+    animation: soundings_hover 21s ease-in-out infinite alternate;
+}
+
+[data-soundings="article"].theme_soundings #search_page {
+    margin-top: 0;
+}
+
+[data-soundings="article"].theme_soundings #search_page > div > .shutter_hero {
+    max-width: none;
+    margin: 0;
+    padding-bottom: 2rem;
+}
+
+:root.theme_soundings[data-soundings] #search_page > div > .shutter_hero h1 {
+    font: italic 900 clamp(4.5rem, 10vw, 9.5rem) / 1 'Soundings Masthead', Didot, serif;
+}
+
+[data-soundings="article"].theme_soundings #search_page > div > .shutter_hero > .container {
+    max-width: 30rem;
+    margin-left: 0;
+}
+
+.theme_soundings #search_page [data-search-input] {
+    border: 1px solid rgb(248 236 214 / .5);
+    border-radius: 3px;
+    background: rgb(1 6 16 / .55);
+    color: var(--soundings-ivory);
+    font-family: 'Newsreader', Georgia, serif;
+    box-shadow: none;
+}
+
+.theme_soundings #search_page [data-search-input]:focus {
+    border-color: var(--soundings-amber);
+    box-shadow: 0 0 60px rgb(255 190 110 / .16);
+}
+
+.theme_soundings :is(#search_page, #search_modal) mark {
+    background: none;
+    color: var(--soundings-amber);
+}
+
+.theme_soundings #search_page :is([data-search-results] :is(h2, h3), aside h2) {
+    color: var(--soundings-ivory);
+    font-family: 'Newsreader', Georgia, serif;
+}
+
+.theme_soundings :is(#search_page, #search_modal) kbd {
+    border-color: var(--soundings-hair);
+    background: none;
+    color: inherit;
+}
+
+.theme_soundings #search_page [data-search-facets] button {
+    border-radius: 3px;
+}
+
+
+/*
+ * Search's popup, and photos that are opened
+ */
+
+:root.theme_soundings #search_modal {
+    --soundings-text-color: #e9e2d2;
+    --soundings-strong: var(--soundings-ivory);
+    --soundings-muted: #b9c6c2;
+    --soundings-hair: rgb(248 236 214 / .2);
+    color: var(--soundings-text-color);
+}
+
+/* What's behind a button or a label, which is white in light mode. */
+.theme_soundings:not(.dark) :is(#search_page, #search_modal) {
+    --color-white: rgb(248 236 214 / .1);
+    --color-slate-50: rgb(248 236 214 / .1);
+    --color-slate-100: rgb(248 236 214 / .1);
+}
+
+.theme_soundings #search_modal > [data-search-close] {
+    background: rgb(1 8 20 / .5);
+}
+
+.theme_soundings #search_modal > [data-search-close] + div {
+    border-color: rgb(248 236 214 / .3);
+    border-radius: 4px;
+    background: #08253a;
+}
+
+.theme_soundings #search_modal > [data-search-close] + div > :last-child {
+    background: rgb(1 6 16 / .3);
+}
+
+.theme_soundings #search_modal [data-search-input] {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 1.25rem;
+}
+
+.theme_soundings #search_modal [data-search-results] .truncate:first-child {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 1.05rem;
+}
+
+.theme_soundings #search_modal [data-search-results] [aria-selected="true"] a {
+    background: rgb(248 236 214 / .1);
+}
+
+.theme_soundings .lightbox {
+    --lightbox-background: rgb(1 8 20 / .96);
+    --lightbox-color: var(--soundings-ivory);
+}
+
+
+/*
+ * Atoms: bits of things suspended in the water
+ */
+
+:root.theme_soundings .shutter_wire .font-bold.text-xs {
+    color: var(--soundings-muted);
+    font: 500 .72rem / 1.7 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+:root.theme_soundings .shutter_wire .shutter_wire_number {
+    color: var(--soundings-amber);
+}
+
+:root.theme_soundings[data-soundings] .shutter_wire .prose h1 {
+    margin: 0 0 .5em;
+    font-size: 1.5em;
+}
+
+/* It's in the headline. */
+.theme_soundings .shutter_hero + .shutter_wire :is(.shutter_wire_title, .shutter_wire_number) {
+    display: none;
+}
+
+.theme_soundings .shutter_wire + hr {
+    border-color: var(--soundings-hair);
+    max-width: 38rem;
+}
+
+[data-soundings="survey"].theme_soundings :is(.shutter_wire, #contribution-grid, #tweets-chart, .shutter_mount, .shutter_mount_caption, .shutter_prints, .shutter_plate_number, .issue-list) {
+    position: relative;
+    z-index: 5;
+}
+
+/* As wide as in the other themes. */
+.theme_soundings #contribution-grid {
+    max-width: calc(1200px + 2rem);
+}
+
+/* A day's atoms are as bright as there were many. */
+.theme_soundings #contribution-grid .contrib-cell {
+    border-radius: 50%;
+    background: var(--soundings-amber);
+    scale: .84;
+}
+
+.theme_soundings #contribution-grid .contrib-empty { background: var(--soundings-ivory); opacity: .16; scale: .26; }
+.theme_soundings #contribution-grid .bg-emerald-200 { opacity: .45; scale: .6; }
+.theme_soundings #contribution-grid .bg-emerald-400 { opacity: .7; scale: .74; }
+.theme_soundings #contribution-grid .bg-emerald-700 { background: #ffd994; box-shadow: 0 0 9px rgb(255 190 90 / .8); scale: .96; }
+
+.theme_soundings #contribution-grid .contrib-cell:hover {
+    outline: 2px solid var(--soundings-vermilion);
+    opacity: 1;
+}
+
+.theme_soundings :is(#contrib-tooltip, .viz-tip, [data-chart-tooltip]) {
+    border: 0;
+    background: #f6e7cb !important;
+    color: var(--soundings-ink) !important;
+    box-shadow: none;
+}
+
+
+/*
+ * Books and old tweets
+ */
+
+:root.theme_soundings .shutter_log h2 {
+    color: var(--soundings-ivory);
+    font: 500 2.1rem / 1 'Newsreader', Georgia, serif;
+    font-variant-numeric: lining-nums;
+    letter-spacing: -.01em;
+}
+
+:root.theme_soundings .shutter_log h3 {
+    color: var(--soundings-amber);
+    font: 500 .76rem / 1 'IBM Plex Mono', ui-monospace, monospace;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+:root.theme_soundings .shutter_log .font-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+[data-soundings="survey"].theme_soundings .shutter_log {
+    position: relative;
+    z-index: 5;
+}
+
+.theme_soundings .shutter_log_books > .md\:flex > :first-child {
+    display: none; /* the gauge has the years */
+}
+
+[data-soundings="survey"].theme_soundings .shutter_log_books {
+    max-width: 78rem;
+    margin: 0;
+    padding: 0 3vw 0 var(--soundings-text);
+}
+
+.theme_soundings .shutter_log_books > .md\:flex > :last-child {
+    border: 0;
+}
+
+:root.theme_soundings .shutter_log_books div:is(.border-b-\[1px\]) {
+    padding-left: 0;
+    border-color: var(--soundings-hair);
+}
+
+:root.theme_soundings .shutter_log_books div:has(> h2) {
+    padding: 2.6rem 0 .6rem;
+    border-bottom: 2px solid rgb(248 236 214 / .82);
+    scroll-margin-top: 20vh;
+}
+
+:root.theme_soundings .shutter_log_books .font-semibold {
+    font: 500 1.16rem / 1.2 'Newsreader', Georgia, serif;
+}
+
+:root.theme_soundings .shutter_log_books .basis-\[80px\] {
+    color: var(--soundings-amber);
+}
+
+/* These have years, and months, of their own, so the line's beside them. */
+[data-soundings="survey"].theme_soundings .shutter_page:has(#twitter-nav) .soundings_line {
+    display: none;
+}
+
+
+/*
+ * Sequences and photos
+ */
+
+:root.theme_soundings .shutter_plate_number {
+    color: var(--soundings-amber);
+    font: 500 .8rem / 1 'IBM Plex Mono', ui-monospace, monospace;
+    letter-spacing: .13em;
+}
+
+.theme_soundings .shutter_hero + .shutter_plate_number {
+    display: none;
+}
+
+/* Only what has years beside it, or a list that starts there, has the line. */
+[data-soundings="survey"].theme_soundings .shutter_page:is(:has(.shutter_mount), :has(.shutter_prints), :has(.shutter_wire):not(:has(.soundings_gauge))) .soundings_line {
+    bottom: calc(100% - var(--soundings-dive) * .96);
+}
+
+
+/*
+ * Contact sheets, which are plates from the expedition's photo album, one for each year,
+ * strung on two ropes and let down into the dark. At night, a pointer's a torch.
+ */
+
+@property --soundings-beam {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+
+.theme_soundings .sequences_sheets {
+    --eyelets: 4.5%;
+    --hang: 5.5rem; /* how much rope there is between them */
+    --head: 6.9rem; /* a mat's heading */
+    --edge: 1.5rem; /* its marbled paper */
+    --mat-ink: #fff3db;
+    --mat-accent: #ffe2b0;
+    --mat-rule: rgb(255 243 219 / .5);
+    --print: #fffdf5;
+    position: relative;
+    z-index: 1;
+    max-width: calc(1240px + 2 * clamp(0rem, 3vw, 3rem));
+    margin-bottom: 0;
+    padding: 2rem clamp(0rem, 3vw, 3rem) 0;
+}
+
+.theme_soundings .sequences_sheet {
+    position: relative;
+    margin: 0;
+    padding-top: var(--hang);
+    scroll-margin-top: -1rem;
+}
+
+/* The ropes, which the next one hangs from too. */
+.theme_soundings .sequences_sheet::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+        repeating-linear-gradient(118deg, #d9bd86 0 2px, #8a6c3c 2px 3.4px) calc(var(--eyelets) - .1rem) 0 / 4px 100% no-repeat,
+        repeating-linear-gradient(118deg, #d9bd86 0 2px, #8a6c3c 2px 3.4px) calc(100% - var(--eyelets) + .1rem) 0 / 4px 100% no-repeat;
+}
+
+.theme_soundings .sequences_sheet:first-child::before {
+    inset-block-start: -4rem;
+    mask: linear-gradient(transparent, #000 9rem);
+}
+
+.theme_soundings .sequences_sheet:last-of-type {
+    margin-bottom: 4rem;
+}
+
+.theme_soundings .sequences_sheet:last-of-type::before {
+    inset-block-end: -9rem;
+    mask: linear-gradient(#000 calc(100% - 12rem), transparent);
+}
+
+/* Color goes away on the way down, and red's the first to, until there's only blue. So do
+   the years', from the newest. */
+.theme_soundings .sequences_sheet { --corner: color-mix(in srgb, var(--mat), #05070f 58%); }
+.theme_soundings .sequences_sheet { --mat: #2b3070; --marble: image-set(url('/assets/images/themes/soundings/marble-7.avif') type('image/avif'), url('/assets/images/themes/soundings/marble-7.webp') type('image/webp')); }
+.theme_soundings .sequences_sheet:nth-child(1) { --mat: #b5371a; --marble: image-set(url('/assets/images/themes/soundings/marble-1.avif') type('image/avif'), url('/assets/images/themes/soundings/marble-1.webp') type('image/webp')); }
+.theme_soundings .sequences_sheet:nth-child(2) { --mat: #e58430; --marble: image-set(url('/assets/images/themes/soundings/marble-2.avif') type('image/avif'), url('/assets/images/themes/soundings/marble-2.webp') type('image/webp')); }
+.theme_soundings .sequences_sheet:nth-child(3) { --mat: #e2ae3c; --marble: image-set(url('/assets/images/themes/soundings/marble-3.avif') type('image/avif'), url('/assets/images/themes/soundings/marble-3.webp') type('image/webp')); }
+.theme_soundings .sequences_sheet:nth-child(4) { --mat: #2f6b3c; --marble: image-set(url('/assets/images/themes/soundings/marble-4.avif') type('image/avif'), url('/assets/images/themes/soundings/marble-4.webp') type('image/webp')); }
+.theme_soundings .sequences_sheet:nth-child(5) { --mat: #0f6461; --marble: image-set(url('/assets/images/themes/soundings/marble-5.avif') type('image/avif'), url('/assets/images/themes/soundings/marble-5.webp') type('image/webp')); }
+.theme_soundings .sequences_sheet:nth-child(6) { --mat: #1b4f88; --marble: image-set(url('/assets/images/themes/soundings/marble-6.avif') type('image/avif'), url('/assets/images/themes/soundings/marble-6.webp') type('image/webp')); }
+
+/* Its paper's downloaded once it's close (soundings.js), and it's plain until then. */
+.theme_soundings .sequences_sheet:not(.is_close) { --marble: none !important; }
+
+/* The brightest are for dark ink. */
+:root.theme_soundings:not(.dark) .sequences_sheet:is(:nth-child(2), :nth-child(3)) {
+    --mat-ink: #1b1420;
+    --mat-accent: #5a1607;
+    --mat-rule: rgb(27 20 32 / .5);
+}
+
+.theme_soundings.dark .sequences_sheet:nth-child(2) { --mat: #a04c12; }
+.theme_soundings.dark .sequences_sheet:nth-child(3) { --mat: #80590d; }
+
+/* A mat is colored card with an edge of marbled paper, like the inside of an old book's
+   cover, and a line of gilt between them. Its heading and frames are two halves of it. */
+:root.theme_soundings .sequences_sheet > h2,
+:root.theme_soundings .sequences_frames {
+    --eyelet: radial-gradient(circle, #1b1a17 0 2.5px, #d8b56a 3px 4.2px, #7d5d27 5.4px, #e9cf93 6px, #5b431a 6.6px, transparent 7.2px);
+    --gilt: #e6c27a;
+    --grain: image-set(url('/assets/images/themes/soundings/paper.avif') type('image/avif'), url('/assets/images/themes/soundings/paper.webp') type('image/webp')) 0 0 / 176px padding-box;
+    border: var(--edge) solid transparent;
+    background-origin: border-box;
+    color: var(--mat-ink);
+}
+
+:root.theme_soundings .sequences_sheet > h2 {
+    z-index: 0 !important; /* under the dark, at night */
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    box-sizing: border-box;
+    height: var(--head);
+    margin: 0;
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+    padding: 2rem clamp(.6rem, 2.4vw, 2rem) 0;
+    background:
+        var(--eyelet) calc(var(--eyelets) - .5rem) calc(var(--edge) / 2 - 9px) / 18px 18px no-repeat border-box,
+        var(--eyelet) calc(100% - var(--eyelets) + .5rem) calc(var(--edge) / 2 - 9px) / 18px 18px no-repeat border-box,
+        var(--grain),
+        linear-gradient(rgb(255 255 255 / .07), transparent) padding-box,
+        linear-gradient(var(--mat), var(--mat)) padding-box,
+        var(--marble) 0 0 / 326px border-box var(--corner);
+    box-shadow: inset 0 2px var(--gilt), inset 2px 0 var(--gilt), inset -2px 0 var(--gilt);
+    font: 500 2.7rem / 1 'Newsreader', Georgia, serif;
+    font-variant-numeric: lining-nums;
+    letter-spacing: -.015em;
+}
+
+.theme_soundings .soundings_tally {
+    display: inline;
+    color: var(--mat-accent);
+    font: 500 .76rem / 1 'IBM Plex Mono', ui-monospace, monospace;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+
+:root.theme_soundings .sequences_frames {
+    --rule: calc(100% - 2 * (var(--edge) + clamp(.6rem, 2.4vw, 2rem)));
+    position: relative;
+    gap: 1.5rem 1.35rem;
+    margin-top: -1px; /* or there can be a hairline between it and its heading */
+    border-top: 0;
+    border-radius: 0 0 4px 4px;
+    padding: 1.7rem clamp(.6rem, 2.4vw, 2rem) 2rem;
+    background:
+        var(--eyelet) calc(var(--eyelets) - .5rem) calc(100% - var(--edge) / 2 + 9px) / 18px 18px no-repeat border-box,
+        var(--eyelet) calc(100% - var(--eyelets) + .5rem) calc(100% - var(--edge) / 2 + 9px) / 18px 18px no-repeat border-box,
+        linear-gradient(var(--mat-rule), var(--mat-rule)) 50% 0 / var(--rule) 2px no-repeat border-box,
+        linear-gradient(var(--mat-rule), var(--mat-rule)) 50% 4px / var(--rule) 1px no-repeat border-box,
+        var(--grain),
+        linear-gradient(transparent 60%, rgb(0 0 0 / .12)) padding-box,
+        linear-gradient(var(--mat), var(--mat)) padding-box,
+        var(--marble) 0 calc(1px - var(--head)) / 326px border-box var(--corner);
+    box-shadow:
+        inset 0 -2px var(--gilt), inset 2px 0 var(--gilt), inset -2px 0 var(--gilt),
+        0 2.7rem 2.6rem -1.3rem rgb(0 9 20 / .6); /* which starts under its heading */
+}
+
+/* Prints, held by their corners. No two were put in quite as straight. */
+.theme_soundings .sequences_frames li {
+    --lean: -.5deg;
+}
+
+.theme_soundings .sequences_frames li:nth-child(3n + 2) { --lean: .4deg; }
+.theme_soundings .sequences_frames li:nth-child(4n) { --lean: .9deg; }
+.theme_soundings .sequences_frames li:nth-child(5n + 3) { --lean: -1deg; }
+.theme_soundings .sequences_frames li:nth-child(7n) { --lean: .1deg; }
+
+.theme_soundings .sequences_frames a {
+    position: relative;
+    border: 0;
+    color: inherit;
+}
+
+.theme_soundings .sequences_frames :is(picture, a > img) {
+    display: block;
+    position: relative;
+    rotate: var(--lean);
+    transition: scale 260ms cubic-bezier(.3, 1.5, .5, 1), rotate 260ms ease;
+}
+
+.theme_soundings .sequences_frames img {
+    display: block;
+    border: 5px solid var(--print);
+    border-radius: 1px;
+    box-shadow: 0 1px 2px rgb(40 25 5 / .45), 0 4px 9px -3px rgb(40 25 5 / .4);
+}
+
+.theme_soundings .sequences_frames picture::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    background:
+        linear-gradient(135deg, var(--corner) 50%, transparent 51%) 0 0,
+        linear-gradient(225deg, var(--corner) 50%, transparent 51%) 100% 0,
+        linear-gradient(45deg, var(--corner) 50%, transparent 51%) 0 100%,
+        linear-gradient(315deg, var(--corner) 50%, transparent 51%) 100% 100%;
+    background-repeat: no-repeat;
+    background-size: 18px 18px;
+    filter: drop-shadow(0 1px 1px rgb(20 10 0 / .35));
+    pointer-events: none;
+}
+
+.theme_soundings .sequences_frames a > span {
+    display: -webkit-box;
+    margin-top: .7rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: inherit;
+    font: 500 .98rem / 1.24 'Newsreader', Georgia, serif;
+    text-wrap: balance;
+    white-space: normal;
+}
+
+.theme_soundings .sequences_frames b {
+    margin-right: .3rem;
+    color: var(--mat-accent);
+    font: 500 .72rem / 1 'IBM Plex Mono', ui-monospace, monospace;
+    letter-spacing: .06em;
+}
+
+.theme_soundings .sequences_frames a:is(:hover, :focus-visible) :is(picture, span) {
+    rotate: 0deg;
+}
+
+.theme_soundings .sequences_frames a:is(:hover, :focus-visible) picture {
+    z-index: 2;
+    scale: 1.06;
+}
+
+.theme_soundings .sequences_frames a:is(:hover, :focus-visible) > span {
+    color: var(--mat-accent);
+}
+
+.theme_soundings .sequences_frames li:target::after {
+    z-index: 3;
+    inset: -5% -5% 8%;
+    border-color: #c23f1b;
+}
+
+:root.theme_soundings .sequences_enlarged > summary {
+    margin: 1.6rem auto 0;
+    border-color: var(--soundings-hair);
+    border-radius: 2px;
+    padding: .6rem 1.1rem;
+    background: rgb(4 24 44 / .5);
+    color: var(--soundings-ivory);
+    font: 500 .76rem / 1 'IBM Plex Mono', ui-monospace, monospace;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    transition: border-color 200ms ease, color 200ms ease;
+}
+
+:root.theme_soundings .sequences_enlarged > summary:hover {
+    border-color: var(--soundings-amber);
+    color: var(--soundings-amber);
+}
+
+:root.theme_soundings .sequences_enlarged[open] > summary {
+    margin-bottom: 3rem;
+    background: #06203a;
+}
+
+/* In the dark, their colors only come back where there's a light on them, which is what
+   one's for down there. */
+.theme_soundings.dark .sequences_sheets {
+    --print: #e9e0cc;
+}
+
+.theme_soundings.dark .sequences_sheet::before {
+    filter: brightness(.5);
+}
+
+.theme_soundings.dark .sequences_sheet:is(:hover, :focus-within) { --soundings-beam: 17rem; }
+.theme_soundings.dark .sequences_sheet { transition: --soundings-beam 420ms ease; }
+
+@media (hover: hover) {
+    .theme_soundings.dark .sequences_frames::before,
+    .theme_soundings.dark .sequences_frames::after {
+        --at: circle var(--soundings-beam) at var(--torch-x, 50%) calc(var(--torch-y, 50%) + var(--head));
+        content: "";
+        position: absolute;
+        inset: calc(-1 * var(--head)) calc(-1 * var(--edge)) calc(-1 * var(--edge));
+        z-index: 3;
+        border-radius: inherit;
+        pointer-events: none;
+    }
+
+    .theme_soundings.dark .sequences_frames::before {
+        background: rgb(3 10 26 / .5);
+        mask: radial-gradient(var(--at), transparent 30%, #000);
+    }
+
+    .theme_soundings.dark .sequences_frames::after {
+        background: radial-gradient(var(--at), rgb(255 206 132 / .25), rgb(255 190 105 / .07) 60%, transparent);
+        mix-blend-mode: screen;
+    }
+}
+
+
+/*
+ * Newsletters, whose own styles are in their layouts
+ */
+
+:root.theme_soundings[data-soundings] :is(.nanoglyph_content, .passages_content) {
+    color: var(--soundings-text-color);
+    font: 500 1.13rem / 1.62 'Newsreader', Georgia, serif;
+}
+
+:root.theme_soundings[data-soundings] :is(.nanoglyph_content, .passages_content) :is(h1, h2, h3, h4, strong, blockquote, #nanoglyph, #passages) {
+    color: var(--soundings-strong);
+}
+
+:root.theme_soundings[data-soundings] :is(.nanoglyph_content, .passages_content) :is(h2, h3, h4) {
+    margin: 2em 0 .5em;
+    font: 500 1.6em / 1.18 'Newsreader', Georgia, serif;
+    letter-spacing: -.005em;
+}
+
+:root.theme_soundings[data-soundings] :is(.nanoglyph_content, .passages_content) :is(h3, h4) { font-size: 1.3em; }
+
+:root.theme_soundings[data-soundings] :is(.nanoglyph_content, .passages_content) a {
+    border-color: var(--soundings-vermilion);
+    color: var(--soundings-strong);
+    font-weight: inherit;
+}
+
+:root.theme_soundings[data-soundings] :is(.nanoglyph_content, .passages_content) a:hover {
+    color: var(--soundings-amber);
+}
+
+:root.theme_soundings[data-soundings] :is(.nanoglyph_content, .passages_content) blockquote { border-color: var(--soundings-vermilion); }
+:root.theme_soundings[data-soundings] :is(.nanoglyph_content, .passages_content) hr { border-color: var(--soundings-hair); }
+:root.theme_soundings[data-soundings] :is(.nanoglyph_content, .passages_content) li::marker { color: var(--soundings-amber); }
+:root.theme_soundings[data-soundings] :is(.nanoglyph_content, .passages_content) :is(#about, #signature, .footnotes) { color: var(--soundings-muted); }
+:root.theme_soundings[data-soundings] :is(.nanoglyph_content, .passages_content, .fragment_content) :not(pre) > code { background: rgb(1 6 16 / .35); color: var(--soundings-ivory); }
+
+/* An issue */
+:root.theme_soundings[data-soundings="article"] .web_only .shutter_page > .shutter_hero {
+    max-width: 640px;
+    padding: clamp(2rem, 5vw, 4.5rem) 20px 1rem;
+}
+
+:root.theme_soundings[data-soundings="article"] .web_only .shutter_hero > #header {
+    display: none;
+}
+
+:root.theme_soundings[data-soundings="article"] .web_only .shutter_hero > h1 {
+    margin: 0;
+    font: 500 clamp(2.6rem, 4.7vw, 4.2rem) / 1.04 'Newsreader', Georgia, serif;
+    letter-spacing: -.018em;
+    text-align: left;
+    text-wrap: balance;
+}
+
+/* The lists of them */
+:root.theme_soundings[data-soundings="survey"] .web_only .shutter_page > .shutter_hero {
+    max-width: none;
+    height: auto;
+}
+
+:root.theme_soundings[data-soundings="survey"] .web_only .shutter_hero > #header {
+    display: flow-root;
+    height: calc(var(--soundings-dive) - var(--soundings-band) - clamp(2rem, 5vw, 5.5rem));
+    margin: 0;
+}
+
+:root.theme_soundings[data-soundings="survey"] .web_only .shutter_hero > #header > p {
+    max-width: min(30rem, 36vw);
+    margin: 1.2rem 0 0;
+    text-align: left;
+}
+
+:root.theme_soundings[data-soundings="survey"] .web_only .shutter_hero > #header > :is(#nanoglyph, #passages) {
+    max-width: none;
+    margin: 0 0 0 -.04em;
+    font: italic 900 clamp(4rem, 9vw, 10rem) / 1 'Soundings Masthead', Didot, serif;
+    letter-spacing: -.02em;
+    text-transform: none;
+}
+
+:root.theme_soundings .web_only .shutter_page #subscribe {
+    margin: 1.2rem 0 0;
+    text-align: left;
+}
+
+:root.theme_soundings[data-soundings="survey"] .web_only .issue-list {
+    max-width: 44rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+:root.theme_soundings[data-soundings="survey"] .web_only .issue-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.5rem;
+    margin: 0;
+    padding: .55rem 0;
+    border-bottom: 1px solid var(--soundings-hair);
+}
+
+:root.theme_soundings[data-soundings="survey"] .web_only .issue-list a {
+    border: 0;
+    font-size: 1.2em;
+    line-height: 1.2;
+}
+
+:root.theme_soundings[data-soundings="survey"] .web_only .shutter_page .issue-list .published-date {
+    flex: none;
+    color: var(--soundings-amber);
+    font: 500 .74rem / 1 'IBM Plex Mono', ui-monospace, monospace;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+
+:root.theme_soundings[data-soundings] .shutter_page.shutter_page :is(.shutter_coupon, #subscribe) input {
+    height: 2.7rem;
+    margin: .3rem .4rem .3rem 0;
+    padding: 0 1rem;
+    border: 1px solid var(--soundings-strong);
+    border-radius: 2px;
+    background: transparent !important;
+    color: var(--soundings-strong) !important;
+    font: 500 1rem / 1 'Newsreader', Georgia, serif;
+    text-transform: none;
+}
+
+:root.theme_soundings[data-soundings] .shutter_page.shutter_page :is(.shutter_coupon, #subscribe) input::placeholder {
+    color: var(--soundings-muted);
+}
+
+:root.theme_soundings[data-soundings] .shutter_page.shutter_page :is(.shutter_coupon, #subscribe) input[type="submit"] {
+    border-color: #c23f1b;
+    background: #c23f1b !important;
+    color: #fff8e8 !important;
+    cursor: pointer;
+}
+
+
+/*
+ * On deck: pages without a date, which are above the water. Each is a chart that's
+ * spread out under something from the boat, and the boat's at the end of it.
+ */
+
+:root.theme_soundings[data-soundings="deck"] {
+    --soundings-sheet: #f8ead0;
+    --soundings-sheet-inset: clamp(0rem, 2.4vw, 3rem);
+    --soundings-chart: none;
+    --soundings-chart-far: none;
+}
+
+:root.theme_soundings.dark[data-soundings="deck"] {
+    --soundings-sheet: #0d1d36;
+}
+
+/* Only where there's room for it beside the writing. Its far sides are in another file,
+   for the few windows that are wide enough to see them. */
+@media (min-width: 900px) {
+    :root.theme_soundings[data-soundings="deck"] { --soundings-chart: url('/assets/images/themes/soundings/chart.svg'); }
+    :root.theme_soundings.dark[data-soundings="deck"] { --soundings-chart: url('/assets/images/themes/soundings/chart-night.svg'); }
+}
+
+@media (min-width: 2080px) {
+    :root.theme_soundings[data-soundings="deck"] { --soundings-chart-far: url('/assets/images/themes/soundings/chart-far.svg'); }
+    :root.theme_soundings.dark[data-soundings="deck"] { --soundings-chart-far: url('/assets/images/themes/soundings/chart-night-far.svg'); }
+}
+
+:root.theme_soundings[data-soundings="deck"] body {
+    position: relative;
+    isolation: isolate;
+    background: #f7b491;
+}
+
+:root.theme_soundings.dark[data-soundings="deck"] body {
+    background: #0a1430;
+}
+
+:root.theme_soundings[data-soundings="deck"] body::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 42rem;
+    background: url('/assets/images/themes/soundings/sky.webp') right top / cover no-repeat;
+    background-image: image-set(url('/assets/images/themes/soundings/sky.avif') type('image/avif'), url('/assets/images/themes/soundings/sky.webp') type('image/webp'));
+    mask-image: linear-gradient(#000 70%, transparent);
+}
+
+/* Darker behind the text than it's painted. */
+:root.theme_soundings.dark[data-soundings="deck"] body::before {
+    background-image: linear-gradient(90deg, rgb(9 18 42 / .88) 30%, transparent 75%), url('/assets/images/themes/soundings/sky-night.webp');
+    background-image: linear-gradient(90deg, rgb(9 18 42 / .88) 30%, transparent 75%), image-set(url('/assets/images/themes/soundings/sky-night.avif') type('image/avif'), url('/assets/images/themes/soundings/sky-night.webp') type('image/webp'));
+}
+
+[data-soundings="deck"].theme_soundings .shutter_page {
+    position: relative;
+    isolation: isolate;
+    overflow: clip; /* the chart goes on forever */
+    margin-top: -8rem; /* behind the nav, so that a hat there isn't clipped too */
+    padding-top: 8rem;
+    color: var(--soundings-text-color);
+}
+
+[data-soundings="deck"].theme_soundings .shutter_nav {
+    position: relative;
+    z-index: 1;
+}
+
+[data-soundings="deck"].theme_soundings .shutter_flush {
+    margin: 0;
+}
+
+[data-soundings="deck"].theme_soundings .shutter_hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    max-width: min(72rem, 100vw - 8vw - 4rem);
+    min-height: clamp(18rem, 29vw, 27rem);
+    margin: 0 auto 4.5rem;
+    padding: 2rem 0 2.6rem;
+}
+
+/* The chart, which is behind everything from here down to the sea. Its border is ruled in
+   minutes, and its lines stay out from behind the text. */
+[data-soundings="deck"].theme_soundings .shutter_hero::after {
+    --ink: var(--soundings-strong);
+    --minutes: 0deg, var(--ink) 0 46px, var(--soundings-sheet) 46px 92px;
+    /* Moalboal's on the left, and Sogod Bay's on the right. It's once for each stretch of
+       the page, because Chrome blurs an SVG that's repeated.
+
+       To go back to the first chart, which was of nowhere, this can be
+       var(--soundings-chart) 50% 0 / 1100px instead, and --soundings-chart can be
+       chart-invented.svg, and chart-invented-night.svg in dark mode. */
+    --soundings-charts:
+        var(--soundings-chart) calc(50% - 55px) 0 no-repeat,
+        var(--soundings-chart) calc(50% - 55px) 2500px no-repeat,
+        var(--soundings-chart) calc(50% - 55px) 5000px no-repeat,
+        var(--soundings-chart) calc(50% - 55px) 7500px no-repeat,
+        var(--soundings-chart) calc(50% - 55px) 10000px no-repeat,
+        var(--soundings-chart) calc(50% - 55px) 12500px no-repeat,
+        var(--soundings-chart) calc(50% - 55px) 15000px no-repeat,
+        var(--soundings-chart) calc(50% - 55px) 17500px no-repeat,
+        var(--soundings-chart) calc(50% - 55px) 20000px no-repeat,
+        var(--soundings-chart) calc(50% - 55px) 22500px no-repeat,
+        var(--soundings-chart) calc(50% - 55px) 25000px no-repeat,
+        var(--soundings-chart-far) calc(50% - 55px) 0 no-repeat,
+        var(--soundings-chart-far) calc(50% - 55px) 2500px no-repeat,
+        var(--soundings-chart-far) calc(50% - 55px) 5000px no-repeat,
+        var(--soundings-chart-far) calc(50% - 55px) 7500px no-repeat,
+        var(--soundings-chart-far) calc(50% - 55px) 10000px no-repeat,
+        var(--soundings-chart-far) calc(50% - 55px) 12500px no-repeat,
+        var(--soundings-chart-far) calc(50% - 55px) 15000px no-repeat,
+        var(--soundings-chart-far) calc(50% - 55px) 17500px no-repeat,
+        var(--soundings-chart-far) calc(50% - 55px) 20000px no-repeat,
+        var(--soundings-chart-far) calc(50% - 55px) 22500px no-repeat,
+        var(--soundings-chart-far) calc(50% - 55px) 25000px no-repeat;
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: calc(50% - 50vw + var(--soundings-sheet-inset));
+    z-index: -1;
+    width: calc(100vw - 2 * var(--soundings-sheet-inset));
+    height: 9999rem;
+    border: 1px solid var(--ink);
+    background:
+        repeating-linear-gradient(90deg, var(--ink) 0 46px, var(--soundings-sheet) 46px 92px) 0 0 / 100% 7px no-repeat,
+        repeating-linear-gradient(var(--minutes)) 0 0 / 7px 100% no-repeat,
+        repeating-linear-gradient(var(--minutes)) 100% 0 / 7px 100% no-repeat,
+        linear-gradient(var(--ink), var(--ink)) 0 7px / 100% 1px no-repeat,
+        linear-gradient(var(--ink), var(--ink)) 7px 0 / 1px 100% no-repeat,
+        linear-gradient(var(--ink), var(--ink)) calc(100% - 7px) 0 / 1px 100% no-repeat,
+        linear-gradient(90deg, transparent calc(50% - 37rem), var(--soundings-sheet) calc(50% - 25rem), var(--soundings-sheet) calc(50% + 25rem), transparent calc(50% + 37rem)),
+        linear-gradient(90deg, var(--soundings-sheet) calc(50% - 1420px), transparent calc(50% - 1180px), transparent calc(50% + 1090px), var(--soundings-sheet) calc(50% + 1330px)), /* its edges, on very wide screens */
+        var(--soundings-charts),
+        var(--soundings-sheet);
+}
+
+:root.theme_soundings[data-soundings="deck"] .shutter_hero .shutter_headline {
+    max-width: 62%;
+    margin: 0 0 0 -.03em;
+    color: var(--soundings-strong);
+    font: italic 900 clamp(4rem, 9vw, 9.5rem) / .98 'Soundings Masthead', 'Playfair Display', Didot, serif;
+    letter-spacing: -.02em;
+    text-align: left;
+}
+
+:root.theme_soundings[data-soundings="deck"] .shutter_hero .shutter_headline_long {
+    font-size: clamp(3.2rem, 6.6vw, 7rem);
+}
+
+:root.theme_soundings[data-soundings="deck"] .shutter_headline a {
+    border: 0;
+    color: inherit;
+    font: inherit;
+}
+
+[data-soundings="deck"].theme_soundings .shutter_hero > .container {
+    max-width: min(33rem, 52%);
+    margin: 1.3rem 0 0;
+}
+
+:root.theme_soundings[data-soundings="deck"] .shutter_hero > .container p {
+    margin: 0;
+    color: var(--soundings-strong);
+    font: 500 1.2rem / 1.45 'Newsreader', Georgia, serif;
+    text-align: left;
+    text-wrap: pretty;
+}
+
+.theme_soundings .soundings_thing {
+    display: block;
+    position: absolute;
+    right: 0;
+    bottom: -2.5rem;
+    z-index: 1;
+    width: min(33vw, 29rem);
+    pointer-events: none;
+}
+
+.theme_soundings .soundings_thing picture {
+    display: block;
+}
+
+.theme_soundings .soundings_thing img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    filter: drop-shadow(0 10px 8px rgb(60 20 10 / .3));
+}
+
+.theme_soundings.dark .soundings_thing img {
+    filter: brightness(.62) saturate(.8) drop-shadow(0 10px 8px rgb(0 0 0 / .5));
+}
+
+.soundings_thing_helmet { width: min(28vw, 24rem) !important; }
+.soundings_thing_logbook { bottom: -3.9rem !important; width: min(31vw, 27.4rem) !important; } /* its ink's on the chart */
+.soundings_thing_sanderlings { bottom: -.6rem !important; width: min(44vw, 38rem) !important; }
+
+/* Where I've worked, in bigger sizes, because Newsreader's letters are smaller than the
+   usual font's. */
+:root.theme_soundings .work_history { --label: 15.5rem; }
+:root.theme_soundings .work_history li { padding-block: .6rem; }
+:root.theme_soundings .work_history_name { font-size: 1.15rem; line-height: 1.35; }
+:root.theme_soundings .work_history_detail { margin-top: .15rem; color: var(--soundings-text-color); font-size: .98rem; line-height: 1.35; font-variant-numeric: lining-nums tabular-nums; }
+:root.theme_soundings .work_history_acquired { margin-left: .5rem; color: var(--soundings-text-color); font: 500 .72rem / 1 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .06em; }
+:root.theme_soundings .work_history_year { color: var(--soundings-text-color); font-size: .875rem; }
+:root.theme_soundings .work_history_popup > div { font-size: .95rem; }
+:root.theme_soundings .work_history_popup > div:first-child { font-size: 1.05rem; }
+:root.theme_soundings .work_history_popup > div:first-child > span:last-child:not(:first-child) { font-size: .75rem; }
+
+@media (max-width: 767px) {
+    :root.theme_soundings .work_history { --label: 9.9rem; }
+    :root.theme_soundings .work_history li > :first-child { padding-right: .25rem; }
+    :root.theme_soundings .work_history_name { font-size: 1rem; }
+    :root.theme_soundings .work_history_detail { font-size: .9rem; }
+    :root.theme_soundings .work_history_popup { max-width: 10.5rem; }
+    :root.theme_soundings .work_history_popup > div { font-size: .875rem; }
+    :root.theme_soundings .work_history_popup > div:first-child { font-size: .95rem; }
+    :root.theme_soundings .work_history_acquired { margin-left: 0; }
+    :root.theme_soundings .work_history_year { font-size: .75rem; }
+}
+
+/* Charts go all the way across, which here is to the edges of the paper, and have enough
+   lines of their own. */
+[data-soundings="deck"].theme_soundings .shutter_page:has(.viz-chart) .shutter_hero::after {
+    --soundings-chart: none;
+    --soundings-chart-far: none;
+}
+
+[data-soundings="deck"].theme_soundings .shutter_page > :is(figure, .grid) {
+    margin-inline: calc(var(--soundings-sheet-inset) + .6rem);
+}
+
+[data-soundings="deck"].theme_soundings .stats-tables {
+    width: calc(100% - 2 * var(--soundings-sheet-inset) - 1rem);
+}
+
+[data-soundings="deck"].theme_soundings .stats-nav {
+    justify-content: flex-start;
+    max-width: 56%;
+    margin: 1.4rem 0 0;
+    border: 0;
+    padding: 0;
+}
+
+:root.theme_soundings .stats-nav a { color: var(--soundings-strong); }
+
+/* Darker than usual, for this paper. They were checked for color blindness and contrast
+   on it together. The usual ones are fine on the dark one. */
+:root.theme_soundings:not(.dark) .viz-all { --viz: #5b5f6c; }
+:root.theme_soundings:not(.dark) .viz-human { --viz: #1f6fc4; }
+:root.theme_soundings:not(.dark) .viz-feed { --viz: #d0501c; }
+:root.theme_soundings:not(.dark) .viz-bot { --viz: #008a78; }
+:root.theme_soundings .viz-dot { border-color: var(--soundings-sheet); }
+
+/* A page whose text is usually sans-serif. */
+:root.theme_soundings[data-soundings="deck"] .prose,
+:root.theme_soundings[data-soundings="deck"] .prose :is(p, li, blockquote p) {
+    font-family: 'Newsreader', Georgia, serif;
+}
+
+[data-soundings="deck"].theme_soundings .shutter_page :is(.shutter_flush, .shutter_page) > .container:not(.shutter_hero) {
+    max-width: 44rem;
+}
+
+/* The boat, and what's under it. */
+.theme_soundings .soundings_afloat {
+    display: block;
+    position: relative;
+    z-index: 2;
+    height: clamp(17rem, 25vw, 24rem);
+    margin-top: calc(min(29vw, 36rem) * .313 + 5rem);
+    background: linear-gradient(#17696a, #10565f 40%, #0b4453);
+}
+
+.dark .soundings_afloat {
+    background: linear-gradient(#0a2c40, #072235 40%, #051b2e);
+}
+
+.soundings_afloat .soundings_light {
+    height: 100%;
+}
+
+.soundings_afloat .soundings_boat { left: 52%; }
+.soundings_afloat .soundings_buoy { left: calc(52% + min(29vw, 36rem) * 1.11); }
+
+.soundings_afloat .soundings_school {
+    position: absolute;
+    top: 42%;
+    left: 63%;
+    width: 21vw;
+}
+
+:root.theme_soundings #twitter-years-bar {
+    border-color: var(--soundings-hair);
+    background: #08304a;
+}
+
+.soundings_dive {
+    position: absolute;
+    top: 52%;
+    left: clamp(1.25rem, 9.6vw, 12rem);
+    z-index: 6;
+    color: var(--soundings-ivory);
+    font: italic 900 clamp(2.6rem, 4.6vw, 5rem) / 1 'Soundings Masthead', Didot, serif;
+    text-decoration: underline transparent 2px;
+    text-underline-offset: .14em;
+    transition: text-decoration-color 200ms ease;
+}
+
+.soundings_dive:hover {
+    text-decoration-color: var(--soundings-vermilion);
+}
+
+
+/*
+ * Other pages on tablets
+ */
+
+@media (max-width: 1439px) {
+    /* Photos go across the whole page here, so there's no room for years beside them. */
+    [data-soundings="survey"].theme_soundings .shutter_page:has(.shutter_wire) :is(.soundings_line, .soundings_gauge) {
+        display: none;
+    }
+}
+
+@media (max-width: 1099px) {
+    :root.theme_soundings[data-soundings="survey"] {
+        --soundings-row: calc(100vw - var(--soundings-text) - 2.5rem);
+    }
+}
+
+@media (max-width: 1023px) {
+    .theme_soundings .soundings_creature_anglerfish {
+        top: -1rem;
+        right: -3vw;
+        width: 50vw;
+    }
+
+    :root.theme_soundings[data-soundings="survey"]:has(.issue-list) {
+        --soundings-dive: 32rem;
+    }
+
+    :root.theme_soundings[data-soundings="survey"] .web_only .issue-list {
+        padding-right: 1.5rem;
+    }
+
+    .theme_soundings .soundings_resident_nautilus {
+        right: 1rem;
+        width: 31vw;
+    }
+
+    /* Without the moon, which would be behind the nav. */
+    [data-soundings="survey"].theme_soundings.dark .shutter_nav {
+        background-position: left bottom;
+        background-size: 82rem auto;
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+    [data-soundings="article"].theme_soundings .shutter_hero > .container:has(> .soundings_meta) > * {
+        max-width: 31rem;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .theme_soundings .shutter_hero:not(:has(> .container > .soundings_meta)) > .soundings_creature:not(.soundings_creature_anglerfish) {
+        display: none;
+    }
+
+    [data-soundings="article"].theme_soundings .shutter_hero > .container > * {
+        max-width: 24rem;
+    }
+}
+
+
+/*
+ * Other pages on phones
+ */
+
+@media (max-width: 767px) {
+    :root.theme_soundings[data-soundings="survey"] {
+        --soundings-dive: 32rem;
+        --soundings-row: auto;
+    }
+
+    [data-soundings="survey"].theme_soundings .shutter_hero {
+        padding: calc(var(--soundings-band) + 1.4rem) 4.6rem 0 1.25rem;
+    }
+
+    :root[data-soundings="survey"].theme_soundings .shutter_headline {
+        font-size: 19vw;
+    }
+
+    [data-soundings="survey"].theme_soundings .shutter_hero .container {
+        max-width: none;
+        margin-top: .8rem;
+    }
+
+    :root[data-soundings="survey"].theme_soundings .shutter_hero .container p {
+        font-size: 1.08rem;
+    }
+
+    .soundings_resident {
+        right: 12vw;
+        bottom: .5rem;
+        width: 68vw;
+    }
+
+    [data-soundings="survey"].theme_soundings .shutter_index {
+        padding: 0 4.6rem 0 1.25rem;
+    }
+
+    .theme_soundings .shutter_index_story > div {
+        display: flex;
+        flex-direction: column;
+        gap: .3rem;
+        padding: .85rem 0 .8rem;
+    }
+
+    .theme_soundings .shutter_index_story > div a {
+        padding: 0;
+    }
+
+    .theme_soundings .soundings_floor picture {
+        width: 190vw;
+        left: -90vw;
+    }
+
+    .soundings_resident_camera { width: 54vw; }
+    .soundings_resident_cuttlefish { right: 5vw; bottom: 2rem; width: 78vw; }
+    .soundings_resident_gannet { top: auto; right: 6vw; bottom: 0; width: 58vw; }
+    .soundings_resident_manta { right: 6vw; width: 74vw; }
+    .theme_soundings .soundings_resident_nautilus { right: 6vw; bottom: .5rem; width: 62vw; }
+    .soundings_resident_reader { right: 18vw; width: 62vw; }
+    .soundings_resident_whale { right: 2vw; bottom: 2rem; width: 86vw; }
+    .soundings_resident_plankton { inset: 50% 20vw 2rem 4vw; width: auto; }
+
+    .theme_soundings .shutter_index .shutter_index_line {
+        grid-template-columns: 3.7rem 1fr;
+    }
+
+    .theme_soundings .shutter_index .shutter_index_line span {
+        font-size: .62rem;
+        letter-spacing: .02em;
+    }
+
+    .theme_soundings .soundings_bloom {
+        display: none;
+    }
+
+    [data-soundings="survey"].theme_soundings .shutter_page:not(:has(.soundings_gauge)) .soundings_line {
+        display: none;
+    }
+
+    [data-soundings="survey"].theme_soundings .shutter_log_books {
+        padding: 0 4.6rem 0 1.25rem;
+    }
+
+    /* Newsletters, which have a form to fit in too. */
+    :root.theme_soundings[data-soundings="survey"]:has(.issue-list) {
+        --soundings-dive: 42rem;
+    }
+
+    :root.theme_soundings[data-soundings="survey"] .web_only .shutter_page > .shutter_hero {
+        padding-right: 1.25rem;
+    }
+
+    :root.theme_soundings[data-soundings="survey"] .web_only .shutter_hero > #header > p {
+        max-width: none;
+    }
+
+    :root.theme_soundings[data-soundings="survey"] .web_only .shutter_hero > #header > :is(#nanoglyph, #passages) {
+        font-size: 17vw;
+    }
+
+    :root.theme_soundings[data-soundings="survey"] .web_only .shutter_hero > #header > #passages {
+        font-size: 12vw;
+    }
+
+    :root.theme_soundings[data-soundings="survey"] .web_only .issue-list li {
+        flex-direction: column;
+        gap: .4rem;
+    }
+
+    .theme_soundings .sequences_sheets {
+        --eyelets: 9%;
+        --hang: 3.6rem;
+        --head: 5.6rem;
+        --edge: 1rem;
+        padding-inline: .6rem;
+    }
+
+    :root.theme_soundings .sequences_sheet > h2 {
+        padding-top: 1.5rem;
+        font-size: 2.2rem;
+    }
+
+    :root.theme_soundings .sequences_frames {
+        gap: 1rem .8rem;
+        padding-top: 1.2rem;
+        padding-bottom: 1.3rem;
+    }
+
+    .theme_soundings .sequences_frames img {
+        border-width: 3px;
+    }
+
+    .theme_soundings .sequences_frames picture::after {
+        inset: -2px;
+        background-size: 12px 12px;
+    }
+
+    .theme_soundings .sequences_frames a > span {
+        margin-top: .5rem;
+        -webkit-line-clamp: 3;
+        font-size: .86rem;
+    }
+
+    .theme_soundings .sequences_frames b {
+        margin-right: 0;
+        font-size: .64rem;
+    }
+
+    /* Above the water */
+    :root.theme_soundings[data-soundings="deck"] {
+        --soundings-sheet-inset: 0rem;
+    }
+
+    :root.theme_soundings[data-soundings="deck"] body::before {
+        background-position: left top; /* without the sun, which would be behind the text */
+    }
+
+    :root.theme_soundings.dark[data-soundings="deck"] body::before {
+        background-position: 0 top, left top;
+    }
+
+    [data-soundings="deck"].theme_soundings .shutter_hero {
+        max-width: none;
+        min-height: 0;
+        margin-bottom: 3.5rem;
+        padding: 1.5rem .4rem 47vw;
+    }
+
+    [data-soundings="deck"].theme_soundings :is(.shutter_page, .shutter_flush:not([class*="px-"])) > .shutter_hero {
+        padding-inline: 1.4rem;
+    }
+
+    [data-soundings="deck"].theme_soundings .shutter_hero::after {
+        border-width: 1px 0 0;
+        background:
+            repeating-linear-gradient(90deg, var(--ink) 0 34px, var(--soundings-sheet) 34px 68px) 0 0 / 100% 7px no-repeat,
+            linear-gradient(var(--ink), var(--ink)) 0 7px / 100% 1px no-repeat,
+            var(--soundings-sheet);
+    }
+
+    :root.theme_soundings[data-soundings="deck"] .shutter_hero .shutter_headline {
+        max-width: none;
+        font-size: 19vw;
+    }
+
+    :root.theme_soundings[data-soundings="deck"] .shutter_hero .shutter_headline_long {
+        font-size: 15vw;
+    }
+
+    [data-soundings="deck"].theme_soundings .shutter_hero > .container,
+    [data-soundings="deck"].theme_soundings .stats-nav {
+        max-width: none;
+    }
+
+    .theme_soundings .soundings_thing {
+        right: 1rem;
+        bottom: -1.6rem;
+        width: 62vw;
+    }
+
+    .soundings_thing_helmet { width: 46vw !important; }
+    .soundings_thing_logbook { bottom: -2.3rem !important; width: 58vw !important; }
+    .soundings_thing_sanderlings { width: 86vw !important; }
+
+    [data-soundings="deck"].theme_soundings .shutter_hero:has(.soundings_thing_sanderlings) {
+        padding-bottom: 24vw;
+    }
+
+    .theme_soundings .soundings_afloat {
+        height: 19rem;
+        margin-top: calc(74vw * .313 + 3rem);
+    }
+
+    .soundings_afloat .soundings_boat { left: 12%; }
+    .soundings_afloat .soundings_buoy { left: 89%; }
+    .soundings_afloat .soundings_school { top: 74%; left: 48%; width: 44vw; } /* under the writing */
+
+    [data-soundings="article"].theme_soundings .shutter_hero > .container {
+        padding-top: 11rem;
+        padding-bottom: 2.5rem;
+    }
+
+    [data-soundings="article"] .soundings_snow {
+        opacity: .5;
+    }
+
+    [data-soundings="article"].theme_soundings .shutter_hero .shutter_dek {
+        margin-top: 1.1rem;
+        font-size: 1.15rem;
+    }
+
+    :root[data-soundings="article"].theme_soundings .shutter_hero:not(:has(> .container > .soundings_meta)) {
+        position: relative;
+        padding: 2rem 1.25rem 1.5rem;
+    }
+
+    :root[data-soundings="article"].theme_soundings .shutter_hero:has(> .soundings_creature):not(:has(> .container > .soundings_meta)) {
+        padding-top: 11rem;
+    }
+
+    :root[data-soundings="article"].theme_soundings :is(.shutter_flush, #search_page) .shutter_hero {
+        padding-inline: .2rem !important;
+    }
+
+    .theme_soundings .shutter_hero:not(:has(> .container > .soundings_meta)) > .soundings_creature:not(.soundings_creature_anglerfish) { top: 8.5rem; max-width: none; }
+    .theme_soundings .soundings_creature_anglerfish { top: 0 !important; right: -8vw; width: 88vw; }
+    [data-soundings="article"] .soundings_creature { top: 0; }
+    .soundings_creature.soundings_creature_beside {
+        right: 6vw;
+        width: 60vw;
+        margin-top: 0;
+    }
+    .theme_soundings .soundings_creature_dancer { width: 76vw !important; margin-top: 1.4rem !important; }
+    .theme_soundings .soundings_creature_lionfish { width: 56vw !important; }
+    .theme_soundings .soundings_creature_sunfish { scale: none; width: 42vw !important; }
+    .theme_soundings :is(.soundings_creature_coelacanth, .soundings_creature_dragonfish, .soundings_creature_ghostshark, .soundings_creature_gulper, .soundings_creature_oarfish, .soundings_creature_thresher) { width: 80vw !important; margin-top: 1.6rem !important; }
+    .theme_soundings :is(.soundings_creature_argonaut, .soundings_creature_dumbo) { scale: none; width: 56vw !important; }
+    .theme_soundings :is(.soundings_creature_barreleye, .soundings_creature_combjelly) { width: 68vw !important; }
+    .soundings_creature_lanternfish { right: 8vw; width: 70vw; height: 10rem; }
+    .soundings_creature_lanternfish picture { width: 40%; }
+    .soundings_creature_whale { right: 3vw; width: 88vw; }
+    .soundings_creature_squid { right: 42vw; width: 5.2rem; margin-top: -4.6rem; rotate: 76deg; }
+    .soundings_creature_jellyfish { right: 2vw; width: 38vw; }
+}
+
+
+/*
+ * Nothing moves offscreen, or for anyone who'd rather that it didn't.
+ */
+
+[data-scene]:not(.is_near) *,
+[data-scene]:not(.is_near) {
+    animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .soundings *,
+    .soundings_resident,
+    .soundings_school,
+    .soundings_creature,
+    .soundings_creature *,
+    .soundings_light {
+        animation-play-state: paused !important;
+        transition: none !important;
+    }
+}

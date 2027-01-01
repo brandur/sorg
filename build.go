@@ -79,6 +79,11 @@ const (
 	shutterDescription = "Sequences & Shutter, the magazine edition of brandur.org. " +
 		"The world’s finest gazette of the typeset word and the silver print, in a vintage 1950s newspaper style."
 
+	// soundingsDescription describes /soundings in search, where it's indexed
+	// by this alone for the same reason.
+	soundingsDescription = "Soundings, the oceanographic edition of brandur.org, where depth is time. " +
+		"Dive from a reef in Sogod Bay in the Philippines through every article back to the first, on the sea floor."
+
 	// Maximum length of an atom's rendered description, as specified by
 	// Spring '83, even though they're also posted off Spring '83. Atoms with
 	// LengthExempted can be longer.
@@ -266,15 +271,30 @@ func build(c *builder.Context) []error {
 	var articlesChanged bool
 	var articlesMu sync.Mutex
 
+	// How deep dates are in the Soundings theme, which depends on when articles
+	// were published. Only read if there's something to render.
+	var depths func() (*soundingsDepths, error)
+
+	// Read before articles' jobs start, which need to know when fragments were
+	// published too.
+	fragmentSources, err := readSources(c, "content/fragments", "content/fragments-drafts", nil)
+	if err != nil {
+		return []error{err}
+	}
+
 	{
 		sources, err := readSources(c, "content/articles", "content/drafts", nil)
 		if err != nil {
 			return []error{err}
 		}
 
+		depths = sync.OnceValues(func() (*soundingsDepths, error) {
+			return readSoundingsDepths(sources, fragmentSources)
+		})
+
 		for _, source := range sources {
 			c.AddJob("article: "+filepath.Base(source), func() (bool, error) {
-				return renderArticle(ctx, c, source, &articles, &articlesChanged, &articlesMu)
+				return renderArticle(ctx, c, source, depths, &articles, &articlesChanged, &articlesMu)
 			})
 		}
 	}
@@ -297,14 +317,9 @@ func build(c *builder.Context) []error {
 	var fragmentsMu sync.Mutex
 
 	{
-		sources, err := readSources(c, "content/fragments", "content/fragments-drafts", nil)
-		if err != nil {
-			return []error{err}
-		}
-
-		for _, source := range sources {
+		for _, source := range fragmentSources {
 			c.AddJob("fragment: "+filepath.Base(source), func() (bool, error) {
-				return renderFragment(ctx, c, source, &fragments, &fragmentsChanged, &fragmentsMu)
+				return renderFragment(ctx, c, source, depths, &fragments, &fragmentsChanged, &fragmentsMu)
 			})
 		}
 	}
@@ -324,7 +339,7 @@ func build(c *builder.Context) []error {
 
 		for _, source := range sources {
 			c.AddJob("nanoglyph: "+filepath.Base(source), func() (bool, error) {
-				return renderNewsletterIssue(ctx, c, newsletterNanoglyphs, source,
+				return renderNewsletterIssue(ctx, c, newsletterNanoglyphs, source, depths,
 					&nanoglyphs, &nanoglyphsChanged, &nanoglyphsMu)
 			})
 		}
@@ -364,7 +379,7 @@ func build(c *builder.Context) []error {
 		}
 
 		c.AddJob("now", pageJob(func() (bool, error) {
-			return renderNow(ctx, c, pages, &pagesMu)
+			return renderNow(ctx, c, depths, pages, &pagesMu)
 		}))
 	}
 
@@ -383,7 +398,7 @@ func build(c *builder.Context) []error {
 
 		for _, source := range sources {
 			c.AddJob("passage: "+filepath.Base(source), func() (bool, error) {
-				return renderNewsletterIssue(ctx, c, newsletterPassages, source,
+				return renderNewsletterIssue(ctx, c, newsletterPassages, source, depths,
 					&passages, &passagesChanged, &passagesMu)
 			})
 		}
@@ -408,7 +423,7 @@ func build(c *builder.Context) []error {
 	//
 
 	c.AddJob("reading", func() (bool, error) {
-		return renderReading(ctx, c)
+		return renderReading(ctx, c, depths)
 	})
 
 	//
@@ -472,7 +487,7 @@ func build(c *builder.Context) []error {
 	//
 
 	c.AddJob("articles index", func() (bool, error) {
-		return renderArticlesIndex(ctx, c, articles, articlesChanged)
+		return renderArticlesIndex(ctx, c, depths, articles, articlesChanged)
 	})
 
 	c.AddJob("articles feed", func() (bool, error) {
@@ -488,11 +503,11 @@ func build(c *builder.Context) []error {
 	//
 
 	c.AddJob("atoms archive", func() (bool, error) {
-		return renderAtomArchive(ctx, c, atoms, atomsChanged)
+		return renderAtomArchive(ctx, c, depths, atoms, atomsChanged)
 	})
 
 	c.AddJob("atoms index", func() (bool, error) {
-		return renderAtomIndex(ctx, c, atoms, atomsChanged)
+		return renderAtomIndex(ctx, c, depths, atoms, atomsChanged)
 	})
 
 	c.AddJob("atoms feed", func() (bool, error) {
@@ -509,7 +524,7 @@ func build(c *builder.Context) []error {
 		}
 
 		c.AddJob("atom: "+atom.Slug, func() (bool, error) {
-			return renderAtom(ctx, c, atom, i, len(atoms), atomsChanged)
+			return renderAtom(ctx, c, depths, atom, i, len(atoms), atomsChanged)
 		})
 
 		for _, photo := range atom.Photos {
@@ -532,7 +547,7 @@ func build(c *builder.Context) []error {
 	//
 
 	c.AddJob("fragments index", func() (bool, error) {
-		return renderFragmentsIndex(ctx, c, fragments, fragmentsChanged)
+		return renderFragmentsIndex(ctx, c, depths, fragments, fragmentsChanged)
 	})
 
 	c.AddJob("fragments feed", func() (bool, error) {
@@ -576,7 +591,7 @@ func build(c *builder.Context) []error {
 	//
 
 	c.AddJob("nanoglyphs index", func() (bool, error) {
-		return renderNewsletterIndex(ctx, c, newsletterNanoglyphs, nanoglyphs, nanoglyphsChanged)
+		return renderNewsletterIndex(ctx, c, newsletterNanoglyphs, depths, nanoglyphs, nanoglyphsChanged)
 	})
 
 	c.AddJob("nanoglyphs feed", func() (bool, error) {
@@ -588,7 +603,7 @@ func build(c *builder.Context) []error {
 	//
 
 	c.AddJob("passages index", func() (bool, error) {
-		return renderNewsletterIndex(ctx, c, newsletterPassages, passages, passagesChanged)
+		return renderNewsletterIndex(ctx, c, newsletterPassages, depths, passages, passagesChanged)
 	})
 
 	c.AddJob("passages feed", func() (bool, error) {
@@ -600,7 +615,7 @@ func build(c *builder.Context) []error {
 	//
 
 	c.AddJob("photos index", func() (bool, error) {
-		return renderPhotoIndex(ctx, c, photos, photosChanged)
+		return renderPhotoIndex(ctx, c, depths, photos, photosChanged)
 	})
 
 	for _, photo := range photos {
@@ -675,7 +690,7 @@ func build(c *builder.Context) []error {
 	//
 
 	c.AddJob("sequences index", func() (bool, error) {
-		return renderSequencesIndex(ctx, c, sequences, sequencesChanged)
+		return renderSequencesIndex(ctx, c, depths, sequences, sequencesChanged)
 	})
 
 	c.AddJob("sequences feed", func() (bool, error) {
@@ -688,7 +703,7 @@ func build(c *builder.Context) []error {
 		}
 
 		c.AddJob("sequence: "+entry.Slug, func() (bool, error) {
-			return renderSequenceEntry(ctx, c, entry, sequencesChanged)
+			return renderSequenceEntry(ctx, c, depths, entry, sequencesChanged)
 		})
 
 		for _, photo := range entry.Photos {
@@ -704,7 +719,7 @@ func build(c *builder.Context) []error {
 
 	for _, page := range []twitterPage{twitterPageTimeline, twitterPageWithReplies, twitterPageTop} {
 		c.AddJob("twitter: "+string(page), func() (bool, error) {
-			return renderTwitter(ctx, c, tweets, tweetsChanged, page)
+			return renderTwitter(ctx, c, depths, tweets, tweetsChanged, page)
 		})
 	}
 
@@ -1439,7 +1454,7 @@ func loadTweets(c *builder.Context, tweetsChanged *bool) (bool, error) {
 //////////////////////////////////////////////////////////////////////////////
 
 func renderArticle(ctx context.Context, c *builder.Context, source string,
-	articles *[]*Article, articlesChanged *bool, mu *sync.Mutex,
+	depths func() (*soundingsDepths, error), articles *[]*Article, articlesChanged *bool, mu *sync.Mutex,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/articles/show.tmpl.html"
 
@@ -1492,9 +1507,15 @@ func renderArticle(ctx context.Context, c *builder.Context, source string,
 		}
 	}
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
 	locals := getLocals(map[string]any{
 		"Article":        article,
 		"PublishingInfo": article.publishingInfo(),
+		"Soundings":      soundings.place(article.PublishedAt, time.Now()),
 		"TwitterCard":    card,
 	})
 
@@ -1551,7 +1572,7 @@ func renderArticlesFeed(c *builder.Context, articles []*Article, tag *Tag, artic
 	return true, writeFeed(c, feed, name+".atom")
 }
 
-func renderArticlesIndex(ctx context.Context, c *builder.Context, articles []*Article,
+func renderArticlesIndex(ctx context.Context, c *builder.Context, depths func() (*soundingsDepths, error), articles []*Article,
 	articlesChanged bool,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/articles/index.tmpl.html"
@@ -1561,15 +1582,22 @@ func renderArticlesIndex(ctx context.Context, c *builder.Context, articles []*Ar
 		return false, nil
 	}
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
+	byYear := groupByYear(articles, func(a *Article) int { return a.PublishedAt.Year() })
 	locals := getLocals(map[string]any{
-		"ArticlesByYear": groupByYear(articles, func(a *Article) int { return a.PublishedAt.Year() }),
+		"ArticlesByYear": byYear,
+		"Soundings":      newSoundingsSurvey(soundings, byYear, func(a *Article) time.Time { return a.PublishedAt }),
 	})
 
 	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
 		path.Join(c.TargetDir, "articles/index.html"), locals)
 }
 
-func renderAtom(ctx context.Context, c *builder.Context, atom *Atom, atomIndex, numAtoms int,
+func renderAtom(ctx context.Context, c *builder.Context, depths func() (*soundingsDepths, error), atom *Atom, atomIndex, numAtoms int,
 	atomsChanged bool,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/atoms/show.tmpl.html"
@@ -1595,11 +1623,17 @@ func renderAtom(ctx context.Context, c *builder.Context, atom *Atom, atomIndex, 
 		}
 	}
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
 	locals := getLocals(map[string]any{
 		"Atom":        atom,
 		"AtomIndex":   atomIndex,
 		"AtomNumber":  numAtoms - atomIndex, // counted from the oldest, so that it doesn't change
 		"IndexMax":    maxAtomsIndex,
+		"Soundings":   soundings.place(atom.PublishedAt, time.Now()),
 		"Title":       atom.title(),
 		"TwitterCard": card,
 	})
@@ -1608,7 +1642,7 @@ func renderAtom(ctx context.Context, c *builder.Context, atom *Atom, atomIndex, 
 		path.Join(c.TargetDir, "atoms", atom.Slug), locals)
 }
 
-func renderAtomArchive(ctx context.Context, c *builder.Context, atoms []*Atom,
+func renderAtomArchive(ctx context.Context, c *builder.Context, depths func() (*soundingsDepths, error), atoms []*Atom,
 	atomsChanged bool,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/atoms/index.tmpl.html"
@@ -1618,10 +1652,16 @@ func renderAtomArchive(ctx context.Context, c *builder.Context, atoms []*Atom,
 		return false, nil
 	}
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
 	locals := getLocals(map[string]any{
 		"Atoms":            atoms,
 		"ContributionGrid": buildContributionGrid(atoms, time.Now()),
 		"NumAtoms":         len(atoms),
+		"Soundings":        newSoundingsLog(soundings, atoms, func(x *Atom) (time.Time, string) { return x.PublishedAt, x.Slug }),
 	})
 
 	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
@@ -1670,7 +1710,7 @@ func renderAtomFeed(ctx context.Context, c *builder.Context, atoms []*Atom,
 	return true, writeFeed(c, feed, "atoms.atom")
 }
 
-func renderAtomIndex(ctx context.Context, c *builder.Context, atoms []*Atom,
+func renderAtomIndex(ctx context.Context, c *builder.Context, depths func() (*soundingsDepths, error), atoms []*Atom,
 	atomsChanged bool,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/atoms/index.tmpl.html"
@@ -1680,11 +1720,17 @@ func renderAtomIndex(ctx context.Context, c *builder.Context, atoms []*Atom,
 		return false, nil
 	}
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
 	locals := getLocals(map[string]any{
 		"Atoms":            atoms[:min(len(atoms), maxAtomsIndex)],
 		"ContributionGrid": buildContributionGrid(atoms, time.Now()),
 		"IndexMax":         maxAtomsIndex,
 		"NumAtoms":         len(atoms),
+		"Soundings":        newSoundingsLog(soundings, atoms[:min(len(atoms), maxAtomsIndex)], func(x *Atom) (time.Time, string) { return x.PublishedAt, x.Slug }),
 	})
 
 	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
@@ -1692,7 +1738,7 @@ func renderAtomIndex(ctx context.Context, c *builder.Context, atoms []*Atom,
 }
 
 func renderFragment(ctx context.Context, c *builder.Context, source string,
-	fragments *[]*Fragment, fragmentsChanged *bool, mu *sync.Mutex,
+	depths func() (*soundingsDepths, error), fragments *[]*Fragment, fragmentsChanged *bool, mu *sync.Mutex,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/fragments/show.tmpl.html"
 
@@ -1741,9 +1787,15 @@ func renderFragment(ctx context.Context, c *builder.Context, source string,
 		}
 	}
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
 	locals := getLocals(map[string]any{
 		"Fragment":       fragment,
 		"PublishingInfo": fragment.publishingInfo(),
+		"Soundings":      soundings.place(fragment.PublishedAt, time.Now()),
 		"TwitterCard":    card,
 	})
 
@@ -1789,7 +1841,7 @@ func renderFragmentsFeed(c *builder.Context, fragments []*Fragment, fragmentsCha
 	return true, writeFeed(c, feed, "fragments.atom")
 }
 
-func renderFragmentsIndex(ctx context.Context, c *builder.Context, fragments []*Fragment,
+func renderFragmentsIndex(ctx context.Context, c *builder.Context, depths func() (*soundingsDepths, error), fragments []*Fragment,
 	fragmentsChanged bool,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/fragments/index.tmpl.html"
@@ -1799,8 +1851,15 @@ func renderFragmentsIndex(ctx context.Context, c *builder.Context, fragments []*
 		return false, nil
 	}
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
+	byYear := groupByYear(fragments, func(f *Fragment) int { return f.PublishedAt.Year() })
 	locals := getLocals(map[string]any{
-		"FragmentsByYear": groupByYear(fragments, func(f *Fragment) int { return f.PublishedAt.Year() }),
+		"FragmentsByYear": byYear,
+		"Soundings":       newSoundingsSurvey(soundings, byYear, func(f *Fragment) time.Time { return f.PublishedAt }),
 	})
 
 	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
@@ -1816,10 +1875,13 @@ func renderHome(ctx context.Context, c *builder.Context,
 		deadSourceTmpl    = common.ViewsDir + "/themes/dead/index.tmpl.html"
 		featherSourceTmpl = common.ViewsDir + "/feather.tmpl.html"
 		shutterSourceTmpl = common.ViewsDir + "/themes/shutter/index.tmpl.html"
+
+		soundingsSourceTmpl = common.ViewsDir + "/themes/soundings/index.tmpl.html"
 	)
 
 	viewsChanged := viewChanged(c, sourceTmpl) || viewChanged(c, deadSourceTmpl) ||
-		viewChanged(c, featherSourceTmpl) || viewChanged(c, shutterSourceTmpl)
+		viewChanged(c, featherSourceTmpl) || viewChanged(c, shutterSourceTmpl) ||
+		viewChanged(c, soundingsSourceTmpl)
 	if !articlesChanged && !atomsChanged && !fragmentsChanged && !nanoglyphsChanged && !photosChanged &&
 		!sequencesChanged && !viewsChanged {
 		return false, nil
@@ -1883,6 +1945,9 @@ func renderHome(ctx context.Context, c *builder.Context,
 		"RecentAtoms":    atoms[:min(len(atoms), homeNumAtoms)], // stored newest first
 		"RecentWritings": writings[:min(len(writings), homeNumWritings)],
 		"Sequence":       sequence,
+
+		// For the Soundings theme, which has all of the archive.
+		"Soundings": newSoundings(soundingsNanoglyphs(writings, nanoglyphs), sequences),
 	})
 
 	// The same, with a theme's own card for Twitter (scripts/theme_social_cards.py).
@@ -1914,6 +1979,16 @@ func renderHome(ctx context.Context, c *builder.Context,
 			Title:       "Dead Letters",
 			Description: "A magazine for the hours after midnight, set in whatever ink was left.",
 			ImageURL:    "/assets/images/themes/dead/card@2x.jpg",
+		})); err != nil {
+		return true, err
+	}
+
+	// /soundings is the whole archive as a dive (see docs/themes.md).
+	if err := dependencies.renderGoTemplate(ctx, c, soundingsSourceTmpl,
+		path.Join(c.TargetDir, "soundings"), withCard(&twitterCard{
+			Title:       "Soundings",
+			Description: "Depth is time. A dive through everything written here, from a reef in Sogod Bay to the sea floor.",
+			ImageURL:    "/assets/images/themes/soundings/card@2x.jpg",
 		})); err != nil {
 		return true, err
 	}
@@ -2056,7 +2131,7 @@ func renderNewsletterFeed(c *builder.Context, kind *newsletterKind, issues []*ne
 }
 
 func renderNewsletterIndex(ctx context.Context, c *builder.Context, kind *newsletterKind,
-	issues []*newsletter.Issue, issuesChanged bool,
+	depths func() (*soundingsDepths, error), issues []*newsletter.Issue, issuesChanged bool,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/" + kind.dir + "/index.tmpl.html"
 
@@ -2065,8 +2140,14 @@ func renderNewsletterIndex(ctx context.Context, c *builder.Context, kind *newsle
 		return false, nil
 	}
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
 	locals := getLocals(map[string]any{
 		"Issues":    issues,
+		"Soundings": newSoundingsLog(soundings, issues, func(x *newsletter.Issue) (time.Time, string) { return x.PublishedAt, x.Slug }),
 		"URLPrefix": "", // Relative prefix for the web version
 	})
 
@@ -2075,7 +2156,7 @@ func renderNewsletterIndex(ctx context.Context, c *builder.Context, kind *newsle
 }
 
 func renderNewsletterIssue(ctx context.Context, c *builder.Context, kind *newsletterKind, source string,
-	issues *[]*newsletter.Issue, issuesChanged *bool, mu *sync.Mutex,
+	depths func() (*soundingsDepths, error), issues *[]*newsletter.Issue, issuesChanged *bool, mu *sync.Mutex,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/" + kind.dir + "/show.tmpl.html"
 
@@ -2105,9 +2186,15 @@ func renderNewsletterIssue(ctx context.Context, c *builder.Context, kind *newsle
 		}
 	}
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
 	locals := getLocals(map[string]any{
 		"InEmail":     false,
 		"Issue":       issue,
+		"Soundings":   soundings.place(issue.PublishedAt, time.Now()),
 		"TwitterCard": card,
 		"URLPrefix":   "", // Relative prefix for the web version
 	})
@@ -2187,7 +2274,7 @@ func renderPage(ctx context.Context, c *builder.Context,
 	return true, nil
 }
 
-func renderPhotoIndex(ctx context.Context, c *builder.Context, photos []*Photo,
+func renderPhotoIndex(ctx context.Context, c *builder.Context, depths func() (*soundingsDepths, error), photos []*Photo,
 	photosChanged bool,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/photos/index.tmpl.html"
@@ -2197,15 +2284,21 @@ func renderPhotoIndex(ctx context.Context, c *builder.Context, photos []*Photo,
 		return false, nil
 	}
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
 	locals := getLocals(map[string]any{
-		"Photos": photos,
+		"Photos":    photos,
+		"Soundings": newSoundingsLog(soundings, photos, func(x *Photo) (time.Time, string) { return x.OccurredAt, x.Slug }),
 	})
 
 	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
 		path.Join(c.TargetDir, "photos", "index.html"), locals)
 }
 
-func renderReading(ctx context.Context, c *builder.Context) (bool, error) {
+func renderReading(ctx context.Context, c *builder.Context, depths func() (*soundingsDepths, error)) (bool, error) {
 	source := c.SourceDir + "/content/reading/_meta.toml"
 	sourceTmpl := common.ViewsDir + "/reading/index.tmpl.html"
 
@@ -2219,8 +2312,15 @@ func renderReading(ctx context.Context, c *builder.Context) (bool, error) {
 		return true, err
 	}
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
+	byYear := groupByYear(readings, func(r *quantified.Reading) int { return r.ReadAt.Year() })
 	locals := getLocals(map[string]any{
-		"ReadingsByYear": groupByYear(readings, func(r *quantified.Reading) int { return r.ReadAt.Year() }),
+		"ReadingsByYear": byYear,
+		"Soundings":      newSoundingsSurvey(soundings, byYear, func(r *quantified.Reading) time.Time { return r.ReadAt }),
 	})
 
 	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
@@ -2275,7 +2375,7 @@ func renderRuns(ctx context.Context, c *builder.Context) (bool, error) {
 		path.Join(c.TargetDir, "runs", "index.html"), getLocals(nil))
 }
 
-func renderSequenceEntry(ctx context.Context, c *builder.Context, entry *SequenceEntry,
+func renderSequenceEntry(ctx context.Context, c *builder.Context, depths func() (*soundingsDepths, error), entry *SequenceEntry,
 	sequencesChanged bool,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/sequences/show.tmpl.html"
@@ -2296,8 +2396,14 @@ func renderSequenceEntry(ctx context.Context, c *builder.Context, entry *Sequenc
 		}
 	}
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
 	locals := getLocals(map[string]any{
 		"Entry":       entry,
+		"Soundings":   soundings.place(entry.PublishedAt, time.Now()),
 		"Title":       title,
 		"TwitterCard": card,
 	})
@@ -2352,7 +2458,7 @@ func renderSequencesFeed(ctx context.Context, c *builder.Context, entries []*Seq
 // on `/sequences`.
 const sequencesIndexLarge = 10
 
-func renderSequencesIndex(ctx context.Context, c *builder.Context, entries []*SequenceEntry,
+func renderSequencesIndex(ctx context.Context, c *builder.Context, depths func() (*soundingsDepths, error), entries []*SequenceEntry,
 	sequencesChanged bool,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/sequences/index.tmpl.html"
@@ -2366,16 +2472,24 @@ func renderSequencesIndex(ctx context.Context, c *builder.Context, entries []*Se
 	// the end of it. The rest are small, on a contact sheet for each year.
 	numLarge := min(sequencesIndexLarge, len(entries))
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
+	sheets := groupByYear(entries[numLarge:], func(e *SequenceEntry) int { return e.PublishedAt.Year() })
+
 	locals := getLocals(map[string]any{
 		"Entries":      entries[:numLarge],
-		"SheetsByYear": groupByYear(entries[numLarge:], func(e *SequenceEntry) int { return e.PublishedAt.Year() }),
+		"SheetsByYear": sheets,
+		"Soundings":    newSoundingsSheets(soundings, entries[:numLarge], sheets),
 	})
 
 	return true, dependencies.renderGoTemplate(ctx, c, sourceTmpl,
 		path.Join(c.TargetDir, "sequences/index.html"), locals)
 }
 
-func renderTwitter(ctx context.Context, c *builder.Context, tweets []*quantified.Tweet,
+func renderTwitter(ctx context.Context, c *builder.Context, depths func() (*soundingsDepths, error), tweets []*quantified.Tweet,
 	tweetsChanged bool, page twitterPage,
 ) (bool, error) {
 	sourceTmpl := common.ViewsDir + "/twitter/index.tmpl.html"
@@ -2406,9 +2520,23 @@ func renderTwitter(ctx context.Context, c *builder.Context, tweets []*quantified
 		return true, fmt.Errorf("error marshaling tweet counts: %w", err)
 	}
 
+	soundings, err := depths()
+	if err != nil {
+		return true, err
+	}
+
+	byYear := make([]*yearGroup[*quantified.Tweet], len(tweetsByYearAndMonth))
+	for i, year := range tweetsByYearAndMonth {
+		byYear[i] = &yearGroup[*quantified.Tweet]{Year: year.Year}
+		for _, month := range year.Months {
+			byYear[i].Items = append(byYear[i].Items, month.Tweets...)
+		}
+	}
+
 	locals := getLocals(map[string]any{
 		"NumTweets":            len(quantified.WithThreads(timeline)),
 		"NumTweetsWithReplies": len(tweets),
+		"Soundings":            newSoundingsSurvey(soundings, byYear, func(t *quantified.Tweet) time.Time { return t.CreatedAt }),
 		"Top":                  page == twitterPageTop,
 		"TopMinLikes":          twitterTopMinLikes,
 		"TopPerYear":           twitterTopPerYear,

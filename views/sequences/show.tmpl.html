@@ -2,12 +2,17 @@
 
 {{- define "shutter_art" -}}plain{{- end -}}
 
+{{- define "soundings_page" -}}article{{- end -}}
+
 {{- define "title" -}}{{.Title}}{{.TitleSuffix}}{{- end -}}
 
 {{- define "sequences_content" -}}
 
+{{template "views/_soundings_place.tmpl.html" .Soundings}}
+
 {{- /* Only shown in themes. */}}
 <div class="shutter_hero hidden" data-search-skip>
+    {{template "views/_soundings_meta.tmpl.html" (Map (MapVal "URL" "/sequences") (MapVal "Kind" "Sequence") (MapVal "Soundings" .Soundings))}}
     <p class="shutter_meta"><a href="/sequences">Plate V · The darkroom</a></p>
     <p class="dead_kicker hidden"><a href="/sequences">Last seen</a> † No. {{.Entry.Slug}}</p>
     <p class="shutter_headline shutter_headline_long">{{.Entry.Title}}</p>

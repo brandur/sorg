@@ -2,6 +2,8 @@
 
 {{- define "shutter_art" -}}mainframe{{- end -}}
 
+{{- define "soundings_page" -}}deck{{- end -}}
+
 {{- define "title" -}}Stats{{.TitleSuffix}}{{- end -}}
 
 {{- define "dead_eyes_extra" -}}
@@ -142,6 +144,7 @@ p.stats-caption, .stats-tables p.stats-caption {
 </style>
 
 <div class="shutter_hero mb-12 mt-0 md:mb-24 md:mt-16 px-4">
+    {{template "views/_soundings_deck.tmpl.html" "echosounder"}}
     {{template "views/_shutter_kicker.tmpl.html" "Plate VI · The counting house"}}
     {{template "views/_dead_kicker.tmpl.html" "The body count"}}
     <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
@@ -653,6 +656,8 @@ for (const map of document.querySelectorAll(".viz-map")) {
 {{template "views/stats/_christmas.tmpl.html" .}}
 
 {{- end}}
+
+{{template "views/_soundings_boat.tmpl.html"}}
 
 {{template "views/_dead_eyes.tmpl.html" "She doesn’t show up in the logs."}}
 

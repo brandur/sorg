@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Draws the cards that Twitter and the like show for the themes' covers, /shutter
-and /dead, from the page in originals/themes/<theme>/card.html:
+Draws the cards that Twitter and the like show for the themes' covers, /shutter,
+/dead, and /soundings, from the page in originals/themes/<theme>/card.html:
 
-    python3 scripts/theme_social_cards.py            # both
+    python3 scripts/theme_social_cards.py            # all of them
     python3 scripts/theme_social_cards.py dead       # one of them
     python3 scripts/theme_social_cards.py --out tmp  # somewhere else, to compare
 
@@ -27,7 +27,7 @@ import threading
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SIZE = (1200, 630)  # the same as other cards, in internal/socialcard
-THEMES = ["dead", "shutter"]
+THEMES = ["dead", "shutter", "soundings"]
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

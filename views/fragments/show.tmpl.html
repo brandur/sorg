@@ -2,15 +2,20 @@
 
 {{- define "shutter_art" -}}plain{{- end -}}
 
+{{- define "soundings_page" -}}article{{- end -}}
+
 {{- define "title" -}}{{.Fragment.Title}}{{.TitleSuffix}}{{- end -}}
 
 {{- define "atoms_content" -}}
+
+{{template "views/_soundings_place.tmpl.html" .Soundings}}
 
 <div class="shutter_hero mb-8 mt-0 px-4 md:mb-14 md:mt-16">
     <div class="container max-w-[800px] mx-auto">
         {{- /* Kickers and the last are only shown in themes. */}}
         <div class="shutter_meta hidden" data-search-skip>Plate III · {{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
         <div class="dead_kicker hidden" data-search-skip><a href="/fragments">Fragment</a> † {{FormatTime .Fragment.PublishedAt "Jan 2, 2006"}}</div>
+        {{template "views/_soundings_meta.tmpl.html" (Map (MapVal "URL" "/fragments") (MapVal "Kind" "Fragment") (MapVal "Soundings" .Soundings))}}
         <h1 class="shutter_headline shutter_headline_long font-normal font-serif leading-[1.1] my-8 text-balance text-center text-4xl text-proseLinks tracking-tight dark:text-proseInvertLinks md:leading-[1.08] md:text-[3.5rem]">
             {{SmartQuotes .Fragment.Title}}
         </h1>
@@ -18,6 +23,8 @@
         <p class="shutter_dek shutter_dek_wide hidden" data-search-skip>{{.Fragment.Hook}}</p>
         {{- end}}
     </div>
+
+    {{template "views/_soundings_creature.tmpl.html" .Soundings.Creature}}
 
     {{if ne .Fragment.Hook "UNWRITTEN. This should not appear on the front page."}}
     <!-- <div class="container max-w-[625px] mx-auto
@@ -53,6 +60,8 @@
                     <div class="dead_vitals_title">{{SmartQuotes .Fragment.Title}}</div>
                     <p>I'm on X/Twitter at <a href="https://twitter.com/brandur">@brandur</a>.</p>
                 </div>
+
+                {{template "views/_soundings_reading.tmpl.html" (Map (MapVal "Soundings" .Soundings))}}
 
                 {{- /* Repeats the title as a reminder of what's being read after scrolling past the headline. */}}
                 <div class="border-b px-4 pb-4 dark:border-night-700">

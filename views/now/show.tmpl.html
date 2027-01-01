@@ -8,6 +8,9 @@
 
 {{- define "shutter_art" -}}airliner{{- end -}}
 
+{{- /* Old entries are as deep as their date, but now is now. */ -}}
+{{- define "soundings_page" -}}{{if .IsIndex}}deck{{else}}article{{end}}{{- end -}}
+
 {{- define "title" -}}Now{{if not .IsIndex}}: {{.Entry.Date.Format "Jan 2, 2006"}}{{end}}{{.TitleSuffix}}{{- end -}}
 
 {{- define "now_archive_row_class" -}}flex items-baseline py-1{{- end -}}
@@ -17,8 +20,11 @@
 
 {{- define "atoms_content" -}}
 
+{{if not .IsIndex}}{{template "views/_soundings_place.tmpl.html" .Soundings}}{{end}}
+
 <div class="shutter_flush mb-12 mt-0 md:mb-24 md:mt-16 px-4">
     <div class="shutter_hero my-16">
+        {{if .IsIndex}}{{template "views/_soundings_deck.tmpl.html" "sextant"}}{{else}}{{template "views/_soundings_creature.tmpl.html" .Soundings.Creature}}{{template "views/_soundings_meta.tmpl.html" (Map (MapVal "URL" "/now") (MapVal "Kind" "Now") (MapVal "Soundings" .Soundings))}}{{end}}
         {{template "views/_shutter_kicker.tmpl.html" "Plate VII · The foreign desk"}}
         {{template "views/_dead_kicker.tmpl.html" "Last known whereabouts"}}
         <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
@@ -117,6 +123,8 @@
     </div>
 
 </div>
+
+{{if .IsIndex}}{{template "views/_soundings_boat.tmpl.html"}}{{end}}
 
 {{template "views/_dead_eyes.tmpl.html" "You just missed her."}}
 

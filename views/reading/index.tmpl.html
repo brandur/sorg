@@ -1,8 +1,12 @@
 {{- template "layouts/atoms.tmpl.html" . -}}
 
+{{- define "soundings_page" -}}survey{{- end -}}
+
 {{- define "title" -}}Reading{{.TitleSuffix}}{{- end -}}
 
 {{- define "atoms_content" -}}
+
+{{template "views/_soundings_survey.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Resident" "reader"))}}
 
 <div class="shutter_hero mb-12 mt-0 md:mb-24 md:mt-16 px-4">
     {{template "views/_shutter_kicker.tmpl.html" "The book review"}}
@@ -48,7 +52,7 @@
 
                 <ul>
                     {{- range .Items -}}
-                        <div class="border-b-[1px] flex flex-col dark:border-night-700 md:pl-6">
+                        <div class="border-b-[1px] flex flex-col dark:border-night-700 md:pl-6" data-date="{{.ReadAt.Format "2006-01-02"}}">
                             <div class="flex gap-6 py-6">
                                 <div class="grow {{if ne .Review ""}} lg:basis-[250px] lg:flex-grow-0 lg:flex-shrink-0 {{end}}">
                                     <div class="flex flex-col gap-1">
@@ -102,6 +106,8 @@
         </div>
     </div>
 </div>
+
+{{template "views/_soundings_survey_end.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Gauge" true))}}
 
 {{template "views/_dead_eyes.tmpl.html" "She’d like her books back."}}
 

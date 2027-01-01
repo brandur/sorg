@@ -2,9 +2,13 @@
 
 {{- define "shutter_art" -}}rotary-press{{- end -}}
 
+{{- define "soundings_page" -}}survey{{- end -}}
+
 {{- define "title" -}}Articles{{.TitleSuffix}}{{- end -}}
 
 {{- define "atoms_content" -}}
+
+{{template "views/_soundings_survey.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Resident" "turtle"))}}
 
 <div class="shutter_hero mb-12 mt-0 md:mb-24 md:mt-16 px-4">
     {{template "views/_shutter_kicker.tmpl.html" "Plate I · The press room"}}
@@ -47,7 +51,7 @@
 
             <ul class="clear-both mb-9">
                 {{- range .Items -}}
-                <li class="shutter_index_story {{if .Draft}}shutter_index_draft {{end}}clear-both mb-9 mt-1.5 text-md text-proseBody dark:text-proseInvertBody">
+                <li class="shutter_index_story {{if .Draft}}shutter_index_draft {{end}}clear-both mb-9 mt-1.5 text-md text-proseBody dark:text-proseInvertBody" data-date="{{.PublishedAt.Format "2006-01-02"}}">
                     {{if .HookImageURL}}
                     <a href="/{{.Slug}}">
                         <img src="{{.HookImageURL}}" srcset="{{To2X .HookImageURL}} 2x, {{.HookImageURL}} 1x" loading="lazy" width="75" height="75"
@@ -68,6 +72,8 @@
         </div>
     </div>
 </div>
+
+{{template "views/_soundings_survey_end.tmpl.html" (Map (MapVal "Soundings" .Soundings) (MapVal "Gauge" true))}}
 
 {{template "views/_dead_eyes.tmpl.html" "She’s read every one of these. Twice."}}
 

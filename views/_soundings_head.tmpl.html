@@ -1,0 +1,106 @@
+{{- /*
+    Puts a page in the Soundings theme for visitors who came by /soundings or a link with
+    ?soundings, until they leave it with the × in the nav (see docs/themes.md). Goes in
+    <head> before any stylesheets.
+
+    Every page with themes defines "soundings_page", which is the kind of page that it is:
+    "survey" (an index), "article" (anything with a date), or "deck" (anything without).
+
+    It comes before the other themes' scripts, because only one is ever on, and the last
+    one asked for wins.
+*/ -}}
+<script>
+    (function() {
+        var root = document.documentElement;
+        var isCover = root.classList.contains('theme_soundings'); // /soundings, which always has the theme
+
+        function isOn() {
+            return localStorage.getItem('soundings') === 'on';
+        }
+
+        function turnOn() {
+            localStorage.setItem('soundings', 'on');
+            ['dead', 'dead_lights', 'shutter'].forEach(function(key) { localStorage.removeItem(key); });
+        }
+
+        function turnOff() {
+            localStorage.removeItem('soundings');
+        }
+
+        // Back to the normal site, without reloading or losing one's place.
+        function leave() {
+            turnOff();
+            root.classList.remove('theme_soundings');
+            document.querySelectorAll('[data-soundings-stylesheet]').forEach(function(element) { element.remove(); });
+        }
+
+        // Another theme's cover, or a link that turns one on.
+        var url = new URL(window.location.href);
+        var isAnother = root.matches('.theme_dead, .theme_shutter') || url.searchParams.has('dead') || url.searchParams.has('shutter');
+
+        // Going back or forward can bring back a page as it was before the theme was
+        // turned on or off.
+        window.addEventListener('pageshow', function(e) {
+            if (!e.persisted) return;
+            if (isCover) {
+                turnOn();
+            } else if (root.matches('.theme_dead, .theme_shutter')) {
+                if (isAnother) turnOff();
+            } else if (root.dataset.soundings && isOn() !== root.classList.contains('theme_soundings')) {
+                isOn() ? window.location.reload() : leave();
+            }
+        });
+
+        // Like ?shutter, it's then taken out of the address.
+        if (isAnother) {
+            turnOff();
+        } else if (url.searchParams.has('soundings')) {
+            turnOn();
+            url.searchParams.delete('soundings');
+            history.replaceState(history.state, '', url);
+        }
+
+        if (isCover) {
+            turnOn();
+        } else if (!isOn()) {
+            return;
+        } else if (window.location.pathname === '/') {
+            window.location.replace('/soundings');
+            return;
+        } else if (!root.dataset.soundings) {
+            return;
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('[data-soundings-exit]')) return;
+            turnOff();
+            if (!isCover) {
+                e.preventDefault();
+                leave();
+            }
+        });
+
+        // The sky and sea at the top, which a browser otherwise doesn't know about until it
+        // has the stylesheet, and that's a whole trip to the server later. These have to be
+        // the same files as it'll ask for. The first paint is a little later for it, but has
+        // the sky in it.
+        if (root.dataset.soundings !== 'article') {
+            var mode = localStorage.getItem('theme');
+            var night = mode === 'dark' || (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches) ? '-night' : '';
+            var isDeck = root.dataset.soundings === 'deck';
+            var small = !isDeck && window.matchMedia('(max-width: 767px)').matches ? '-small' : '';
+            document.write((isDeck ? ['sky'] : ['sky', 'sea']).map(function(name) {
+                return '<link rel="preload" href="/assets/images/themes/soundings/' + name + night + small + '.avif" as="image" type="image/avif" data-soundings-stylesheet>';
+            }).join(''));
+        }
+
+        // The cover's layout has all of this already.
+        if (isCover) return;
+        root.classList.add('theme_soundings');
+        document.write('<link href="/assets/' + {{.Release}} + '/stylesheets/theme_soundings.css" rel="stylesheet" data-soundings-stylesheet>' +
+            ['playfair/masthead', 'newsreader/latin', 'plex_mono/latin'].map(function(font) {
+                return '<link rel="preload" href="/assets/fonts/' + font + '.woff2" as="font" type="font/woff2" crossorigin data-soundings-stylesheet>';
+            }).join('') +
+            '<script src="/assets/' + {{.Release}} + '/javascripts/soundings.js" defer><\/script>');
+    })();
+</script>

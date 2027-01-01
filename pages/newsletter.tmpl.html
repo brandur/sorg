@@ -2,12 +2,15 @@
  
 {{- define "shutter_art" -}}carrier-pigeon{{- end -}}
 
+{{- define "soundings_page" -}}deck{{- end -}}
+
 {{- define "title" -}}Newsletters: Nanoglyph{{.TitleSuffix}}{{- end -}}
 
 {{- define "atoms_content" -}}
 
 <div class="shutter_flush mb-12 mt-0 md:mb-24 md:mt-16 px-4">
     <div class="shutter_hero my-16">
+        {{template "views/_soundings_deck.tmpl.html" "bottle"}}
         {{template "views/_shutter_kicker.tmpl.html" "Plate IV · Circulation dept."}}
         {{template "views/_dead_kicker.tmpl.html" "Word from beyond"}}
         <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">
@@ -85,6 +88,8 @@
     </div>
 
 </div>
+
+{{template "views/_soundings_boat.tmpl.html"}}
 
 {{template "views/_dead_eyes.tmpl.html" "She reads it with the lights off."}}
 

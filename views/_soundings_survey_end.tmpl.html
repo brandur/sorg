@@ -1,0 +1,5 @@
+{{- /* The rest of an index in Soundings, after its list: the sounding line, the years on it if
+     it has a Gauge, and the sea floor. Anything with a year has to have data-date too. */ -}}
+<div class="soundings_line hidden" aria-hidden="true"></div>
+{{if .Gauge}}{{template "views/_soundings_gauge.tmpl.html" .Soundings}}{{end}}
+<div class="soundings_floor hidden" aria-hidden="true">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "seabed") (MapVal "Small" true) (MapVal "Width" 3072) (MapVal "Height" 1024) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>

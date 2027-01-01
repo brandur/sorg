@@ -1,0 +1,148 @@
+{{- template "layouts/themes/soundings.tmpl.html" . -}}
+
+{{- define "title" -}}Soundings{{.TitleSuffix}}{{- end -}}
+
+{{- define "soundings_scene_reef" -}}
+<div class="soundings_scene soundings_reef" data-reef data-scene>
+    <div class="soundings_school">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "school") (MapVal "Small" true) (MapVal "Width" 1600) (MapVal "Height" 477) (MapVal "Class" "") (MapVal "Eager" true) (MapVal "Alt" ""))}}</div>
+    <div class="soundings_school soundings_school_far">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "school") (MapVal "Small" true) (MapVal "Width" 1600) (MapVal "Height" 477) (MapVal "Class" "") (MapVal "Eager" true) (MapVal "Alt" ""))}}</div>
+    {{- /* Astrid, from Dead Letters, or Ned, whoever isn't on the boat. Visitors swap
+         them. There's also someone in a hood, "diver" (1000 by 326). Their torches are all
+         about as far down (data-torch). */}}
+    <div class="soundings_diver" data-diver data-torch=".77">
+        <div class="soundings_bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="soundings_astrid">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "diver-astrid") (MapVal "Small" true) (MapVal "Width" 1000) (MapVal "Height" 330) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" "Astrid, with her blonde hair up in a big bun, scuba diving toward the reef."))}}</span>
+        <span class="soundings_ned">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "diver-ned") (MapVal "Small" true) (MapVal "Width" 1000) (MapVal "Height" 330) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" "Ned, with short, spiky hair, scuba diving toward the reef."))}}</span>
+    </div>
+    <div class="soundings_coral">
+        {{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "reef") (MapVal "Small" true) (MapVal "First" true) (MapVal "Width" 1254) (MapVal "Height" 1254) (MapVal "Class" "soundings_coral_day") (MapVal "Eager" true) (MapVal "Alt" "A wall of coral: red sea fans, ivory staghorn, and violet sponges."))}}
+        {{- /* The same reef at night, when other animals are out. Only what the torch is on shows. */}}
+        <div class="soundings_coral_night">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "reef-night") (MapVal "Small" true) (MapVal "First" true) (MapVal "Width" 1254) (MapVal "Height" 1254) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+    </div>
+    <div class="soundings_anthias">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "anthias") (MapVal "Small" false) (MapVal "Width" 360) (MapVal "Height" 177) (MapVal "Class" "") (MapVal "Eager" true) (MapVal "Alt" ""))}}</div>
+    <div class="soundings_anthias">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "anthias-2") (MapVal "Small" false) (MapVal "Width" 360) (MapVal "Height" 187) (MapVal "Class" "") (MapVal "Eager" true) (MapVal "Alt" ""))}}</div>
+    <div class="soundings_anthias">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "anthias") (MapVal "Small" false) (MapVal "Width" 360) (MapVal "Height" 177) (MapVal "Class" "") (MapVal "Eager" true) (MapVal "Alt" ""))}}</div>
+    <button type="button" class="soundings_frogfish" aria-pressed="false" aria-label="A yellow frogfish, hiding. It signs up the crew." data-frogfish>{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "frogfish") (MapVal "Small" false) (MapVal "Width" 360) (MapVal "Height" 239) (MapVal "Class" "") (MapVal "Eager" true) (MapVal "Alt" ""))}}</button>
+</div>
+{{- end -}}
+
+{{- define "soundings_scene_wall" -}}
+<div class="soundings_scene soundings_wall">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "wall") (MapVal "Small" true) (MapVal "Width" 1024) (MapVal "Height" 1536) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+{{- end -}}
+
+{{- define "soundings_scene_whales" -}}
+<div class="soundings_scene soundings_whales" data-scene>{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "whale") (MapVal "Small" true) (MapVal "Width" 1400) (MapVal "Height" 447) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" "Far off, the silhouettes of a sperm whale and her calf."))}}</div>
+{{- end -}}
+
+{{- define "soundings_scene_squid" -}}
+<div class="soundings_scene soundings_squid" data-scene>{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "squid") (MapVal "Small" true) (MapVal "Width" 620) (MapVal "Height" 2116) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" "A giant squid, just visible."))}}</div>
+{{- end -}}
+
+{{- define "soundings_scene_drifters" -}}
+<div class="soundings_scene soundings_drifters" data-scene>
+    <div>{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "jellyfish-far") (MapVal "Small" false) (MapVal "Width" 300) (MapVal "Height" 402) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+    <div>{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "jellyfish-far") (MapVal "Small" false) (MapVal "Width" 300) (MapVal "Height" 402) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+    <div>{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "jellyfish-far") (MapVal "Small" false) (MapVal "Width" 300) (MapVal "Height" 402) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+    <div>{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "jellyfish-far") (MapVal "Small" false) (MapVal "Width" 300) (MapVal "Height" 402) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+</div>
+{{- end -}}
+
+{{- define "soundings_scene_jellyfish" -}}
+<div class="soundings_scene soundings_jellyfish" data-scene>
+    {{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "jellyfish") (MapVal "Small" true) (MapVal "Width" 1006) (MapVal "Height" 1347) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" "An enormous translucent jellyfish, trailing fine tentacles beaded with light."))}}
+    {{- /* Light that runs down its tentacles. */}}
+    <div class="soundings_jellyfish_light">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "jellyfish") (MapVal "Small" true) (MapVal "Width" 1006) (MapVal "Height" 1347) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+</div>
+{{- end -}}
+
+{{- define "soundings_content" -}}
+<div class="soundings">
+    <header class="soundings_surface" id="surface">
+        {{template "views/_nav.tmpl.html" .}}
+        <svg class="soundings_birds" viewBox="0 0 160 60" aria-hidden="true"><path d="M2 34q8-7 15-1 6-8 17-6-10 1-16 9-7-5-16-2zM78 12q7-7 13-2 6-7 15-5-9 1-14 8-6-4-14-1zM122 44q8-7 14-2 6-8 16-6-10 1-15 9-6-5-15-1z"></path></svg>
+        <h1 class="soundings_masthead" tabindex="-1" data-masthead>Soundings</h1>
+    </header>
+
+    <div class="soundings_water" data-water>
+        {{- /* The surface, from the horizon to where it's cut open. The still is what's here
+             before soundings.js has the canvas draw the same painting with a wave in it. */}}
+        <div class="soundings_sea" data-sea></div>
+        <canvas class="soundings_light" data-light aria-hidden="true"></canvas>
+
+        <div class="soundings_mooring" aria-hidden="true">
+            <svg class="soundings_rope" data-rope><path></path></svg>
+            <div class="soundings_buoy" data-buoy>{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "buoy") (MapVal "Small" false) (MapVal "Width" 160) (MapVal "Height" 111) (MapVal "Class" "") (MapVal "Eager" true) (MapVal "Alt" ""))}}</div>
+        </div>
+        <div class="soundings_boat" data-boat>{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "boat") (MapVal "Small" true) (MapVal "Width" 1300) (MapVal "Height" 407) (MapVal "Class" "") (MapVal "Eager" true) (MapVal "Alt" "A small wooden dive boat with an orange canopy, moored in Sogod Bay just before sunset."))}}
+            {{- /* Whoever isn't diving. Clicking them swaps the two. */}}
+            <button type="button" class="soundings_resting" title="Swap divers" aria-label="Swap divers. Ned's diving, and Astrid's resting on the boat." data-resting>
+                <span class="soundings_astrid">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "resting-astrid") (MapVal "Small" false) (MapVal "Width" 260) (MapVal "Height" 260) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</span>
+                <span class="soundings_ned">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "resting-ned") (MapVal "Small" false) (MapVal "Width" 260) (MapVal "Height" 262) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</span>
+            </button>
+        </div>
+
+        <div class="soundings_snow" aria-hidden="true"><canvas data-snow></canvas></div>
+
+        <main>
+            {{- range .Soundings.Stretches}}
+            <section class="soundings_stretch{{if .Scene}} soundings_stretch_{{.Scene}}{{end}}">
+                <ol class="soundings_entries">
+                    {{- range .Entries}}
+                    <li class="soundings_entry"{{if .Anchor}} id="{{.Anchor}}"{{end}} style="--gap: {{.Gap}}" data-date="{{.LocalPublishedAt.Format "2006-01-02"}}">
+                        <p class="soundings_meta"><time datetime="{{.LocalPublishedAt.Format "2006-01-02"}}">{{.LocalPublishedAt.Format "02 Jan 2006"}}</time> <a href="{{.KindURL}}">{{.Kind}}</a></p>
+                        <h2 class="soundings_title"><a href="{{.URL}}">{{.Title}}</a></h2>
+                        {{- with .Hook}}
+                        <p class="soundings_hook">{{.}}</p>
+                        {{- end}}
+                    </li>
+                    {{- end}}
+                </ol>
+                {{- if eq .Scene "reef"}}{{template "soundings_scene_reef"}}
+                {{- else if eq .Scene "wall"}}{{template "soundings_scene_wall"}}
+                {{- else if eq .Scene "whales"}}{{template "soundings_scene_whales"}}
+                {{- else if eq .Scene "squid"}}{{template "soundings_scene_squid"}}
+                {{- else if eq .Scene "drifters"}}{{template "soundings_scene_drifters"}}
+                {{- else if eq .Scene "jellyfish"}}{{template "soundings_scene_jellyfish"}}
+                {{- end}}
+            </section>
+            {{- end}}
+        </main>
+
+        {{- /* The line goes all the way down. The years on it stay in view. Without scripts,
+             they're only links. */}}
+        <div class="soundings_line" data-line aria-hidden="true"></div>
+        {{template "views/_soundings_gauge.tmpl.html" .Soundings}}
+
+        <footer class="soundings_abyss" data-scene>
+            <div class="soundings_lanternfish">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "lanternfish") (MapVal "Small" false) (MapVal "Width" 360) (MapVal "Height" 151) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+            <div class="soundings_lanternfish">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "lanternfish") (MapVal "Small" false) (MapVal "Width" 360) (MapVal "Height" 151) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+            <div class="soundings_hatchetfish">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "hatchetfish") (MapVal "Small" false) (MapVal "Width" 320) (MapVal "Height" 224) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+            <div class="soundings_seabed">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "seabed") (MapVal "Small" true) (MapVal "Width" 3072) (MapVal "Height" 1024) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+            {{- /* Two things that sank from the other themes, and are ways to them. */}}
+            {{- /* There's also a letterbox with a raven on it, to use instead of the cross:
+            <a class="soundings_wreck soundings_wreck_letterbox" href="/dead" aria-label="A letterbox with a raven on it, sunk in the silt. It goes to Dead Letters." data-wreck="dead">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "sunk-letterbox") (MapVal "Small" false) (MapVal "Width" 220) (MapVal "Height" 371) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}<i></i></a> */}}
+            <a class="soundings_wreck soundings_wreck_cross" href="/dead" aria-label="A black iron cross, leaning in the silt. It goes to Dead Letters." data-wreck="dead">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "sunk-cross") (MapVal "Small" false) (MapVal "Width" 280) (MapVal "Height" 480) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}<i></i></a>
+            <a class="soundings_wreck soundings_wreck_camera" href="/shutter" aria-label="A press camera, sunk in the silt, whose flash still works. It goes to Sequences &amp; Shutter." data-wreck="shutter">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "sunk-camera") (MapVal "Small" false) (MapVal "Width" 320) (MapVal "Height" 207) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}<i></i></a>
+            {{- /* From the repeater to the foot of the gauge. It's stretched to fit between them,
+                 but its strokes aren't. */}}
+            <svg class="soundings_cable" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" data-cable>
+                <path class="soundings_cable_shadow" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
+                <path class="soundings_cable_edge" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
+                <path class="soundings_cable_jacket" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
+                <path class="soundings_cable_shade" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
+                <path class="soundings_cable_lay" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
+                <path class="soundings_cable_shine" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
+                <path class="soundings_cable_collars" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
+                <path class="soundings_cable_collars_shine" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
+                <path pathLength="100" class="soundings_cable_pulse" data-cable-pulse d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
+            </svg>
+            <div class="soundings_octopus">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "octopus") (MapVal "Small" true) (MapVal "Width" 1500) (MapVal "Height" 436) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" "A small octopus wrapped around the repeater of a submarine telecommunications cable."))}}</div>
+            <a class="soundings_ascend" href="#surface" data-ascend>
+                {{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "ascend") (MapVal "Small" false) (MapVal "Width" 240) (MapVal "Height" 371) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}
+                <span>Back to the surface</span>
+            </a>
+        </footer>
+        <div class="soundings_pulse" data-pulse aria-hidden="true"></div>
+    </div>
+</div>
+{{- end -}}

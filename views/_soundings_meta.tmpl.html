@@ -1,0 +1,3 @@
+{{- /* The date of something and what it is, above its title in Soundings. It's given URL and Kind,
+     and Soundings, which is a soundingsPlace. */ -}}
+<p class="soundings_meta hidden" data-search-skip><time datetime="{{.Soundings.LocalPublishedAt.Format "2006-01-02"}}">{{.Soundings.LocalPublishedAt.Format "02 Jan 2006"}}</time> <a href="{{.URL}}">{{.Kind}}</a></p>

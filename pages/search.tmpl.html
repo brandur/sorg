@@ -1,5 +1,8 @@
 {{- template "layouts/atoms.tmpl.html" . -}}
 
+{{- /* Searching is done near the bottom, by whoever has a light. */ -}}
+{{- define "soundings_page" -}}article{{- end -}}
+
 {{- define "title" -}}Search{{.TitleSuffix}}{{- end -}}
 
 {{- /*
@@ -10,9 +13,13 @@
 
 {{- define "atoms_content" -}}
 
+<div class="soundings_depths soundings_depths_search hidden" aria-hidden="true"></div>
+<div class="soundings_snow hidden" aria-hidden="true"><canvas data-snow data-depth="0.8"></canvas></div>
+
 <div id="search_page" class="shutter_flush mt-0 px-4 pb-24 md:mt-16 md:px-8">
     <div class="mx-auto max-w-[840px] xl:max-w-[1160px]">
         <header class="shutter_hero my-16 text-center">
+            <div class="soundings_creature soundings_creature_anglerfish hidden" data-scene aria-hidden="true">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "anglerfish") (MapVal "Small" true) (MapVal "Width" 1100) (MapVal "Height" 557) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
             {{template "views/_shutter_kicker.tmpl.html" "The morgue · Every back issue"}}
             {{template "views/_dead_kicker.tmpl.html" "Séance in progress"}}
             <h1 class="shutter_headline font-normal font-serif my-8 text-center text-8xl text-proseLinks tracking-tighter dark:text-proseInvertLinks">

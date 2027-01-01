@@ -1,0 +1,12 @@
+{{- /* A piece of art for Soundings: Name, Alt, Width and Height, Class, Small if it has a
+     smaller one for phones, Eager if it's in the opening
+     view, and First if it's the picture that a page opens on, to download before others. Without
+     Eager, it's not downloaded while it's hidden. */ -}}
+<picture>
+    {{- if .Small}}
+    <source media="(max-width: 767px)" srcset="/assets/images/themes/soundings/{{.Name}}-small.avif" type="image/avif">
+    <source media="(max-width: 767px)" srcset="/assets/images/themes/soundings/{{.Name}}-small.webp">
+    {{- end}}
+    <source srcset="/assets/images/themes/soundings/{{.Name}}.avif" type="image/avif">
+    <img src="/assets/images/themes/soundings/{{.Name}}.webp" class="{{.Class}}" width="{{.Width}}" height="{{.Height}}"{{if not .Eager}} loading="lazy"{{end}}{{if .First}} fetchpriority="high"{{end}} decoding="async" draggable="false" alt="{{.Alt}}">
+</picture>
