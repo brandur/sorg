@@ -154,10 +154,16 @@ func TestBuildContributionGrid(t *testing.T) {
 		require.Equal(t, "2026-12-24", days[len(days)-1].Date)
 		require.Equal(t, 1, gridCounts(grid)["2026-12-24"])
 	})
+}
 
-	t.Run("MonthLabels", func(t *testing.T) {
+func TestBuildContributionGridMonthLabels(t *testing.T) {
+	t.Parallel()
+
+	t.Run("Year", func(t *testing.T) {
 		t.Parallel()
 
+		// The same Wednesday as above.
+		now := time.Date(2026, 12, 23, 15, 0, 0, 0, time.UTC)
 		grid := buildContributionGrid(nil, now)
 
 		// The grid starts on Dec 21, too late in the month to label it, so
@@ -195,7 +201,7 @@ func TestBuildContributionGrid(t *testing.T) {
 		}
 	})
 
-	t.Run("MonthLabelsWhenMonthStartsMidweek", func(t *testing.T) {
+	t.Run("MonthStartsMidweek", func(t *testing.T) {
 		t.Parallel()
 
 		lastLabel := func(now time.Time) ContributionMonth {
@@ -212,7 +218,7 @@ func TestBuildContributionGrid(t *testing.T) {
 		require.Equal(t, 52, label.Offset)
 	})
 
-	t.Run("MonthLabelsStartingEarlyInMonth", func(t *testing.T) {
+	t.Run("GridStartsEarlyInMonth", func(t *testing.T) {
 		t.Parallel()
 
 		// Starting on Mar 2, early enough in the month to get a label, so
