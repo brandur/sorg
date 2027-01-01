@@ -80,7 +80,7 @@ func TestShutterArt(t *testing.T) {
 			art[match[1]] = struct{}{}
 		}
 	}
-	require.Len(t, art, 11)
+	require.Len(t, art, 12)
 	for _, character := range themeCharacters {
 		art[character] = struct{}{}
 	}
@@ -151,6 +151,11 @@ func TestDeadArt(t *testing.T) {
 		for _, file := range files {
 			data, err := os.ReadFile(file)
 			require.NoError(t, err)
+
+			// It has art of its own here.
+			if strings.Contains(string(data), `define "dead_page_art"`) {
+				continue
+			}
 
 			for _, match := range artRE.FindAllStringSubmatch(string(data), -1) {
 				// The other theme's showcases are never in this one.

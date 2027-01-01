@@ -45,8 +45,8 @@ Inspired by the 1950s-style ad in [atom `hgsz7nc`](https://brandur.org/atoms/hgs
 
 * `layouts/themes/shutter.tmpl.html`: the cover's layout, with the usual nav and search.
 * `content/stylesheets/theme_shutter.css`: the pieces that pages are made of (hero, headings, a mounted photo, lists, and so on), and what dresses up the site's other pages, described at the top. It's plain CSS. Colors and art are variables on `.theme_shutter`, with a second set for dark mode.
-* `content/images/themes/shutter/`: the art, which is two characters and an object for each section of the site. Each is two images, a figure (`lady-light.webp`) and the field of dots behind it (`lady-dots-light.webp`), for each of light and dark mode, and again at half the size for phones (`-small`). They're full-length drawings of photographers made with an image model, whose colors were separated into the theme's two inks: solid for lines and small dots for tones. They're a background more than a feature, so the figure is a little faded at the top, and a ghost behind the lists, all the way down to their shoes. The art is 1200 by 1644 and drawn at twice that, and the CSS puts it behind the page, where the top goes under the nav and the rest under the hero and lists.
-* `originals/themes/shutter/`: the drawings that the characters are made from, which aren't published. See "Remaking the art".
+* `content/images/themes/shutter/`: the art, which is two characters and an object for each section of the site. Each is two images, a figure (`lady-light.webp`) and the field of dots behind it (`lady-dots-light.webp`), for each of light and dark mode, and again at half the size for phones (`-small`). The characters are full-length drawings of photographers made with an image model, whose colors were separated into the theme's two inks: solid for lines and small dots for tones. They're a background more than a feature, so the figure is a little faded at the top, and a ghost behind the lists, all the way down to their shoes. The art is 1200 by 1644 and drawn at twice that, and the CSS puts it behind the page, where the top goes under the nav and the rest under the hero and lists.
+* `originals/themes/shutter/`: the drawings and photographs that the art is made from, which aren't published. See "Remaking the art".
 * `content/fonts/sansita/`: the display font, which is under the Open Font License.
 * `content/fonts/courier_prime/`: a typewriter font, cut down to Latin letters, and also under the Open Font License. Atoms are typed in it, and only their pages download it. To have them in the serif again, remove `shutter_typed` in `views/atoms/_atom.tmpl.html`.
 
@@ -60,12 +60,15 @@ The art is by far the largest thing on the page, so most of what keeps it fast i
 
 * The figure is only faded by the CSS (`mask-image` and `opacity`). Unfaded, it's a dozen flat colors, which lossless WebP makes tiny. With the fade in the image, it was over twice the size, and with fewer colors, the fade had visible steps. AVIF and lossy WebP are no smaller, because of all the hard-edged dots.
 * Phones get art at half the size.
+* Objects and `plain` have dots that repeat every 13 pixels exactly (`EVEN_PITCH`), and that come in steps of size (`EVEN_STEP`), so that WebP finds the same ones again and again. The two together took `plain` from 71 KB to 29, and it looks the same. Keep it that way if the pitch changes.
+* Where an object covers the field, whole dots get smaller. Fading them instead puts a gradient in each, which made the field nearly twice as large.
+* An object has seven colors (`composite_thing`), and its dots end where the CSS has faded them to almost nothing.
 * `views/_shutter_head.tmpl.html`, before any stylesheets, preloads the two images that the visitor's character, mode, and window need. Browsers otherwise don't find a background until all the stylesheets are in. It has to pick the same ones as the CSS, or both are downloaded. They're not preloaded with high priority, which would hold up the stylesheets and so the first paint.
 * The sequence's photo has a `sizes`, so phones don't get the 3000px version.
 
 ### Characters
 
-The characters are on the cover, and on pages without art of their own, like `/about`. `THEME_CHARACTER` picks who it is: `lady` (the default, in `main.go`) or `gentleman`:
+The characters are on the cover, and on pages without art of their own, like `/human`. `THEME_CHARACTER` picks who it is: `lady` (the default, in `main.go`) or `gentleman`:
 
     THEME_CHARACTER=gentleman make dev
 
@@ -105,41 +108,48 @@ The originals, which were made with an image model and traced to SVG:
 | `photographer-remaster-*` | `lady-remaster` and `lady-full` for `/lady`: a more detailed painting of her, whose master is the PNG. The WebPs are smaller copies, which nothing uses |
 | `gentleman-action.{svg,png}` | `gentleman`, mirrored so that his camera points at the headline |
 | `gentleman.{svg,png}` | Nothing yet: the same man standing, without a camera |
-| `rotary-press.{svg,png}` | `/articles` |
-| `teletype.{svg,png}` | `/atoms` and old tweets |
-| `notebook.{svg,png}` | `/fragments` |
-| `carrier-pigeon.{svg,png}` | `/newsletter`, and the lists of Nanoglyph and Passages issues |
-| `filmstrip.{svg,png}` | `/sequences` and `/photos` |
-| `john-muir-trail.{svg,png}` | `/john-muir-trail` |
-| `mainframe.{svg,png}` | `/stats` |
-| `airliner.{svg,png}` | `/now` |
-| `atomic-laptop.{svg,png}` | `/uses` |
+| `rotary-press.webp` | `/articles` |
+| `teletype.webp` | `/atoms` and old tweets |
+| `notebook.webp` | `/fragments` |
+| `carrier-pigeon.webp` | `/newsletter`, and the lists of Nanoglyph and Passages issues |
+| `filmstrip.webp` | `/sequences` and `/photos` |
+| `john-muir-trail.webp` | `/john-muir-trail` |
+| `mainframe.webp` | `/stats` |
+| `airliner.webp` | `/now` |
+| `microphone.webp` | `/about` |
+| `atomic-laptop.webp` | `/uses` |
+
+The objects were drawings too, whose SVGs and PNGs are still there. Nothing in this theme uses them now, but `theme_dead_art.py` reads the PNGs.
 
 Single articles, fragments, atoms, sequences, and newsletter issues have no drawing, because it was behind their text or hidden by their photo. They have a field of dots by itself (`plain`). It's reddest behind the headline, and fades slowly into small, faint dots beside the start of the story.
 
-The script reads the SVGs. The PNGs are for looking at, or for giving to an image model to make another in the same style.
+For the characters, the script reads the SVGs. Their PNGs are for looking at, or for giving to an image model to make another in the same style.
 
 To change how the art looks:
 
 * **How faded it is:** `--shutter-figure-strength` in the CSS for all of it. Pages other than the cover have a lower one, along with `--shutter-dots-strength` for the red field, and lower still on phones. There the art is only a background: it's as large as the cover's, but no room is left for it, so that the text comes first.
-* **How sharp the objects are:** `THING_BLUR` and `THING_PITCH` in the script. They're drawn with hard outlines, which looked like cartoons next to the characters, so they're blurred and then printed only as large dots, with no solid ink or cut-out silhouette. Fading them alone didn't help. A drawing that's then hard to make out, like the mountain, can have its own `blur`, `pitch`, and `colors` in `CHARACTERS`, and `feather` fades out its sides if it's cut off there.
-* **Where a character is:** `left`, `top`, and `glow` in `CHARACTERS`. Keep the camera clear of the headline from 768px wide up.
+* **How the objects are printed:** the `THING_` settings in the script. See `shutter_objects.md`.
+* **Where a character or object is:** `left` and `top` in `CHARACTERS` and `THINGS`. Keep the camera clear of the headline from 768px wide up.
 * **The red field:** `draw_dots`. Keep it faint under the nav and behind the lists.
 
-To convert another drawing:
+To convert another drawing of a character:
 
 1. Use a full-length SVG with flat colors, a transparent background, and `fill="#rrggbb"` attributes, like the others. Put it in `originals/themes/shutter/`.
 2. Add it to `CHARACTERS`. `size` is four times its size on the page, in its own proportions: the lady is 1250px tall, and the gentleman is 1040px, crouching.
-3. Run the script with `--colors` to see how much ink and red each color becomes, and adjust `separate` (or `separate_thing`, for objects) if it has colors that the others don't. Check that faces stay light, and that dark things like a camera don't turn gray.
-4. Follow "Characters" above for a character, or "Other pages" below for an object. Look at it in light and dark mode, at 390, 800, 1300, and 1440px wide.
+3. Run the script with `--colors` to see how much ink and red each color becomes, and adjust `separate` if it has colors that the others don't. Check that faces stay light, and that dark things like a camera don't turn gray.
+4. Follow "Characters" above. Look at it in light and dark mode, at 390, 800, 1300, and 1440px wide.
 
 A browser may hold on to old art after it's remade, so use a fresh profile or a hard reload when checking.
+
+#### Objects
+
+An object is a photograph made with Codex, printed on the same grid of dots as the red field. See `shutter_objects.md` for how they were decided on, what was tried and didn't work, what to ask for to make another that matches, and how to add it.
 
 ### Other pages
 
 A new page that uses the `atoms` or `sequences` layout gets the paper, type, and colors without doing anything. To give it the rest:
 
-* **Art:** `{{- define "shutter_art" -}}airliner{{- end -}}` at the top of its template, which ends up in `data-shutter-art` on `<html>`. Without it, it gets the lady (or the gentleman, for anyone who's picked him). Use `plain` for a page that's mostly text. New art also needs rules in `theme_shutter.css`, next to the others, which `TestShutterArt` checks.
+* **Art:** `{{- define "shutter_art" -}}airliner{{- end -}}` at the top of its template, which ends up in `data-shutter-art` on `<html>`. Without it, it gets the lady (or the gentleman, for anyone who's picked him). Use `plain` for a page that's mostly text. New art also needs rules in `theme_shutter.css`, next to the others, which `TestShutterArt` checks. See `shutter_objects.md` to make some.
 * **An introduction over the art:** the class `shutter_hero` around the title and what follows it, and `shutter_headline` on the title, or also `shutter_headline_long` if it's more than a word or two. If they're in a padded box with the page's content, put `shutter_flush` on the box. The art fades from below it, so a page without one has its small text over the strongest part.
 * **A line above the title:** `{{template "views/_shutter_kicker.tmpl.html" "Plate I · The press room"}}`. The nav's pages are plates I to IX, in order, and what's under them has the same number.
 * **A list by year:** `shutter_index` for articles and fragments, or `shutter_log` for denser ones like `/twitter`.

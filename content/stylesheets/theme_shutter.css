@@ -325,6 +325,8 @@ html[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/asset
 html.dark[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-dark.webp'); }
 html[data-shutter-art="notebook"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/notebook-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/notebook-dots-light.webp'); }
 html.dark[data-shutter-art="notebook"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/notebook-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/notebook-dots-dark.webp'); }
+html[data-shutter-art="microphone"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/microphone-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/microphone-dots-light.webp'); }
+html.dark[data-shutter-art="microphone"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/microphone-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/microphone-dots-dark.webp'); }
 html[data-shutter-art="rotary-press"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/rotary-press-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/rotary-press-dots-light.webp'); }
 html.dark[data-shutter-art="rotary-press"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/rotary-press-dark.webp'); --shutter-dots: url('/assets/images/themes/shutter/rotary-press-dots-dark.webp'); }
 html[data-shutter-art="teletype"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/teletype-light.webp'); --shutter-dots: url('/assets/images/themes/shutter/teletype-dots-light.webp'); }
@@ -357,6 +359,8 @@ html.dark[data-shutter-art="plain"] .shutter_page { --shutter-dots: url('/assets
     html.dark[data-shutter-art="mainframe"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/mainframe-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/mainframe-dots-dark-small.webp'); }
     html[data-shutter-art="notebook"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/notebook-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/notebook-dots-light-small.webp'); }
     html.dark[data-shutter-art="notebook"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/notebook-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/notebook-dots-dark-small.webp'); }
+    html[data-shutter-art="microphone"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/microphone-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/microphone-dots-light-small.webp'); }
+    html.dark[data-shutter-art="microphone"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/microphone-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/microphone-dots-dark-small.webp'); }
     html[data-shutter-art="rotary-press"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/rotary-press-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/rotary-press-dots-light-small.webp'); }
     html.dark[data-shutter-art="rotary-press"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/rotary-press-dark-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/rotary-press-dots-dark-small.webp'); }
     html[data-shutter-art="teletype"] .shutter_page { --shutter-figure: url('/assets/images/themes/shutter/teletype-light-small.webp'); --shutter-dots: url('/assets/images/themes/shutter/teletype-dots-light-small.webp'); }
@@ -1036,17 +1040,6 @@ html.dark .shutter_toggle svg {
         --shutter-dots-strength: 0.6;
         --shutter-figure-strength: 0.42;
         --shutter-hero-top: 1.75rem;
-    }
-}
-
-/* A landscape has no outline to know it by, so it's a bit stronger. */
-.theme_shutter[data-shutter-art="john-muir-trail"] .shutter_page {
-    --shutter-figure-strength: 0.3;
-}
-
-@media (min-width: 768px) {
-    .theme_shutter[data-shutter-art="john-muir-trail"] .shutter_page {
-        --shutter-figure-strength: 0.52;
     }
 }
 
