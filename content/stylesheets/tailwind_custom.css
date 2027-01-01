@@ -29,6 +29,37 @@ a.feed_icon::after {
     filter: invert(100%);
 }
 
+/* A chain link in the text's color, next to what links to its own page. */
+.link_icon {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    vertical-align: -3px;
+    background: currentcolor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6.3 4.4H4.6a3.6 3.6 0 0 0 0 7.2h1.7M9.7 4.4h1.7a3.6 3.6 0 0 1 0 7.2H9.7M5.4 8h5.2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Room between atoms in a list. The first already has some from what's above it. */
+.shutter_wire:has(+ hr) {
+    padding-bottom: clamp(2.5rem, 4.5vw, 3.5rem);
+}
+
+.shutter_wire + hr + :where(.shutter_wire) {
+    padding-top: clamp(2.5rem, 4.5vw, 3.5rem);
+}
+
+/* An atom's number and date are level with its first line, whatever that is. One
+   that starts with an image is the exception, since they'd be at its bottom. */
+@media (min-width: 768px) {
+    .shutter_wire:not(:has(.prose > p:first-child > :is(img, picture, a:has(img)):first-child)) > div {
+        align-items: baseline;
+    }
+
+    .shutter_wire .prose > blockquote:first-child > :first-child {
+        margin-top: 0;
+    }
+}
+
 .nav_item:after {
     background: transparent;
     content: '';

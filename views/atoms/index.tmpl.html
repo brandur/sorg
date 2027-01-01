@@ -126,9 +126,9 @@
 </script>
 {{- end -}}
 
-{{- range .Atoms -}}
+{{- range $i, $atom := .Atoms -}}
 
-{{- template "views/atoms/_atom.tmpl.html" (Map (MapVal "Atom" .) (MapVal "IsIndex" true)) -}}
+{{- template "views/atoms/_atom.tmpl.html" (Map (MapVal "Atom" $atom) (MapVal "IsIndex" true) (MapVal "Number" (Sub $.NumAtoms $i))) -}}
 
 <hr class="border-slate-200 mx-auto max-w-5xl dark:border-night-700">
 

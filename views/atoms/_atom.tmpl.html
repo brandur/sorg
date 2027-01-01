@@ -1,17 +1,18 @@
-<div id="{{.Atom.Slug}}" class="shutter_wire container max-w-[900px] mx-auto py-8">
+<div id="{{.Atom.Slug}}" class="shutter_wire shutter_typed container max-w-[900px] mx-auto py-8">
     <div class="md:flex md:px-4">
-        <div class="px-4 md:basis-[90px] md:flex-grow-0 md:flex-shrink-0 md:mr-4 md:px-0">
+        <div class="px-4 md:basis-[98px] md:flex-grow-0 md:flex-shrink-0 md:mr-4 md:px-0">
             <div class="font-bold my-1 leading-normal text-xs text-proseLinks tracking-tighter dark:text-proseInvertLinks">
+                {{- /* Links to its own page, so only has an icon elsewhere. In themes, that page has it in or above its headline instead. */}}
+                <a href="/atoms/{{.Atom.Slug}}" class="shutter_wire_number mr-1 md:block md:mr-0" data-search-skip>No. {{.Number}}{{if .IsIndex}} <span class="link_icon ml-0.5 opacity-60" aria-hidden="true"></span>{{end}}</a>
                 <a href="#{{.Atom.Slug}}" class="leading-3">
                     {{FormatTime .Atom.PublishedAt "2006 / Jan 2"}}
                     {{FormatTime .Atom.PublishedAt "15:04"}} {{TimeZoneAbbr .Atom.PublishedAt}}
                 </a>
-                <a href="/atoms/{{.Atom.Slug}}" class="mx-0.5 opacity-60">🔗</a>
             </div>
         </div>
         <div class="md:grow md:min-w-0 md:ml-4">
             <div class="hyphens-auto
-                max-w-none
+                max-w-none md:max-w-[38rem]
                 px-4 md:px-0
                 prose prose-md dark:prose-invert
                 prose-a:border-b-[1px] prose-a:border-slate-500 prose-a:font-sans prose-a:no-underline
@@ -47,10 +48,10 @@
                 Also provides two additional larger sizes for lg and xl so that
                 images and videos expand further on very large screens.
             -->
-            <div class="dead_wire_media flex flex-col mt-8
-                        mr-[calc(-0.5rem)] md:ml-[calc(-90px-2rem)] md:w-[calc(100%+90px+2rem+0.5rem)]
-                        lg:mr-[calc(-0.5rem-75px)] lg:ml-[calc(-90px-2rem-75px)] lg:w-[calc(100%+90px+2rem+0.5rem+2*75px)]
-                        xl:mr-[calc(-0.5rem-150px)] xl:ml-[calc(-90px-2rem-150px)] xl:w-[calc(100%+90px+2rem+0.5rem+2*150px)]
+            <div class="dead_wire_media flex flex-col mt-10 md:mt-12
+                        mr-[calc(-0.5rem)] md:ml-[calc(-98px-2rem)] md:w-[calc(100%+98px+2rem+0.5rem)]
+                        lg:mr-[calc(-0.5rem-75px)] lg:ml-[calc(-98px-2rem-75px)] lg:w-[calc(100%+98px+2rem+0.5rem+2*75px)]
+                        xl:mr-[calc(-0.5rem-150px)] xl:ml-[calc(-98px-2rem-150px)] xl:w-[calc(100%+98px+2rem+0.5rem+2*150px)]
                         ">
 
                 {{- range $i, $photo := .Atom.Photos -}}
@@ -78,10 +79,10 @@
 
             {{- if gt (len .Atom.Videos) 0 -}}
             {{- template "views/atoms/_lazy_videos_js.tmpl.html" -}}
-            <div class="dead_wire_media flex flex-col mt-8
-                        mr-[calc(-0.5rem)] md:ml-[calc(-90px-2rem)] md:w-[calc(100%+90px+2rem+0.5rem)]
-                        lg:mr-[calc(-0.5rem-75px)] lg:ml-[calc(-90px-2rem-75px)] lg:w-[calc(100%+90px+2rem+0.5rem+2*75px)]
-                        xl:mr-[calc(-0.5rem-150px)] xl:ml-[calc(-90px-2rem-150px)] xl:w-[calc(100%+90px+2rem+0.5rem+2*150px)]
+            <div class="dead_wire_media flex flex-col mt-10 md:mt-12
+                        mr-[calc(-0.5rem)] md:ml-[calc(-98px-2rem)] md:w-[calc(100%+98px+2rem+0.5rem)]
+                        lg:mr-[calc(-0.5rem-75px)] lg:ml-[calc(-98px-2rem-75px)] lg:w-[calc(100%+98px+2rem+0.5rem+2*75px)]
+                        xl:mr-[calc(-0.5rem-150px)] xl:ml-[calc(-98px-2rem-150px)] xl:w-[calc(100%+98px+2rem+0.5rem+2*150px)]
                         ">
 
                 {{- range $i, $video := .Atom.Videos -}}

@@ -3175,6 +3175,13 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
  * Atoms
  */
 
+/* As wide as the page's introduction can be. */
+.theme_dead #contribution-grid {
+    max-width: none;
+    margin-inline: var(--dead-margin);
+    padding-inline: 0;
+}
+
 /* Each day is a drop of blood, larger the more was published. */
 .theme_dead #contribution-grid .contrib-cell {
     --dead-drop: 0;
@@ -3214,6 +3221,19 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     color: var(--dead-wet);
 }
 
+/* Its number, which on its own page is in the headline or above it instead. */
+.theme_dead .shutter_wire .shutter_wire_number {
+    color: var(--dead-wet);
+}
+
+.theme_dead .shutter_wire .shutter_wire_number:hover {
+    color: var(--dead-bone);
+}
+
+.theme_dead .shutter_hero + .shutter_wire .shutter_wire_number {
+    display: none;
+}
+
 :root.theme_dead .shutter_wire .prose h1 {
     margin-top: 0;
 }
@@ -3232,7 +3252,7 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
 }
 
 .theme_dead .shutter_wire:has(+ hr) {
-    --dead-sheet: min(100vw - 1.25rem, 980px);
+    --dead-sheet: min(100vw - 1.25rem, 920px);
 
     isolation: isolate;
     margin-block: clamp(1.5rem, 3vw, 2.5rem);
@@ -3318,11 +3338,16 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
 .theme_dead.cybergoth .shutter_wire:nth-child(6n + 3 of .shutter_wire):has(+ hr)::before {
     border: 1px solid color-mix(in srgb, var(--dead-cyan) 28%, transparent);
     border-radius: 9px;
-    box-shadow: 0 0 22px color-mix(in srgb, var(--dead-cyan) calc(26% * var(--dead-left, 1)), transparent);
+    box-shadow:
+        0 0 7px color-mix(in srgb, var(--dead-cyan) calc(75% * var(--dead-left, 1)), transparent),
+        0 0 28px color-mix(in srgb, var(--dead-cyan) calc(48% * var(--dead-left, 1)), transparent),
+        0 0 90px color-mix(in srgb, var(--dead-cyan) calc(30% * var(--dead-left, 1)), transparent),
+        inset 0 0 20px color-mix(in srgb, var(--dead-cyan) calc(34% * var(--dead-left, 1)), transparent),
+        inset 0 0 90px color-mix(in srgb, var(--dead-cyan) calc(13% * var(--dead-left, 1)), transparent);
 }
 
 .theme_dead.cybergoth .shutter_wire:nth-child(6n + 3 of .shutter_wire):has(+ hr)::after {
-    border: 2.5px solid color-mix(in srgb, var(--dead-cyan) 82%, #fff);
+    border: 2.5px solid color-mix(in srgb, var(--dead-cyan) 50%, #fff);
     border-radius: 9px;
     box-shadow: inset 0 0 14px color-mix(in srgb, var(--dead-cyan) 45%, transparent), inset 0 0 0 1px var(--dead-cyan);
     mask: linear-gradient(#000, #000) 71% 0 / clamp(60px, 12%, 130px) 4px no-repeat, linear-gradient(#000, #000);
@@ -3345,6 +3370,16 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
 .theme_dead .shutter_wire:nth-child(n + 25 of .shutter_wire) { --dead-left: 0.44; --dead-flakes: 480px; }
 
 @media (min-width: 768px) {
+    /* The text and its date are centered together, like on a sheet of paper. Its
+       text is a little wider than in the others, so that the sheets aren't small. */
+    .theme_dead .shutter_wire {
+        max-width: 822px;
+    }
+
+    .theme_dead .shutter_wire .prose {
+        max-width: none;
+    }
+
     .theme_dead .shutter_wire:has(+ hr) {
         --dead-inset: clamp(0px, (960px - 100vw) / 8, 1.5rem); /* off of the paper's edge when it's as wide as the window */
 
@@ -3356,7 +3391,7 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
 
         width: calc(var(--dead-media) + 0.5rem); /* each has a margin to its right */
         margin-right: 0;
-        margin-left: calc(-90px - 2rem - (var(--dead-media) - (min(100vw, 900px) - 2rem - 2 * var(--dead-inset))) / 2);
+        margin-left: calc(-98px - 2rem - (var(--dead-media) - (min(100vw, 822px) - 2rem - 2 * var(--dead-inset))) / 2);
     }
 }
 

@@ -41,6 +41,39 @@
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122;
 }
 
+/* For what's typed (shutter_typed). Only downloaded by a page that uses it. */
+@font-face {
+    font-family: 'Courier Prime';
+    font-display: swap;
+    font-style: normal;
+    font-weight: 400;
+    src: url('/assets/fonts/courier_prime/latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Courier Prime';
+    font-display: swap;
+    font-style: normal;
+    font-weight: 700;
+    src: url('/assets/fonts/courier_prime/latin-bold.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Courier Prime';
+    font-display: swap;
+    font-style: italic;
+    font-weight: 400;
+    src: url('/assets/fonts/courier_prime/latin-italic.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Courier Prime';
+    font-display: swap;
+    font-style: italic;
+    font-weight: 700;
+    src: url('/assets/fonts/courier_prime/latin-bold-italic.woff2') format('woff2');
+}
+
 .theme_shutter {
     --shutter-paper: #fbf0d9;
     --shutter-ink: #1d312f;
@@ -1165,7 +1198,8 @@ html.dark .shutter_toggle svg {
     line-height: 0.95;
 }
 
-.theme_shutter:not(.shutter_cover) .shutter_headline.shutter_headline_long {
+/* A piece's is smaller than a section's, even if it's only an atom's number. */
+.theme_shutter:not(.shutter_cover) .shutter_headline:is(.shutter_headline_long, .shutter_headline_number) {
     font-size: var(--shutter-title-long);
     line-height: 1.02;
     text-wrap: balance;
@@ -1939,6 +1973,35 @@ html.dark .shutter_toggle svg {
     text-transform: uppercase;
 }
 
+/* Its number, which links to its own page. */
+.theme_shutter .shutter_wire_number {
+    margin-right: 0.4rem;
+    color: var(--shutter-red);
+}
+
+.theme_shutter .shutter_wire_number:hover {
+    color: var(--shutter-ink);
+}
+
+.theme_shutter .shutter_wire_number .link_icon {
+    opacity: 1;
+}
+
+/* On that page, it's in the headline or above it. */
+.theme_shutter .shutter_hero + .shutter_wire .shutter_wire_number {
+    display: none;
+}
+
+/* Above the headline of one with a title. Otherwise, it's the headline. */
+.theme_shutter .shutter_wire_plate {
+    color: var(--shutter-red);
+    white-space: nowrap;
+}
+
+.theme_shutter .shutter_meta:has(.shutter_wire_plate) {
+    display: block; /* so that its dots are spaced the same */
+}
+
 /* It's the headline on an atom's own page. */
 .theme_shutter .shutter_hero + .shutter_wire .shutter_wire_title {
     display: none;
@@ -1949,15 +2012,85 @@ html.dark .shutter_toggle svg {
     margin-top: 0;
 }
 
-.theme_shutter .shutter_hero + .shutter_wire .font-bold.text-xs {
-    margin-top: 0.5rem; /* on the same baseline */
-}
-
 /* On an atom's own page, that's already right above it on phones. */
 @media (max-width: 767px) {
     .theme_shutter .shutter_hero + .shutter_wire .font-bold.text-xs {
         display: none;
     }
+}
+
+/* Everything's centered on the page: the text in a narrow column, and photos all
+   the way across, so that a pair of them meets in the middle of it. The date is
+   a note in the margin right beside the text. Where there isn't room for it
+   there, the text moves over. */
+@media (min-width: 768px) {
+    .theme_shutter .shutter_wire {
+        --shutter-beside: 9rem;
+        --shutter-text: 38rem;
+        --shutter-in: max(0px, calc((100vw - 2 * var(--shutter-margin) - var(--shutter-text)) / 2 - var(--shutter-beside)));
+
+        max-width: none;
+        padding-right: var(--shutter-margin);
+        padding-left: calc(var(--shutter-margin) + var(--shutter-in));
+    }
+
+    .theme_shutter .shutter_wire > div {
+        padding-inline: 0;
+    }
+
+    .theme_shutter .shutter_wire > div > :first-child {
+        flex-basis: var(--shutter-beside);
+        margin: 0;
+    }
+
+    .theme_shutter .shutter_wire > div > :last-child {
+        margin: 0;
+    }
+
+    /* The day on one line, and the time on the next. */
+    .theme_shutter .shutter_wire .font-bold.text-xs {
+        max-width: 6.5rem;
+    }
+
+    .theme_shutter .shutter_wire .prose {
+        max-width: var(--shutter-text);
+    }
+
+    .theme_shutter .shutter_wire .dead_wire_media {
+        width: calc(100% + var(--shutter-in) + var(--shutter-beside) + 0.5rem); /* each has a margin to its right */
+        margin-right: -0.5rem;
+        margin-left: calc(-1 * (var(--shutter-in) + var(--shutter-beside)));
+    }
+
+    .theme_shutter .shutter_wire + hr {
+        max-width: none;
+        margin-inline: var(--shutter-margin);
+    }
+
+    .theme_shutter #contribution-grid {
+        max-width: none;
+        margin-inline: var(--shutter-margin);
+        padding-inline: 0;
+    }
+}
+
+/* With shutter_typed next to shutter_wire, what they say is typed, but not their
+   titles. Without it, it's in the same serif as articles. */
+.theme_shutter .shutter_typed .prose :is(p, li, td, th, strong, em, a:not(.shutter_wire_title)) {
+    font-family: 'Courier Prime', 'Courier New', monospace;
+}
+
+/* Every letter's as wide as an "m", which is loose for reading. */
+.theme_shutter .shutter_typed .prose {
+    font-size: 1rem;
+    line-height: 1.6;
+    letter-spacing: -0.045em;
+    word-spacing: -0.1em;
+}
+
+.theme_shutter .shutter_typed .prose :is(h1, code, pre) {
+    letter-spacing: normal;
+    word-spacing: normal;
 }
 
 /* The rule below the last atom in a list goes all the way across, like the ones
