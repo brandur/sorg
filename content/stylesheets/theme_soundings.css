@@ -1930,13 +1930,16 @@
     font: inherit;
 }
 
+/* Three lines tall: its top's level with the first line's capitals, and it sits on the
+   third's baseline. Its line height and top padding have to add up to less than three
+   lines of text (.86em), or a fourth is indented too. */
 :root.theme_soundings[data-soundings] .article-content > p:first-child::first-letter {
     color: var(--soundings-label);
     font-family: 'Newsreader', Georgia, serif;
     font-weight: 500;
-    font-size: 5.3em;
-    line-height: .74;
-    padding: .09em .07em 0 0;
+    font-size: 6.2em;
+    line-height: .6;
+    padding: .24em .1em 0 0;
 }
 
 /* Pictures are plates from the book, since most were made for paper. Multiplying them
