@@ -181,8 +181,9 @@
 
         // The same names as the other theme's art: an object for a section, none
         // for a page with nothing of its own, which gets Astrid, or "plain" for a
-        // single piece, which gets one of three splashes, always the same one.
-        var art = root.dataset.shutterArt || 'astrid';
+        // single piece, which gets one of three splashes, always the same one. A page's
+        // `dead_page_art` is used instead of the other theme's, if it has one.
+        var art = root.dataset.deadArt || root.dataset.shutterArt || 'astrid';
         if (art === 'plain') {
             var sum = 0;
             for (var i = 0; i < window.location.pathname.length; i++) sum += window.location.pathname.charCodeAt(i);
