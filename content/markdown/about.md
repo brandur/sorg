@@ -3,7 +3,7 @@
             lg:mr-[calc(-1rem-75px)] lg:ml-[calc(-1rem-75px)] lg:w-[calc(100%+2rem+2*75px)]
             xl:mr-[calc(-1rem-150px)] xl:ml-[calc(-1rem-150px)] xl:w-[calc(100%+2rem+2*150px)]
             ">
-    <img src="/photographs/about/self-portrait-2023-03.jpg" alt=""Selfie April 2023" class="lg:rounded-lg w-full">
+    <img src="/photographs/about/self-portrait-2023-03.jpg" alt="Selfie April 2023" class="lg:rounded-lg w-full">
 </div>
 
 I'm an engineer at [Turbopuffer](https://turbopuffer.com/). It's a company that makes a database, but not the kind I've traditionally advocated for. I'm a novice to search and vector DBs, but [it's been fun learning about it](/search).
@@ -28,9 +28,15 @@ I publish to this blog with some frequency, most often tweet-sized [atoms](/atom
 
 This site is a static set of HTML, JS, CSS, and image files built using a [custom Go executable](https://github.com/brandur/sorg), stored on S3, and served by a number of worldwide edge locations by CloudFront to help ensure great performance around the globe. It's deployed automatically by CI as code lands in its master branch on GitHub. The architecture is based on the idea of [the Intrinsic Static Site](/aws-intrinsic-static).
 
-It was previously running [Ruby/Sinatra stack](https://github.com/brandur/org), hosted on Heroku, and using CloudFlare as a CDN.
+It was previously running a [Ruby/Sinatra stack](https://github.com/brandur/org), hosted on Heroku, and using CloudFlare as a CDN.
 
 The [search function](/search) runs through Turbopuffer to give me an opportunity to dogfood our product and give me a test bed for changes. It uses a hybrid keyword (full-text) and semantic (vector) search along with multiple ranking algorithms, and is gratuitously over-engineered for this blog.
+
+## Writing (#writing)
+
+LLMs are one of the greatest tools humanity has ever devised, and I use them daily, but I believe that sending or publishing AI-generated prose as your own is adjacent to a cardinal sin. Doing so demonstrates a sociopathic level of disrespect for other people's time. If you were tempted to, just send the prompt instead!
+
+In the spirit of mutual respect, though I use LLMs for proofreading, summaries, and corrections, I never use them to generate prose. All content on this site is [certified human](/human).
 
 ## Design (#design)
 
