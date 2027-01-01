@@ -167,10 +167,20 @@ func TestDeadArt(t *testing.T) {
 	}
 	require.Greater(t, len(names), 3)
 
-	// Swapped in _dead_head.tmpl.html.
-	require.Contains(t, names, "carrier-pigeon")
-	delete(names, "carrier-pigeon")
-	names["raven"] = struct{}{}
+	// Each of the other theme's objects is swapped for one of this one's.
+	head, err := os.ReadFile("views/_dead_head.tmpl.html")
+	require.NoError(t, err)
+	_, objects, found := strings.Cut(string(head), "var deadObjects = {")
+	require.True(t, found)
+	objects, _, found = strings.Cut(objects, "}")
+	require.True(t, found)
+	swaps := regexp.MustCompile(`'([a-z-]+)': '([a-z-]+)'`).FindAllStringSubmatch(objects, -1)
+	require.NotEmpty(t, swaps)
+	for _, swap := range swaps {
+		require.Contains(t, names, swap[1])
+		delete(names, swap[1])
+		names[swap[2]] = struct{}{}
+	}
 
 	for name := range names {
 		for _, suffix := range []string{"goth", "goth-small", "cyber", "cyber-small"} {

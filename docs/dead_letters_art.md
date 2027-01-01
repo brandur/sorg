@@ -2,7 +2,7 @@
 
 How to change the art in the Dead Letters theme: a new outfit for Astrid, the blue of her eyes, the watercolor effect, and the washes behind everything. See "Dead Letters" in `themes.md` for the theme itself.
 
-All of it is painted by `scripts/theme_dead_art.py`, from drawings in `originals/themes/dead/` (Astrid) and `originals/themes/shutter/` (objects at the top of sections, shared with Sequences & Shutter, but for the raven, which is with Astrid). Never edit what's in `content/images/themes/dead/` by hand.
+All of it is painted by `scripts/theme_dead_art.py`, from drawings in `originals/themes/dead/` (Astrid, and the objects at the top of sections). Never edit what's in `content/images/themes/dead/` by hand.
 
     uv run scripts/theme_dead_art.py                           # everything, which takes more than 10 minutes
     uv run scripts/theme_dead_art.py cobalt cobalt-fine        # only what's named
@@ -136,15 +136,56 @@ After any change to her eyes, repaint `<name>`, `<name>-fine`, and then `-face` 
 
 ### Objects at the top of sections
 
-`paint_thing` starts from the other theme's drawings, which are cartoons, so it does more to them. They should look like something noticed in the wash, and not a picture in front of it:
+Each page that gets an object from Sequences & Shutter gets one of this theme's own in its place. `deadObjects` in `views/_dead_head.tmpl.html` is the list, and `TestDeadArt` checks that each has been painted:
 
-* Outlines are closed over with lighter paint before the brush (`grey_closing`), because they're what makes a cartoon.
-* `wet` is where it dissolves, and `there` is where it was never painted.
-* Anything red in the drawing is kept, even when what's around it is painted over. Red pen on the notebook left a circle around nothing until it was taken out. Look for that in a new one.
+| Page | Theirs | Ours |
+| --- | --- | --- |
+| `/articles` | `rotary-press` | `hand-press`: a Columbian press, with a raven where real ones have an eagle |
+| `/atoms` | `teletype` | `typewriter`: its page burns away as it leaves, since atoms have half-lives |
+| `/fragments` | `notebook` | `spike`: scraps on an editor's spike, where stories that didn't run went |
+| `/john-muir-trail` | `john-muir-trail` | `night-trail`: a dead whitebark pine, and the lantern from the charm at the foot of the page |
+| `/newsletter` | `carrier-pigeon` | `raven` |
+| `/now` | `airliner` | `night-flight`: in front of the moon that's in the charm's window |
+| `/photos`, `/sequences` | `filmstrip` | `view-camera`: with oxblood bellows |
+| `/stats` | `mainframe` | `cathedral-mainframe`: its tape reels are rose windows |
+| `/uses` | `atomic-laptop` | `hunters-case`: a vampire hunter's case, fitted with a laptop, a camera, and one stake |
 
-The raven (`raven-in-flight.png`) takes the place of the other theme's carrier pigeon, which `views/_dead_head.tmpl.html` swaps for it. It's a detailed painting and not a cartoon, so it gets a wider brush. Its silver beak is inked black and kept out of `wet`, or it's lost in the pale paint behind it.
+Their drawings are in `originals/themes/dead/`, in black, bone, and red. They're lossless, just as they were made. They're also far more detailed than Astrid is once she's painted, so `paint_thing` covers their thin lines, uses wide brushes with firm edges, and lets them come apart at the right and the foot, where there's text on the page.
 
-To add one, add its name to the **end** of `THINGS`, with how much of the canvas it fills and how dark it is. Each one's seed comes from its place in the list, so adding it anywhere else repaints the ones after it.
+* `LOOSE` is how far it goes: 0 is close to the drawings, and at 1 they're hard to make out. Compare others with `--loose .5 --out tmp/art`.
+* `focus` is the one or two places on each that stay clear, like the raven's head or the camera's lens. They're what makes the rest readable, so the looser the paint, the more they matter.
+* More blur isn't looser paint. It was tried, and looks like a photo that's out of focus.
+
+Red is found by its color, and becomes pink in cybergoth mode. Behind each is a pale wash, which is what shows the outline of something black, and a puddle.
+
+`THINGS` has each one's size and place on the canvas, where its puddles go, and `light`, which opens up the shadows of a dark one. Keep the foot of an object above about .75 of the canvas, or it'll be behind what's below the introduction, like the calendar on `/atoms`.
+
+#### Going back to the sharper version
+
+The objects were first painted much closer to their drawings, with engraving, rivets, and handwriting still in them. That looked great too, and was only changed to make them less distinct. It's `LOOSE = 0`:
+
+1. To see it first, without touching the site's:
+
+       uv run scripts/theme_dead_art.py hand-press-goth night-flight-goth --loose 0 --out tmp/art
+
+2. Set `LOOSE = 0` in `scripts/theme_dead_art.py`, so that it isn't undone the next time something's repainted.
+3. In `avif_quality`, give what's in `THINGS` 60 again instead of 45, which was chosen for the looser paint.
+4. Repaint all of them, which takes a few minutes, and commit what changed in `content/images/themes/dead/`:
+
+       uv run scripts/theme_dead_art.py {cathedral-mainframe,hand-press,hunters-case,night-flight,night-trail,raven,spike,typewriter,view-camera}-{goth,cyber}
+
+Anything between works too, and .6 was a good middle. Keep `if k:` in `paint_thing`, which is what makes 0 the same as the first version. The CSS that fades objects on phones, and ends the one on `/john-muir-trail` early, was made for the sharper version, so it's right for both.
+
+#### Adding one
+
+1. Draw it. These were made with Codex (`codex exec`, with its image tool), with `raven.webp` attached for the style, a description of the object, and this:
+
+   > a sumptuous gothic ink and gouache painting, like a master engraver's plate reworked with a brush: confident linework, rich blacks with visible detail inside them, crisp bone-white and cold silver-gray rim light from the upper left that separates every edge from a black page, fine physical texture of iron, leather, paper, and velvet. Strictly limited palette: black, violet-tinged charcoal, bone, and one single accent of deep blood red, only where it's described. No other color at all: no blue, no brown, no gold. Match the level of detail and the finish of the attached raven, which is from the same set, but without its purple. Melancholy, elegant, slightly dangerous, never cute or kitsch: no skulls, no crosses, no bats, no cobwebs. It'll be shown on a nearly black page, so its silhouette must read there. Entirely inside the frame with a margin all around, on a genuinely TRANSPARENT background: no floor, no shadow on the ground, no halo, no glow around it. Absolutely no text, letters, numbers, labels, borders, or signatures. Not a cartoon, not a photo, not a 3D render, not clip art.
+
+   Asking it to edit a drawing spoils its transparent edges, so describe what should be different and make a new one. Save it as a lossless WebP (`magick drawing.png -quality 100 -define webp:lossless=true -define webp:exact=true <name>.webp`), and give it a `focus`.
+2. Add it to the **end** of `THINGS`. Each one's seed comes from its place in the list, so adding it anywhere else repaints the ones after it.
+3. Add it to `deadObjects`, and paint `<name>-goth` and `<name>-cyber`.
+4. Check its page at 390, 820, 1024, 1440, and 1920px wide, in both modes. On phones it's behind the text, so it's fainter there, and most of all on the left.
 
 ## The washes behind Astrid
 

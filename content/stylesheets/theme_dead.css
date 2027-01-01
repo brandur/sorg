@@ -1814,6 +1814,23 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     mask: linear-gradient(#000 38%, transparent 62%);
 }
 
+/* Its roots would be behind the first paragraph. */
+.theme_dead[data-dead-art="night-trail"] .shutter_page::before {
+    -webkit-mask: linear-gradient(#000 48%, transparent 76%);
+    mask: linear-gradient(#000 48%, transparent 76%);
+}
+
+/* An object is behind the text on phones, so it's fainter where there's more of it. */
+@media (max-width: 767px) {
+    .theme_dead:not([data-dead-art="splash"], [data-dead-art="astrid"]) .shutter_page::before {
+        opacity: 0.55;
+        -webkit-mask: linear-gradient(#000 30%, transparent 85%), linear-gradient(to right, rgb(0 0 0 / 0.2) 25%, #000 75%);
+        -webkit-mask-composite: source-in;
+        mask: linear-gradient(#000 30%, transparent 85%), linear-gradient(to right, rgb(0 0 0 / 0.2) 25%, #000 75%);
+        mask-composite: intersect;
+    }
+}
+
 /* A single piece has only paint, but all around it: across the top of the page,
    and down both margins next to the story. It's SPLASH_SHAPE in
    scripts/theme_dead_art.py. */

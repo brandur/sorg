@@ -22,5 +22,10 @@ Small ideas in the Dead Letters theme that are easy to miss, or to forget were o
 * **The year in blood.** On `/atoms`, each day in the calendar is a drop, and it's bigger the more was published.
 * **Stats is "LeStats".** For the vampire.
 * **The pigeon is a raven.** Sequences & Shutter sends its newsletter by carrier pigeon. Here it comes by raven.
+* **The mainframe is a cathedral.** On `/stats`, its tape reels are rose windows.
+* **The raven on the press is real history, nearly.** The press on `/articles` is a Columbian, which had a cast-iron eagle for a counterweight.
+* **The typewriter's page is burning.** It's on `/atoms`, which have half-lives.
+* **Instruments of the night shift.** `/uses` is a vampire hunter's case, packed with a laptop, a camera, and headphones. There's still a stake in it.
+* **The lantern's on the trail.** In the picture at the top of `/john-muir-trail`, someone's left a red one burning. It's the one at the foot of the page.
 * **Every drip comes from somewhere.** Paint only runs from the edge of real paint. The script looks for one near where a drip was asked for, and if there isn't any, there's no drip.
 * **The paint knows the page.** There are three paintings for single pieces, and which one is behind a piece is worked out from its URL, so it's always the same.
