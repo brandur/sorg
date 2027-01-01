@@ -38,6 +38,9 @@
             <a data-search-all href="/search" class="font-medium text-slate-600 hover:text-slate-900 dark:text-night-300 dark:hover:text-white">All results →</a>
         </div>
     </div>
+
+    {{- /* Only in the Soundings theme. It's not downloaded until the popup's first opened. */}}
+    <div class="soundings_lurker hidden" aria-hidden="true"><div class="soundings_lurker_fish">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "anglerfish") (MapVal "Small" true) (MapVal "Width" 1100) (MapVal "Height" 557) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div></div>
 </div>
 
 {{- /*
