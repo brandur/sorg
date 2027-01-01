@@ -1489,6 +1489,9 @@
   .max-h-\[min\(60vh\,560px\)\] {
     max-height: min(60vh, 560px);
   }
+  .min-h-0 {
+    min-height: 0px;
+  }
   .min-h-screen {
     min-height: 100vh;
   }
@@ -1681,6 +1684,9 @@
   .\[scrollbar-width\:none\] {
     scrollbar-width: none;
   }
+  .\[scrollbar-gutter\:stable\] {
+    scrollbar-gutter: stable;
+  }
   .list-inside {
     list-style-position: inside;
   }
@@ -1704,6 +1710,9 @@
   }
   .grid-cols-\[var\(--label\)_1fr\] {
     grid-template-columns: var(--label) 1fr;
+  }
+  .grid-rows-\[0fr\] {
+    grid-template-rows: 0fr;
   }
   .flex-col {
     flex-direction: column;
@@ -2693,6 +2702,11 @@
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
+  .transition-\[grid-template-rows\,opacity\,visibility\] {
+    transition-property: grid-template-rows,opacity,visibility;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
   .transition-colors {
     transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
@@ -2711,6 +2725,10 @@
   .duration-150 {
     --tw-duration: 150ms;
     transition-duration: 150ms;
+  }
+  .duration-300 {
+    --tw-duration: 300ms;
+    transition-duration: 300ms;
   }
   .ease-in-out {
     --tw-ease: var(--ease-in-out);
@@ -2916,6 +2934,25 @@
   .aria-\[current\=true\]\:text-proseLinks[aria-current="true"] {
     color: var(--color-proseLinks);
   }
+  .data-expanded\:visible[data-expanded] {
+    visibility: visible;
+  }
+  .data-expanded\:grid-rows-\[1fr\][data-expanded] {
+    grid-template-rows: 1fr;
+  }
+  .data-expanded\:opacity-100[data-expanded] {
+    opacity: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .motion-safe\:scroll-smooth {
+      scroll-behavior: smooth;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .motion-reduce\:transition-none {
+      transition-property: none;
+    }
+  }
   @media (width >= 40rem) {
     .sm\:block {
       display: block;
@@ -3058,6 +3095,9 @@
       min-width: 0px;
     }
     .md\:flex-shrink-0 {
+      flex-shrink: 0;
+    }
+    .md\:shrink-0 {
       flex-shrink: 0;
     }
     .md\:flex-grow-0 {

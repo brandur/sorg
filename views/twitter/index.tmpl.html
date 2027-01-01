@@ -363,15 +363,20 @@
     </nav>
 
     <div class="md:flex">
-        <div> <!-- needed for sticky -->
+        <div class="md:shrink-0"> <!-- needed for sticky -->
             {{- /*
                 The year being read is bold, and its months are expanded below it
                 with the month being read bold too. The script at the bottom
                 marks them with aria-current as the page scrolls. The list is
                 capped at the window's height so that it stays usable on short
                 screens.
+
+                Other years' months are collapsed to no height rather than not
+                displayed, so that expanding them can be animated, and so that
+                the column is always wide enough for them. Otherwise, it would
+                widen and push the line beside it over.
             */}}
-            <div id="twitter-nav" class="font-mono my-1 leading-normal text-sm text-proseLinks tracking-tighter dark:text-proseInvertLinks md:sticky md:text-right md:top-5 md:max-h-[calc(100vh-2.5rem)] md:overflow-y-auto">
+            <div id="twitter-nav" class="font-mono my-1 leading-normal text-sm text-proseLinks tracking-tighter dark:text-proseInvertLinks md:sticky md:text-right md:top-5 md:max-h-[calc(100vh-2.5rem)] md:overflow-y-auto [scrollbar-gutter:stable] motion-safe:scroll-smooth">
                 <div class="hidden md:block md:pr-6">
                     <ul>
                         {{range $year := .TweetsByYearAndMonth}}
@@ -379,13 +384,17 @@
                                 <a href="#year-{{$year.Year}}" data-year="{{$year.Year}}" class="aria-[current=true]:font-bold">{{$year.Year}}</a>
 
                                 {{if not $.Top}}
-                                    <ul data-year-months="{{$year.Year}}" class="hidden mb-3.5 mt-4 text-[0.7rem] leading-4">
-                                        {{range $month := .Months}}
-                                            <li>
-                                                <a href="#month-{{$year.Year}}-{{Downcase $month.Month.String}}" data-month="{{$year.Year}}-{{Downcase $month.Month.String}}" class="text-slate-500 hover:text-proseLinks aria-[current=true]:font-bold aria-[current=true]:text-proseLinks dark:text-night-400 dark:hover:text-proseInvertLinks dark:aria-[current=true]:text-proseInvertLinks">{{MonthName $month.Month}}</a>
-                                            </li>
-                                        {{end}}
-                                    </ul>
+                                    <div data-year-months="{{$year.Year}}" class="invisible grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,visibility] duration-300 ease-in-out data-expanded:visible data-expanded:grid-rows-[1fr] data-expanded:opacity-100 motion-reduce:transition-none">
+                                        <div class="min-h-0 overflow-hidden">
+                                            <ul class="mb-3.5 mt-4 text-[0.7rem] leading-4">
+                                                {{range $month := .Months}}
+                                                    <li>
+                                                        <a href="#month-{{$year.Year}}-{{Downcase $month.Month.String}}" data-month="{{$year.Year}}-{{Downcase $month.Month.String}}" class="text-slate-500 hover:text-proseLinks aria-[current=true]:font-bold aria-[current=true]:text-proseLinks dark:text-night-400 dark:hover:text-proseInvertLinks dark:aria-[current=true]:text-proseInvertLinks">{{MonthName $month.Month}}</a>
+                                                    </li>
+                                                {{end}}
+                                            </ul>
+                                        </div>
+                                    </div>
                                 {{end}}
                             </li>
                         {{end}}
@@ -456,7 +465,7 @@
             monthLinks.get(previous.dataset.monthSection)?.removeAttribute("aria-current");
             if (!section || previous.dataset.year !== section.dataset.year) {
                 for (const a of yearLinks.get(previous.dataset.year) ?? []) a.removeAttribute("aria-current");
-                monthLists.get(previous.dataset.year)?.classList.add("hidden");
+                monthLists.get(previous.dataset.year)?.removeAttribute("data-expanded");
             }
         }
 
@@ -474,23 +483,34 @@
                 }
             }
         }
-        monthLists.get(section.dataset.year)?.classList.remove("hidden");
+        monthLists.get(section.dataset.year)?.setAttribute("data-expanded", "");
 
         const monthLink = monthLinks.get(section.dataset.monthSection);
         if (monthLink) {
             monthLink.setAttribute("aria-current", "true");
-
-            // Keep the current month visible if the list scrolls. This moves
-            // only the list, where scrollIntoView might move the page too.
-            const navRect = nav.getBoundingClientRect();
-            const linkRect = monthLink.getBoundingClientRect();
-            if (linkRect.top < navRect.top) {
-                nav.scrollTop -= navRect.top - linkRect.top;
-            } else if (linkRect.bottom > navRect.bottom) {
-                nav.scrollTop += linkRect.bottom - navRect.bottom;
-            }
+            showCurrentMonth();
         }
     }
+
+    // Keeps the current month visible if the list scrolls. This moves only the
+    // list, where scrollIntoView might move the page too.
+    function showCurrentMonth() {
+        const monthLink = current && monthLinks.get(current.dataset.monthSection);
+        if (!monthLink) return;
+
+        const navRect = nav.getBoundingClientRect();
+        const linkRect = monthLink.getBoundingClientRect();
+        if (linkRect.top < navRect.top) {
+            nav.scrollTop -= navRect.top - linkRect.top;
+        } else if (linkRect.bottom > navRect.bottom) {
+            nav.scrollTop += linkRect.bottom - navRect.bottom;
+        }
+    }
+
+    // Months move while a year's expanding, so check again once they've settled.
+    nav.addEventListener("transitionend", (e) => {
+        if (e.propertyName === "grid-template-rows") showCurrentMonth();
+    });
 
     function update() {
         const line = Math.min(150, window.innerHeight / 3);
