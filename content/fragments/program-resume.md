@@ -1,5 +1,5 @@
 +++
-hook = "Getting Rex to resurrect my programs after a restart, the same way it brings back Claude."
+hook = "My new MacBook has had four kernel panics in three weeks. Rex brings Claude back after each one, and with a short script and a trust rule, it now brings back my own programs too."
 published_at = 2026-12-26T09:27:45-06:00
 title = "Using the Program Resume Protocol (OSC 7577) in your own programs"
 +++

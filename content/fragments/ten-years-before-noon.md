@@ -1,5 +1,5 @@
 +++
-hook = "For the last two decades, I thought of tech debt as more or less intractable. With LLMs, that's no longer true."
+hook = "I'd put off flattening this site's dependencies for years. Claude cut them from 41 to 16 in ten minutes, and a dozen other chores were done the same morning. Tech debt is no longer intractable."
 published_at = 2026-12-23T16:38:31-06:00
 title = "Ten years of tech debt before noon"
 +++
