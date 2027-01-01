@@ -144,7 +144,7 @@ transaction. You can see from the results that performance
 degrades slowly but surely as more active clients are
 introduced:
 
-{{Figure "Performance of a simple task degrading as the number of active connections in the database increases." (ImgSrcAndAltAndClass "/assets/images/postgres-connections/contention.png" "Performance of a simple task degrading as the number of active connections in the database increases." "overflowing")}}
+{{Figure "Performance of a simple task degrading as the number of active connections in the database increases." (ImgSrcAndAltAndClass "/assets/images/postgres-connections/contention.png" "Performance of a simple task degrading as the number of active connections in the database increases." "overflowing plot")}}
 
 So while it might be a little irking that platforms like
 Google Cloud and Heroku limit the total connections even on

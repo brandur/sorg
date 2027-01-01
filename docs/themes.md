@@ -401,6 +401,8 @@ The years on `/sequences` are plates from the expedition's photo album, strung o
 
 Articles' diagrams are black lines on nothing, made for white paper. Here they're drawn straight on the water in ivory, like the writing, by inverting any `img` whose `src` ends in `.svg`, and then turning its hues halfway around so that its colors are still themselves. They're as wide as the writing, without a sheet of paper behind them like a photo's. A new one should be drawn the same way: dark lines, and no background.
 
+A chart that's a PNG with a plain white background can have it too, with the class `plot` on its `img` (`"overflowing plot"` in `ImgSrcAndAltAndClass`). Its white's screened out, which needs everything between it and the water to be without a stacking context. Screenshots of apps and web pages look better on paper, so leave it off of those.
+
 ### Loading
 
 It's a lot of art, and some of its visitors are a long way from a server.
