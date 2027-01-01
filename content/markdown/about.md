@@ -20,7 +20,7 @@ Before that, I was at Heroku for four years, where I helped create our V3 API an
 
 I live in Austin. Before that I lived briefly in Seattle, and before that, San Francisco for over a decade. I'm from Calgary, Alberta, Canada's best city.
 
-My favorite movie is Sofia Coppola's _Lost in Translation_. My favorite book is Michael Crichton's _Rising Sun_ (although I like [a lot of others](/reading)). I like to run and [take photos](/sequences).
+My favorite movies are Wes Anderson's _Life Aquatic_ and Sofia Coppola's _Lost in Translation_. My favorite book is Michael Crichton's _Rising Sun_ (although I like [a lot of others](/reading)). I like to run and [take photos](/sequences).
 
 I publish to this blog with some frequency, most often tweet-sized [atoms](/atoms), then short-form [fragments](/fragments), and longer [articles](/articles) less frequently. I have an email newsletter called [Nanoglyph](/newsletter#nanoglyph) that I've been delinquent on recently. If you like the content here, you should [check out a sample edition](/nanoglyphs/018-ractors) and consider subscribing.
 
