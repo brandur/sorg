@@ -36,7 +36,7 @@ The [search function](/search) runs through Turbopuffer to give me an opportunit
 
 LLMs are one of the greatest tools humanity has ever devised, and I use them daily, but I believe that sending or publishing AI-generated prose as your own is adjacent to a cardinal sin. Doing so demonstrates a sociopathic level of disrespect for other people's time. If you were tempted to, just send the prompt instead!
 
-In the spirit of mutual respect, though I use LLMs for proofreading, summaries, and corrections, I never use them to generate prose. All content on this site is [certified human](/human).
+In the spirit of mutual respect, though I use LLMs for proofreading, blurbs, and corrections, I never use them to generate long-form writing. The latter is [certified human](/human).
 
 ## Design (#design)
 

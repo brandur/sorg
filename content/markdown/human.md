@@ -12,8 +12,8 @@ I take a pretty hardline stance on this. Even amongst friends or colleagues who 
 
 I'm well aware that this opens up philosophical hazards and edge cases. e.g. If I start writing and make liberal use of LLM-powered tab completion, is the content LLM-generated or not? I don't have a fully formed philosophical framework. All I know is that if you used AI to generate what you sent me, I don't want to read it.
 
-That brings me back to the purpose of this page: I certify that no prose on this site is LLM-generated, and as long as I maintain my faculties, it never will be. I _will_ continue to use LLMs to iterate on code and to act as the world's best editor and proofreader, but I won't waste your precious time to save mine by bulk generating the written word.
+That brings me back to the purpose of this page: I certify that no long-form writing on this site is LLM-generated, and as long as I maintain my faculties, it never will be. I _will_ continue to use LLMs to iterate on code, generate article/image blurbs (mostly summaries and alt text), and act as the world's best editor and proofreader, but I won't waste your precious time to save mine by bulk generating the written word.
 
 <div class="mb-16 not-prose">
-    <p class="font-serif italic my-1 leading-normal not-prose text-sm tracking-tight">Written the slow way on Feb 8th, 2026. Updated Dec 20th, 2026.</p>
+    <p class="font-serif italic my-1 leading-normal not-prose text-sm tracking-tight">Written the slow way on Feb 8th, 2026. Updated Jan 1st, 2027.</p>
 </div>
