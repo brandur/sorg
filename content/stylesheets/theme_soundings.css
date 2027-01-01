@@ -3971,10 +3971,43 @@
 }
 
 .soundings_thing_helmet { width: min(28vw, 24rem) !important; }
-.soundings_thing_logbook { bottom: -3.9rem !important; width: min(31vw, 27.4rem) !important; } /* its ink's on the chart */
 .soundings_thing_marmot { bottom: -2.2rem !important; width: min(37vw, 33rem) !important; } /* its boulder's flat, and sits on the chart's edge */
 .theme_soundings .soundings_thing_marmot img { filter: none; }
 .theme_soundings.dark .soundings_thing_marmot img { filter: brightness(.68) saturate(.8); }
+
+/* An eel that's a machine. It's coming up from behind the chart, so it's cut off flat at
+   its edge. The light in its spine has a slow pulse, which is brighter at night. */
+.soundings_thing_moray { bottom: -.15rem !important; width: min(40vw, 36rem) !important; }
+.theme_soundings .soundings_thing_moray img { filter: none; }
+.theme_soundings.dark .soundings_thing_moray img { filter: brightness(.72) saturate(.85); }
+
+.theme_soundings .soundings_thing_moray::after {
+    content: '';
+    position: absolute;
+    top: 41.1%;
+    left: 83.6%;
+    width: 11%;
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, #fff0dc 5%, rgb(255 60 30 / .95) 14%, rgb(255 30 15 / .42) 34%, rgb(255 20 10 / .12) 66%, transparent);
+    opacity: .45;
+    translate: -50% -50%;
+    animation: soundings_pulse 3.8s ease-in-out infinite;
+}
+
+.theme_soundings.dark .soundings_thing_moray::after {
+    width: 24%;
+    opacity: .6;
+}
+
+@keyframes soundings_pulse {
+    0%, 100% { opacity: .12; scale: .8; }
+    45%, 55% { opacity: 1; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme_soundings .soundings_thing_moray::after { animation: none; }
+}
+
 .soundings_thing_sanderlings { bottom: -.6rem !important; width: min(44vw, 38rem) !important; }
 
 /* Where I've worked, in bigger sizes, because Newsreader's letters are smaller than the
@@ -4356,8 +4389,8 @@
     }
 
     .soundings_thing_helmet { width: 46vw !important; }
-    .soundings_thing_logbook { bottom: -2.3rem !important; width: 58vw !important; }
     .soundings_thing_marmot { width: 76vw !important; }
+    .soundings_thing_moray { width: 76vw !important; }
     .soundings_thing_sanderlings { width: 86vw !important; }
 
     [data-soundings="deck"].theme_soundings .shutter_hero:has(.soundings_thing_sanderlings) {
