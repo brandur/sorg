@@ -179,7 +179,7 @@
         // The covers have their own art and stylesheet.
         if (isCover) return;
 
-        // The same names as the other theme's art: an object for a section, none
+        // Named by the other theme's art: an object for a section, none
         // for a page with nothing of its own, which gets Astrid, or "plain" for a
         // single piece, which gets one of three splashes, always the same one. A page's
         // `dead_page_art` is used instead of the other theme's, if it has one.
@@ -189,8 +189,20 @@
             for (var i = 0; i < window.location.pathname.length; i++) sum += window.location.pathname.charCodeAt(i);
             art = 'splash-' + (sum % 3 + 1);
         }
-        // The dead don't send pigeons.
-        if (art === 'carrier-pigeon') art = 'raven';
+        // The dead don't send pigeons. Everything else of the other theme's has
+        // something in its place here too. TestDeadArt reads this list.
+        var deadObjects = {
+            'airliner': 'night-flight',
+            'atomic-laptop': 'hunters-case',
+            'carrier-pigeon': 'raven',
+            'filmstrip': 'view-camera',
+            'john-muir-trail': 'night-trail',
+            'mainframe': 'cathedral-mainframe',
+            'notebook': 'spike',
+            'rotary-press': 'hand-press',
+            'teletype': 'typewriter'
+        };
+        art = deadObjects[art] || art;
         root.dataset.deadArt = art.replace(/-\d$/, '');
 
         // For theme_dead.css, which only uses the current mode's, so only that's

@@ -46,10 +46,8 @@ It makes:
 
 For the rest of the site, each as -goth and -cyber:
 
-    rotary-press-*.webp and so on  what's at the top of a section, in its own
-                                   wash, from the Sequences & Shutter theme's
-                                   drawings (originals/themes/shutter),
-                                   but for the raven, which has its own
+    hand-press-*.webp and so on    what's at the top of a section, in its own
+                                   wash, from drawings of this theme's own
     splash-1-*.webp to -3          paint behind a piece's headline and down its margins
     blot-*.webp                    a blot, for behind one letter
 
@@ -77,7 +75,6 @@ from scipy.signal import fftconvolve
 
 ROOT = Path(__file__).resolve().parent.parent
 ORIGINALS = ROOT / "originals/themes/dead"
-THINGS_ORIGINALS = ROOT / "originals/themes/shutter"
 OUT_DIR = ROOT / "content/images/themes/dead"
 
 # In pixels, which are half a CSS pixel at the art's full size. The proportions
@@ -1252,37 +1249,56 @@ def tear_eyes(name):
     return finish(color, smoothstep(0, 1.5, inside))
 
 
-# What's at the top of a section: how much of the canvas it takes up, and how
-# dark it's painted, where 1 is as it was drawn.
+# What's at the top of a section. Each has a drawing of its own in
+# originals/themes/dead, on transparency, in black, bone, and red.
 THING_CANVAS = 1900
+# How loosely they're painted. At 0, they're close to the drawings, which is how
+# they were first made, and at 1, they're all brushstrokes, and hard to make out.
+# --loose tries another. See "Going back to the sharper version" in
+# docs/dead_letters_art.md.
+LOOSE = .85
+
+
+@dataclass
+class Thing:
+    """An object at the top of a section, and the paint behind it. Places are
+    fractions of the canvas's width."""
+    size: float      # its longest side
+    colored: tuple   # center and radii of the red puddle behind it
+    acid: tuple      # and the neon one, in cybergoth mode
+    pale: tuple = ((.55, .44, .4, .36), (.4, .62, .3, .26))  # and of the pale ones, which show its outline
+    at: tuple = (.54, .46)  # its center
+    focus: tuple = ()  # center and radius of what has to stay clear, wherever else the paint is wet or missing
+    light: float = 1  # how much to open up its shadows, where 1 is as it was drawn
+
+
 THINGS = {
-    "airliner": (.7, .9),
-    "atomic-laptop": (.72, .85),
-    "raven": (.86, 1),  # instead of the other theme's carrier pigeon
-    "filmstrip": (.78, .9),
-    "john-muir-trail": (.8, .95),
-    "mainframe": (.68, .8),
-    "notebook": (.68, .72),
-    "rotary-press": (.7, .85),
-    "teletype": (.7, .85),
+    "cathedral-mainframe": Thing(.84, colored=(.22, .3, .12, .13), acid=(.85, .6, .09, .1), focus=((.5, .35, .15),), light=1.2),
+    "hand-press": Thing(.84, colored=(.24, .62, .13, .12), acid=(.85, .3, .09, .1), focus=((.5, .13, .13), (.6, .58, .12))),
+    "hunters-case": Thing(.84, colored=(.2, .36, .13, .12), acid=(.86, .6, .09, .1), focus=((.42, .5, .13), (.78, .5, .1)), light=1.15),
+    "night-flight": Thing(.8, colored=(.24, .66, .13, .12), acid=(.85, .26, .09, .1), focus=((.37, .36, .17),)),
+    "night-trail": Thing(.8, at=(.56, .41), colored=(.4, .28, .11, .1), acid=(.84, .22, .09, .1), focus=((.72, .53, .1), (.6, .24, .12))),
+    "raven": Thing(.86, colored=(.24, .34, .13, .14), acid=(.84, .64, .09, .1), focus=((.4, .33, .13),), light=1.1),
+    "spike": Thing(.84, colored=(.26, .58, .12, .13), acid=(.82, .34, .09, .1), focus=((.56, .43, .14), (.55, .12, .08))),
+    "typewriter": Thing(.73, at=(.56, .39), colored=(.27, .33, .12, .13), acid=(.86, .5, .08, .09), focus=((.5, .55, .15), (.68, .15, .14))),
+    "view-camera": Thing(.82, at=(.57, .45), colored=(.24, .3, .12, .13), acid=(.84, .6, .09, .1), focus=((.27, .27, .15), (.6, .28, .1))),
 }
 
 
-def paint_thing(name, inks):
-    """A drawing that's hardly there: light and dark in the wash, and not
-    something in front of it. It's the same paint, so its shadows are the bare
-    page, and it comes and goes with how wet the paper was."""
-    size, dark = THINGS[name]
+def paint_thing(name, inks, loose=LOOSE):
+    """A drawing in the same ink as Astrid, with paint behind it so that something
+    black shows on a black page. The drawings are already ink, and far more
+    detailed than she is, so they get wide brushes everywhere but at one or two
+    places that say what it is (`focus`), and come apart at the edges."""
+    thing = THINGS[name]
     seed = 1000 + 50 * list(THINGS).index(name)
     side = THING_CANVAS
     shape = (side, side)
 
-    drawing = ORIGINALS / "raven-in-flight.png" if name == "raven" else THINGS_ORIGINALS / f"{name}.png"
-    image = Image.open(drawing).convert("RGBA")
-    image = image.crop(image.getbbox())
-    scale = size * side / max(image.size)
+    image = crop_margins(Image.open(ORIGINALS / f"{name}.webp").convert("RGBA"))
+    scale = thing.size * side / max(image.size)
     image = image.resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
-    left, top = round(side * .54 - image.width / 2), round(side * .46 - image.height / 2)
+    left, top = round(side * thing.at[0] - image.width / 2), round(side * thing.at[1] - image.height / 2)
     pixels = np.asarray(image, float) / 255
     nearest = ndimage.distance_transform_edt(pixels[..., 3] < .9, return_distances=False, return_indices=True)
     solid = pixels[..., :3][tuple(nearest)]
@@ -1290,62 +1306,67 @@ def paint_thing(name, inks):
     r, g, b = [np.pad(solid[..., i], padding, mode="edge") for i in range(3)]
     alpha = np.pad(pixels[..., 3], padding)
     light = .3 * r + .59 * g + .11 * b
-    red = smoothstep(.24, .42, r - np.maximum(g, b)) * alpha
-    if name == "notebook":
-        # What's circled and crossed out in red pen is about to be painted over, so
-        # the pen goes too. The pencil's much thicker.
-        marks, _ = ndimage.label(red > 0)
-        red = red * np.isin(marks, np.unique(marks[ndimage.grey_opening(red, 25) > .5]))
+    red = smoothstep(.07, .2, r - np.maximum(g, b)) * smoothstep(.3, .5, (r - np.maximum(g, b)) / np.maximum(r, .05))
 
-    y, x = np.mgrid[0:side, 0:side].astype(float)
-    if name == "raven":
-        # Its beak is silver, which is lost in the pale paint behind it, and it's
-        # what makes it a raven. Ink it instead.
-        u, v = (x - left) / image.width, (y - top) / image.height
-        light = light * (1 - .85 * smoothstep(.36, .31, u) * smoothstep(.38, .33, v))
-        head = np.exp(-((u - .33)**2 / .014 + (v - .29)**2 / .03))
+    # A brush for what's plain, and a finer one for what isn't. First, lines and
+    # glints that are thinner than the brush are painted over.
+    k = loose
+    y, x = np.mgrid[0:side, 0:side].astype(float) / side
+    clear = np.maximum.reduce([np.exp(-(((x - cx)**2 + (y - cy)**2) / radius**2)**2) for cx, cy, radius in thing.focus])
+    thin = round(3 + 8 * k)
+    covered = ndimage.grey_opening(ndimage.grey_closing(light, (thin, thin)), (thin, thin))
+    light = light + (blur(covered, 1) - light) * .85 * k * (1 - .6 * clear)
+    large, medium, small = [kuwahara([light, red], light, radius) for radius in (7 + 17 * k, 3 + 9 * k, 3 + 3 * k)]
+    small = [s * clear + m * (1 - clear) for s, m in zip(small, medium)]
+    detail = smoothstep(.015, .07, blur(np.hypot(ndimage.sobel(light, 0), ndimage.sobel(light, 1)) / 8, 6))
+    tone, red = [s * detail + l * (1 - detail) for s, l in zip(small, large)]
+    tone = np.interp(tone, [0, .05, .12, .25, .45, .7, 1], [0, .05, .15, .32, .55, .8, 1])
+    tone = np.clip(tone, 0, 1)**(1 / thing.light)
 
-    # Its outlines are what make it a cartoon. Lighter paint closes over them, and
-    # then a wide brush loses everything small.
-    # The raven isn't one, but has far more feathers than a wash would.
-    closing, brush = (9, 13) if name == "raven" else (7, 9)
-    light = blur(ndimage.grey_closing(light, closing), 1.5)
-    tone, = kuwahara([light], light, brush)
-    tone = np.interp(tone, [0, .15, .4, .7, 1], [0, .05, .3, .74, 1]) * dark
+    # Diluted ink, which ran together where the paper was wet, and settled into it.
+    tone, red, body = warp([tone, red, alpha], 3 + 7 * k, 60 + 40 * k, seed)
+    wet = smoothstep(.55 - .05 * k, .8, noise(shape, 330, seed + 4, 3)) * (1 - k * clear)
+    mix = .55 + .35 * k
+    washed = mix * wash(tone, round(7 - 2 * k), seed + 3, .7 + .5 * k, .6 + .6 * k) + (1 - mix) * tone
+    soft = .5 + .2 * k
+    tone = washed * (1 - soft * wet) + blur(tone, 6 + 4 * k) * soft * wet
+    if k:  # and not at 0, so that it's exactly the first version
+        red = red * (1 - soft * wet) + blur(red, 1 + 7 * k) * soft * wet
+        body = body * (1 - soft * wet) + blur(body, 1 + 7 * k) * soft * wet
+    paper = noise(shape, 5, seed + 6, 2) * .6 + noise(shape, 60, seed + 7) * .4
+    tone = np.clip(tone + (paper - .5) * .16 * 4 * tone * (1 - tone), 0, 1)
 
-    # Nothing's straight, and where the paper was wet, it ran together.
-    tone, body, red = warp([tone, alpha, red], 15, 150, seed)
-    tone, body, red = warp([tone, body, red], 6, 34, seed + 2)
-    tone = .7 * wash(tone, 5, seed + 3, 1, .8) + .3 * tone
-    wet = smoothstep(.46, .72, noise(shape, 300, seed + 4, 4))
-    if name == "raven":
-        wet = wet * (1 - np.clip(1.6 * head, 0, 1))  # or its beak dissolves
-    tone = blur(tone, 1.2) * (1 - wet) + blur(tone, 14) * wet
-    body = blur(body, 1.5) * (1 - wet) + blur(body, 34) * wet
-    red = blur(red, 2) * (1 - wet) + blur(red, 18) * wet
+    # Its far side and its foot are where the brush ran out.
+    frayed, = warp([body], 22, 70, seed + 8)
+    lost = np.clip(smoothstep(.74, 1, x) + smoothstep(.66, .92, y), 0, 1)
+    where = smoothstep(.5, .75, noise(shape, 240, seed + 10) + .3 * lost)
+    body = body * (1 - where) + np.minimum(body, .6 * frayed + .4 * blur(body, 14)) * where
+    faded = .85 * smoothstep(.42, .78, lost * (.55 + .75 * noise(shape, 300, seed + 12, 5)))
+    body = body * (1 - faded)
+    # And some of it was hardly painted, so it's lost in what's behind it.
+    body = body * (1 - .5 * k * smoothstep(.58, .7, noise(shape, 300, seed + 14, 6)) * (1 - clear))
+    tone = tone * (1 - .55 * faded)  # or what's white fades to gray, which neither mode has
 
-    # Some of it was never painted at all, and it's lost toward its far side.
-    y, x = y / side, x / side
-    there = smoothstep(.24, .5, noise(shape, 360, seed + 6, 4) + .16 * np.exp(-((x - .5)**2 + (y - .4)**2) / .05))
-    there = there * smoothstep(.98, .72, x) * smoothstep(.92, .64, y)
-    if name == "raven":
-        there = np.maximum(there, np.clip(1.4 * head, 0, 1))
-    grain = .72 + .56 * noise(shape, 170, seed + 8, 5)
-    behind, behind_alpha = paint_puddles(inks, shape, seed + 20, pale=[(.55, .44, .4, .36), (.4, .62, .3, .26)],
-                                         colored=(.2, .34, .14, .15), acid=(.86, .62, .1, .11),
-                                         within=(np.clip(tone * grain, 0, 1), body * (.25 + .7 * there)))
+    color = ramp(tone, inks.paper)
+    red_light = light
+    if k:
+        red_light, = warp([kuwahara([light], light, 3 + 6 * k)[0]], 3 + 7 * k, 60 + 40 * k, seed)
+    red_tone = np.interp(red_light, [.02, .12, .25, .45, .8], [.05, .32, .6, .85, 1])
+    red = np.clip(red, 0, 1)[..., None]
+    color = color * (1 - red) + ramp(np.clip(red_tone + (paper - .5) * .12, 0, 1), inks.lips) * red
 
-    # Its red is the same as the puddle's, and as uneven.
-    red = np.clip(red * grain * (.12 + .7 * there) * (.35 + .65 * np.clip(tone * 2.2, 0, 1)), 0, .8)
-    alpha, color = over(red, ramp(np.clip(red * 1.15, 0, 1), inks.stain), behind_alpha, behind)
+    behind, behind_alpha = paint_puddles(inks, shape, seed + 20, pale=thing.pale, colored=thing.colored, acid=thing.acid)
+    if inks.glow:  # what's red in it is lit
+        spill = np.clip(blur(red[..., 0] * body, 30) * .5 * inks.glow, 0, 1)
+        behind_alpha, behind = over(spill, ramp(.75 + 0 * spill, inks.stain), behind_alpha, behind)
+    alpha, color = over(body, color, behind_alpha, behind)
     return finish(color, alpha)
 
 
-def paint_puddles(inks, shape, seed, pale, colored, acid, within):
+def paint_puddles(inks, shape, seed, pale, colored, acid):
     """A pale wash, with a colored puddle on it that runs, and in an edition with
     another color, one of that. Places are the center and radii of each, as
-    fractions of the width. `within` is what's in the pale wash: how much paint
-    there is, and how much of that to have instead of what'd be there anyway."""
+    fractions of the width."""
     height, width = shape
     y, x = np.mgrid[0:height, 0:width].astype(float) / width
 
@@ -1357,8 +1378,6 @@ def paint_puddles(inks, shape, seed, pale, colored, acid, within):
     wash_alpha = np.clip(stain(field, .34, seed) * .24 + stain(field, .58, seed + 3) * .42 + stain(field, .78, seed + 6) * .4, 0, 1)
     center = (pale[0][0] * width, pale[0][1] * width)
     wash_alpha = np.maximum(wash_alpha, spatter(shape, center, (.34 * width, .26 * width), 260, (1, 11), seed + 9) * .5)
-    thing, there = within
-    wash_alpha = wash_alpha * (1 - there) + thing * there
 
     # Fade out where the picture would be cut off.
     edge = smoothstep(0, .07, x) * smoothstep(0, .07, 1 - x) * smoothstep(0, .05, y) * smoothstep(0, .13, height / width - y)
@@ -1578,7 +1597,7 @@ def avif_quality(name):
     in a third of its size. The softer the paint, the less it needs."""
     if name.startswith("splash"):
         return 30
-    if name.endswith("-eyes"):
+    if name.endswith("-eyes") or name.rpartition("-")[0] in THINGS:
         return 45
     if "-fog" in name:
         return 50
@@ -1596,6 +1615,7 @@ def main():
     parser.add_argument("--measure", type=Path, metavar="DRAWING", help="only draw a grid over a drawing, as tmp/<its name>-grid.png")
     parser.add_argument("--around", type=float, nargs=3, default=(0, 0, 1), metavar=("LEFT", "TOP", "WIDTH"),
                         help="the part of it to measure, as fractions of its size")
+    parser.add_argument("--loose", type=float, default=LOOSE, help="how loosely to paint objects, from 0 to 1")
     args = parser.parse_args()
     if args.measure:
         grid = ROOT / "tmp" / f"{args.measure.stem}-grid.png"
@@ -1637,7 +1657,7 @@ def main():
     for mode, inks in (("goth", GOTH), ("cyber", CYBERGOTH)):
         for name in THINGS:
             thing_inks = CYBERGOTH_THING if mode == "cyber" else inks
-            art[f"{name}-{mode}"] = (lambda name=name, inks=thing_inks: soft(paint_thing(name, inks), 1500), 80)
+            art[f"{name}-{mode}"] = (lambda name=name, inks=thing_inks: soft(paint_thing(name, inks, args.loose), 1500), 80)
         for number in range(1, len(SPLASHES) + 1):
             splash_inks = CYBERGOTH_SPLASH if mode == "cyber" else GOTH_SPLASH
             art[f"splash-{number}-{mode}"] = (lambda number=number, inks=splash_inks: paint_splash(number, inks), 50)
@@ -1654,6 +1674,8 @@ def main():
         for suffix, version in versions.items():
             version.save(args.out / f"{name}{suffix}.webp", quality=quality, alpha_quality=clear, method=6)
             version.save(args.out / f"{name}{suffix}.avif", quality=avif_quality(name), speed=3)
+    if args.names:
+        return
     make_wear().save(args.out / "wear.webp", lossless=True, quality=100, method=6)
     make_grain().save(args.out / "grain.webp", lossless=True, quality=100, method=6)
     make_stroke().save(args.out / "stroke.webp", quality=50, alpha_quality=60, method=6)
