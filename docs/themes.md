@@ -119,7 +119,7 @@ The originals, which were made with an image model and traced to SVG:
 | `microphone.webp` | `/about` |
 | `atomic-laptop.webp` | `/uses` |
 
-The objects were drawings too, whose SVGs and PNGs are still there. Nothing uses them now. Dead Letters has objects of its own (see `dead_letters_art.md`).
+The objects were drawings too, as SVGs and PNGs in the same directory. They were deleted once nothing used them, and are in Git's history (`git show b40edc98:originals/themes/shutter/mainframe.svg`). Dead Letters has objects of its own (see `dead_letters_art.md`).
 
 Single articles, fragments, atoms, sequences, and newsletter issues have no drawing, because it was behind their text or hidden by their photo. They have a field of dots by itself (`plain`). It's reddest behind the headline, and fades slowly into small, faint dots beside the start of the story.
 
