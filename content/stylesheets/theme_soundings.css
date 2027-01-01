@@ -1941,14 +1941,14 @@
 
 /* Pictures are plates from the book, since most were made for paper. Multiplying them
    with it makes their white the paper's. */
-:root.theme_soundings[data-soundings] .prose :is(figure, p:has(> :is(img, picture, a):only-child > img, > img:only-child)):not(:has(img[src$=".svg"])) {
+:root.theme_soundings[data-soundings] .prose :is(figure, p:has(> :is(img, picture, a):only-child > img, > img:only-child)):not(:has(img:is([src$=".svg"], .plot))) {
     isolation: isolate;
     padding: 1.1rem;
     border-radius: 2px;
     background: #f6e7cb;
 }
 
-:root.theme_soundings[data-soundings] .prose :is(figure, p:has(> :is(img, picture, a):only-child > img, > img:only-child)):not(:has(img[src$=".svg"])) :is(img, picture) {
+:root.theme_soundings[data-soundings] .prose :is(figure, p:has(> :is(img, picture, a):only-child > img, > img:only-child)):not(:has(img:is([src$=".svg"], .plot))) :is(img, picture) {
     margin: 0;
     border: 0;
     border-radius: 0;
@@ -1967,14 +1967,14 @@
     color: var(--soundings-ink) !important;
 }
 
-:root.theme_soundings.dark[data-soundings] .prose :is(figure, p:has(> :is(img, picture, a):only-child > img, > img:only-child)):not(:has(img[src$=".svg"])) {
+:root.theme_soundings.dark[data-soundings] .prose :is(figure, p:has(> :is(img, picture, a):only-child > img, > img:only-child)):not(:has(img:is([src$=".svg"], .plot))) {
     filter: brightness(.74);
 }
 
 /* Diagrams are black lines on nothing, so they're drawn straight on the water, in the same
    ivory as the writing. Inverting them does it, and turning their colors halfway around
    puts those back, only lighter: red's coral. */
-:root.theme_soundings[data-soundings] :is(.prose, .nanoglyph_content, .passages_content) img[src$=".svg"] {
+:root.theme_soundings[data-soundings] :is(.prose, .nanoglyph_content, .passages_content) img:is([src$=".svg"], .plot) {
     display: block;
     width: 100%;
     margin: 0;
@@ -1985,23 +1985,31 @@
     filter: invert(1) hue-rotate(180deg) saturate(2.6) sepia(.22) brightness(.98);
 }
 
+/* Charts that are pictures with white behind them (class "plot"). Inverted, that's black,
+   and screening it on the water leaves only the chart. Nothing around one can have a
+   stacking context of its own, or it's screened on that instead. */
+:root.theme_soundings[data-soundings] :is(.prose, .nanoglyph_content, .passages_content) img.plot {
+    filter: invert(1) hue-rotate(180deg) saturate(1.35) brightness(1.5); /* any brighter, and blue's white */
+    mix-blend-mode: screen;
+}
+
 /* This one's a small square, and doesn't need the whole width. */
 :root.theme_soundings[data-soundings] :is(.prose, .nanoglyph_content, .passages_content) img[src$="zone-of-viability.svg"] {
     max-width: 27rem;
     margin-inline: auto;
 }
 
-:root.theme_soundings[data-soundings] :is(.prose, .nanoglyph_content, .passages_content) :is(figure, p, div):has(> img[src$=".svg"]) {
+:root.theme_soundings[data-soundings] :is(.prose, .nanoglyph_content, .passages_content) :is(figure, p, div):has(> img:is([src$=".svg"], .plot)) {
     width: 100%;
     margin-block: 2.6rem;
 }
 
-:root.theme_soundings[data-soundings] .prose figure:has(img[src$=".svg"]) figcaption {
+:root.theme_soundings[data-soundings] .prose figure:has(img:is([src$=".svg"], .plot)) figcaption {
     margin-top: 1.3rem;
     color: var(--soundings-muted);
 }
 
-:root.theme_soundings[data-soundings] .prose figure:has(img[src$=".svg"]) figcaption :is(a, code, strong) {
+:root.theme_soundings[data-soundings] .prose figure:has(img:is([src$=".svg"], .plot)) figcaption :is(a, code, strong) {
     color: var(--soundings-strong) !important;
 }
 
