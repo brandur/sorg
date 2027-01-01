@@ -255,8 +255,14 @@ html.dark .shutter_nav_exit svg {
     }
 }
 
+/* Its usual border is white in dark mode, which is a dark green here. */
 .shutter_nav kbd {
+    border-color: var(--shutter-line);
     color: var(--shutter-dim);
+}
+
+.shutter_nav a:hover kbd {
+    border-color: var(--shutter-dim);
 }
 
 .shutter_nav a.nav_item {

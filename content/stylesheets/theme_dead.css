@@ -495,6 +495,19 @@
     background: var(--dead-wet);
 }
 
+/* Its usual colors are white, which is nearly black here. */
+.theme_dead .shutter_nav kbd {
+    border-color: var(--dead-line);
+    border-radius: 0;
+    background: var(--dead-black);
+    color: var(--dead-ash);
+}
+
+.theme_dead .shutter_nav a:hover kbd {
+    border-color: currentColor;
+    color: var(--dead-wet);
+}
+
 .theme_dead .nav_home {
     display: none;
 }
