@@ -170,19 +170,16 @@ func TestBuildContributionGrid(t *testing.T) {
 			"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 		}, names)
 
-		// Jan 1 is a Thursday, in the grid's second week.
-		require.Equal(t, 1, grid.MonthLabels[0].Offset)
+		// Jan 1 is a Thursday, in the grid's second week, which starts in
+		// December. So January is labeled from its third.
+		require.Equal(t, 2, grid.MonthLabels[0].Offset)
 
-		// Each label is over a week that has its month's first days.
+		// Each label is over the first week that starts in its month.
 		for _, month := range grid.MonthLabels {
-			var found bool
-			for _, day := range grid.Weeks[month.Offset].Days {
-				date, err := time.Parse("2006-01-02", day.Date)
-				if err == nil && date.Format("Jan") == month.Name && date.Day() <= 7 {
-					found = true
-				}
-			}
-			require.True(t, found, "month %s at week %d", month.Name, month.Offset)
+			sunday, err := time.Parse("2006-01-02", grid.Weeks[month.Offset].Days[0].Date)
+			require.NoError(t, err)
+			require.Equal(t, month.Name, sunday.Format("Jan"))
+			require.LessOrEqual(t, sunday.Day(), 7)
 		}
 
 		// Each segment is as wide as the gap to the next label, less a small
@@ -196,6 +193,23 @@ func TestBuildContributionGrid(t *testing.T) {
 			}
 			require.InDelta(t, next-month.OffsetPct-0.5, month.WidthPct, 1e-9)
 		}
+	})
+
+	t.Run("MonthLabelsWhenMonthStartsMidweek", func(t *testing.T) {
+		t.Parallel()
+
+		lastLabel := func(now time.Time) ContributionMonth {
+			labels := buildContributionGrid(nil, now).MonthLabels
+			return labels[len(labels)-1]
+		}
+
+		// Jan 1 is a Friday, so the last week is mostly December's.
+		require.Equal(t, "Dec", lastLabel(time.Date(2027, 1, 1, 12, 0, 0, 0, time.UTC)).Name)
+
+		// January's label comes with its first Sunday.
+		label := lastLabel(time.Date(2027, 1, 3, 12, 0, 0, 0, time.UTC))
+		require.Equal(t, "Jan", label.Name)
+		require.Equal(t, 52, label.Offset)
 	})
 
 	t.Run("MonthLabelsStartingEarlyInMonth", func(t *testing.T) {

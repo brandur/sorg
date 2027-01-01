@@ -23,10 +23,10 @@ type ContributionDay struct {
 	Level int // 0-4, for CSS intensity classes
 }
 
-// ContributionMonth labels the month whose first week starts at Offset.
+// ContributionMonth labels a month, from the first week that starts in it.
 type ContributionMonth struct {
 	Name      string
-	Offset    int // week index where the month starts
+	Offset    int // index of the first week that starts in the month
 	OffsetPct float64
 	WidthPct  float64 // width to next month (for border segments)
 }
@@ -92,17 +92,16 @@ func buildContributionGrid(atoms []*Atom, now time.Time) *ContributionGrid {
 		}
 	}
 
-	// Build month labels.
+	// Build month labels. Each is over the first week that starts in its month,
+	// rather than the one with its 1st, which can be mostly the month before's.
 	var months []ContributionMonth
-	lastMonth := time.Month(-1)
-	for i := range numDays {
-		d := start.AddDate(0, 0, i)
-		if d.Month() != lastMonth && d.Day() <= 7 {
+	for i := range numWeeks {
+		sunday := start.AddDate(0, 0, i*7)
+		if sunday.Day() <= 7 {
 			months = append(months, ContributionMonth{
-				Name:   d.Format("Jan"),
-				Offset: i / 7,
+				Name:   sunday.Format("Jan"),
+				Offset: i,
 			})
-			lastMonth = d.Month()
 		}
 	}
 
