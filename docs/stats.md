@@ -165,7 +165,11 @@ otherwise (search API calls included). In order:
 1. **Human:** a browser user agent that viewed 1 to 50 pages, loaded at least
    one asset, and used HTTP/2 or HTTP/3. This deliberately undercounts:
    scrapers posing as browsers rarely do all of that, but neither does someone
-   whose browser has every asset cached.
+   whose browser has every asset cached. CSS and fonts are cached for a year
+   and photographs for 30 days (see "Caching" in `docs/deployment.md`).
+   Replaying December 2026's logs with those times, and 30 days for images too,
+   1% of humans a day would no longer have counted, or 2.5% if CSS had never
+   changed.
 2. **Feed:** a user agent that says it's a feed reader (`feedReaderRE`).
    Scripts polling a feed with a generic HTTP library are bots.
 3. **Bot:** any other user agent that isn't a browser.

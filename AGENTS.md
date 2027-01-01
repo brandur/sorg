@@ -34,6 +34,8 @@ To have an image open larger when it's clicked, link it to its `@2x` version (`<
 
 An image is only made when its files don't already exist, so changing an existing image's crop or width means deleting its old files first.
 
+Browsers cache photos and videos for 30 days and fonts for a year, so when changing one that's already published, give it a new name rather than replacing it. Images in `content/images` are only cached for a day. CSS and JavaScript get a new URL by themselves when they change (`version.go`). See "Caching" in `docs/deployment.md`.
+
 ## Social cards
 
 Articles, fragments, Nanoglyph and Passages issues, and atoms get a banner for Twitter and other sites drawn at build time (`internal/socialcard`, hooked up in `social_card.go`): a title over the image at the top of the piece (or a photo of waves) with a minimap of the text, or an atom's own words. A `card@2x.jpg` in `content/images/<slug>/` (or `fragments/<slug>/`, `nanoglyphs/<slug>/`, or `passages/<slug>/` there) goes behind the title of a piece without an image at its top. A `twitter@2x.jpg` there, or an atom's first photo, takes the banner's place. They're drawn by `make build` but not `make dev`, and published like photographs. See "Social cards" in `docs/photographs.md`.

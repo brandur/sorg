@@ -27,7 +27,7 @@ func startServingTargetDirHTTP(c *Context, builds *buildNotifier) *http.Server {
 	c.Log.Infof("Serving '%s' to: http://localhost:%v/", path.Clean(c.TargetDir), c.Port)
 
 	mux := http.NewServeMux()
-	mux.Handle("/", http.FileServer(http.Dir(c.TargetDir)))
+	mux.Handle("/", getTargetDirHandler(c.TargetDir))
 
 	server := &http.Server{
 		Addr:              fmt.Sprintf(":%v", c.Port),
@@ -123,6 +123,17 @@ func (n *buildNotifier) buildID() string {
 //
 //go:embed live_reload.js
 var liveReloadJS string
+
+// getTargetDirHandler serves the built site. Browsers have to check that what
+// they've cached is current before using it, because files change while keeping
+// their URLs. Without being told to, they guess at how long a file is good for.
+func getTargetDirHandler(targetDir string) http.HandlerFunc {
+	files := http.FileServer(http.Dir(targetDir))
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache")
+		files.ServeHTTP(w, r)
+	}
+}
 
 // getLiveReloadHandler serves a stream of server-sent events that sends a
 // `build_complete` event when a build completes that's newer than the one in the

@@ -212,7 +212,7 @@ Instead, copy them back from a development machine, where
 
 ``` sh
 aws s3 sync content/photographs/ s3://brandur.org/photographs/ \
-    --acl public-read --cache-control max-age=86400 \
+    --acl public-read --cache-control max-age=2592000 \
     --exclude "*" --include "*.jpg" --include "*.png" --include "*.webp"
 ```
 
