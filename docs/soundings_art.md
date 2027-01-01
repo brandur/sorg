@@ -121,6 +121,8 @@ Look at each one closely before using it, zoomed in on its face.
 What's beside the title of a page without a date stands on the edge of the chart, in the sky, so it needs something to stand on. Animals that belong in the water look lost there.
 
 * **Ask for a flat bottom.** The marmot on `/john-muir-trail` was drawn with "the boulder's bottom edge is one clean nearly straight horizontal line", and sits right on the edge.
+* **Or have it come up from behind the edge.** The moray on `/human` that turns out to be a robot was "cut off in one perfectly straight horizontal line, because it's coming up from behind the edge of a map there". An earlier try, a fish on a museum stand, was too still: what makes this one work is that it's in the middle of something.
+* **Machines are steel, not brass.** Without "NOT brass, NOT steampunk, NO clock gears, NO vacuum tubes", robots come back as clockwork. "It is a robot that was wearing an animal: no blood, no flesh, no gore, only skin and clean metal" keeps what's torn from being gruesome. If there's a light in it, its place in the drawing is in the CSS, for the pulse (`soundings_thing_moray`), so measure it again after drawing another.
 * **Start from what the page says.** The marmot's from its story, and so are the trail mix and shooting stars. The first drawing there, of boots and a backpack, could've been about any trail.
 * **Photos of the real thing can be attached too,** with "only for what the real thing looks like, not for style".
 
@@ -137,8 +139,6 @@ The torch has to be at the right edge. How far down it is goes in `data-torch`, 
 To fix something small, attach the drawing and ask for an edit of it ("the very same animal, same pose, only ..."), or paint over it.
 
 ## Putting it on the page
-
-If part of a drawing is in the wrong place, it can be moved by the script, without drawing it again: `logbook` cuts out its ink bottle, which was in the sky, and stands it in front of the book.
 
 1. Save the original, as a WebP with transparency, to `originals/themes/soundings/`:
 

@@ -276,31 +276,6 @@ def marble(inks):
     return np.dstack([np.interp(gray, at, colors[:, c]) for c in range(3)] + [np.ones_like(gray)]).astype(np.float32)
 
 
-def logbook(x=930, y=690):
-    """Its ink was drawn up beside it, where it's in the sky, and in front of the sun. This
-    stands it in front of the book, on the chart. They only touched along the cover."""
-    drawn = load("logbook")
-    edge = Image.new("L", drawn.shape[1::-1])
-    ImageDraw.Draw(edge).polygon([(1152, 0), (1152, 153), (1181, 273), (1217, 377), (1232, 418), (1262, 470), (1300, 560), (1536, 560), (1536, 0)], fill=255)
-    is_ink = np.asarray(edge)[..., None] / 255
-    ink = trim(drawn * [1, 1, 1, 0] + drawn * [0, 0, 0, 1] * is_ink)
-    book = drawn * [1, 1, 1, 0] + drawn * [0, 0, 0, 1] * (1 - is_ink)
-
-    height, width = ink.shape[:2]
-    out = np.pad(book, ((0, max(0, y + height - book.shape[0]) + 8), (0, 0), (0, 0)))
-    shade = np.zeros(out.shape[:2])
-    shade[y + height // 3:y + height, x:x + width] = ink[height // 3:, :, 3]
-    shade = ndimage.shift(ndimage.gaussian_filter(shade, 17), (6, -20))
-    out[..., :3] *= 1 - .6 * shade[..., None]  # light's from the right
-
-    there = out[y:y + height, x:x + width]
-    alpha = ink[..., 3:]
-    both = alpha + there[..., 3:] * (1 - alpha)
-    there[..., :3] = (ink[..., :3] * alpha + there[..., :3] * there[..., 3:] * (1 - alpha)) / np.maximum(both, 1e-6)
-    there[..., 3:] = both
-    return trim(out.astype(np.float32))
-
-
 def specimen(column, row):
     """One animal from the sheet of them, which are a little transparent as drawn."""
     sheet = load("creatures")
@@ -711,11 +686,11 @@ ART = {
     "jellyfish-far": (lambda: trim(glow(load("jellyfish"))), 300, None),
     "lanternfish": (lambda: specimen(1, 1), 360, None),
     "lionfish": (lambda: trim(load("lionfish")), 1000, 640),
-    "logbook": (logbook, 900, 600),
     "manta": (lambda: trim(load("manta")), 1400, 800),
     "marmot": (lambda: trim(solid(load("marmot"))), 1056, 660),
     "megaphone": (lambda: trim(load("megaphone")), 900, 600),
     **{f"marble-{i + 1}": (lambda inks=inks: marble(inks), 652, None) for i, inks in enumerate(MARBLES)},
+    "moray": (lambda: trim(solid(load("moray"))), 1152, 660),
     "nautilus": (lambda: trim(load("nautilus")), 1200, 700),
     "oarfish": (lambda: trim(load("oarfish")), 1200, 760),
     "octopus": (lambda: octopus("left"), 1500, None),
