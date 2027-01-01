@@ -2871,9 +2871,6 @@
     .hover\:text-slate-900:hover {
       color: var(--color-slate-900);
     }
-    .hover\:underline:hover {
-      text-decoration-line: underline;
-    }
   }
   .focus\:z-30:focus {
     z-index: 30;

@@ -11,7 +11,7 @@ import (
 func TestRenderWorkHistoryChart(t *testing.T) {
 	entries := []workHistoryEntry{
 		{Name: "Old Co", Detail: "B.Sc. Things", DetailLong: "Bachelor of Science, Things", Start: "2010-01", End: "2015-01", Color: "#111111"},
-		{Name: "Bought Co", URL: "https://example.com/", Start: "2015-01", End: "2017-07", Acquired: true, Color: "#222222", DarkColor: "#eeeeee"},
+		{Name: "Bought Co", Start: "2015-01", End: "2017-07", Acquired: true, Color: "#222222", DarkColor: "#eeeeee"},
 		{Name: "New Co", Start: "2017-07", Color: "#333333"},
 	}
 
@@ -28,7 +28,7 @@ func TestRenderWorkHistoryChart(t *testing.T) {
 	assert.Contains(t, html, "Jan 2010 – Jan 2015")
 
 	// Acquired: a wall where the bar ends, and a dark mode color.
-	assert.Contains(t, html, `<a href="https://example.com/" class="hover:underline">Bought Co</a>`)
+	assert.Contains(t, html, `dark:text-night-100">Bought Co <span`)
 	assert.Contains(t, html, "Jan 2015 – Jul 2017")
 	assert.Contains(t, html, "2 years, 6 months")
 	assert.Equal(t, 1, strings.Count(html, `left-full top-0 h-5 w-[3px]`), "one acquisition wall")
@@ -58,7 +58,9 @@ func TestRenderWorkHistoryChart(t *testing.T) {
 
 func TestWorkHistoryChart(t *testing.T) {
 	// Panics on a malformed month in the real data.
-	assert.Contains(t, string(workHistoryChart()), "Turbopuffer")
+	html := string(workHistoryChart())
+	assert.Contains(t, html, "Turbopuffer")
+	assert.NotContains(t, html, "<a ", "companies aren't linked")
 }
 
 func TestFormatWorkDuration(t *testing.T) {

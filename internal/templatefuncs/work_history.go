@@ -10,9 +10,9 @@ import (
 )
 
 // workHistoryEntry is one row of the work history chart on the about page.
+// Names are deliberately not linked to companies' sites.
 type workHistoryEntry struct {
 	Name string
-	URL  string // optional; links the name
 
 	// Detail is an optional line under the name, like a degree, kept short to
 	// fit the label column. DetailLong is its unabbreviated form for the popup.
@@ -36,17 +36,17 @@ type workHistoryEntry struct {
 
 // workHistory is the data behind WorkHistoryChart, in chronological order.
 var workHistory = []workHistoryEntry{
-	{Name: "University of Calgary", URL: "https://www.ucalgary.ca/", Detail: "B.Sc. Computer Engineering", DetailLong: "Bachelor of Science, Computer Engineering", Start: "2002-09", End: "2007-04", Color: "#d6001c"},
+	{Name: "University of Calgary", Detail: "B.Sc. Computer Engineering", DetailLong: "Bachelor of Science, Computer Engineering", Start: "2002-09", End: "2007-04", Color: "#d6001c"},
 	{Name: "Research in Motion", Start: "2005-05", End: "2006-08", Color: "#1c1c1c", DarkColor: "#d4d4d4"},
 	{Name: "Mentor Engineering", Start: "2007-09", End: "2011-03", Color: "#64748b", DarkColor: "#94a3b8"},
 	{Name: "iStockphoto", Start: "2011-03", End: "2011-11", Color: "#018670"},
-	{Name: "Heroku", URL: "https://www.heroku.com/", Start: "2011-12", End: "2015-09", Color: "#5a1ba9", DarkColor: "#8b5cf6"},
-	{Name: "Stripe", URL: "https://stripe.com/", Start: "2015-09", End: "2021-04", Color: "#635bff"},
-	{Name: "Crunchy Data", URL: "https://www.crunchydata.com/", Start: "2021-04", End: "2025-06", Acquired: true, Color: "#0f64f8"},
-	{Name: "Snowflake", URL: "https://www.snowflake.com/", Start: "2025-06", End: "2025-12", Color: "#29b5e8"},
-	{Name: "Stainless", URL: "https://www.stainless.com/", Start: "2025-12", End: "2026-05", Acquired: true, Color: "#141413", DarkColor: "#e7e5e4"},
-	{Name: "River (co-founder)", URL: "https://riverqueue.com/", Start: "2026-06", Color: "#c0dcf8"},
-	{Name: "Turbopuffer", URL: "https://turbopuffer.com/", Start: "2026-12", Color: "#eb6834"},
+	{Name: "Heroku", Start: "2011-12", End: "2015-09", Color: "#5a1ba9", DarkColor: "#8b5cf6"},
+	{Name: "Stripe", Start: "2015-09", End: "2021-04", Color: "#635bff"},
+	{Name: "Crunchy Data", Start: "2021-04", End: "2025-06", Acquired: true, Color: "#0f64f8"},
+	{Name: "Snowflake", Start: "2025-06", End: "2025-12", Color: "#29b5e8"},
+	{Name: "Stainless", Start: "2025-12", End: "2026-05", Acquired: true, Color: "#141413", DarkColor: "#e7e5e4"},
+	{Name: "River (co-founder)", Start: "2026-06", Color: "#c0dcf8"},
+	{Name: "Turbopuffer", Start: "2026-12", Color: "#eb6834"},
 }
 
 // workHistoryChart renders the work history timeline on the about page,
@@ -71,7 +71,7 @@ var workHistoryTemplate = template.Must(template.New("work_history").Parse(strin
             {{- range .Rows}}
             <li class="grid grid-cols-[var(--label)_1fr] items-center py-1.5">
                 <div class="pr-3 leading-tight"><div class="text-[13px] font-medium text-slate-900 dark:text-night-100">
-                    {{- if .URL}}<a href="{{.URL}}" class="hover:underline">{{.Name}}</a>{{else}}{{.Name}}{{end}}
+                    {{- .Name}}
                     {{- if .Acquired}} <span class="ml-1 inline-flex items-center gap-1 align-middle text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-night-400"><span class="inline-block h-2.5 w-[3px] bg-slate-900 dark:bg-night-100"></span>acquired</span>{{end -}}
                 </div>
                     {{- if .Detail}}<div class="text-[11px] text-slate-600 dark:text-night-300">{{.Detail}}</div>{{end -}}
@@ -110,7 +110,7 @@ var workHistoryTemplate = template.Must(template.New("work_history").Parse(strin
 `)))
 
 type workHistoryRow struct {
-	Name, URL, Dates  string
+	Name, Dates       string
 	Detail            string
 	DetailLong        string
 	Duration          string
@@ -175,7 +175,6 @@ func renderWorkHistoryChart(entries []workHistoryEntry, now time.Time) template.
 		data.Rows = append(data.Rows, workHistoryRow{
 			Name:     e.Name,
 			Detail:   e.Detail,
-			URL:      e.URL,
 			Dates:    start.Format("Jan 2006") + " – " + endLabel,
 			Colors:   template.CSS(colors),
 			Left:     format(left),
