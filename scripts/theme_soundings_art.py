@@ -66,6 +66,14 @@ def trim(pixels, threshold=.04):
     return pixels[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 
+def solid(pixels, low=.05, high=.95):
+    """Takes the noise out of a drawing's transparency. What's almost opaque is made opaque,
+    and what's almost clear is made clear, which no one can see but takes up space."""
+    out = pixels.copy()
+    out[..., 3] = np.clip((out[..., 3] - low) / (high - low), 0, 1)
+    return out
+
+
 def wash(pixels, color, strength):
     """Mixes in a color, like a thin coat of gouache. Strength can be an array."""
     out = pixels.copy()
@@ -679,7 +687,6 @@ ART = {
     "beanie": (lambda: trim(load("beanie")), 300, None),
     "blanket": (lambda: trim(load("blanket")), 1100, 700),
     "boat": (boat, 1300, 700),
-    "boots": (lambda: trim(load("boots")), 900, 600),
     "bottle": (bottle, 900, 600),
     "buoy": (lambda: specimen(0, 1), 160, None),
     "camera": (lambda: trim(load("camera")), 1100, 700),
@@ -706,6 +713,7 @@ ART = {
     "lionfish": (lambda: trim(load("lionfish")), 1000, 640),
     "logbook": (logbook, 900, 600),
     "manta": (lambda: trim(load("manta")), 1400, 800),
+    "marmot": (lambda: trim(solid(load("marmot"))), 1056, 660),
     "megaphone": (lambda: trim(load("megaphone")), 900, 600),
     **{f"marble-{i + 1}": (lambda inks=inks: marble(inks), 652, None) for i, inks in enumerate(MARBLES)},
     "nautilus": (lambda: trim(load("nautilus")), 1200, 700),

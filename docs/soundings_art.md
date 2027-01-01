@@ -116,6 +116,14 @@ Look at each one closely before using it, zoomed in on its face.
 * **It looks good big, but not small.** They're 200 to 500 pixels wide on the page. A clear silhouette matters more than detail.
 * **Orange on orange.** Something that goes on top of other art, like the crew's hats, has to be a different color than the palette's, or have an outline.
 
+### On deck
+
+What's beside the title of a page without a date stands on the edge of the chart, in the sky, so it needs something to stand on. Animals that belong in the water look lost there.
+
+* **Ask for a flat bottom.** The marmot on `/john-muir-trail` was drawn with "the boulder's bottom edge is one clean nearly straight horizontal line", and sits right on the edge.
+* **Start from what the page says.** The marmot's from its story, and so are the trail mix and shooting stars. The first drawing there, of boots and a backpack, could've been about any trail.
+* **Photos of the real thing can be attached too,** with "only for what the real thing looks like, not for style".
+
 ### People
 
 The divers are Astrid, from Dead Letters, and Ned, so that there's someone to follow down. Hers is `diver-astrid`. She was drawn with three attachments: the first diver (`diver`), for the pose and the line, and two of her from `originals/themes/dead/`, cropped to her head, for her face and hair. Nearly all of her is a silhouette in ink, and only her hair, face, and lips are in color, which is why she can be told apart at 300 pixels wide. What to keep if she's drawn again: a honey-blonde bun with loose strands, winged eyeliner, blue eyes, red lips, a small silver crescent moon, a full wetsuit, and a calm half smile. Attach pictures of her without things in her hair, or they come along too. The same goes for the pose: she got the first diver's build and the creases in his suit with it, which took an edit to fix. Attach her own drawing from now on, and say that the wetsuit's smooth.
@@ -136,7 +144,7 @@ If part of a drawing is in the wrong place, it can be moved by the script, witho
 
        magick seadragon.png -quality 94 ../../originals/themes/soundings/seadragon.webp
 
-2. Add it to `ART` in `scripts/theme_soundings_art.py`, with how wide it should be, and for phones. About 1100 and 700 is right for something beside a title. Use `trim(load(...))`, or `trim(glow(load(...)))` if it's on black. Then make it, which prints its width and height:
+2. Add it to `ART` in `scripts/theme_soundings_art.py`, with how wide it should be, and for phones. About 1100 and 700 is right for something beside a title. Use `trim(solid(load(...)))`, which cleans up its transparency (they come back with everything a little see-through, which can't be seen but makes files up to a third larger), or `trim(glow(load(...)))` if it's on black. Then make it, which prints its width and height:
 
        uv run scripts/theme_soundings_art.py seadragon
 

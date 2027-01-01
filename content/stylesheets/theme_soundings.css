@@ -3657,6 +3657,9 @@
 
 .soundings_thing_helmet { width: min(28vw, 24rem) !important; }
 .soundings_thing_logbook { bottom: -3.9rem !important; width: min(31vw, 27.4rem) !important; } /* its ink's on the chart */
+.soundings_thing_marmot { bottom: -2.2rem !important; width: min(37vw, 33rem) !important; } /* its boulder's flat, and sits on the chart's edge */
+.theme_soundings .soundings_thing_marmot img { filter: none; }
+.theme_soundings.dark .soundings_thing_marmot img { filter: brightness(.68) saturate(.8); }
 .soundings_thing_sanderlings { bottom: -.6rem !important; width: min(44vw, 38rem) !important; }
 
 /* Where I've worked, in bigger sizes, because Newsreader's letters are smaller than the
@@ -4039,6 +4042,7 @@
 
     .soundings_thing_helmet { width: 46vw !important; }
     .soundings_thing_logbook { bottom: -2.3rem !important; width: 58vw !important; }
+    .soundings_thing_marmot { width: 76vw !important; }
     .soundings_thing_sanderlings { width: 86vw !important; }
 
     [data-soundings="deck"].theme_soundings .shutter_hero:has(.soundings_thing_sanderlings) {
