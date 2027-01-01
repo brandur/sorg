@@ -68,6 +68,7 @@ func (r *renderRecorder) textFuncs() texttemplate.FuncMap {
 func (r *renderRecorder) funcs() map[string]any {
 	return map[string]any{
 		"DownloadedImage": r.downloadedImage,
+		"Excerpt":         featherExcerpt,
 		"IncludeMarkdown": r.includeMarkdown,
 	}
 }

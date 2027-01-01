@@ -1,0 +1,71 @@
+{{- template "layouts/themes/yohaku.tmpl.html" . -}}
+
+{{- define "title" -}}Yohaku{{.TitleSuffix}}{{- end -}}
+
+{{- define "yohaku_content" -}}
+
+<p class="yohaku_opening">I’m Brandur. This is my sandbox, where I mainly publish thoughts on DX and software.</p>
+
+<section class="yohaku_list">
+    <h2><a href="/articles"><span lang="ja" aria-hidden="true">文章</span> Writing</a></h2>
+
+    <div>
+        {{- range .RecentWritings}}
+        <article class="yohaku_entry">
+            <time datetime="{{.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocalNumeric .PublishedAt}}</time>
+            <div>
+                <h3><a href="{{.URL}}">{{SmartQuotes .Title}}</a></h3>
+                <p>{{.Hook}}</p>
+            </div>
+        </article>
+        {{- end}}
+    </div>
+</section>
+
+{{- if .RecentAtoms}}
+<section class="yohaku_list">
+    <h2><a href="/atoms"><span lang="ja" aria-hidden="true">原子</span> Atoms</a></h2>
+
+    <div>
+        {{- range .RecentAtoms}}
+        <article class="yohaku_entry">
+            <time datetime="{{.PublishedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{FormatTimeLocalNumeric .PublishedAt}}</time>
+            <div>
+                {{- if .Title}}
+                <h3><a href="/atoms/{{.Slug}}">{{.Title}}</a></h3>
+                <p>{{Excerpt .DescriptionHTML 200}}</p>
+                {{- else}}
+                {{- /* Without a title, its first words are the link. */}}
+                <p><a href="/atoms/{{.Slug}}">{{Excerpt .DescriptionHTML 200}}</a></p>
+                {{- end}}
+            </div>
+            {{- if .Photos}}
+            {{- $photo := index .Photos 0}}
+            <a class="yohaku_thumbnail" href="/atoms/{{.Slug}}" tabindex="-1" aria-hidden="true">
+                <img loading="lazy" alt="" src="/photographs/atoms/{{.Slug}}/{{$photo.Slug}}{{$photo.TargetExt}}">
+            </a>
+            {{- end}}
+        </article>
+        {{- end}}
+    </div>
+</section>
+{{- end}}
+
+{{- if .Sequence}}
+{{- $photo := index .Sequence.Photos 0}}
+<section class="yohaku_list">
+    <h2><a href="/sequences"><span lang="ja" aria-hidden="true">連作</span> Sequences</a></h2>
+
+    <div>
+        <a class="yohaku_plate" href="/sequences/{{.Sequence.Slug}}">
+            <img src="/photographs/sequences/{{$photo.Slug}}_large{{$photo.TargetExt}}" srcset="/photographs/sequences/{{$photo.Slug}}_large@2x{{$photo.TargetExt}} 3000w, /photographs/sequences/{{$photo.Slug}}_large{{$photo.TargetExt}} 1500w" sizes="(min-width: 1024px) 65vw, 100vw" alt="{{.Sequence.Title}}" loading="lazy">
+        </a>
+        <div class="yohaku_entry">
+            <time datetime="{{.Sequence.PublishedAt.Format "2006-01-02"}}">{{FormatTimeLocalNumeric .Sequence.PublishedAt}}</time>
+            <h3><a href="/sequences/{{.Sequence.Slug}}">{{.Sequence.Title}}</a></h3>
+        </div>
+    </div>
+</section>
+{{- end}}
+
+{{- end -}}

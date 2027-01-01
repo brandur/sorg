@@ -1,0 +1,31 @@
+{{- /*
+    Layout for the Yohaku theme, which is ultra-minimal. Pages define
+    "yohaku_content". Its rules (one typeface, one size, one weight) are
+    at the top of content/stylesheets/theme_yohaku.css. See docs/themes.md.
+*/ -}}
+{{- template "layouts/main.tmpl.html" . -}}
+
+{{- define "html_class" -}}theme_yohaku{{- end -}}
+
+{{- define "before_stylesheets" -}}
+<script>
+    // Only one theme is ever on, and the last one asked for wins. Otherwise, the ×
+    // in the nav would go to another theme's home page instead of the normal one.
+    ['dead', 'dead_lights', 'shutter'].forEach(function(key) { localStorage.removeItem(key); });
+</script>
+<link rel="preload" href="/assets/fonts/shippori_mincho/latin.woff2" as="font" type="font/woff2" crossorigin>
+{{- end -}}
+
+{{- define "stylesheets" -}}
+<link href="/assets/{{.Release}}/stylesheets/theme_yohaku.css" media="screen" rel="stylesheet" type="text/css">
+{{- end -}}
+
+{{- define "content" -}}
+<div class="yohaku_page">
+    {{- template "views/_nav.tmpl.html" . -}}
+
+    <main>
+        {{block "yohaku_content" .}}{{end}}
+    </main>
+</div>
+{{- end -}}

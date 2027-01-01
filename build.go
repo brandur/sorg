@@ -1816,10 +1816,12 @@ func renderHome(ctx context.Context, c *builder.Context,
 		deadSourceTmpl    = common.ViewsDir + "/themes/dead/index.tmpl.html"
 		featherSourceTmpl = common.ViewsDir + "/feather.tmpl.html"
 		shutterSourceTmpl = common.ViewsDir + "/themes/shutter/index.tmpl.html"
+		yohakuSourceTmpl  = common.ViewsDir + "/themes/yohaku/index.tmpl.html"
 	)
 
 	viewsChanged := viewChanged(c, sourceTmpl) || viewChanged(c, deadSourceTmpl) ||
-		viewChanged(c, featherSourceTmpl) || viewChanged(c, shutterSourceTmpl)
+		viewChanged(c, featherSourceTmpl) || viewChanged(c, shutterSourceTmpl) ||
+		viewChanged(c, yohakuSourceTmpl)
 	if !articlesChanged && !atomsChanged && !fragmentsChanged && !nanoglyphsChanged && !photosChanged &&
 		!sequencesChanged && !viewsChanged {
 		return false, nil
@@ -1914,6 +1916,15 @@ func renderHome(ctx context.Context, c *builder.Context,
 			Title:       "Dead Letters",
 			Description: "A magazine for the hours after midnight, set in whatever ink was left.",
 			ImageURL:    "/assets/images/themes/dead/card@2x.jpg",
+		})); err != nil {
+		return true, err
+	}
+
+	// /yohaku is the same in the Yohaku theme.
+	if err := dependencies.renderGoTemplate(ctx, c, yohakuSourceTmpl,
+		path.Join(c.TargetDir, "yohaku"), withCard(&twitterCard{
+			Title:       "Yohaku",
+			Description: "One typeface, one size, one weight, and a great deal of nothing.",
 		})); err != nil {
 		return true, err
 	}

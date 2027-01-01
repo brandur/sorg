@@ -36,6 +36,7 @@ var FuncMap = template.FuncMap{
 	"FigureSingleWithClass":   FigureSingleWithClass,
 	"FormatTime":              FormatTime,
 	"FormatTimeLocal":         formatTimeLocal,
+	"FormatTimeLocalNumeric":  formatTimeLocalNumeric,
 	"FormatTimeLocalShort":    formatTimeLocalShort,
 	"HTMLSafePassThrough":     HTMLSafePassThrough,
 	"ImgSrcAndAltAndClass":    ImgSrcAndAltAndClass,
@@ -345,6 +346,12 @@ func favicon(name, ext string) template.HTML {
 
 func formatTimeLocal(t time.Time) string {
 	return toNonBreakingWhitespace(t.In(LocalLocation).Format("January 2, 2006"))
+}
+
+// Like formatTimeLocal, but in numbers from largest to smallest, as dates are
+// written in Japan, like "2026.12.28".
+func formatTimeLocalNumeric(t time.Time) string {
+	return t.In(LocalLocation).Format("2006.01.02")
 }
 
 // Like formatTimeLocal, but with a short month, like "Dec 28, 2026".

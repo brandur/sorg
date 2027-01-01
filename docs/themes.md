@@ -290,3 +290,21 @@ The theme is almost all pictures and distressed type, so these keep pages light:
 ### Remaking the Dead Letters art
 
 `scripts/theme_dead_art.py` repaints the drawings as ink washes. See `dead_letters_art.md` for how to add an outfit, and change Astrid's eyes, the watercolor effect, and the paint behind everything.
+
+## Yohaku
+
+An ultra-minimal theme at `/yohaku`, with a Japanese accent. 余白 (*yohaku*) is the blank space left on a page, like its margins or the unpainted part of a painting. It's the case for minimalism, so being easy to use comes first. So far it's only the home page: visiting it turns off any other theme, but doesn't turn anything on for the rest of the site, and it isn't in search.
+
+* `layouts/themes/yohaku.tmpl.html`: the layout, with the usual nav and search. The nav has 余白 Yohaku in place of "brandur.org", and a small × that goes to the normal home page, like in the other themes.
+* `views/themes/yohaku/index.tmpl.html`: the page, with the home page's locals.
+* `content/stylesheets/theme_yohaku.css`: all of its styles, with its rules at the top.
+* `content/fonts/shippori_mincho/`: a Japanese typeface's Latin letters, and the few Japanese characters that the theme uses, under the Open Font License. `scripts/theme_yohaku_font.py` makes it.
+
+With so little on the page, any exception shows, so it has strict rules:
+
+* **One of everything:** one typeface, one size, and one weight, in two inks. Only where something is, the space around it, and how dark it is say what it is. The paler ink is at least 4.5:1 against the paper in both modes.
+* **No lines or boxes,** except for the nav's controls, which are placed and shaped like they are in the other themes. The light and dark toggle has an empty, half, and full circle for icons.
+* **Nothing's hidden.** An earlier version only showed summaries and photos when an entry was pointed at, in an empty half of the page. It was strange to use, and didn't work on phones.
+* **Japanese** only goes with the English for the same thing, and only for names: 余白 Yohaku, 文章 (prose) for writing, 原子 for atoms, and 連作 (a connected series of works) for sequences. A new character has to be added to the font's script. Dates are largest to smallest, as in Japan. Brush circles, cherry blossoms, and red suns would be decoration.
+
+Dark mode is the same page with white as the ink.

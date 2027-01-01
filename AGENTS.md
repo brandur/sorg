@@ -92,9 +92,11 @@ Older issues still use entries in `_other_meta.toml`, which keep working.
 
 ## Themes
 
-A theme is a special edition of some of the site's pages, in `views/themes/<theme>/`, which mirrors `views/`: a file there is rendered in place of the view with the same path, with the same locals (`themedView` in `theme.go`). `THEME` turns one on for the whole site (default `none`). The themes are `shutter` (Sequences & Shutter) and `dead` (Dead Letters), whose home pages are also always rendered at `/shutter` and `/dead`, whatever `THEME` is (`renderHome` in `build.go`). The three home page views are separate, so a change to a page's content or locals must be made in all of them.
+A theme is a special edition of some of the site's pages, in `views/themes/<theme>/`, which mirrors `views/`: a file there is rendered in place of the view with the same path, with the same locals (`themedView` in `theme.go`). `THEME` turns one on for the whole site (default `none`). The themes are `shutter` (Sequences & Shutter) and `dead` (Dead Letters), whose home pages are also always rendered at `/shutter` and `/dead`, whatever `THEME` is (`renderHome` in `build.go`). The four home page views are separate, so a change to a page's content or locals must be made in all of them.
 
 Every other page has one version. Visiting `/shutter`, or any page with `?shutter` in its URL, turns the theme on in the visitor's browser until they click the × in the nav, and `views/_shutter_head.tmpl.html` then dresses each page up with `content/stylesheets/theme_shutter.css`. Classes that start with `shutter_` in ordinary templates are for it, and do nothing otherwise. A new page should have `shutter_hero` around its introduction and `shutter_headline` on its title, and look right both with and without the theme. See `docs/themes.md`.
+
+Yohaku, at `/yohaku`, is an ultra-minimal theme that so far is only a home page (`views/themes/yohaku/`, `content/stylesheets/theme_yohaku.css`). It has one typeface, size, and weight, and no lines. Keep to the rules at the top of its stylesheet, and see "Yohaku" in `docs/themes.md`.
 
 The Sequences & Shutter theme's characters (`THEME_CHARACTER`, `lady` or `gentleman`, which visitors can also switch between) are generated: `scripts/theme_shutter_art.py` makes `content/images/themes/shutter/` from the drawings in `originals/themes/shutter/`. Don't edit the WebPs by hand. See "Remaking the art" in `docs/themes.md`.
 
