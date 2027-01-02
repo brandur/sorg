@@ -1643,7 +1643,7 @@ html.theme_dead .site_foot a:hover {
 }
 
 /* More than four don't fit next to the others on phones, and are too wide anywhere.
-   They're centered under them. */
+   They go under them, lined up with them. */
 [data-dead-secrets]:not([data-dead-secrets="0"], [data-dead-secrets="1"], [data-dead-secrets="2"], [data-dead-secrets="3"], [data-dead-secrets="4"]) .dead_foot_closet .dead_toggle {
     translate: none;
     margin-bottom: calc(0.5rem + var(--dead-secret-block));
@@ -1651,7 +1651,7 @@ html.theme_dead .site_foot a:hover {
 
 [data-dead-secrets]:not([data-dead-secrets="0"], [data-dead-secrets="1"], [data-dead-secrets="2"], [data-dead-secrets="3"], [data-dead-secrets="4"]) .dead_foot_closet .dead_toggle .dead_secret {
     top: calc(100% + 0.5rem + var(--dead-secret-y));
-    left: calc((var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret-x) - 1px);
+    left: calc(var(--dead-secret-x) - 1px);
     margin-top: 0;
 }
 
@@ -1664,7 +1664,7 @@ html.theme_dead .site_foot a:hover {
 
     [data-dead-secrets][data-dead-secrets="4"] .dead_foot_closet .dead_toggle .dead_secret {
         top: calc(100% + 0.5rem + var(--dead-secret-y));
-        left: calc((var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret-x) - 1px);
+        left: calc(var(--dead-secret-x) - 1px);
         margin-top: 0;
     }
 }
