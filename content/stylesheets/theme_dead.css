@@ -338,10 +338,10 @@
 
 /* In both modes. */
 .theme_dead[data-dead-goth="light"][data-dead-cyber="light"] {
-    --dead-pendant-x: 0.65; /* the disc on her back, and the ring around it */
+    --dead-pendant-x: 0.6485; /* the disc on her back, and the lights around it */
     --dead-pendant-y: 0.437;
-    --dead-pendant-width: 0.11;
-    --dead-pendant-ratio: 0.72;
+    --dead-pendant-width: 0.126;
+    --dead-pendant-ratio: 0.69;
     --dead-face-x: 0.532;
 }
 

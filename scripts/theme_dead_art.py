@@ -407,10 +407,10 @@ PAINTINGS = {
                      eyes=[(.4214, .0832, .0093), (.5098, .0908, .0089)], brush=.7, **ROSE),
     "rose-fine": Painting("astrid-rose-showcase-4096.webp", lips=(.4365, .1202),
                           eyes=[(.4198, .0835, .0096), (.5063, .0908, .0089)], **ROSE, **LARGE),
-    "light": Painting("astrid-light.png", lips=(.3533, .1493),
-                      eyes=[(.2829, .1180, .0115), (.3748, .1087, .0131)], brush=.5, **LIGHT_SUIT),
-    "light-fine": Painting("astrid-light-showcase-4096.webp", lips=(.3525, .1493),
-                           eyes=[(.2834, .1177, .0107), (.3734, .1091, .0121)], **LIGHT_SUIT, **LARGE),
+    "light": Painting("astrid-light.png", lips=(.3530, .1490),
+                      eyes=[(.2808, .1178, .0115), (.3755, .1090, .0120)], brush=.5, **LIGHT_SUIT),
+    "light-fine": Painting("astrid-light-showcase-4096.webp", lips=(.3557, .1494),
+                           eyes=[(.2857, .1179, .0107), (.3767, .1097, .0123)], **LIGHT_SUIT, **LARGE),
     "ballet": Painting("astrid-ballet-seated.png", lips=(.2784, .3101),
                        eyes=[(.2668, .2498, .0061), (.3132, .2699, .0056)], **BALLET),
     "ballet-fine": Painting("astrid-ballet-seated-showcase-4096.webp", lips=(.2796, .3109),
@@ -1311,7 +1311,7 @@ SILVER = [(0, (5, 8, 12)), (.3, (54, 64, 75)), (.6, (138, 151, 163)), (1, (240, 
 
 
 def light_up(color, alpha, painting):
-    """Her suit as matte silver, with clean edges and no brushwork, and then its lines
+    """Her suit as silver, with clean edges and light brushwork, and then its lines
     turned on. It's darker than in the drawing, or the lines would be lost on it. Her
     skin keeps some of its own warmth, or the suit would be taken for it."""
     r, g, b, clean = load(painting)
@@ -1323,7 +1323,13 @@ def light_up(color, alpha, painting):
     suit = (1 - smoothstep(.03, .09, blur(r - b, 4 * k))) * smoothstep(.148, .156, y)
     metal = np.interp(blur(light, 1.2 * k), [.15, .4, .5, .6, .7, .78, .86, .95], [.03, .15, .23, .34, .53, .65, .73, .79])
     creases = np.clip(light - blur(light, 14 * k), -.12, .06)
-    metal = ramp(np.clip(metal + creases * .7, 0, 1), SILVER)
+    # Dabs of paint. The drawing's too smooth for a brush to leave any by itself, so it's
+    # made a little uneven first. There are fewer where there's detail, like her fingers.
+    uneven = np.clip(metal + (noise(metal.shape, 46 * k, 811, 3) - .5) * .13 * smoothstep(0, .3, metal), 0, 1)
+    dabs = kuwahara([uneven], uneven, (8 if painting.scale == 1 else 6) * k)[0]
+    busy = smoothstep(.02, .06, blur(np.abs(metal - blur(metal, 5 * k)), 9 * k))
+    metal = dabs * (1 - .75 * busy) + metal * .75 * busy
+    metal = np.clip(metal + creases * .7, 0, 1)
 
     # The lines are the only things that are both nearly white and that cold.
     smooth = blur(light, 1.5 * k)
@@ -1331,11 +1337,22 @@ def light_up(color, alpha, painting):
     lines = lines * smoothstep(.05, .13, smooth - blur(light, 30 * k)) * suit * smoothstep(.4, .9, clean)
     pieces, count = ndimage.label(lines > .3)
     sizes = ndimage.sum_labels(lines > .3, pieces, range(count + 1))
-    lines = lines * ndimage.binary_dilation((sizes > 250 * k * k)[pieces] & (pieces > 0), iterations=round(3 * k))
+    bright = ndimage.mean(lines, pieces, range(count + 1))  # unlike a highlight
+    lines = lines * ndimage.binary_dilation(((sizes > 250 * k * k) & (bright > .6))[pieces] & (pieces > 0), iterations=round(3 * k))
+
+    # Her disc is the only thing that's black, and has the only wide ones. It's polished,
+    # so it keeps the highlights around its rim, and hardly any of its light shows on it.
+    filled = ndimage.grey_closing(lines, size=round(9 * k))
+    wide = ndimage.binary_opening(filled > .5, iterations=round(8 * k))
+    # Without specks, but as uneven as the others.
+    lines = np.where(wide, filled * (.7 + .3 * smoothstep(.25, .6, noise(lines.shape, 26 * k, 821, 3))), lines)
+    black = ndimage.binary_closing((blur(light, 1.5 * k) < .2) & (y > .156) | wide, iterations=round(18 * k))
+    black = blur(black.astype(float), 1.5 * k)
+    metal = ramp(metal * (1 - black) + np.clip(light, 0, .8) * black, SILVER)
 
     suit, lines = place(suit, painting)[..., None], place(lines, painting)
     metal = np.dstack([place(metal[..., i], painting, "edge") for i in range(3)])
-    alpha = place(clean, painting)
+    alpha, black = place(clean, painting), place(black, painting)
     own = np.dstack([place(channel, painting, "edge") for channel in (r, g, b)]) * 255
     warm = smoothstep(.02, .1, place(blur(r - b, 3 * k), painting, "edge"))[..., None]
     color = color * (1 - .5 * warm) + own * .5 * warm
@@ -1344,7 +1361,7 @@ def light_up(color, alpha, painting):
     halo = np.clip(blur(lines, 8 * k) * .9 + blur(lines, 26 * k) * 1.2 + blur(lines, 80 * k) * 1.5, 0, 1)
     cyan = np.array((70, 214, 255))
     # On her, it's light falling on the suit. Past her edges, it's in the air.
-    color = 255 - (255 - color) * (1 - cyan / 255 * (halo * .75)[..., None])
+    color = 255 - (255 - color) * (1 - cyan / 255 * (halo * .75 * (1 - .8 * black))[..., None])
     color = color * (1 - lines[..., None]) + np.array((246, 255, 255)) * lines[..., None]
     alpha, color = over(alpha, color, halo * .85, cyan * np.ones_like(color))
     return color, alpha
