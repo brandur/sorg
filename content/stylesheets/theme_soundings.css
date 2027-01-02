@@ -2488,7 +2488,7 @@ html.theme_soundings .site_foot a:hover {
 }
 
 .theme_soundings .shutter_index_story > div a {
-    padding: .56rem 0 .5rem;
+    padding: 1.02rem 0 .64rem; /* more on top, so that capitals are in the middle of the row */
     border: 0;
     color: var(--soundings-ivory);
     font: 500 1.34rem / 1.18 'Newsreader', Georgia, serif;
@@ -2585,7 +2585,7 @@ html.theme_soundings .site_foot a:hover {
     .theme_soundings .shutter_index_story > p {
         display: block;
         position: absolute;
-        bottom: .4rem; /* so that its last line is level with the title's */
+        bottom: .54rem; /* so that its last line is level with the title's */
         left: calc(100% + var(--gutter));
         width: var(--note);
         color: var(--soundings-ivory);
@@ -3984,7 +3984,7 @@ html.theme_soundings .site_foot a:hover {
     align-items: baseline;
     gap: 1.5rem;
     margin: 0;
-    padding: 1rem 0;
+    padding: 1.16rem 0 .84rem; /* more on top, so that capitals are in the middle of the row */
     border-bottom: 1px solid var(--soundings-hair);
 }
 
@@ -4495,7 +4495,7 @@ html.theme_soundings .site_foot a:hover {
         display: flex;
         flex-direction: column;
         gap: .3rem;
-        padding: .85rem 0 .8rem;
+        padding: 1.01rem 0 .64rem;
     }
 
     .theme_soundings .shutter_index_story > div a {
@@ -4565,6 +4565,7 @@ html.theme_soundings .site_foot a:hover {
     :root.theme_soundings[data-soundings="survey"] .web_only .issue-list li {
         flex-direction: column;
         gap: .4rem;
+        padding: 1rem 0; /* it's even already with the date at the bottom */
     }
 
     .theme_soundings .sequences_sheets {
