@@ -60,7 +60,7 @@
         // code's been entered (see _dead_code_js.tmpl.html), and what that's stored as:
         // "unworn" if it's on but she's wearing something else, or anything else if
         // she's in it.
-        window.deadSecrets = { hiker: 'dead_lantern', editor: 'dead_logbook', attendant: 'dead_window', operator: 'dead_switchboard', atomic: 'dead_atom', keeper: 'dead_drawer', waitress: 'dead_martini', herald: 'dead_quill', android: 'dead_print', photographer: 'dead_camera', aurelia: 'dead_code' };
+        window.deadSecrets = { hiker: 'dead_lantern', editor: 'dead_logbook', attendant: 'dead_window', operator: 'dead_switchboard', atomic: 'dead_atom', keeper: 'dead_drawer', waitress: 'dead_martini', herald: 'dead_quill', android: 'dead_print', photographer: 'dead_camera', aurelia: 'dead_code', light: 'dead_light' };
 
         // Like ?shutter, it's then taken out of the address. ?dead=reset also turns
         // off any charms, and undoes what they did to the lights, to test finding them.
@@ -117,7 +117,9 @@
             ['goth', 'cyber'].forEach(function(mode) { root.setAttribute('data-dead-' + mode, pickedOutfit(mode)); });
             Object.keys(window.deadSecrets).forEach(function(outfit) {
                 var stored = localStorage.getItem(window.deadSecrets[outfit]);
-                if (stored !== null && stored !== 'unworn') root.setAttribute('data-dead-goth', outfit);
+                if (stored === null || stored === 'unworn') return;
+                root.setAttribute('data-dead-goth', outfit);
+                if (outfit === 'light') root.setAttribute('data-dead-cyber', outfit); // it's in both modes
             });
         };
 
@@ -155,7 +157,7 @@
         // in it, she goes back to what was last picked of the others, or the day's. Returns whether
         // it's now on.
         //
-        // They're all goth, so in cybergoth mode, the lights go out too, until a mode's
+        // The ones with charms and codes are all goth, so in cybergoth mode, the lights go out too, until a mode's
         // picked in the nav, or the theme's off. One that's already on can't be seen
         // there, so it's never turned off.
         window.deadToggleSecret = function(outfit) {
@@ -231,7 +233,7 @@
         }
         showArt();
         // A code can change what she's wearing on any page.
-        if (art === 'astrid') new MutationObserver(showArt).observe(root, { attributes: true, attributeFilter: ['data-dead-goth'] });
+        if (art === 'astrid') new MutationObserver(showArt).observe(root, { attributes: true, attributeFilter: ['data-dead-goth', 'data-dead-cyber'] });
 
         root.classList.add('theme_dead');
         // Written into the page so that the browser waits for the stylesheet, and
@@ -248,3 +250,4 @@
     })();
 </script>
 {{- template "views/_dead_code_js.tmpl.html" -}}
+{{- template "views/_dead_light_js.tmpl.html" -}}

@@ -123,3 +123,12 @@
 {{template "views/_dead_eyes.tmpl.html" "Found you."}}
 
 {{- end -}}
+
+{{- /* A hint at what finds her (views/_dead_light_js.tmpl.html). */ -}}
+{{- define "dead_eyes_extra" -}}
+<span class="dead_prompt" aria-hidden="true">&gt; end of<i></i></span>
+{{- end -}}
+
+{{- define "dead_eyes_outfits" -}}
+{{template "views/_dead_outfits.tmpl.html" "secret"}}
+{{- end -}}

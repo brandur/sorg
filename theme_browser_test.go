@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -69,7 +68,7 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 	}
 	_, err := renderStats(t.Context(), c, nil, nil, nil, nil, true)
 	require.NoError(t, err)
-	for _, section := range []string{"articles", "atoms", "fragments", "sequences"} {
+	for _, section := range []string{"articles", "atoms", "fragments", "reading", "sequences"} {
 		require.NoError(t, os.MkdirAll(dir+"/"+section, 0o755))
 	}
 	depths := func() (*soundingsDepths, error) { return newSoundingsDepths(nil), nil }
@@ -78,6 +77,8 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 	_, err = renderAtomIndex(t.Context(), c, depths, nil, true)
 	require.NoError(t, err)
 	_, err = renderFragmentsIndex(t.Context(), c, depths, nil, true)
+	require.NoError(t, err)
+	_, err = renderReading(t.Context(), c, depths)
 	require.NoError(t, err)
 	_, err = renderSequencesIndex(t.Context(), c, depths, nil, true)
 	require.NoError(t, err)
@@ -96,6 +97,7 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 		"john-muir-trail": "john-muir-trail",
 		"newsletter":      "newsletter",
 		"now":             "now/index.html",
+		"reading":         "reading/index.html",
 		"search":          "search",
 		"sequences":       "sequences/index.html",
 		"stats":           "stats",
@@ -143,7 +145,8 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 			"--remote-debugging-port=0", // or else it exits once the page has loaded
 			"--user-data-dir="+profile,
 			fmt.Sprintf("%s/test?shard=%d&shards=%d", server.URL, i, numBrowsers))
-		cmd.Stdout, cmd.Stderr = io.Discard, io.Discard
+		// Its output goes nowhere. With io.Discard, that'd be through a pipe, which its
+		// helpers can hold open after it's killed, and Wait would never return.
 		require.NoError(t, cmd.Start())
 		defer func() {
 			_ = cmd.Process.Kill()

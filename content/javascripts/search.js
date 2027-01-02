@@ -1164,6 +1164,15 @@
 
         function search(immediate) {
             writeURL();
+            // In the Dead Letters theme, a few searches are for someone, and not for
+            // pages (views/_dead_light_js.tmpl.html).
+            if (window.deadSearch && window.deadSearch(state.q)) {
+                searcher.cancel();
+                spinner.classList.add('hidden');
+                lastResponse = null;
+                render('She isn’t in the index.');
+                return;
+            }
             var params = { q: state.q, types: state.types, mode: state.mode };
             if (immediate) searcher.run(params);
             else searcher.schedule(params);

@@ -1,0 +1,91 @@
+{{- /*
+    Astrid's suit of light in the Dead Letters theme, which has no light mode. Nothing
+    says so, but there are two ways to turn it on:
+
+    * Switching between modes in the nav five times in a few seconds overloads the
+      lights. Doing it again while she's in the suit turns it off.
+    * Searching for one of a few phrases on /search, which finds her instead of
+      anything else (window.deadSearch, for content/javascripts/search.js).
+
+    It's otherwise like the other secret outfits (views/_dead_charm_js.tmpl.html),
+    except that it's in both modes, so neither changes the mode.
+*/ -}}
+<script>
+    (function() {
+        var root = document.documentElement;
+        var SWITCHES = 5;
+        var WITHIN_MS = 5000;
+        var PHRASES = ['end of line', 'the grid', 'light cycle', 'light cycles', 'light suit'];
+        var switched = [];
+        var isBusy = false;
+        var searching;
+
+        function isLit() {
+            return root.dataset.deadGoth === 'light';
+        }
+
+        function wait(ms) {
+            return new Promise(function(resolve) { setTimeout(resolve, ms); });
+        }
+
+        // The lights fail, and in the dark, she changes. If they're coming on, a line of
+        // light goes around the window first, and then up her.
+        function power(on) {
+            if (isBusy) return;
+            isBusy = true;
+
+            var isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var dark = document.createElement('div');
+            dark.className = 'dead_blackout';
+            dark.setAttribute('aria-hidden', 'true');
+            dark.innerHTML = '<svg><rect pathLength="1"></rect></svg>';
+            document.body.appendChild(dark);
+
+            Promise.all([on && window.deadLoad('light'), wait(isStill ? 300 : 700)]).then(function() {
+                // It may be on already, if she's in something else.
+                if (on) {
+                    window.deadWearSecret('light');
+                } else {
+                    localStorage.removeItem(window.deadSecrets.light);
+                }
+                window.deadOutfits();
+                if (on) dark.classList.add('dead_blackout_line');
+                return wait(on && !isStill ? 1100 : 200);
+            }).then(function() {
+                if (on) root.dataset.deadPowering = '';
+                dark.classList.add('dead_blackout_over');
+                window.deadSay(on ? 'She’s the light mode.' : 'Lights out.');
+                return wait(1600);
+            }).then(function() {
+                delete root.dataset.deadPowering;
+                dark.remove();
+                isBusy = false;
+            });
+        }
+
+        document.addEventListener('change', function(e) {
+            if (!e.target.closest('.theme_toggle') || !root.classList.contains('theme_dead')) return;
+            switched.push(performance.now());
+            switched = switched.slice(-SWITCHES);
+            if (switched.length < SWITCHES || switched[SWITCHES - 1] - switched[0] > WITHIN_MS) return;
+            switched = [];
+            power(!isLit());
+        });
+
+        // Whether a search is for her. She comes once it's been left alone for a moment,
+        // in case it's the start of a longer one.
+        window.deadSearch = function(query) {
+            clearTimeout(searching);
+            var words = query.toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+            if (!root.classList.contains('theme_dead') || PHRASES.indexOf(words) === -1) return false;
+            searching = setTimeout(function() {
+                if (!isLit()) power(true);
+                setTimeout(function() { // in the dark
+                    var look = document.querySelector('.dead_foot .dead_look');
+                    if (look) look.scrollIntoView({ block: look.offsetHeight > window.innerHeight ? 'start' : 'center', behavior: 'instant' });
+                }, 750);
+            }, 700);
+            return true;
+        };
+    })();
+</script>

@@ -330,8 +330,8 @@ func TestDeadOutfits(t *testing.T) {
 		"waitress":     "views/_dead_martini.tmpl.html",
 	}
 
-	// The last eleven are only for those who have found them, so they're not in the list.
-	for outfit := range strings.SplitSeq(lists[1]+", "+lists[2]+", 'hiker', 'editor', 'attendant', 'operator', 'atomic', 'keeper', 'waitress', 'herald', 'android', 'photographer', 'aurelia'", ", ") {
+	// The last twelve are only for those who have found them, so they're not in the list.
+	for outfit := range strings.SplitSeq(lists[1]+", "+lists[2]+", 'hiker', 'editor', 'attendant', 'operator', 'atomic', 'keeper', 'waitress', 'herald', 'android', 'photographer', 'aurelia', 'light'", ", ") {
 		outfit = strings.Trim(outfit, "'")
 
 		for _, version := range []string{"", "-eyes", "-face", "-fine", "-fog", "-fog-wide", "-full"} {
@@ -371,4 +371,10 @@ func TestDeadOutfits(t *testing.T) {
 	require.NoError(t, err)
 	require.Contains(t, string(code), "deadToggleSecret('aurelia')")
 	require.Contains(t, string(head), "aurelia: 'dead_")
+
+	// And this one is from overloading the lights, or a search.
+	light, err := os.ReadFile("views/_dead_light_js.tmpl.html")
+	require.NoError(t, err)
+	require.Contains(t, string(light), "deadWearSecret('light')")
+	require.Contains(t, string(head), "light: 'dead_")
 }

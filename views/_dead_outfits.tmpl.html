@@ -6,8 +6,9 @@
     data-outfit. Remembered in the visitor's browser, for the whole site.
 
     Given "secret", like on the cover, /astrid, and pages with a charm, there's one more for each
-    charm that's on (views/_dead_charm_js.tmpl.html), and one for a code
-    (views/_dead_code_js.tmpl.html).
+    charm that's on (views/_dead_charm_js.tmpl.html), one for a code
+    (views/_dead_code_js.tmpl.html), and one for the suit of light, which is in both
+    modes (views/_dead_light_js.tmpl.html).
 
     Hidden until the script makes it work.
 */ -}}
@@ -85,6 +86,10 @@
         <input value="aurelia" name="dead_goth" type="radio" aria-label="Battle armor and sword">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.2" d="M8 1.2l1.700 2.300v6.300H6.300V3.500zM8 4.200v5.600M3.200 8.600c.2 1 .9 1.200 1.900 1.200h5.800c1 0 1.700-.2 1.900-1.200M8 9.800v2.900M6.900 13.700a1.100 1.100 0 1 0 2.200 0 1.100 1.100 0 1 0-2.200 0"></path></svg>
     </label>
+    <label class="dead_secret" title="Light" hidden>
+        <input value="light" name="dead_goth" type="radio" aria-label="Suit of light">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.2" d="M1.500 8a6.500 6.500 0 1 0 13 0 6.500 6.500 0 1 0-13 0M4.600 8a3.400 3.400 0 1 0 6.800 0 3.400 3.400 0 1 0-6.800 0"></path></svg>
+    </label>
     {{- end}}
 </div>
 <div class="dead_toggle dead_only_cyber" role="radiogroup" aria-label="Astrid’s outfit" data-outfits="cyber" hidden>
@@ -108,23 +113,36 @@
         <input value="ultraviolet" name="dead_cyber" type="radio" aria-label="Violet dreads and goggles">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.3" d="M3.4 3.200h9.200c.5 0 .9.4.9.9v7.800c0 .5-.4.900-.9.900H3.400c-.5 0-.9-.4-.9-.9V4.100c0-.5.4-.9.900-.9zM.5 6h2M.5 10h2M13.500 6h2M13.500 10h2M8 3.200v9.600M8 8h5.500"></path></svg>
     </label>
+    {{- if .}}
+    <label class="dead_secret" title="Light" hidden>
+        <input value="light" name="dead_cyber" type="radio" aria-label="Suit of light">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke-width="1.2" d="M1.500 8a6.500 6.500 0 1 0 13 0 6.500 6.500 0 1 0-13 0M4.600 8a3.400 3.400 0 1 0 6.800 0 3.400 3.400 0 1 0-6.800 0"></path></svg>
+    </label>
+    {{- end}}
 </div>
 
 <script>
     (function() {
         var root = document.documentElement;
         var toggles = document.querySelectorAll('[data-outfits]');
+        var PER_ROW = 6; // of the secret ones, which is as many as fit on a phone
 
         // Shows what she's wearing, and the secret ones whose charms are on.
         function show() {
-            var secrets = 0; // how many are shown, which theme_dead.css places by their number
-            document.querySelectorAll('.dead_secret').forEach(function(label) {
-                label.hidden = localStorage.getItem(window.deadSecrets[label.querySelector('input').value]) === null;
-                if (!label.hidden) label.style.setProperty('--dead-secret', secrets++);
-            });
-            root.dataset.deadSecrets = secrets;
-            root.style.setProperty('--dead-secrets', secrets);
             toggles.forEach(function(toggle) {
+                var secrets = 0; // how many are shown, which theme_dead.css places in rows
+                toggle.querySelectorAll('.dead_secret').forEach(function(label) {
+                    label.hidden = localStorage.getItem(window.deadSecrets[label.querySelector('input').value]) === null;
+                    if (label.hidden) return;
+                    label.style.setProperty('--dead-secret', secrets % PER_ROW);
+                    label.style.setProperty('--dead-secret-row', Math.floor(secrets / PER_ROW));
+                    secrets++;
+                });
+                if (root.classList.contains('cybergoth') === (toggle.dataset.outfits === 'cyber')) {
+                    root.dataset.deadSecrets = secrets;
+                    root.style.setProperty('--dead-secrets', Math.min(secrets, PER_ROW));
+                    root.style.setProperty('--dead-secret-rows', Math.ceil(secrets / PER_ROW));
+                }
                 toggle.querySelectorAll('input').forEach(function(input) {
                     input.checked = input.value === root.dataset[toggle.dataset.outfits === 'cyber' ? 'deadCyber' : 'deadGoth'];
                 });
@@ -132,12 +150,10 @@
         }
         show();
 
-        // A charm on the page may also change it.
-        new MutationObserver(show).observe(root, { attributes: true, attributeFilter: ['data-dead-goth'] });
+        // A charm on the page may also change it, and each mode has its own.
+        new MutationObserver(show).observe(root, { attributes: true, attributeFilter: ['class', 'data-dead-goth', 'data-dead-cyber'] });
 
         toggles.forEach(function(toggle) {
-            var name = toggle.dataset.outfits === 'cyber' ? 'deadCyber' : 'deadGoth';
-
             toggle.querySelectorAll('input').forEach(function(input) {
                 input.parentElement.addEventListener('pointerenter', function() { window.deadLoad(input.value); });
                 var isSecret = input.parentElement.classList.contains('dead_secret');
@@ -147,14 +163,17 @@
                 input.addEventListener('click', remember); // even if it's already on, to keep the day's
                 input.addEventListener('change', function() {
                     remember();
-                    if (toggle.dataset.outfits === 'goth') window.deadWearSecret(isSecret ? input.value : null);
+                    // Cybergoth mode only has the one that's in both, and leaves goth's as they are.
+                    if (isSecret || toggle.dataset.outfits === 'goth' || root.dataset.deadCyber === 'light') {
+                        window.deadWearSecret(isSecret ? input.value : null);
+                    }
                     window.deadLoad(input.value).then(function() {
                         // Unless it's been switched again in the meantime.
                         if (!input.checked) return;
                         // Some of the art is shorter, so if the toggle's below
                         // it, scroll to keep it where it was on the screen.
                         var top = toggle.getBoundingClientRect().top;
-                        root.dataset[name] = input.value;
+                        window.deadOutfits();
                         window.scrollBy({ top: toggle.getBoundingClientRect().top - top, behavior: 'instant' });
                     });
                 });

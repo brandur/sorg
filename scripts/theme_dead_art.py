@@ -42,7 +42,7 @@ It makes:
     cyber*.webp         all of the same for cybergoth mode, in neon
     victorian*.webp, plaid*.webp, lolita*.webp, rose*.webp, ballet*.webp, cyan*.webp, glacier*.webp,
     cobalt*.webp, ultraviolet*.webp, nocturne*.webp, hiker*.webp,
-    editor*.webp, attendant*.webp, operator*.webp, atomic*.webp, keeper*.webp, waitress*.webp, herald*.webp, aurelia*.webp, photographer*.webp  and for her other outfits
+    editor*.webp, attendant*.webp, operator*.webp, atomic*.webp, keeper*.webp, waitress*.webp, herald*.webp, aurelia*.webp, photographer*.webp, light*.webp  and for her other outfits
 
 For the rest of the site, each as -goth and -cyber:
 
@@ -176,6 +176,16 @@ CYBERGOTH_ULTRAVIOLET = replace(
     wash=[(0, (22, 26, 66)), (.6, (80, 92, 150)), (1, (190, 204, 238))],
 )
 
+# Light itself, for the outfit that's in neither mode, and is meant to look like
+# nothing else on the page: cold white, with no red, violet, or warmth in it.
+LIGHT = Inks(
+    paper=[(0, (3, 6, 10)), (.2, (16, 28, 40)), (.42, (62, 88, 108)), (.68, (160, 190, 208)), (1, (244, 251, 255))],
+    lips=[(0, (16, 4, 18)), (.35, (52, 12, 42)), (.7, (98, 28, 74)), (1, (226, 190, 220))],
+    eyes=[(0, (0, 30, 62)), (.3, (0, 122, 214)), (.65, (60, 214, 255)), (1, (226, 255, 255))],
+    stain=[(0, (0, 46, 74)), (.5, (0, 158, 214)), (1, (150, 240, 255))],
+    glow=1,
+)
+
 
 @dataclass
 class Painting:
@@ -209,11 +219,13 @@ class Painting:
     chrome: float = None  # below this, anything silver is dark, polished metal, so that it isn't mistaken for skin
     emblem: tuple = None  # center and radii of a black one on it, which is painted red
     armor: tuple = None  # she's in it all over, and it's painted as dark, polished metal, but for these outlines of skin and hair, and then those of what's metal on them
+    lit: bool = False  # the lines on it are lights: they're kept sharp, and glow past her edges
     canvas: tuple = CANVAS
     height: int = FIGURE_HEIGHT  # of the figure
     at: tuple = FIGURE_AT
     crop: bool = False  # the drawing has different margins than its other version's, so ignore them
     drips: tuple = ()  # ink running from her clothes: x and y on the figure, length, and width
+    aside: float = .46  # the middle of the strip with her eyes, from the one on the left (0) to the one on the right (1), or past it if her face ends just left of them
     sight: tuple = None  # center and width of what's cut out for her portrait and strip, when her eyes can't both be seen to measure it by: 4.1 of these across the strip, and 5.6 across the portrait
     down: int = 0      # how far to move her down the canvas, to line up with her other version
 
@@ -285,6 +297,8 @@ PLAID = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (455, 150), "face": (
 BALLET = {"inks": GOTH, "crop": True, "lip_red": .33, "canvas": (1900, 2400), "height": 1353, "at": (330, 300), "face": (.294, .285),
           "chest": (.3, .475, .1, .075), "tights": (.165, .5),
           "drips": ((60, 1300, 330, 8), (330, 1310, 560, 12), (450, 1325, 300, 7), (590, 1310, 720, 11), (760, 1290, 380, 8), (985, 1335, 460, 9), (1330, 1345, 300, 7))}
+# Nothing runs from her, because she isn't wet.
+LIGHT_SUIT = {"inks": LIGHT, "crop": True, "lip_red": .9, "at": (700, 130), "face": (.38, .115), "lids": True, "lit": True, "aside": 1.5}
 CYAN = {"inks": CYBERGOTH_CYAN, "crop": True, "lip_red": .33, "at": (410, 160), "face": (.65, .1395), "chest": (.51, .243, .2, .03),
         "drips": ((230, 1420, 640, 11), (420, 1440, 330, 8), (640, 1480, 560, 12), (770, 1500, 380, 8), (40, 960, 420, 7), (880, 1360, 300, 7))}
 GLACIER = {"inks": CYBERGOTH_GLACIER, "crop": True, "lip_red": .19, "at": (400, 160), "face": (.515, .127), "chest": (.47, .245, .12, .022),
@@ -373,6 +387,10 @@ PAINTINGS = {
                      eyes=[(.4214, .0832, .0093), (.5098, .0908, .0089)], brush=.7, **ROSE),
     "rose-fine": Painting("astrid-rose-showcase-4096.webp", lips=(.4365, .1202),
                           eyes=[(.4198, .0835, .0096), (.5063, .0908, .0089)], **ROSE, **LARGE),
+    "light": Painting("astrid-light.png", lips=(.3533, .1493),
+                      eyes=[(.2829, .1180, .0115), (.3748, .1087, .0131)], brush=.5, **LIGHT_SUIT),
+    "light-fine": Painting("astrid-light-showcase-4096.webp", lips=(.3525, .1493),
+                           eyes=[(.2834, .1177, .0107), (.3734, .1091, .0121)], **LIGHT_SUIT, **LARGE),
     "ballet": Painting("astrid-ballet-seated.png", lips=(.2784, .3101),
                        eyes=[(.2668, .2498, .0061), (.3132, .2699, .0056)], **BALLET),
     "ballet-fine": Painting("astrid-ballet-seated-showcase-4096.webp", lips=(.2796, .3109),
@@ -478,7 +496,7 @@ def pen(light, sigma, sharpness, threshold):
 def crop_margins(image):
     solid = np.asarray(image)[..., 3] > 127
     rows, columns = np.flatnonzero(solid.sum(1) > 3), np.flatnonzero(solid.sum(0) > 3)
-    return image.crop((columns[0], rows[0], columns[-1] + 1, rows[-1] + 1))
+    return image.crop((int(columns[0]), int(rows[0]), int(columns[-1]) + 1, int(rows[-1]) + 1))
 
 
 def open_drawing(painting):
@@ -1227,7 +1245,99 @@ def paint(painting):
     ink = drips(alpha, [[side * painting.scale for side in (left + x, top + y, length, width)]
                               for x, y, length, width in painting.drips], 3, reach=round(140 * painting.scale))
     alpha, color = over(alpha, color, ink, np.array(painting.inks.paper[0][1]) * np.ones_like(color))
+    if painting.lit:
+        color, alpha = light_up(color, alpha, painting)
     return finish(color, alpha)
+
+
+SILVER = [(0, (5, 8, 12)), (.3, (54, 64, 75)), (.6, (138, 151, 163)), (1, (240, 247, 252))]
+
+
+def light_up(color, alpha, painting):
+    """Her suit as matte silver, with clean edges and no brushwork, and then its lines
+    turned on. It's darker than in the drawing, or the lines would be lost on it. Her
+    skin keeps some of its own warmth, or the suit would be taken for it."""
+    r, g, b, clean = load(painting)
+    k = painting.scale
+    light = .3 * r + .59 * g + .11 * b
+    y = np.mgrid[:light.shape[0], :light.shape[1]][0] / light.shape[0]
+
+    # Skin and hair are much warmer, and stop at her collar.
+    suit = (1 - smoothstep(.03, .09, blur(r - b, 4 * k))) * smoothstep(.148, .156, y)
+    metal = np.interp(blur(light, 1.2 * k), [.15, .4, .5, .6, .7, .78, .86, .95], [.03, .15, .23, .34, .53, .65, .73, .79])
+    creases = np.clip(light - blur(light, 14 * k), -.12, .06)
+    metal = ramp(np.clip(metal + creases * .7, 0, 1), SILVER)
+
+    # The lines are the only things that are both nearly white and that cold.
+    smooth = blur(light, 1.5 * k)
+    lines = smoothstep(.87, .93, smooth) * smoothstep(-.012, .01, blur(np.minimum(g, b) - r, 1.5 * k))
+    lines = lines * smoothstep(.05, .13, smooth - blur(light, 30 * k)) * suit * smoothstep(.4, .9, clean)
+    pieces, count = ndimage.label(lines > .3)
+    sizes = ndimage.sum_labels(lines > .3, pieces, range(count + 1))
+    lines = lines * ndimage.binary_dilation((sizes > 250 * k * k)[pieces] & (pieces > 0), iterations=round(3 * k))
+
+    suit, lines = place(suit, painting)[..., None], place(lines, painting)
+    metal = np.dstack([place(metal[..., i], painting, "edge") for i in range(3)])
+    alpha = place(clean, painting)
+    own = np.dstack([place(channel, painting, "edge") for channel in (r, g, b)]) * 255
+    warm = smoothstep(.02, .1, place(blur(r - b, 3 * k), painting, "edge"))[..., None]
+    color = color * (1 - .5 * warm) + own * .5 * warm
+    color = color * (1 - suit) + metal * suit
+
+    halo = np.clip(blur(lines, 8 * k) * .9 + blur(lines, 26 * k) * 1.2 + blur(lines, 80 * k) * 1.5, 0, 1)
+    cyan = np.array((70, 214, 255))
+    # On her, it's light falling on the suit. Past her edges, it's in the air.
+    color = 255 - (255 - color) * (1 - cyan / 255 * (halo * .75)[..., None])
+    color = color * (1 - lines[..., None]) + np.array((246, 255, 255)) * lines[..., None]
+    alpha, color = over(alpha, color, halo * .85, cyan * np.ones_like(color))
+    return color, alpha
+
+
+# Trails of light, each a list of corners on the canvas, its width, and how bright it
+# is. They only turn at right angles, unlike anything else in the theme.
+TRAILS = (
+    (((1120, 2960), (560, 2960), (560, 2240), (330, 2240), (330, 1180), (620, 1180), (620, 520)), 9, 1),
+    (((1120, 3010), (430, 3010), (430, 2420), (190, 2420), (190, 1620)), 5, .7),
+    (((1120, 2960), (1640, 2960), (1640, 1960), (1760, 1960), (1760, 900), (1560, 900), (1560, 430)), 9, 1),
+    (((1120, 3010), (1540, 3010), (1540, 2300), (1690, 2300), (1690, 1500)), 5, .6),
+)
+TRAILS_WIDE = (
+    (((560, 2960), (-240, 2960), (-240, 2500), (-620, 2500), (-620, 2120)), 7, .7),
+    (((330, 1700), (-60, 1700), (-60, 1330)), 5, .45),
+    (((430, 3010), (60, 3010), (60, 2640), (-420, 2640)), 5, .5),
+)
+
+
+def paint_trails(inks, wide=False):
+    """What's behind her in the suit of light, where the others have paint."""
+    before, after = WIDE if wide else (0, 0)
+    width, height = CANVAS[0] + before + after, CANVAS[1]
+    y, x = np.mgrid[0:height, 0:width].astype(float)
+    x -= before
+
+    lit = np.zeros((height, width))
+    for corners, thick, bright in TRAILS + (TRAILS_WIDE if wide else ()):
+        total = sum(abs(x2 - x1) + abs(y2 - y1) for (x1, y1), (x2, y2) in zip(corners, corners[1:]))
+        gone = 0
+        for (x1, y1), (x2, y2) in zip(corners, corners[1:]):
+            length = abs(x2 - x1) + abs(y2 - y1)
+            along = np.clip(((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / length**2, 0, 1)
+            away = np.hypot(x - x1 - along * (x2 - x1), y - y1 - along * (y2 - y1))
+            # Brightest at her feet, and gone by the other end.
+            left = 1 - (gone + along * length) / total
+            lit = np.maximum(lit, (1 - smoothstep(thick / 2 - 1, thick / 2 + 1, away)) * bright * left**.8)
+            gone += length
+
+    air = np.clip(blur(lit, 10) * .8 + blur(lit, 36) * 1.2, 0, 1)
+    # A cold glow around her, and a pool of it on the floor.
+    body = np.exp(-(((x - 1080) / 620)**2 + ((y - 1500) / 1250)**2)**1.4) * .34
+    floor = np.exp(-(((x - 1100) / 640)**2 + ((y - 2985) / 95)**2)) * .6
+    air = np.maximum(air, body + floor * (1 - body))
+
+    edge = smoothstep(-before, 150 - before, x) * smoothstep(0, 110, CANVAS[0] + after - x)
+    edge = edge * smoothstep(0, 260, y) * smoothstep(0, 200, height - y)
+    alpha = np.clip(air + lit * (1 - air), 0, 1) * edge
+    return ramp(np.maximum(lit, .28 + .5 * air), inks.stain), alpha
 
 
 def leave_alone(painting):
@@ -1255,7 +1365,8 @@ def cut_out(name, size, across, middle, level=False):
     else:
         (x1, y1), (x2, y2) = [(left + x * width, top + painting.down + y * height) for x, y, _ in painting.eyes]
         # Her far eye is closer to her nose, so this is a little toward the near one.
-        x, y = x1 + .46 * (x2 - x1), y1 + .46 * (y2 - y1)
+        aside = painting.aside if level else .46
+        x, y = x1 + aside * (x2 - x1), y1 + aside * (y2 - y1)
         step = np.hypot(x2 - x1, y2 - y1) * across / size[0]
         angle = np.arctan2(y2 - y1, x2 - x1) if level else 0
     across_x, across_y = step * np.cos(angle), step * np.sin(angle)
@@ -1298,7 +1409,7 @@ def tear_eyes(name):
         # Everything's violet there, but her irises are the most saturated.
         blue = smoothstep(.5, .75, rgb[..., 2] - rgb[..., 0])
     near = np.zeros((height, width))
-    sides = [(-.46, 0), (.54, 0)]
+    sides = [(-PAINTINGS[name].aside, 0), (1 - PAINTINGS[name].aside, 0)]
     if PAINTINGS[name].sight:
         drawing, (at_x, at_y, unit) = open_drawing(PAINTINGS[name]), PAINTINGS[name].sight
         sides = [((eye_x - at_x) / unit, (eye_y - at_y) / unit * drawing.height / drawing.width) for eye_x, eye_y, _ in PAINTINGS[name].eyes]
@@ -1687,6 +1798,16 @@ def make_film_rim(top, bottom):
     return light_on_black(strip.crop((0, top, 2172, bottom)))
 
 
+# Outfits whose files are smaller, with settings chosen by comparing them to lossless
+# ones at full size. Add new outfits here. Older ones aren't, so that painting them again
+# makes the same files.
+LEANER = ("light",)
+
+
+def is_leaner(name):
+    return name.partition("-")[0] in LEANER
+
+
 def avif_quality(name):
     """Of the AVIF that nearly every browser gets, which looks the same as the WebP
     in a third of its size. The softer the paint, the less it needs."""
@@ -1695,10 +1816,10 @@ def avif_quality(name):
     if name.endswith("-eyes") or name.startswith("film") or name.rpartition("-")[0] in THINGS:
         return 45
     if "-fog" in name:
-        return 50
+        return 45 if is_leaner(name) else 50
     # Armor and machinery are so busy that they hide more, and are larger than the
-    # others.
-    if name in ("aurelia", "aurelia-fine", "android", "android-fine"):
+    # others. By 50, skin loses its texture.
+    if is_leaner(name) or name in ("aurelia", "aurelia-fine", "android", "android-fine"):
         return 55
     return 50 if name in ("aurelia-full", "android-full") else 60
 
@@ -1721,7 +1842,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
 
     def fog(inks, plan, wide=False):
-        image = finish(*paint_fog(inks, plan, wide))
+        image = finish(*(paint_fog(inks, plan, wide) if plan else paint_trails(inks, wide)))
         return image.resize((image.width // 2, image.height // 2), Image.LANCZOS)  # it's soft anyway
 
     outfits = [name for name in PAINTINGS if not name.endswith("-fine")]
@@ -1733,7 +1854,7 @@ def main():
                              ("waitress", GOTH, STANDING_WAITRESS),
                              ("herald", GOTH, STANDING_HERALD), ("aurelia", GOTH, STANDING_AURELIA),
                              ("android", GOTH, STANDING_ANDROID), ("photographer", GOTH, STANDING_PHOTOGRAPHER),
-                             ("plaid", GOTH, STANDING_PLAID), ("lolita", GOTH, STANDING_LOLITA), ("rose", GOTH, STANDING_ROSE), ("ballet", GOTH, SEATED),
+                             ("plaid", GOTH, STANDING_PLAID), ("lolita", GOTH, STANDING_LOLITA), ("rose", GOTH, STANDING_ROSE), ("ballet", GOTH, SEATED), ("light", LIGHT, None),
                              ("cyber", CYBERGOTH, STANDING), ("cyan", CYBERGOTH_CYAN, STANDING_CYAN),
                              ("glacier", CYBERGOTH_GLACIER, STANDING_GLACIER),
                              ("cobalt", CYBERGOTH_COBALT, STANDING_COBALT),
@@ -1767,7 +1888,8 @@ def main():
         make, quality = art[name]
         image = make()
         # Paint is as soft in its transparency as in its color, and is much smaller for it.
-        clear = 45 if name.startswith("splash") else 100
+        # Fog isn't: it falls apart at 60, but 80 looks the same as 100.
+        clear = 45 if name.startswith("splash") else 80 if is_leaner(name) else 100
         small = image.resize((round(image.width * SMALL), round(image.height * SMALL)), Image.LANCZOS)
         versions = {"": image} if name.startswith("film") else {"": image, "-small": small}
         if name in outfits:  # for the photo booth, where she's tiny

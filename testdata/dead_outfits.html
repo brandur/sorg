@@ -9,7 +9,7 @@
     const frame = document.querySelector('iframe');
     const goth = ['girl', 'lolita', 'victorian', 'nocturne', 'plaid', 'ballet', 'rose'];
     const cyber = ['cyber', 'cyan', 'glacier', 'cobalt', 'ultraviolet'];
-    const otherPage = '/search';
+    const otherPage = '/reading'; // without the secret ones in its toggle
 
     // What dresses her in an outfit that isn't in the toggle, and where.
     const charms = [
@@ -28,7 +28,10 @@
 
     // And one that's from a code, on any page.
     const armor = { outfit: 'aurelia', key: 'dead_code' };
-    const secrets = [...charms, armor];
+
+    // And one that's from overloading the lights, or a search, and is in both modes.
+    const suit = { outfit: 'light', key: 'dead_light' };
+    const secrets = [...charms, armor, suit];
     const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 
     const tests = {
@@ -341,15 +344,20 @@
             await open(otherPage);
             await wearing('hiker');
 
-            // They're attached, in a row, and don't cover the others.
+            // They're attached, in rows of six, and don't cover the others.
             for (const page of ['/astrid', '/dead', ...charms.map((charm) => charm.page)]) {
                 await open(page);
                 for (const label of findAll('.dead_secret')) label.getAnimations().forEach((animation) => animation.finish()); // sliding out
-                const boxes = findAll('.dead_secret').map((label) => label.getBoundingClientRect());
+                const boxes = findAll('.dead_secret').filter(isShown).map((label) => label.getBoundingClientRect());
                 equal(boxes.length, secrets.length);
                 for (let i = 1; i < boxes.length; i++) {
-                    equal(Math.abs(boxes[i].left - boxes[i - 1].right) < 1, true);
-                    equal(boxes[i].top, boxes[0].top);
+                    if (i % 6) {
+                        equal(Math.abs(boxes[i].left - boxes[i - 1].right) < 1, true);
+                        equal(boxes[i].top, boxes[i - 1].top);
+                    } else {
+                        equal(boxes[i].left, boxes[0].left);
+                        equal(Math.abs(boxes[i].top - boxes[i - 1].bottom) <= 1, true);
+                    }
                 }
                 const others = findAll('[data-outfits] label:not(.dead_secret)').filter(isShown).map((label) => label.getBoundingClientRect());
                 equal(others.every((other) => other.right <= boxes[0].left || other.bottom <= boxes[0].top), true);
@@ -417,6 +425,157 @@
                 equal(localStorage.getItem('theme'), 'light');
                 equal(shownInToggle(), [...goth, armor.outfit]);
             }
+        },
+
+        async 'switching modes five times puts her in the suit of light, and again takes it off'() {
+            for (const page of ['/stats', '/astrid', '/dead']) {
+                await open(page);
+                await wearing('girl');
+                flip(4);
+                await sleep(100);
+                equal(find('.dead_blackout'), null);
+                flip(1);
+                await wearing(suit.outfit);
+                equal(root().classList.contains('cybergoth'), true); // the last one it was switched to
+                equal(shownInToggle(), [...cyber, suit.outfit]);
+                equal(picked(), [suit.outfit]);
+                await eventually('She’s the light mode.', () => find('.dead_note')?.textContent);
+                await eventually(null, () => find('.dead_blackout'));
+
+                // She's in it in the other mode, and on other pages.
+                flip(1);
+                equal(root().classList.contains('cybergoth'), false);
+                await wearing(suit.outfit);
+                equal(shownInToggle(), [...goth, suit.outfit]);
+                equal(picked(), [suit.outfit]);
+                for (const other of [otherPage, page]) {
+                    await open(other);
+                    await wearing(suit.outfit);
+                }
+
+                flip(5);
+                await wearing('cyber');
+                await eventually('Lights out.', () => find('.dead_note')?.textContent);
+                equal(shownInToggle(), cyber);
+                equal(localStorage.getItem(suit.key), null);
+                localStorage.setItem('theme', 'dark');
+            }
+        },
+
+        async 'in everything she wears, something on her goes to /astrid'() {
+            for (const { key } of secrets) localStorage.setItem(key, 'unworn');
+            for (const [theme, outfits] of [['dark', [...goth, ...secrets.map(({ outfit }) => outfit)]], ['light', [...cyber, suit.outfit]]]) {
+                localStorage.setItem('theme', theme);
+                await open('/dead');
+                for (const outfit of outfits) {
+                    pick(outfit);
+                    await wearing(outfit);
+                    const links = findAll('.dead_pendant, .dead_goggles').filter(isShown);
+                    equal([outfit, links.length], [outfit, 1]);
+                    links[0].scrollIntoView({ block: 'center', behavior: 'instant' });
+                    const { left, top, width, height } = links[0].getBoundingClientRect();
+                    equal([outfit, frame.contentDocument.elementFromPoint(left + width / 2, top + height / 2) === links[0]], [outfit, true]);
+                }
+            }
+        },
+
+        async 'switching modes slowly, or without the theme, does nothing else'() {
+            await open('/stats');
+            flip(3);
+            const page = frame.contentWindow;
+            const now = page.performance.now.bind(page.performance);
+            page.performance.now = () => now() + 6000;
+            flip(4);
+            await sleep(100);
+            equal(find('.dead_blackout'), null);
+            localStorage.removeItem('dead');
+            await open('/stats');
+            flip(6);
+            await sleep(100);
+            equal(find('.dead_blackout'), null);
+            equal(localStorage.getItem(suit.key), null);
+        },
+
+        async 'the suit of light can be changed out of, and back into, in either mode'() {
+            localStorage.setItem(suit.key, 'worn');
+            localStorage.setItem('dead_lantern', 'unworn');
+            for (const [theme, regular, toggle] of [['light', 'cobalt', [...cyber, suit.outfit]], ['dark', 'plaid', [...goth, 'hiker', suit.outfit]]]) {
+                localStorage.setItem('theme', theme);
+                for (const page of ['/astrid', '/dead', '/search']) {
+                    await open(page);
+                    await wearing(suit.outfit);
+                    equal(shownInToggle(), toggle);
+                    pick(regular);
+                    await wearing(regular);
+                    equal(localStorage.getItem(suit.key), 'unworn');
+                    equal(shownInToggle(), toggle);
+                    pick(suit.outfit);
+                    await wearing(suit.outfit);
+                }
+            }
+
+            // On a page without it in the toggle too.
+            localStorage.setItem('theme', 'light');
+            await open(otherPage);
+            await wearing(suit.outfit);
+            pick('cyan');
+            await wearing('cyan');
+            localStorage.setItem('theme', 'dark');
+            await open(otherPage);
+            await wearing('plaid');
+        },
+
+        async 'changing in cybergoth mode leaves a goth secret on'() {
+            localStorage.setItem('theme', 'light');
+            localStorage.setItem('dead_lantern', 'worn');
+            localStorage.setItem(suit.key, 'unworn');
+            await open('/astrid');
+            pick('cyan');
+            await wearing('cyan');
+            equal(localStorage.getItem('dead_lantern'), 'worn');
+        },
+
+        async 'a charm dresses her over the suit of light'() {
+            localStorage.setItem(suit.key, 'worn');
+            await open(lantern.page);
+            await wearing(suit.outfit);
+            find('.dead_charm').click();
+            await wearing(lantern.outfit);
+            equal(shownInToggle(), [...goth, 'hiker', suit.outfit]);
+        },
+
+        async 'searching for her puts her in the suit of light'() {
+            for (const [theme, query] of [['dark', 'end of line'], ['light', ' The GRID. ']]) {
+                localStorage.removeItem(suit.key);
+                localStorage.setItem('theme', theme);
+                await open('/search');
+                search(query);
+                equal(find('[data-search-empty]').textContent, 'She isn’t in the index.');
+                await wearing(suit.outfit);
+                equal(root().classList.contains('cybergoth'), theme === 'light');
+                await eventually(null, () => find('.dead_blackout'));
+
+                // Again never takes it off.
+                search(query);
+                await sleep(1000);
+                equal(find('.dead_blackout'), null);
+                await wearing(suit.outfit);
+            }
+        },
+
+        async 'searches that only start like one for her, or without the theme, are ordinary'() {
+            await open('/search');
+            search('end of line');
+            search('end of line items');
+            await sleep(1000);
+            equal(find('.dead_blackout'), null);
+            localStorage.removeItem('dead');
+            await open('/search');
+            search('end of line');
+            await sleep(1000);
+            equal(find('.dead_blackout'), null);
+            equal(find('[data-search-empty]').textContent.includes('index'), false);
+            equal(localStorage.getItem(suit.key), null);
         },
 
         async 'after the lights go out, the rest of the site is as light as it was'() {
@@ -516,14 +675,25 @@
     }
 
     function pick(outfit) {
-        const label = find(`[data-outfits] label:has(input[value="${outfit}"])`);
-        if (!label || !isShown(label)) throw new Error(`${outfit} can't be picked`);
+        const label = findAll(`[data-outfits] label:has(input[value="${outfit}"])`).find(isShown); // one's in both modes' toggles
+        if (!label) throw new Error(`${outfit} can't be picked`);
         label.click();
     }
 
     function type(keys) {
         const page = frame.contentWindow;
         for (const key of keys) page.document.body.dispatchEvent(new page.KeyboardEvent('keydown', { key, bubbles: true }));
+    }
+
+    // Switches between the two modes in the nav.
+    function flip(times) {
+        for (let i = 0; i < times; i++) find(`.theme_toggle input[value="${mode() === 'light' ? 'dark' : 'light'}"]`).click();
+    }
+
+    function search(query) {
+        const input = find('#search_page_input');
+        input.value = query;
+        input.dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true }));
     }
 
     // What's really on the page, rather than only what <html> says.

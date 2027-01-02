@@ -336,6 +336,15 @@
     --dead-face-x: 0.549;
 }
 
+/* In both modes. */
+.theme_dead[data-dead-goth="light"][data-dead-cyber="light"] {
+    --dead-pendant-x: 0.65; /* the disc on her back, and the ring around it */
+    --dead-pendant-y: 0.437;
+    --dead-pendant-width: 0.11;
+    --dead-pendant-ratio: 0.72;
+    --dead-face-x: 0.532;
+}
+
 .theme_dead.cybergoth[data-dead-cyber="cyan"] {
     --dead-pendant-x: 0.4595;
     --dead-pendant-y: 0.394;
@@ -451,6 +460,7 @@
 .theme_dead:not([data-dead-goth="ballet"]) [data-outfit="ballet"],
 .theme_dead:not([data-dead-goth="lolita"]) [data-outfit="lolita"],
 .theme_dead:not([data-dead-goth="rose"]) [data-outfit="rose"],
+.theme_dead:not([data-dead-goth="light"]) [data-outfit="light"],
 .theme_dead[data-dead-cyber]:not([data-dead-cyber="cyber"]) [data-outfit="cyber"],
 .theme_dead:not([data-dead-cyber="cyan"]) [data-outfit="cyan"],
 .theme_dead:not([data-dead-cyber="glacier"]) [data-outfit="glacier"],
@@ -680,7 +690,7 @@ html.theme_dead .site_foot a:hover {
 .dead_cover > .dead_girl {
     position: absolute;
     display: block;
-    top: var(--dead-art-top);
+    top: calc(var(--dead-art-top) + var(--dead-art-drop, 0px));
     left: var(--dead-art-left);
     width: var(--dead-art-width);
     pointer-events: none;
@@ -699,23 +709,23 @@ html.theme_dead .site_foot a:hover {
 /* Her moon, which goes to /astrid. */
 .dead_pendant {
     position: absolute;
-    top: calc(var(--dead-art-top) + var(--dead-art-width) * var(--dead-pendant-y));
+    top: calc(var(--dead-art-top) + var(--dead-art-drop, 0px) + var(--dead-art-width) * var(--dead-pendant-y));
     left: calc(var(--dead-art-left) + var(--dead-art-width) * var(--dead-pendant-x));
     z-index: 3;
-    width: max(2.4rem, var(--dead-art-width) * 0.045);
-    aspect-ratio: 1;
+    width: max(2.4rem, var(--dead-art-width) * var(--dead-pendant-width, 0.045));
+    aspect-ratio: var(--dead-pendant-ratio, 1);
     border-radius: 50%;
     translate: -50% -50%;
 }
 
 /* Or her goggles, when they hide it. */
-.theme_dead.cybergoth:not([data-dead-cyber="cyan"], [data-dead-cyber="glacier"], [data-dead-cyber="cobalt"], [data-dead-cyber="ultraviolet"]) .dead_pendant {
+.theme_dead.cybergoth:not([data-dead-cyber="cyan"], [data-dead-cyber="glacier"], [data-dead-cyber="cobalt"], [data-dead-cyber="ultraviolet"], [data-dead-cyber="light"]) .dead_pendant {
     display: none;
 }
 
 .dead_goggles {
     position: absolute;
-    top: calc(var(--dead-art-top) + var(--dead-art-width) * var(--dead-art-ratio) * 0.0945);
+    top: calc(var(--dead-art-top) + var(--dead-art-drop, 0px) + var(--dead-art-width) * var(--dead-art-ratio) * 0.0945);
     left: calc(var(--dead-art-left) + var(--dead-art-width) * 0.577);
     z-index: 3;
     width: calc(var(--dead-art-width) * 0.105);
@@ -1386,10 +1396,120 @@ html.theme_dead .site_foot a:hover {
     100% { opacity: 0; }
 }
 
+/* When the lights are overloaded (views/_dead_light_js.tmpl.html): they fail, a line
+   of light goes around the window, and then up Astrid. It dips only twice on the way
+   to black, which is less than anyone should be sensitive to. */
+.theme_dead .dead_blackout {
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    background: #000;
+    animation: dead-blackout 0.7s linear both;
+}
+
+.theme_dead .dead_blackout svg {
+    position: absolute;
+    inset: 6px;
+    width: calc(100% - 12px);
+    height: calc(100% - 12px);
+    overflow: visible;
+    filter: drop-shadow(0 0 5px #46d6ff) drop-shadow(0 0 18px #46d6ff);
+}
+
+.theme_dead .dead_blackout rect {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #eaffff;
+    stroke-width: 2.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+
+.theme_dead .dead_blackout_line rect {
+    animation: dead-blackout-line 1.1s cubic-bezier(0.5, 0, 0.3, 1) forwards;
+}
+
+.theme_dead .dead_blackout.dead_blackout_over {
+    opacity: 0;
+    transition: opacity 0.8s;
+    animation: none;
+    pointer-events: none;
+}
+
+[data-dead-powering] :is(.dead_girl[data-outfit="light"], .dead_look img[data-outfit="light"]:not(.dead_look_fog)) {
+    animation: dead-power-up 1.4s ease-out both;
+}
+
+@keyframes dead-blackout {
+    0% { opacity: 0; }
+    12% { opacity: 0.8; }
+    30% { opacity: 0.25; }
+    48% { opacity: 0.9; }
+    70% { opacity: 0.45; }
+    100% { opacity: 1; }
+}
+
+@keyframes dead-blackout-line {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes dead-power-up {
+    from { clip-path: inset(100% 0 0); }
+    to { clip-path: inset(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme_dead .dead_blackout {
+        animation: dead-blackout-still 0.3s both;
+    }
+
+    .theme_dead .dead_blackout svg {
+        display: none;
+    }
+
+    [data-dead-powering] [data-outfit="light"] {
+        animation: none !important;
+    }
+}
+
+@keyframes dead-blackout-still {
+    from { opacity: 0; }
+}
+
+/* A terminal that's waiting for the rest of it, under her eyes on /search. */
+.theme_dead .dead_eyes > .dead_prompt {
+    margin-top: 1.4rem;
+    color: rgb(from var(--dead-ash) r g b / 0.55);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.theme_dead .dead_prompt i {
+    display: inline-block;
+    width: 0.6em;
+    height: 1.05em;
+    margin-left: 0.6em;
+    background: #46d6ff;
+    vertical-align: -0.18em;
+    animation: dead-prompt 1.1s steps(1) infinite;
+}
+
+@keyframes dead-prompt {
+    50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme_dead .dead_prompt i {
+        animation: none;
+    }
+}
+
 /* One more outfit for each charm that's on (see _dead_charm_js.tmpl.html), like
    ghosts next to the others. There's no room kept for them: the names move over.
-   _dead_outfits.tmpl.html numbers the ones that are shown (--dead-secret, from 0),
-   and counts them (--dead-secrets). */
+   _dead_outfits.tmpl.html puts the ones that are shown in rows of up to six, and gives
+   each its place in one (--dead-secret and --dead-secret-row, from 0). It also says how
+   many are in the longest row (--dead-secrets), how many rows there are
+   (--dead-secret-rows), and how many there are in all (data-dead-secrets). */
 .dead_toggle .dead_secret {
     width: var(--dead-secret-width);
     height: calc(1.7rem + 2px);
@@ -1402,6 +1522,8 @@ html.theme_dead .site_foot a:hover {
     --dead-outfits: 7; /* how many are always in the toggle */
     --dead-outfit-width: 2.1rem;
     --dead-secret-width: 2.1rem;
+    --dead-secret-step: calc(1.7rem + 1px); /* from one row of them to the next, which share a border */
+    --dead-secret-block: calc(var(--dead-secret-rows, 0) * var(--dead-secret-step) + 1px); /* how tall they are together */
 }
 
 .theme_dead.cybergoth {
@@ -1427,38 +1549,6 @@ html.theme_dead .site_foot a:hover {
     }
 }
 
-/* Ten or more only fit if they're smaller, and on the narrowest phones, so do nine. */
-.theme_dead[data-dead-secrets="10"] {
-    --dead-secret-width: 2rem;
-}
-
-.theme_dead[data-dead-secrets="11"] {
-    --dead-secret-width: 1.85rem;
-}
-
-@media (max-width: 379px) {
-    .theme_dead[data-dead-secrets="10"] {
-        --dead-secret-width: 1.9rem;
-    }
-
-    .theme_dead[data-dead-secrets="11"] {
-        --dead-secret-width: 1.7rem;
-    }
-}
-
-@media (max-width: 359px) {
-    .theme_dead[data-dead-secrets="9"] {
-        --dead-secret-width: 1.9rem;
-    }
-
-    .theme_dead[data-dead-secrets="10"] {
-        --dead-secret-width: 1.7rem;
-    }
-
-    .theme_dead[data-dead-secrets="11"] {
-        --dead-secret-width: 1.54rem;
-    }
-}
 
 .dead_secret[hidden] {
     display: none;
@@ -1474,7 +1564,7 @@ html.theme_dead .site_foot a:hover {
 }
 
 .dead_control .dead_toggle .dead_secret {
-    top: var(--dead-secret-top);
+    top: calc(var(--dead-secret-top) + var(--dead-secret-row) * var(--dead-secret-step));
     left: calc(var(--dead-secret-left) + var(--dead-secret) * var(--dead-secret-width));
     margin-top: 0;
 }
@@ -1498,18 +1588,23 @@ html.theme_dead .site_foot a:hover {
 }
 
 .dead_meta .dead_toggle .dead_secret {
+    top: calc(var(--dead-secret-row) * var(--dead-secret-step));
     left: calc(100% + 0.5rem + var(--dead-secret) * var(--dead-secret-width));
+}
+
+.dead_introduction .dead_meta:has(.dead_toggle) {
+    padding-bottom: calc(max(var(--dead-secret-rows, 0) - 1, 0) * var(--dead-secret-step));
 }
 
 @media (max-width: 1279px) {
     .dead_meta .dead_toggle .dead_secret {
-        top: calc(100% + 0.5rem);
+        top: calc(100% + 0.5rem + var(--dead-secret-row) * var(--dead-secret-step));
         left: calc(var(--dead-secret) * var(--dead-secret-width) - 1px);
         margin-top: 0;
     }
 
-    .theme_dead:not(.cybergoth) .dead_introduction .dead_meta:has(.dead_secret:not([hidden])) {
-        padding-bottom: calc(2.2rem + 2px);
+    [data-dead-secrets]:not([data-dead-secrets="0"]) .dead_introduction .dead_meta:has(.dead_toggle) {
+        padding-bottom: calc(0.5rem + var(--dead-secret-block));
     }
 }
 
@@ -1525,34 +1620,33 @@ html.theme_dead .site_foot a:hover {
 
     .dead_meta .dead_toggle .dead_secret {
         top: auto;
-        bottom: 0;
+        bottom: calc((var(--dead-secret-rows) - 1 - var(--dead-secret-row)) * var(--dead-secret-step));
         left: calc(var(--dead-secret) * var(--dead-secret-width));
     }
 }
 
-/* More than four don't fit next to the others on phones. They're centered under them. */
-@media (max-width: 619px) {
-    :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_foot_closet .dead_toggle:has(.dead_secret:not([hidden])) {
-        translate: none;
-        margin-bottom: calc(2.2rem + 2px);
-    }
+/* More than four don't fit next to the others on phones, and are too wide anywhere.
+   They're centered under them. */
+[data-dead-secrets]:not([data-dead-secrets="0"], [data-dead-secrets="1"], [data-dead-secrets="2"], [data-dead-secrets="3"], [data-dead-secrets="4"]) .dead_foot_closet .dead_toggle {
+    translate: none;
+    margin-bottom: calc(0.5rem + var(--dead-secret-block));
+}
 
-    :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_foot_closet .dead_toggle .dead_secret {
-        top: calc(100% + 0.5rem);
-        left: calc((var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret) * var(--dead-secret-width) - 1px);
-        margin-top: 0;
-    }
+[data-dead-secrets]:not([data-dead-secrets="0"], [data-dead-secrets="1"], [data-dead-secrets="2"], [data-dead-secrets="3"], [data-dead-secrets="4"]) .dead_foot_closet .dead_toggle .dead_secret {
+    top: calc(100% + 0.5rem + var(--dead-secret-row) * var(--dead-secret-step));
+    left: calc((var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret) * var(--dead-secret-width) - 1px);
+    margin-top: 0;
 }
 
 /* And on the narrowest, neither do four. */
 @media (max-width: 359px) {
-    [data-dead-secrets="4"] .dead_foot_closet .dead_toggle:has(.dead_secret:not([hidden])) {
+    [data-dead-secrets][data-dead-secrets="4"] .dead_foot_closet .dead_toggle {
         translate: none;
-        margin-bottom: calc(2.2rem + 2px);
+        margin-bottom: calc(0.5rem + var(--dead-secret-block));
     }
 
-    [data-dead-secrets="4"] .dead_foot_closet .dead_toggle .dead_secret {
-        top: calc(100% + 0.5rem);
+    [data-dead-secrets][data-dead-secrets="4"] .dead_foot_closet .dead_toggle .dead_secret {
+        top: calc(100% + 0.5rem + var(--dead-secret-row) * var(--dead-secret-step));
         left: calc((var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret) * var(--dead-secret-width) - 1px);
         margin-top: 0;
     }
@@ -1590,33 +1684,42 @@ html.theme_dead .site_foot a:hover {
 }
 
 .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
-    left: calc(100% + (var(--dead-secrets) - 1 - var(--dead-secret)) * var(--dead-secret-width) + 0.8rem);
+    left: calc(var(--dead-name-left) - var(--dead-secret-left) - var(--dead-secret) * var(--dead-secret-width));
 }
 
-.theme_dead:not(.cybergoth) .dead_controls:has(.dead_secret:not([hidden])) {
+[data-dead-secrets="1"] .dead_controls {
     --dead-secret-top: 0.7rem;
     --dead-secret-left: calc(var(--dead-control-end) + 0.5rem);
-    --dead-name-left: calc(var(--dead-control-end) + 1.3rem + var(--dead-secrets) * var(--dead-secret-width));
+    --dead-name-left: calc(var(--dead-control-end) + 1.3rem + var(--dead-secret-width));
 }
 
-/* When there isn't room for them and a name too, they go on a line of their own. */
-.theme_dead:not(.cybergoth):not([data-dead-secrets="1"]) .dead_controls:has(.dead_secret:not([hidden])) {
+/* When there isn't room for them and a name too, they go on lines of their own. The
+   name stays where the others' are. */
+[data-dead-secrets]:not([data-dead-secrets="0"], [data-dead-secrets="1"]) .dead_controls {
     --dead-secret-top: calc(2.8rem + 2px);
     --dead-secret-left: var(--dead-control-label);
-    --dead-secret-room: calc(2.1rem + 2px);
+    --dead-secret-room: calc(0.4rem + var(--dead-secret-block));
     --dead-name-left: calc(var(--dead-control-end) + 1.1rem);
 }
 
+[data-dead-secrets]:not([data-dead-secrets="0"], [data-dead-secrets="1"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
+    top: calc(-1.75rem - 2px - var(--dead-secret-row) * var(--dead-secret-step));
+}
+
 @media (max-width: 1023px) {
-    .theme_dead:not(.cybergoth)[data-dead-secrets="1"] .dead_controls:has(.dead_secret:not([hidden])) {
+    [data-dead-secrets="1"] .dead_controls {
         --dead-secret-top: calc(2.8rem + 2px);
         --dead-secret-left: var(--dead-control-label);
-        --dead-secret-room: calc(2.1rem + 2px);
+        --dead-secret-room: calc(0.4rem + var(--dead-secret-block));
         --dead-name-left: calc(var(--dead-control-end) + 1.1rem);
+    }
+
+    [data-dead-secrets="1"] .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
+        top: calc(-1.75rem - 2px - var(--dead-secret-row) * var(--dead-secret-step));
     }
 }
 
-.dead_control:has(.dead_secret:not([hidden])) {
+.dead_control:has(.dead_secret) {
     padding-bottom: calc(0.7rem + var(--dead-secret-room, 0px));
 }
 
@@ -1624,9 +1727,10 @@ html.theme_dead .site_foot a:hover {
     .dead_poster {
         --dead-art-width: 164vw;
         --dead-art-top: 31rem;
+        --dead-art-drop: calc(max(var(--dead-secret-rows, 0) - 1, 0) * var(--dead-secret-step)); /* the text's lower with more rows of secret outfits */
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.545);
 
-        min-height: calc(var(--dead-art-top) + var(--dead-art-width) * var(--dead-art-ratio) - 1rem);
+        min-height: calc(var(--dead-art-top) + var(--dead-art-drop) + var(--dead-art-width) * var(--dead-art-ratio) - 1rem);
     }
 
     .dead_poster.dead_cover > .dead_fog,
@@ -1666,6 +1770,13 @@ html.theme_dead .site_foot a:hover {
         --dead-art-top: 34rem;
     }
 
+    /* So is her bun. */
+    .theme_dead[data-dead-goth="light"][data-dead-cyber="light"] .dead_poster {
+        --dead-art-width: 132vw;
+        --dead-art-top: 35rem;
+        --dead-art-left: calc(50% - var(--dead-art-width) * 0.56);
+    }
+
     /* And with her feet apart. */
     .theme_dead.cybergoth[data-dead-cyber="cobalt"] .dead_poster {
         --dead-art-width: 122vw;
@@ -1692,47 +1803,6 @@ html.theme_dead .site_foot a:hover {
     }
 }
 
-/* There's no room for a name after a line of six or more, so it's after the line above. */
-@media (max-width: 1023px) {
-    :is([data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
-        top: calc(-1.75rem - 2px);
-        left: calc(var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
-    }
-}
-
-@media (max-width: 1279px) {
-    [data-dead-secrets="9"] .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
-        top: calc(-1.75rem - 2px);
-        left: calc(var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
-    }
-}
-
-:is([data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
-    top: calc(-1.75rem - 2px);
-    left: calc(var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
-}
-
-/* Nine or more only fit if they start under the label. */
-@media (max-width: 439px) {
-    .theme_dead:not(.cybergoth):is([data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_controls:has(.dead_secret:not([hidden])) {
-        --dead-secret-left: 0px;
-    }
-
-    :is([data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
-        left: calc(var(--dead-control-label) + var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
-    }
-}
-
-@media (max-width: 399px) {
-    .theme_dead:not(.cybergoth)[data-dead-secrets="9"] .dead_controls:has(.dead_secret:not([hidden])) {
-        --dead-secret-left: 0px;
-    }
-
-    [data-dead-secrets="9"] .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
-        left: calc(var(--dead-control-label) + var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
-    }
-}
-
 /* The narrowest phones have no room for the names, and more lines of text. */
 @media (max-width: 359px) {
     .dead_poster {
@@ -1743,9 +1813,8 @@ html.theme_dead .site_foot a:hover {
         --dead-art-top: 38rem;
     }
 
-    /* Eight only fit if they start under the label. */
-    .theme_dead:not(.cybergoth)[data-dead-secrets="8"] .dead_controls:has(.dead_secret:not([hidden])) {
-        --dead-secret-left: 0px;
+    .theme_dead[data-dead-goth="light"][data-dead-cyber="light"] .dead_poster {
+        --dead-art-top: 39rem;
     }
 
     .dead_control .dead_toggle label:has(input:checked)::after {

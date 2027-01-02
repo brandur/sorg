@@ -13,7 +13,7 @@
         var note;
 
         // She may not be on this part of the page, or on it at all.
-        function say(text) {
+        window.deadSay = function(text) {
             if (note) note.remove();
             var added = note = document.createElement('p');
             note.className = 'dead_note';
@@ -21,7 +21,7 @@
             document.body.appendChild(note);
             note.textContent = text;
             setTimeout(function() { added.remove(); }, 4000); // once it's faded out
-        }
+        };
 
         // Before anything else can stop it, like search.
         window.addEventListener('keydown', function(e) {
@@ -34,7 +34,7 @@
             if (!root.classList.contains('theme_dead')) return;
             keys = [];
 
-            say(window.deadToggleSecret('aurelia') ? 'She’s armed.' : 'At ease.');
+            window.deadSay(window.deadToggleSecret('aurelia') ? 'She’s armed.' : 'At ease.');
         }, true);
     })();
 </script>

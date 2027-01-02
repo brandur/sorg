@@ -11,6 +11,7 @@ All of it is painted by `scripts/theme_dead_art.py`, from drawings in `originals
 
 * **It's deterministic.** All noise is seeded, so painting something twice gives the same bytes. After changing code that's shared, repaint something that shouldn't have changed and compare it with `cmp`.
 * Each name makes a WebP and an AVIF, at full size and as `-small` for phones and other screens that don't need more. An outfit's cover is also made as `-frame`, for photo booths. Commit all of them.
+* Add a new outfit to `LEANER` in the script, for files that are about a sixth smaller and look the same.
 * `-face` and `-eyes` are cut from the finished `-fine.webp` in `content/images/themes/dead/`, even with `--out`. Paint and install that first.
 * Browsers keep the old picture, so do a hard refresh.
 
@@ -73,6 +74,8 @@ Add a dictionary with what the two share, like `COBALT`, and `<name>` and `<name
 * `lids`: keeps blue off her eyelids, if there's any skin between her lashes and the top of her irises.
 * `folds`: raise it if a plain black dress comes out as one flat shape (2 for `nocturne`, and 1.5 for `lolita` and `rose`, who also have black hair).
 * `plain`: paints plain black clothes between two heights as one dark wash, where brushwork would only leave blotches, like leggings (`photographer`). A third number is how light they are, and near 0 they're blacker than the page (`rose`'s tights), so put bright paint behind them in her `STANDING_` plan.
+* `lit`: for a suit with lights on it (`light`). Her clothes are painted as plain silver, without any brushwork, and anything on them that's nearly white and cold glows, past her edges too. It keeps some of the drawing's own color in her skin and hair. What's behind her is trails of light (`TRAILS`) instead of a wash, so she's the one without a `STANDING_` plan. Its inks, `LIGHT`, have no red, violet, or lime in them, and it isn't in either mode.
+* `aside`: moves the strip with her eyes along them, for someone whose face ends so close to one that the rest of the strip would be black (`light`).
 * `sight`: where to cut her portrait and the strip with her eyes, as a center and the width between her eyes if both could be seen. It's for someone in profile, who only has one in `eyes` (`photographer`).
 * `plaid`, `tights`, and `lining` are each for a problem that one outfit had. See their comments in `Painting`.
 
@@ -93,7 +96,7 @@ Then add a wash for her, like `STANDING_COBALT` (see "The washes behind Astrid")
 * `views/_dead_outfits.tmpl.html`: the toggle, whose order is the order of the buttons. If it's always there, and not a secret, update `--dead-outfits` in `theme_dead.css`, which is how many are in the toggle, and check that the names still fit next to it on `/astrid` on phones.
 * `views/themes/dead/index.tmpl.html` and `pages/astrid.tmpl.html`: her pictures, their alt text, and her description.
 * `views/_dead_end.tmpl.html`, `_dead_eyes.tmpl.html`, and `_dead_booth.tmpl.html`.
-* `content/stylesheets/theme_dead.css`: the list of `data-outfit` rules that hide the others, and under "Where things are in the other outfits", `--dead-pendant-x` and `--dead-pendant-y`. That's the link to `/astrid`, over her moon. **Both** are fractions of the art's *width*: pixels on the 1900px canvas divided by 1900. If her face isn't about .52 across, set `--dead-face-x` there too, the same way, which keeps it in view on phones.
+* `content/stylesheets/theme_dead.css`: the list of `data-outfit` rules that hide the others, and under "Where things are in the other outfits", `--dead-pendant-x` and `--dead-pendant-y`. That's the link to `/astrid`, over her moon. **Both** are fractions of the art's *width*: pixels on the 1900px canvas divided by 1900. For something bigger than a pendant, set `--dead-pendant-width` and `--dead-pendant-ratio` too (`light`). In cybergoth, also add the outfit to the rule that hides `.dead_pendant`, which is for when her goggles are the link instead. If her face isn't about .52 across, set `--dead-face-x` there too, the same way, which keeps it in view on phones.
 
 If she's wide to her left, she can hide the end of the masthead. The rules after those (`--dead-art-left` and `--dead-art-width`) move or shrink her. If a phone cuts her off on `/astrid`, see the ones for `.dead_poster`.
 
@@ -101,7 +104,7 @@ Check `/dead` and `/astrid` at 390, 800, 1024, 1440, and 1920px wide, and switch
 
 ## Her eyes
 
-They're the one thing on the page that's blue, and should be piercing. They're also only a few pixels across, so every brush loses them. `paint_eyes` runs last and paints them straight from the drawing, on top of everything else:
+They're the one thing on the page that's blue (but for `light`), and should be piercing. They're also only a few pixels across, so every brush loses them. `paint_eyes` runs last and paints them straight from the drawing, on top of everything else:
 
 1. The area around each eye is redrawn clean, from black lashes to bright whites.
 2. The iris gets `eyes` from the inks: a dark ring, a saturated middle, and a light spot, lit from below. Pupils, lashes, and glints are left as they were in the drawing.

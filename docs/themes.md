@@ -232,6 +232,7 @@ Until one's picked, the day of the week decides, in the visitor's time zone, and
 | Goth | `android` | A black shell, with red pistons in it, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `photographer` | A hooded jacket and a camera, seen from behind, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `aurelia` | Battle armor and a sword, which isn’t in the toggle until it’s found (see "Secret outfits") |
+| Both | `light` | A silver suit with lines of light on it, seen from behind, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `plaid` | Plaid skirt and Mary Janes |
 | Goth | `ballet` | Leotard, sitting on the floor |
 | Goth | `rose` | A velvet dress over a white blouse, the blackest of tights, and a black rose in long black hair |
@@ -245,7 +246,7 @@ Until one's picked, the day of the week decides, in the visitor's time zone, and
 
 #### Secret outfits
 
-Eleven goth outfits aren't in the toggle, and nothing says so. Each of ten is put on by a charm, a small drawing under her eyes at the foot of one page:
+Twelve outfits aren't in the toggle, and nothing says so. All but the last are goth. Each of ten is put on by a charm, a small drawing under her eyes at the foot of one page:
 
 | Page | Under | Charm | Outfit | In local storage |
 | --- | --- | --- | --- | --- |
@@ -260,13 +261,20 @@ Eleven goth outfits aren't in the toggle, and nothing says so. Each of ten is pu
 | `/human` | "She says she’s human too." | A fingerprint, whose ridges run into a red circuit (`views/_dead_print.tmpl.html`) | `android` | `dead_print` |
 | `/sequences` | "She’s never in any of these." | A camera, whose lens opens red as its flash goes off (`views/_dead_camera.tmpl.html`) | `photographer` | `dead_camera` |
 
-Clicking one turns it on: she's dressed in its outfit on every page, and the outfit slides out of the toggle below it and the ones on `/astrid` and the home page, as a translucent box off the end of the others (`.dead_secret`). It isn't in the toggles on other pages. A charm stays on (the book open, the lantern lit) while she's changed into something else and back. Clicking it again turns it off, which takes its outfit out of the toggles, and if she's in it, she goes back to what was last picked of the others, or the day's. Any number can be on, and their boxes are attached to each other. On `/astrid`, they go on a line of their own when there isn't room for them and a name: from two, or from one on narrow screens. On the home page, they go under the others on small screens. The outfits are all goth, so they're only in goth mode's toggles.
+Clicking one turns it on: she's dressed in its outfit on every page, and the outfit slides out of the toggle below it and the ones on `/astrid` and the home page, as a translucent box off the end of the others (`.dead_secret`). It isn't in the toggles on other pages. A charm stays on (the book open, the lantern lit) while she's changed into something else and back. Clicking it again turns it off, which takes its outfit out of the toggles, and if she's in it, she goes back to what was last picked of the others, or the day's. Any number can be on, and their boxes are attached to each other, in rows of up to six. On `/astrid`, they go on a line of their own when there isn't room for them and a name: from two, or from one on narrow screens. On the home page, they go under the others on small screens. The ones with charms are all goth, so they're only in goth mode's toggles.
 
 Charms are in cybergoth mode too, in its colors. Clicking one there turns the lights out: the page changes to goth mode, with her in its outfit. One that's already on is never turned off from there, since what it did can't be seen. That's stored as `dead_lights` = `out`, and not in the site's own light and dark setting (`theme`), which stays as it was for the rest of the site. Picking a mode in the nav or leaving the theme clears it.
 
 The eleventh, `aurelia`, has a code instead of a charm: the Konami code (↑ ↑ ↓ ↓ ← → ← → B A), entered on any page while the theme's on (`views/_dead_code_js.tmpl.html`, stored as `dead_code`). It works the same way otherwise, so entering it again turns it off. A note at the bottom of the window says which, since she may not be on that part of the page. In cybergoth mode, it turns the lights out like a charm does. It needs a keyboard, so it can't be found on a phone.
 
-`_dead_head.tmpl.html` has the list of them (`deadSecrets`), and what each is stored as: nothing when it's off, `unworn` when it's on but she's in something else, and otherwise (`worn`, or `lit` from before there was a second one) she's in it, which is put over what was picked in the toggle as `data-dead-goth`. While she's in one, nothing's selected in a toggle that doesn't have it, and photo booths have one more frame.
+The twelfth, `light`, is a suit of light, which the theme otherwise has none of (`views/_dead_light_js.tmpl.html`, stored as `dead_light`). It's meant to look like nothing else on the page: it's crisp where everything else is ink, and its white and blue aren't from either mode, so it looks the same in both, and is in both toggles. Its pictures have `data-outfit`, but not `dead_only_goth` or `dead_only_cyber`. There are two ways to turn it on, and both work on a phone:
+
+* **Overloading the lights:** switching between modes in the nav five times within five seconds, on any page. The page goes black, a line of light goes around the window, and then it goes up her. Doing it again while she's in it turns it off. It stays in whichever mode was last switched to. The page only dips twice on the way to black, to stay under three flashes a second, and with reduced motion, it only fades.
+* **Searching for her on `/search`:** "end of line", "the grid", "light cycle", or "light suit". There are no results ("She isn’t in the index."), and the page goes to her, at its foot, in the dark. It only ever turns it on. The hint is a prompt under "Found you." that says "end of" and waits, blinking. `search.js` asks `window.deadSearch` about each search, which is always an ordinary one without the theme. The search box that opens over other pages doesn't do it.
+
+Changing her into anything else in either mode takes it off in both.
+
+`_dead_head.tmpl.html` has the list of them (`deadSecrets`), and what each is stored as: nothing when it's off, `unworn` when it's on but she's in something else, and otherwise (`worn`, or `lit` from before there was a second one) she's in it, which is put over what was picked in the toggle as `data-dead-goth` (and `data-dead-cyber` too, for `light`). While she's in one, nothing's selected in a toggle that doesn't have it, and photo booths have one more frame.
 
 To turn them all off for testing, and the lights back on, visit any page with `?dead=reset`, like `/stats?dead=reset`. It keeps what was picked in the toggle.
 
