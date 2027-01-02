@@ -208,23 +208,28 @@ func (d *soundingsDepths) place(publishedAt, now time.Time) *soundingsPlace {
 			soundingsColorAt(water, depth), soundingsColorAt(water, depth+.03))
 	}
 
-	place := &soundingsPlace{
+	return &soundingsPlace{
+		Creature:         d.creature(publishedAt),
 		Days:             max(int(now.Sub(publishedAt).Hours()/24), 0),
 		Depth:            math.Round(depth*100) / 100,
 		LocalPublishedAt: publishedAt.In(templatefuncs.LocalLocation),
 		Style:            soundingsStyle(gradient),
 	}
+}
+
+// creature is who's beside something that was published at a time.
+func (d *soundingsDepths) creature(publishedAt time.Time) string {
+	depth := d.at(publishedAt)
 	for _, creature := range soundingsCreatures {
 		if depth <= creature.depth {
 			turn, ok := d.turns[publishedAt.Unix()]
 			if !ok { // an atom, say, which are by the day
 				turn = int(max(publishedAt.Unix(), 0) / (24 * 60 * 60))
 			}
-			place.Creature = creature.names[turn%len(creature.names)]
-			break
+			return creature.names[turn%len(creature.names)]
 		}
 	}
-	return place
+	return ""
 }
 
 // soundingsSurvey is what an index page needs: its gauge, and water that's the

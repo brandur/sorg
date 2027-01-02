@@ -1,0 +1,863 @@
+/*
+ * /deep, which is everything that's been drawn for Soundings. It's only on that
+ * page, after theme_soundings.css, which has the sky, the water, and what's on them.
+ *
+ *   .deep_hero        the registrar, and ways to each zone
+ *   .deep_zone        a depth, or what it's called, and who's there:
+ *     .deep_plates      most of them
+ *     .deep_people      the crew
+ *     .deep_slides      plankton, as if under a microscope
+ *     .deep_night       the reef at night, and a key to who's in it
+ *     .deep_scale       everyone at their real sizes, next to each other
+ *   .deep_index       all of them by number
+ */
+
+.deep {
+    --deep-columns: 4;
+    --deep-figure: clamp(10rem, 15vw, 17rem); /* how tall a picture can be */
+    --deep-quiet: rgb(248 236 214 / .74);
+    --deep-rule: rgb(248 236 214 / .24);
+}
+
+.deep main {
+    padding-right: clamp(1.5rem, 4.5vw, 6rem);
+    pointer-events: auto;
+}
+
+.deep :is(h2, h3, p, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.deep :is(.deep_hero, .deep_zone) {
+    position: relative;
+    z-index: 6;
+}
+
+.deep :is(.deep_seen, .deep_hero nav, .deep_index) a {
+    text-decoration: underline transparent 1px;
+    text-underline-offset: .18em;
+    transition: text-decoration-color 200ms ease;
+}
+
+.deep .deep_seen a {
+    text-decoration-color: rgb(248 236 214 / .35);
+}
+
+.deep :is(.deep_seen, .deep_hero nav, .deep_index) a:hover {
+    text-decoration-color: var(--soundings-vermilion);
+}
+
+/* A number, and how big it is. */
+.deep_number {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.2em;
+    color: var(--deep-quiet);
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .78rem;
+    letter-spacing: .1em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+.deep_number b {
+    color: var(--soundings-amber);
+    font-weight: 500;
+}
+
+/* Units are always lowercase. */
+.deep_number span {
+    text-transform: none;
+}
+
+.deep_note {
+    color: var(--deep-quiet);
+    font-size: 1.05rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+}
+
+
+/*
+ * The registrar
+ */
+
+.deep_hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: 4vw;
+    min-height: 34rem;
+}
+
+.deep .deep_lead {
+    margin: .8rem 0 1.1rem;
+    font-size: clamp(2rem, 3.3vw, 3.5rem);
+    letter-spacing: -.008em;
+    line-height: 1.1;
+    text-wrap: balance;
+}
+
+.deep_hero .deep_note {
+    max-width: 34rem;
+    font-size: 1.15rem;
+}
+
+.deep_hero nav ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem 1.6rem;
+    max-width: 38rem;
+    margin-top: 1.8rem;
+    font-size: 1.15rem;
+}
+
+.deep_hero nav span {
+    color: var(--soundings-amber);
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .72rem;
+}
+
+.deep_registrar {
+    max-width: 50rem;
+    animation: soundings_hover 15s ease-in-out infinite alternate;
+}
+
+.deep_registrar picture {
+    display: block;
+    position: relative; /* for its hat */
+}
+
+
+/*
+ * Zones
+ */
+
+.deep_zone {
+    padding-top: clamp(7rem, 13vw, 13rem);
+}
+
+.deep_zone > header {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: end;
+    gap: .4rem 4vw;
+    margin-bottom: clamp(2.5rem, 5vw, 5rem);
+}
+
+/* A mark on the sounding line. */
+.deep_zone > header::before {
+    content: "";
+    position: absolute;
+    top: .7rem;
+    left: calc(var(--soundings-line) - var(--soundings-text) - 8px);
+    width: calc(var(--soundings-text) - var(--soundings-line) - .4rem);
+    border-top: 2px solid rgb(248 236 214 / .82);
+}
+
+.deep_zone > header .deep_depth {
+    grid-column: 1 / -1;
+    color: var(--soundings-amber);
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .875rem;
+    letter-spacing: .1em;
+}
+
+.deep_zone h2 {
+    font-family: 'Soundings Masthead', 'Playfair Display', Didot, serif;
+    font-size: clamp(2.8rem, 6.4vw, 7rem);
+    font-style: italic;
+    font-weight: 900;
+    letter-spacing: -.018em;
+    line-height: 1;
+}
+
+.deep .deep_intro {
+    max-width: 34rem;
+    padding-bottom: .5rem;
+    font-size: 1.25rem;
+    line-height: 1.4;
+    text-wrap: pretty;
+}
+
+
+/*
+ * Specimens
+ */
+
+.deep :is(.deep_plates, .deep_people) {
+    display: grid;
+    grid-template-columns: repeat(var(--deep-columns), minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 0 clamp(1.5rem, 3vw, 3.5rem);
+    --deep-gap: clamp(3rem, 5vw, 5.5rem); /* under each label, since pictures and labels are rows of their own */
+    margin-bottom: calc(-1 * var(--deep-gap));
+}
+
+.deep_specimen {
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: 4rem;
+}
+
+/* A row for its picture and one for its label, shared with everyone beside it, so that labels
+   line up, including a tall one's with those of the second row that it's beside. */
+:where(.deep_plates, .deep_people) > .deep_specimen {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+}
+
+:is(.deep_plates, .deep_people) .deep_label {
+    margin-bottom: var(--deep-gap);
+}
+
+.deep_wide {
+    grid-column: span 2;
+}
+
+.deep_long {
+    grid-column: span 3;
+}
+
+.deep_row {
+    grid-column: 1 / -1;
+}
+
+.deep_tall {
+    --deep-figure: clamp(30rem, 52vw, 54rem);
+    grid-row: span 4;
+}
+
+.deep_figure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: content-box;
+    height: var(--deep-figure); /* the same for all of a row, so that their lines meet */
+    padding-bottom: 1.4rem;
+}
+
+/* As tall as there's room for, and it's the picture's own shape so that hats fit. */
+.deep_figure > :is(a, button) {
+    display: block;
+    position: relative;
+    width: min(100%, var(--deep-figure) * (var(--ratio)));
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    animation: soundings_hover 14s ease-in-out infinite alternate paused;
+    transition: scale 500ms cubic-bezier(.3, 1.4, .5, 1);
+}
+
+.deep_figure.is_near > :is(a, button) {
+    animation-play-state: running;
+}
+
+/* They don't all move at once. */
+.deep_specimen:nth-child(3n) .deep_figure > :is(a, button) { animation-delay: -5s; animation-duration: 17s; }
+.deep_specimen:nth-child(3n + 1) .deep_figure > :is(a, button) { animation-delay: -9s; }
+.deep_specimen:nth-child(4n) .deep_figure > :is(a, button) { animation-delay: -12s; animation-duration: 11s; }
+
+.deep_figure > :is(a, button):hover {
+    scale: 1.04;
+}
+
+.deep_label {
+    position: relative;
+    padding-top: .9rem;
+    border-top: 2px solid var(--deep-rule);
+}
+
+/* Everything above its label's row. */
+.deep_tall .deep_figure {
+    grid-row: span 3;
+    height: auto;
+}
+
+/* It's not as tall as its space, so it's nearer to its label than to what's above it. */
+@media (min-width: 768px) {
+    .deep_art_jellyfish .deep_figure {
+        align-items: flex-end;
+        padding-bottom: clamp(2.5rem, 4.5vw, 5rem);
+    }
+}
+
+/* The red line from /articles, for whoever's being pointed at. */
+.deep_label::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--soundings-vermilion);
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.deep_specimen:target .deep_label::before {
+    transform: none;
+}
+
+@media (hover: hover) {
+    .deep_specimen:hover .deep_label::before {
+        transform: none;
+        transition: transform 380ms cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .deep_specimen:hover .deep_note {
+        color: var(--soundings-ivory);
+    }
+}
+
+.deep h3 {
+    margin-top: .35rem;
+    font-size: 1.6rem;
+    font-weight: 500;
+    letter-spacing: -.005em;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.deep_latin {
+    color: var(--deep-quiet);
+    font-size: 1.05rem;
+    font-style: italic;
+    line-height: 1.35;
+}
+
+.deep_label .deep_note {
+    max-width: 34rem;
+    margin-top: .6rem;
+}
+
+.deep_label :is(.deep_depth, .deep_seen) {
+    max-width: 34rem;
+    margin-top: .6rem;
+    color: var(--deep-quiet);
+    font-size: .92rem;
+    line-height: 1.4;
+}
+
+.deep_label .deep_depth::before {
+    content: "↓ ";
+    color: var(--soundings-amber);
+}
+
+.deep_label .deep_depth + .deep_seen {
+    margin-top: .15rem;
+}
+
+/* A silhouette that's nearly the color of the water, which is how she is on other pages,
+   but here she's to be looked at. */
+.deep :is(.deep_art_whale, .deep_scale_large a[href]) img[src*="/whale."] {
+    filter: brightness(2.1) saturate(.8);
+}
+
+/* These are nearly black already. */
+.deep_plates :is(.deep_art_sunk-cross, .deep_art_sunk-camera, .deep_art_sunk-letterbox) img {
+    filter: brightness(1.55);
+}
+
+.deep_people :is(.deep_art_diver-ned, .deep_art_diver-astrid) img {
+    filter: brightness(1.12);
+}
+
+.deep_people .deep_art_diver img {
+    filter: brightness(1.9) saturate(.8);
+}
+
+/* Small things that were drawn small. */
+.deep_art_beanie .deep_figure > a { max-width: 14rem; }
+
+/* Who's at the rail is cut off by it, and here that's the line that they're over. */
+.deep_people :is(.deep_art_resting-astrid, .deep_art_resting-ned) .deep_figure {
+    align-items: flex-end;
+    padding: 1.4rem 0 0;
+}
+
+.deep_people :is(.deep_art_resting-astrid, .deep_art_resting-ned) .deep_figure > a {
+    animation: none;
+}
+
+
+/*
+ * Plankton
+ */
+
+.deep .deep_slides {
+    --deep-figure: clamp(7rem, 12vw, 13rem);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(2.5rem, 4vw, 4.5rem) clamp(1.2rem, 2.6vw, 3rem);
+}
+
+/* What's in the eyepiece. */
+.deep_slides .deep_figure {
+    position: relative;
+    box-sizing: border-box;
+    width: min(100%, 15rem);
+    height: auto;
+    aspect-ratio: 1;
+    margin-bottom: 1.3rem;
+    padding: 0;
+    border: 2px solid rgb(248 236 214 / .3);
+    border-radius: 50%;
+    background:
+        linear-gradient(rgb(248 236 214 / .16), rgb(248 236 214 / .16)) 50% 0 / 1px 9% no-repeat,
+        linear-gradient(rgb(248 236 214 / .16), rgb(248 236 214 / .16)) 50% 100% / 1px 9% no-repeat,
+        linear-gradient(rgb(248 236 214 / .16), rgb(248 236 214 / .16)) 0 50% / 9% 1px no-repeat,
+        linear-gradient(rgb(248 236 214 / .16), rgb(248 236 214 / .16)) 100% 50% / 9% 1px no-repeat,
+        radial-gradient(circle, rgb(190 226 206 / .24), rgb(120 180 180 / .1) 58%, rgb(0 12 24 / .45));
+}
+
+.deep_slides .deep_figure > a {
+    width: 68%;
+    animation-name: deep_drift;
+    animation-duration: 40s;
+}
+
+.deep_slides .deep_label {
+    border: 0;
+    padding: 0;
+}
+
+.deep_slides .deep_label::before {
+    content: none;
+}
+
+.deep_slides h3 {
+    font-size: 1.3rem;
+}
+
+@keyframes deep_drift {
+    from { transform: rotate(-16deg); }
+    to { transform: rotate(22deg); }
+}
+
+
+/*
+ * The night shift
+ */
+
+.deep_night {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 3.5vw;
+}
+
+.deep_reef {
+    position: sticky; /* beside whoever's being read about */
+    top: 3rem;
+    aspect-ratio: 1;
+    background: radial-gradient(circle at 78% 78%, rgb(0 6 16 / .7), transparent 70%);
+}
+
+.deep_reef > div {
+    position: absolute;
+    inset: 0;
+    mask-image: linear-gradient(#000 90%, transparent);
+    transition: filter 400ms ease;
+}
+
+.deep_reef_lit {
+    opacity: 0;
+}
+
+.deep_reef.is_searching .deep_reef_dark {
+    filter: brightness(.3) saturate(.6) hue-rotate(-14deg);
+}
+
+.deep_reef.is_searching .deep_reef_lit {
+    opacity: 1;
+    mask-image: radial-gradient(circle 9vw at var(--torch-x) var(--torch-y), #000 35%, rgb(0 0 0 / .7) 62%, transparent);
+}
+
+.deep_reef > a {
+    position: absolute;
+    left: calc(var(--x) * 100%);
+    top: calc(var(--y) * 100%);
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    aspect-ratio: 1;
+    translate: -50% -190%; /* over who it is, and not on them */
+    border: 1.5px solid var(--soundings-ink);
+    border-radius: 50%;
+    background: var(--soundings-ivory);
+    color: var(--soundings-ink);
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .8rem;
+    line-height: 1;
+}
+
+.deep_reef > a:hover {
+    background: var(--soundings-amber);
+}
+
+.deep_night ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.2rem 2rem;
+}
+
+.deep_night li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.1rem;
+    scroll-margin-top: 30vh;
+}
+
+.deep_night h3 {
+    font-size: 1.3rem;
+}
+
+.deep_night .deep_note {
+    margin-top: .3rem;
+    font-size: 1rem;
+}
+
+/* The same picture, enlarged, through brass. */
+.deep_porthole {
+    --size: clamp(5rem, 7vw, 7.5rem);
+    --whole: calc(var(--size) * var(--zoom));
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: #051b2e url('/assets/images/themes/soundings/reef-night.webp') calc(var(--size) / 2 - var(--whole) * var(--x)) calc(var(--size) / 2 - var(--whole) * var(--y)) / var(--whole) no-repeat;
+    background-image: image-set(url('/assets/images/themes/soundings/reef-night.avif') type('image/avif'), url('/assets/images/themes/soundings/reef-night.webp') type('image/webp'));
+    box-shadow: 0 0 0 2px #2a1a0c, 0 0 0 6px #b07a35, 0 0 0 7.5px #5c3c18, 0 6px 18px 6px rgb(0 4 12 / .5), inset 0 3px 12px rgb(0 4 12 / .6);
+}
+
+.deep_night li:is(:hover, :target) .deep_porthole {
+    box-shadow: 0 0 0 2px #2a1a0c, 0 0 0 6px var(--soundings-amber), 0 0 0 7.5px #5c3c18, 0 0 26px 8px rgb(242 176 79 / .35), inset 0 3px 12px rgb(0 4 12 / .4);
+}
+
+
+/*
+ * All to scale. It's 27 meters wide.
+ */
+
+.deep_scale_scroll {
+    container-type: inline-size;
+}
+
+.deep_scale {
+    --meter: calc(100cqw / 27);
+}
+
+.deep_scale_large {
+    position: relative;
+    height: calc(var(--meter) * 13);
+    border: solid rgb(248 236 214 / .22);
+    border-width: 1px 0 0 1px;
+    background:
+        linear-gradient(90deg, transparent calc(100% - 1px), rgb(248 236 214 / .09) 0) 0 0 / var(--meter) var(--meter),
+        linear-gradient(transparent calc(100% - 1px), rgb(248 236 214 / .09) 0) 0 0 / var(--meter) var(--meter);
+}
+
+.deep_scale a {
+    display: block;
+    position: relative;
+    width: calc(var(--long) * var(--meter));
+}
+
+.deep_scale a img {
+    transition: filter 300ms ease;
+}
+
+.deep_scale a:is(:hover, :focus-visible) img {
+    filter: brightness(1.25);
+}
+
+.deep_scale a > span:not(.soundings_hat) {
+    position: absolute;
+    top: calc(100% + .1rem);
+    left: 50%;
+    translate: -50% 0;
+    color: var(--soundings-amber);
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .75rem;
+    line-height: 1.2;
+}
+
+.deep_scale_large a {
+    position: absolute;
+    left: calc(var(--x) * var(--meter));
+    top: calc(var(--y) * var(--meter));
+}
+
+.deep .deep_scale_bar {
+    position: absolute;
+    left: var(--meter);
+    bottom: var(--meter);
+    width: calc(var(--meter) * 5);
+    padding-bottom: .3rem;
+    border: solid var(--soundings-ivory);
+    border-width: 0 2px 2px;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .78rem;
+    line-height: 1.2;
+    text-align: center;
+}
+
+/* Everyone who's too small to find in there, still to the same scale. */
+.deep_scale_small {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2.4rem 1.5rem;
+    padding: 2rem 1rem 2.4rem;
+    border: solid rgb(248 236 214 / .22);
+    border-width: 1px 0 1px 1px;
+}
+
+/* Big enough to click. */
+.deep_scale_small a::before {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 2.6rem;
+    height: 3.4rem;
+    translate: -50% -50%;
+}
+
+
+/*
+ * The index
+ */
+
+.deep_index > ol {
+    columns: 4;
+    column-gap: clamp(1.5rem, 3vw, 3.5rem);
+}
+
+.deep_index li {
+    break-inside: avoid;
+}
+
+.deep_index li a {
+    display: flex;
+    align-items: baseline;
+    gap: .8rem;
+    padding: .28rem 0;
+    border-bottom: 1px solid rgb(248 236 214 / .12);
+    font-size: 1.08rem;
+    line-height: 1.3;
+}
+
+.deep_index li :is(b, i) {
+    color: var(--soundings-amber);
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .78rem;
+    font-style: normal;
+    font-weight: 500;
+}
+
+.deep_index li i {
+    margin-left: auto;
+    color: var(--deep-quiet);
+}
+
+.deep .soundings_abyss {
+    margin-top: 2rem;
+}
+
+
+/*
+ * Ink, clearing
+ */
+
+.deep_ink {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #04050b;
+    pointer-events: none;
+    animation: deep_ink 620ms ease-out both;
+}
+
+.deep_ink i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 90vmax;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(4 5 11 / .9), transparent);
+    translate: -50% -50%;
+    animation: deep_ink_cloud 620ms ease-out both;
+}
+
+.deep_ink i:nth-child(1) { --to: -60vw, -30vh; }
+.deep_ink i:nth-child(2) { --to: 55vw, -44vh; }
+.deep_ink i:nth-child(3) { --to: 64vw, 40vh; }
+.deep_ink i:nth-child(4) { --to: -48vw, 52vh; }
+.deep_ink i:nth-child(5) { --to: 6vw, -80vh; }
+
+@keyframes deep_ink {
+    from { background: #04050b; }
+    35% { background: transparent; }
+    to { background: transparent; }
+}
+
+@keyframes deep_ink_cloud {
+    from { opacity: 1; }
+    to { opacity: 0; transform: translate(var(--to)) scale(1.5); }
+}
+
+
+/*
+ * Smaller windows
+ */
+
+@media (max-width: 1279px) {
+    .deep {
+        --deep-columns: 3;
+    }
+
+    .deep_night ol {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.4rem;
+    }
+
+    .deep_index > ol {
+        columns: 3;
+    }
+}
+
+@media (max-width: 1023px) {
+    .deep_long {
+        grid-column: span 2;
+    }
+
+    .deep {
+        --deep-columns: 2;
+        --deep-figure: clamp(9rem, 28vw, 15rem);
+    }
+
+    .deep_zone > header,
+    .deep_night {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .deep .deep_slides {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .deep_night ol {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem 1.5rem;
+    }
+
+    .deep_reef {
+        position: relative;
+        top: 0;
+    }
+
+    .deep_reef.is_searching .deep_reef_lit {
+        mask-image: radial-gradient(circle 16vw at var(--torch-x) var(--torch-y), #000 35%, rgb(0 0 0 / .7) 62%, transparent);
+    }
+
+    .deep_index > ol {
+        columns: 2;
+    }
+}
+
+/* The line's on the right, so everything else is to the left of it. */
+@media (max-width: 767px) {
+    .deep .soundings_masthead {
+        font-size: 16.8vw; /* not in front of the sun */
+    }
+
+    .deep main {
+        padding-right: 2.6rem;
+    }
+
+    .deep_hero {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+    }
+
+    .deep_zone > header::before {
+        left: auto;
+        right: -2.2rem;
+        width: 1.4rem;
+    }
+
+    .deep :is(.deep_plates, .deep_people) {
+        --deep-gap: 3rem;
+        column-gap: 1.1rem;
+    }
+
+    /* Side by side at the rail. */
+    .deep_people :is(.deep_art_resting-astrid, .deep_art_resting-ned) {
+        grid-column: auto;
+    }
+
+    .deep_tall {
+        --deep-figure: 24rem;
+        grid-column: span 2;
+        grid-row: span 2;
+    }
+
+    .deep_tall .deep_figure {
+        grid-row: auto;
+    }
+
+    .deep h3 {
+        font-size: 1.3rem;
+    }
+
+    .deep_note,
+    .deep_latin {
+        font-size: 1rem;
+    }
+
+    .deep .deep_slides {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .deep_night ol {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* There'd be nothing left of anyone, so it's pulled along instead. */
+    .deep_scale_scroll {
+        margin-left: -1.25rem;
+        padding-left: 1.25rem;
+        overflow-x: auto;
+        container-type: normal;
+    }
+
+    .deep_scale {
+        --meter: 2rem;
+        width: 54rem;
+    }
+
+    .deep_index > ol {
+        columns: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .deep_figure > :is(a, button),
+    .deep_registrar {
+        animation: none;
+    }
+
+    .deep_ink {
+        display: none;
+    }
+}
+
+.deep .soundings_abyss {
+    height: max(34vw, 26rem);
+}

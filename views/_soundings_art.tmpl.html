@@ -1,5 +1,6 @@
 {{- /* A piece of art for Soundings: Name, Alt, Width and Height, Class, Small if it has a
-     smaller one for phones, Eager if it's in the opening
+     smaller one for phones, Large if it has a larger one that this might need, which is how
+     wide that is (with Sizes, how wide it's shown, for the browser to pick), Eager if it's in the opening
      view, and First if it's the picture that a page opens on, to download before others. Without
      Eager, it's not downloaded while it's hidden. */ -}}
 <picture>
@@ -7,6 +8,11 @@
     <source media="(max-width: 767px)" srcset="/assets/images/themes/soundings/{{.Name}}-small.avif" type="image/avif">
     <source media="(max-width: 767px)" srcset="/assets/images/themes/soundings/{{.Name}}-small.webp">
     {{- end}}
+    {{- if .Large}}
+    <source srcset="/assets/images/themes/soundings/{{.Name}}.avif {{.Width}}w, /assets/images/themes/soundings/{{.Name}}-large.avif {{.Large}}w" sizes="{{.Sizes}}" type="image/avif">
+    <source srcset="/assets/images/themes/soundings/{{.Name}}.webp {{.Width}}w, /assets/images/themes/soundings/{{.Name}}-large.webp {{.Large}}w" sizes="{{.Sizes}}">
+    {{- else}}
     <source srcset="/assets/images/themes/soundings/{{.Name}}.avif" type="image/avif">
+    {{- end}}
     <img src="/assets/images/themes/soundings/{{.Name}}.webp" class="{{.Class}}" width="{{.Width}}" height="{{.Height}}"{{if not .Eager}} loading="lazy"{{end}}{{if .First}} fetchpriority="high"{{end}} decoding="async" draggable="false" alt="{{.Alt}}">
 </picture>

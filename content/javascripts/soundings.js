@@ -11,11 +11,10 @@
  *   3. The torch, at night
  *   4. Marine snow
  *   5. Plankton
- *   6. The way back up
- *   7. The crew
- *   8. Buddies
- *   9. Wrecks
- *  10. Contact sheets
+ *   6. The crew
+ *   7. Buddies
+ *   8. Wrecks
+ *   9. Contact sheets
  *
  * Nothing runs while it's offscreen. For visitors who prefer reduced motion, the water is
  * drawn once and then left alone.
@@ -727,56 +726,7 @@
 
 
     /*
-     * 6. The way back up
-     *
-     * A pulse of light goes from the repeater along the cable, which is what one is for,
-     * and up the sounding line to the surface, and the window goes with it.
-     */
-
-    if (find('ascend')) (function() {
-        var link = find('ascend'), pulse = find('pulse'), cable = find('cable-pulse'), line = find('line');
-        var ascent = 0;
-
-        function stop() {
-            cancelAnimationFrame(ascent);
-            pulse.style.opacity = 0;
-            ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function(name) { window.removeEventListener(name, stop); });
-        }
-
-        link.addEventListener('click', function(e) {
-            if (still.matches || !cable.animate || e.metaKey || e.ctrlKey || e.shiftKey) return;
-            e.preventDefault();
-            stop();
-
-            cable.animate([
-                { opacity: 1, strokeDashoffset: 5 },
-                { opacity: 1, strokeDashoffset: -98 }
-            ], { duration: 750, easing: 'cubic-bezier(.5, 0, .8, .6)' }).finished.then(function() {
-                var from = window.scrollY, began = performance.now();
-                var l = place(line), bottom = l.y + l.h, top = l.y;
-                var took = clamp(from / 5, 1200, 3800);
-                ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function(name) { window.addEventListener(name, stop, { passive: true }); });
-
-                ascent = requestAnimationFrame(function rise(now) {
-                    var p = clamp((now - began) / took, 0, 1);
-                    var eased = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-                    window.scrollTo(0, from * (1 - eased));
-                    pulse.style.transform = 'translateY(' + (bottom + (top - bottom) * eased) + 'px)';
-                    pulse.style.opacity = Math.min(1, (1 - p) * 8);
-                    if (p < 1) {
-                        ascent = requestAnimationFrame(rise);
-                    } else {
-                        stop();
-                        find('masthead').focus({ preventScroll: true });
-                    }
-                });
-            });
-        });
-    })();
-
-
-    /*
-     * 7. The crew
+     * 6. The crew
      *
      * The frogfish on the reef signs everyone up, and hats come down from the boat for
      * them. Those for animals that aren't in view wait until they are. They're kept on
@@ -788,6 +738,7 @@
 
     (function() {
         var HATS = {
+            'amphorae': [[.681, .225, .05, -8]],
             'anglerfish': [[.42, .28, .17, -16]],
             'anthias': [[.16, .34, .17, -26]],
             'anthias-2': [[.15, .36, .17, -26]],
@@ -814,9 +765,10 @@
             'lanternfish': [[.87, .37, .15, 10, 1]],
             'lionfish': [[.18, .4, .16, -20]],
             'manta': [[.2, .56, .14, -14]],
+            'marmot': [[.25, .03, .12, -4]],
+            'moray': [[.17, .1, .15, -4]],
             'nautilus': [[.47, .34, .18, -28]],
             'oarfish': [[.035, .5, .07, -30]],
-            'octopus': [[.785, .08, .1, 12]],
             'reader': [[.42, .1, .28, 2]],
             'resting-astrid': [[.535, .318, .48, 13, 1]], // down on her forehead
             'resting-ned': [[.44, .15, .42, -4]],
@@ -827,7 +779,7 @@
             'sunfish': [[.2, .32, .2, -30]],
             'thresher': [[.07, .47, .09, -12]],
             'turtle': [[.075, .27, .12, -4]],
-            'vampire': [[.14, .12, .22, -26]],
+            'vampire': [[.245, .09, .15, 8]],
             'whale': [[.1, .54, .13, -12], [.408, .86, .055, -10]]
         };
 
@@ -961,7 +913,7 @@
 
 
     /*
-     * 8. Buddies
+     * 7. Buddies
      *
      * Nobody dives alone, so there are two of them: one in the water, and one resting on
      * the boat. Clicking either swaps them. Whoever's on the boat goes over the side and
@@ -1060,13 +1012,49 @@
 
 
     /*
-     * 9. Wrecks
+     * 8. Wrecks
      *
      * The camera and the cross on the sea floor are only links to the other themes. This
      * is how one leaves by them: with a picture taken, or with the lights going out.
+     *
+     * The octopus in the jar is another way out, to /deep, and does what
+     * an octopus does. The ink clears once you're there.
      */
 
+    function ink(cover, from) {
+        var r = from.getBoundingClientRect();
+        var x = r.left + r.width * .65, y = r.top + r.height * .25; // where it is in the picture
+        var far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        var clouds = Array.from({ length: 11 }, function(_, i) {
+            var cloud = document.createElement('i');
+            var angle = i * 2.4, out = i ? far * (.12 + .05 * i) : 0; // a sunflower's, which has no gaps
+            cloud.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + (i ? far * .95 : far * 1.3) + 'px';
+            cover.append(cloud);
+            return cloud.animate([
+                { opacity: 0, transform: 'translate(-50%, -50%) scale(.02)' },
+                { opacity: 1, offset: .2 },
+                { opacity: 1, transform: 'translate(calc(-50% + ' + Math.cos(angle) * out + 'px), calc(-50% + ' + Math.sin(angle) * out + 'px)) scale(1)' }
+            ], { duration: 265, delay: i * 4, easing: 'cubic-bezier(.1, .7, .3, 1)', fill: 'both' });
+        });
+        cover.animate([{ background: 'transparent' }, { background: 'transparent', offset: .6 }, { background: '#04050b' }], { duration: 300, fill: 'forwards' });
+        sessionStorage.setItem('soundings_ink', 'on');
+        return clouds[clouds.length - 1];
+    }
+
     document.querySelectorAll('[data-wreck]').forEach(function(wreck) {
+        // Where it goes is fetched as soon as it looks like someone's going, so that it's
+        // ready by the time this is over.
+        ['pointerenter', 'focus'].forEach(function(name) {
+            wreck.addEventListener(name, function() {
+                if (wreck.isFetched) return;
+                wreck.isFetched = true;
+                var link = document.createElement('link');
+                link.rel = 'prefetch';
+                link.href = wreck.href;
+                document.head.append(link);
+            });
+        });
+
         wreck.addEventListener('click', function(e) {
             if (still.matches || !wreck.animate || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
@@ -1075,7 +1063,7 @@
             cover.className = 'soundings_leaving soundings_leaving_' + wreck.dataset.wreck;
             document.body.append(cover);
 
-            var leaving = wreck.dataset.wreck === 'shutter' ?
+            var leaving = wreck.dataset.wreck === 'ink' ? ink(cover, wreck) : wreck.dataset.wreck === 'shutter' ?
                 cover.animate([{ opacity: 0 }, { opacity: 1, offset: .16 }, { opacity: 1 }], { duration: 420, fill: 'forwards' }) :
                 cover.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
             leaving.finished.then(function() { window.location.href = wreck.href; });
@@ -1086,7 +1074,7 @@
 
 
     /*
-     * 10. Contact sheets
+     * 9. Contact sheets
      *
      * At night, the plates on /sequences are lit by a torch, which is a hole in the dark
      * that's over them, wherever the pointer is.

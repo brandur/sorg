@@ -33,7 +33,7 @@ It covers every page with the site's nav, including newsletter issues on the web
 
 Every page with the site's nav ends with `views/_foot.tmpl.html`: a link home and one to the top, for the end of a long page on a phone. It's in the layouts, and in the few pages that include the nav themselves. Each theme shows its own name there, linked to its own cover, like in the nav, so a new theme needs one too. "Top" is an ordinary link to `#top`, which browsers jump to without animation, as long as nothing sets `scroll-behavior`.
 
-In Soundings, where pages end with a picture, it's under it: the water below the boat goes on down, and the sea floor fades into the dark. Its background has to match the bottom of `.soundings_afloat`. `/soundings` doesn't have it, because it has its own way back to the surface. Newsletter emails don't either.
+In Soundings, where pages end with a picture, it's under it: the water below the boat goes on down, and the sea floor fades into the dark. Its background has to match the bottom of `.soundings_afloat`. `/soundings` and `/deep` have it under the sea floor too. Newsletter emails don't have one.
 
 ## Social cards
 
@@ -442,11 +442,29 @@ There's also a diver in a hood (`diver`), who isn't used.
 
 Clicking the frogfish gives every animal a red knit cap, like the ones that Cousteau's divers wore. They fall from the boat, each once its animal is in view, and stay on around the rest of the site (`soundings_crew` in `localStorage`) until it's clicked again. `HATS` in the script has where each animal's head is, in fractions of its picture, so new art of an animal needs an entry there. `TestSoundingsHats` checks that they're for art that exists.
 
+### /deep
+
+A gallery and inventory of all of the art: every animal, the crew, and what's been lost overboard, 72 of them, by how deep they live. It isn't linked from anywhere, but clicking the octopus in the jar at the bottom of `/soundings` goes there, in a cloud of ink (`ink` in the script, under "Wrecks"), and it's in search. Like `/soundings`, it always has the theme, and turns it on for the rest of the site.
+
+* `content/deep/_meta.toml`: who's in it, and everything that's said about them. They're numbered in order, so adding one changes the numbers after it. Don't write one's number in another's note.
+* `deep.go`: reads that, and counts how many pieces each has been seen beside, from the same turns that decide who's there (`creature` in `soundings_depth.go`). That's articles, fragments, atoms, and newsletter issues, but not old `/now`s.
+* `views/themes/soundings/deep.tmpl.html` and `content/stylesheets/theme_soundings_deep.css`: the page. Its classes start with `deep_`.
+
+The mooring buoy has a drawing of its own here, `buoy-whole`, because everywhere else it's only drawn from the waterline up (`buoy`).
+
+New art has to be added to it, which `TestDeep` checks, or to that test's list of scenery. Zones have four columns on desktops, and a specimen's `shape` is how many it takes up, so make the rows add up. Pictures and labels are separate rows of the grid, which everyone shares (`subgrid`), so that the label of someone `tall` lines up with those of the second row beside it.
+
+The night shift are all in one picture, `reef-night`, and `spot` is where each is in it and how much its porthole enlarges it. Pointing at one puts a torch on it in the picture. If the reef's drawn again, they all need measuring again.
+
+Anything that's stretched here has a `-large` picture too (`LARGE` in the art script, and `large` in `_meta.toml`): the sanderlings, who fill the page, the divers, and whatever's tiny everywhere else, like the press camera, the small fish, and the plankton. The page lists both sizes, and browsers pick. Clicking one always opens the large one. Other pages never use them. The small fish and the plankton were drawn many to a sheet, so theirs were drawn again one at a time (`<name>-large` in `originals`), and `enlarged` in the art script puts each exactly where the small one is.
+
+"All to scale" has everyone with `meters`, which is how wide their whole picture is, and not only the animal. Those with an `x` and `y` are placed by hand, and the rest are in the row underneath. The frogfish on this page signs up the crew too, like the one on the reef.
+
 ### The art
 
 To draw more of it in the same style, see [Art for Soundings](soundings_art.md), which has the prompts.
 
-Each drawing was made on its own with an image model (Codex's), on a transparent background, or on black for what glows, which the script turns into light with transparency (`glow`). `reef-night` and `sky-night` are edits of `reef` and `sky`, so they line up, and have to be made again if those are. The cable is an SVG, since it has to reach from the repeater to the gauge at any width, and so that light can run along it. Its end is inside the repeater's collar, and the little of it that's drawn there is cut off (`octopus` in the art script). The other end is inside the collar of the brass fitting that's the way back up (`ascend`), which has to come down on it straight, so the last of the path is vertical. `--fitting` is how wide that is, and its collar is about a fifth of it.
+Each drawing was made on its own with an image model (Codex's), on a transparent background, or on black for what glows, which the script turns into light with transparency (`glow`). `reef-night` and `sky-night` are edits of `reef` and `sky`, so they line up, and have to be made again if those are. The jars that the octopus lives in (`amphorae`) come with silt of their own, whose near edge is faded out by `amphorae` in the art script so that the sea floor's dunes show through it.
 
     uv run scripts/theme_soundings_art.py          # all of it
     uv run scripts/theme_soundings_art.py reef     # just some

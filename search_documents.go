@@ -170,6 +170,7 @@ func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 	}
 	docs = append(docs, chunk(deadSearchSource())...)
 	docs = append(docs, chunk(featherSearchSource())...)
+	docs = append(docs, chunk(deepSearchSource())...)
 	docs = append(docs, chunk(shutterSearchSource())...)
 	docs = append(docs, chunk(soundingsSearchSource())...)
 	docs = append(docs, chunk(statsSearchSource())...)
@@ -229,6 +230,18 @@ func shutterSearchSource() *search.Source {
 		Title: "Sequences & Shutter",
 		URL:   "/shutter",
 		Text:  shutterDescription,
+	}
+}
+
+// deepSearchSource is /deep. It's not in pages because it's rendered
+// from a list of specimens.
+func deepSearchSource() *search.Source {
+	return &search.Source{
+		Type:  search.TypePage,
+		Slug:  "deep",
+		Title: "The Deep",
+		URL:   "/deep",
+		Text:  deepDescription,
 	}
 }
 

@@ -84,6 +84,11 @@ const (
 	soundingsDescription = "Soundings, the oceanographic edition of brandur.org, where depth is time. " +
 		"Dive from a reef in Sogod Bay in the Philippines through every article back to the first, on the sea floor."
 
+	// deepDescription describes /deep in search, where it's indexed
+	// by this alone. It's not linked from anywhere, so this is one of the ways to find it.
+	deepDescription = "The Deep: a gallery and specimen inventory of every sea creature on brandur.org. " +
+		"Turtles, octopuses, squid, jellyfish, plankton, sharks, and whales, the ship’s company of Astrid and Ned, and what’s been lost overboard."
+
 	// Maximum length of an atom's rendered description, as specified by
 	// Spring '83, even though they're also posted off Spring '83. Atoms with
 	// LengthExempted can be longer.
@@ -581,6 +586,15 @@ func build(c *builder.Context) []error {
 	c.AddJob("home", func() (bool, error) {
 		return renderHome(ctx, c, articles, atoms, fragments, nanoglyphs, sequences,
 			articlesChanged, atomsChanged, fragmentsChanged, nanoglyphsChanged, photosChanged, sequencesChanged)
+	})
+
+	//
+	// The Deep
+	//
+
+	c.AddJob("deep", func() (bool, error) {
+		return renderDeep(ctx, c, depths, articles, atoms, fragments, nanoglyphs, passages,
+			articlesChanged || atomsChanged || fragmentsChanged || nanoglyphsChanged || passagesChanged)
 	})
 
 	//

@@ -285,7 +285,7 @@ html.theme_soundings .site_foot a:hover {
 
 /* Where a page ends with a picture, it's under it: the water goes on down, and the sea floor
    fades into the dark. */
-.theme_soundings body:has(.soundings_afloat, .soundings_floor) .site_foot {
+.theme_soundings body:has(.soundings_afloat, .soundings_floor, .soundings_abyss) .site_foot {
     padding-block: .25rem 1.25rem;
     background: #0b4453;
 }
@@ -294,17 +294,22 @@ html.theme_soundings .site_foot a:hover {
     background: #051b2e;
 }
 
-.theme_soundings body:has(.soundings_floor) .site_foot {
+.theme_soundings body:has(.soundings_floor, .soundings_abyss) .site_foot {
     background: #020817;
 }
 
-.theme_soundings body:has(.soundings_floor) .site_foot::before {
+.theme_soundings body:has(.soundings_floor, .soundings_abyss) .site_foot::before {
     content: "";
     position: absolute;
     inset: auto 0 100%;
     height: 3.5rem;
     background: linear-gradient(#02081700, #020817);
     pointer-events: none;
+}
+
+/* Its fade goes over the sea floor. */
+.theme_soundings body:has(.soundings_abyss) .site_foot {
+    z-index: 6;
 }
 
 @media (min-width: 1024px) {
@@ -1212,129 +1217,29 @@ html.theme_soundings .site_foot a:hover {
     background: #050507;
 }
 
-.soundings_octopus::before {
-    content: "";
+/* Ink, for /deep, in clouds that soundings.js sends out from the octopus. */
+.soundings_leaving_ink i {
     position: absolute;
-    inset: 78% 14% -12% 10%;
+    aspect-ratio: 1;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(0 2 8 / .85), transparent);
+    background: radial-gradient(closest-side, #04050b 62%, rgb(4 5 11 / .86) 76%, transparent);
 }
 
 .soundings_octopus picture {
     position: relative;
     display: block;
+    transition: filter 400ms ease;
+}
+
+.soundings_octopus:is(:hover, :focus-visible) picture {
+    filter: brightness(1.18);
 }
 
 .soundings_octopus {
     position: absolute;
-    right: -1px;
-    bottom: 6.5vw;
-    width: 37vw;
-}
-
-/* Its ends are inside the repeater's first collar, which is .667 of the way down it and
-   .085 of the way across, and at the gauge's foot. */
-.soundings_cable {
-    --top: calc(6.5vw + 37vw * .2907 * .333);
-    --end: calc(37vw * (1 - .085));
-    position: absolute;
-    left: var(--soundings-line);
-    right: var(--end);
-    bottom: calc(var(--top) - 6vw);
-    width: calc(100% - var(--soundings-line) - var(--end));
-    height: 10vw;
-    overflow: visible;
-    pointer-events: none;
-}
-
-/* Each is the whole path instead of a <use> of one, whose strokes would be stretched
-   with it. */
-.soundings_cable path {
-    fill: none;
-    vector-effect: non-scaling-stroke;
-}
-
-/* Strokes aren't stretched, but where they're moved to is, as if the cable were always
-   8px thick, so it always is as a fraction of the picture's height. */
-.soundings_cable { --weight: max(6.4px, .78vw); }
-.soundings_cable_shadow { stroke: rgb(0 3 10 / .55); stroke-width: calc(var(--weight) * 1.2); translate: 0 3.5px; filter: blur(3px); }
-.soundings_cable_edge { stroke: #2a0d0a; stroke-width: calc(var(--weight) + 3px); }
-.soundings_cable_jacket { stroke: #c4401f; stroke-width: var(--weight); }
-.soundings_cable_shade { stroke: #7c2413; stroke-width: calc(var(--weight) * .36); translate: 0 2.5px; }
-.soundings_cable_lay { stroke: rgb(70 18 10 / .6); stroke-width: var(--weight); stroke-dasharray: 1.3 5.2; }
-.soundings_cable_shine { stroke: #f58a5b; stroke-width: max(1.2px, .11vw); stroke-dasharray: 9 3 17 4; translate: 0 -2px; }
-.soundings_cable_collars,
-.soundings_cable_collars_shine { stroke: #3d3018; stroke-width: calc(var(--weight) + 7px); stroke-dasharray: 15 calc(13vw - 15px); stroke-dashoffset: -5vw; }
-.soundings_cable_collars_shine { stroke: #a08a52; stroke-width: calc(var(--weight) + 4px); stroke-dasharray: 2.5 2 6 calc(13vw - 10.5px); stroke-dashoffset: calc(-5vw - 2px); }
-
-.soundings_cable_pulse {
-    stroke: #ffe9b8;
-    stroke-width: calc(var(--weight) * .55);
-    stroke-linecap: round;
-    stroke-dasharray: 5 200;
-    stroke-dashoffset: 6;
-    filter: drop-shadow(0 0 6px #ffb45a) drop-shadow(0 0 16px #ff7b3a);
-    opacity: 0;
-}
-
-/* A brass fitting, like the repeater's at the other end. The cable comes up into its
-   collar, and the sounding line's tied to its ring, both of them straight. */
-.soundings {
-    --fitting: calc(4.4vw + .7rem); /* as wide as it needs for its collar to fit the cable */
-    --fitting-foot: calc(6.5vw + 37vw * .2907 * .333 + 4vw); /* where the cable ends */
-}
-
-.soundings_ascend {
-    position: absolute;
-    left: calc(var(--soundings-line) - var(--fitting) / 2);
-    bottom: calc(var(--fitting-foot) - var(--fitting) * .1);
-    display: flex;
-    align-items: center;
-    gap: 1.1rem;
-    color: var(--soundings-ivory);
-    font-size: 1.35rem;
-    font-style: italic;
-    font-weight: 400;
-    text-shadow: 0 0 12px #01040b, 0 0 4px #01040b;
-}
-
-.soundings_ascend picture {
-    display: block;
-    position: relative;
-    flex: none;
-    width: var(--fitting);
-}
-
-.soundings_ascend img {
-    display: block;
-    width: 100%;
-    height: auto;
-    filter: brightness(.9);
-    transition: filter 300ms ease;
-}
-
-/* Its lamp, on what's around it. */
-.soundings_ascend picture::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 51.5%;
-    width: 190%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(255 160 50 / .34), rgb(255 130 40 / .1) 50%, transparent);
-    translate: -50% -50%;
-    opacity: .5;
-    pointer-events: none;
-    transition: opacity 300ms ease;
-}
-
-.soundings_ascend:hover img {
-    filter: brightness(1.18);
-}
-
-.soundings_ascend:hover picture::after {
-    opacity: 1;
+    right: 3vw;
+    bottom: 1.5vw;
+    width: 40vw;
 }
 
 .soundings_lanternfish,
@@ -1368,7 +1273,7 @@ html.theme_soundings .site_foot a:hover {
 .soundings_line {
     position: absolute;
     top: calc(var(--soundings-band) + 1.8rem);
-    bottom: calc(var(--fitting-foot) + var(--fitting) * 1.41); /* its ring */
+    bottom: max(9vw, 7rem); /* on the sea floor, where it ends in a weight */
     left: var(--soundings-line);
     z-index: 5;
     width: 2px;
@@ -1383,7 +1288,7 @@ html.theme_soundings .site_foot a:hover {
 .soundings_gauge {
     position: absolute;
     top: calc(var(--soundings-band) + 3rem);
-    bottom: calc(var(--fitting-foot) + var(--fitting) * 1.45 + 1rem);
+    bottom: 18vw; /* above the rocks */
     left: 0;
     z-index: 7;
     width: calc(var(--soundings-line) + 1.4rem);
@@ -1476,20 +1381,6 @@ html.theme_soundings .site_foot a:hover {
 
 .soundings_pointer span {
     display: none;
-}
-
-.soundings_pulse {
-    position: absolute;
-    top: 0;
-    left: calc(var(--soundings-line) - 2.5px);
-    z-index: 8;
-    width: 5px;
-    height: 6rem;
-    border-radius: 3px;
-    background: linear-gradient(#fff3d0, #ffb45a 30%, transparent);
-    box-shadow: 0 -2px 18px 3px rgb(255 150 70 / .65);
-    opacity: 0;
-    pointer-events: none;
 }
 
 
@@ -1691,8 +1582,9 @@ html.theme_soundings .site_foot a:hover {
     }
 
     .soundings_wreck_camera {
-        left: 30vw;
-        bottom: .7rem;
+        left: 4vw;
+        bottom: 2.6rem;
+        z-index: 1; /* over the corner of the octopus's picture */
         width: 3.6rem;
     }
 
@@ -1709,40 +1601,9 @@ html.theme_soundings .site_foot a:hover {
     }
 
     .soundings_octopus {
-        right: auto;
-        left: -7vw;
-        bottom: 4.2rem;
-        width: 66vw;
-    }
-
-    /* The other way around, since the line's on the right. */
-    .soundings_cable {
-        left: calc(66vw * .917 - 7vw);
-        right: auto;
-        bottom: calc(4.2rem + 66vw * .2907 * .333 - 2.4rem);
-        width: calc(100% - 66vw * .917 + 7vw - 1.15rem);
-        height: 4rem;
-        scale: -1 1;
-        --weight: 5px;
-    }
-
-    .soundings_cable_collars,
-    .soundings_cable_collars_shine {
-        stroke-dasharray: 6 22vw;
-        stroke-dashoffset: -12vw;
-    }
-
-    .soundings {
-        --fitting: 2.6rem;
-        --fitting-foot: calc(4.2rem + 66vw * .2907 * .333 + 1.6rem);
-    }
-
-    .soundings_ascend {
-        left: auto;
-        right: calc(1.15rem - var(--fitting) / 2);
-        flex-direction: row-reverse;
-        gap: .7rem;
-        font-size: 1.15rem;
+        right: 5vw;
+        bottom: 1.6rem;
+        width: 76vw;
     }
 
     .soundings_lanternfish {
@@ -1762,11 +1623,11 @@ html.theme_soundings .site_foot a:hover {
 
     .soundings_line {
         z-index: 6; /* in front of the rocks */
-        bottom: calc(var(--fitting-foot) + var(--fitting) * 1.41);
     }
 
     .soundings_gauge {
         right: 0;
+        bottom: 9rem;
         left: auto;
         width: 100vw;
     }
@@ -2660,7 +2521,7 @@ html.theme_soundings .site_foot a:hover {
 }
 
 /* The line ends in a weight. */
-[data-soundings="survey"] .soundings_line::after {
+:is([data-soundings="survey"], .soundings) .soundings_line::after {
     content: "";
     position: absolute;
     bottom: -1.5rem;

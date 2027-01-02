@@ -1,0 +1,1074 @@
+# Everyone and everything on /deep, which is the Soundings theme's secret
+# gallery of all of its art. See "/deep" in docs/themes.md.
+#
+# Specimens are numbered in the order that they're in here. Each has:
+#
+#   art       its name in content/images/themes/soundings/, without an extension
+#   width     its picture's, and its height (a test checks them)
+#   small     whether there's a smaller picture for phones
+#   large     how wide its larger picture is, if it has one, for when it's stretched here
+#             or enlarged (not for "long" or "tall"; see LARGE in the art script)
+#   shape     "wide" for two columns, "long" for three, "row" for all of them, or "tall"
+#             for two rows. There are four columns, so make each row add up.
+#   meters    how long it really is, which is how wide its picture is in "All to scale"
+#   x, y      where it is there, in meters, if it isn't in the row of small ones
+#   posts     where it's always found, as pages' names and URLs
+#
+# How many pieces each has been seen beside is counted by the build.
+
+[[zones]]
+id = "company"
+title = "Ship’s company"
+depth = "On deck"
+kind = "people"
+intro = "Nobody dives alone. One goes in the water, the other stays in the boat, and they’ve both agreed never to say who found the octopus."
+
+  [[zones.specimens]]
+  art = "resting-astrid"
+  width = 260
+  height = 260
+  large = 1000
+  shape = "wide"
+  name = "Astrid"
+  latin = "On loan from Dead Letters"
+  size = "1.7 m, plus one big bun"
+  depth = "0–40 m"
+  note = "Meant to be on her day off. Dives with winged eyeliner and has never had to fix it. Nobody’s found a polite way to ask."
+  alt = "Astrid, with her blonde hair up in a big bun, in a wetsuit, with her arms folded on the boat’s rail."
+  posts = [["The boat", "/soundings"], ["Dead Letters", "/dead"]]
+
+  [[zones.specimens]]
+  art = "resting-ned"
+  width = 260
+  height = 262
+  large = 1000
+  shape = "wide"
+  name = "Ned"
+  latin = "Newest member of the crew"
+  size = "1.8 m, plus hair"
+  depth = "0–40 m"
+  note = "Signed on for one trip. Asked what the job was and got handed a torch."
+  alt = "Ned, with short, spiky hair and stubble, in a wetsuit, with his arms folded on the boat’s rail."
+  posts = [["The boat", "/soundings"]]
+
+  [[zones.specimens]]
+  art = "diver-astrid"
+  width = 1000
+  height = 330
+  small = true
+  large = 2140
+  shape = "wide"
+  name = "Astrid, working"
+  latin = "Torch in the right hand"
+  size = "2.4 m, with fins"
+  depth = "0–40 m"
+  note = "Click either of them on the boat and they’ll trade places. They don’t mind. It’s most of the job."
+  alt = "Astrid scuba diving, holding out a torch."
+  meters = 2.4
+  x = 8.2
+  y = 6.9
+  posts = [["The reef", "/soundings"]]
+
+  [[zones.specimens]]
+  art = "diver-ned"
+  width = 1000
+  height = 331
+  small = true
+  large = 2139
+  shape = "wide"
+  name = "Ned, working"
+  latin = "Following the torch"
+  size = "2.4 m, with fins"
+  depth = "0–40 m"
+  note = "Goes first, usually, so that finding her is a small discovery."
+  alt = "Ned scuba diving, holding out a torch."
+  meters = 2.4
+  x = 10.1
+  y = 8.3
+  posts = [["The reef", "/soundings"]]
+
+  # There's also someone in a hood, who could come back:
+  #
+  # [[zones.specimens]]
+  # art = "diver"
+  # width = 1000
+  # height = 326
+  # small = true
+  # shape = "wide"
+  # name = "The diver in the hood"
+  # latin = "Not on the manifest"
+  # size = "2.4 m, with fins"
+  # depth = "Unknown"
+  # note = "Was here before either of them. Isn’t on any page but this one. Waves back."
+  # alt = "A diver in a hood, in silhouette, holding out a torch."
+
+[[zones]]
+id = "residents"
+title = "Residents"
+depth = "0–30 m"
+kind = "plates"
+intro = "Each has a page to itself, just under the surface, and never visits anyone else’s. They’re all perfectly polite about it, but that’s how it is."
+
+  [[zones.specimens]]
+  art = "turtle"
+  width = 1300
+  height = 898
+  small = true
+  name = "Green sea turtle"
+  latin = "Chelonia mydas"
+  size = "1.2 m"
+  depth = "0–40 m"
+  note = "Keeps the articles, being the only one aboard with the patience for the long ones. Comes up for air between years."
+  alt = "A green sea turtle, swimming to the left."
+  meters = 1.5
+  x = 18.2
+  y = 9.6
+  posts = [["Articles", "/articles"]]
+
+  [[zones.specimens]]
+  art = "cuttlefish"
+  width = 1400
+  height = 508
+  small = true
+  shape = "wide"
+  name = "Broadclub cuttlefish"
+  latin = "Sepia latimanus"
+  size = "50 cm"
+  depth = "0–30 m"
+  note = "Keeps the atoms. Changes its mind and its whole outfit several times a minute, and is colorblind throughout."
+  alt = "A cuttlefish with wavy stripes of maroon and apricot."
+  meters = 0.5
+  posts = [["Atoms", "/atoms"]]
+
+  [[zones.specimens]]
+  art = "nautilus"
+  width = 1200
+  height = 748
+  small = true
+  name = "Chambered nautilus"
+  latin = "Nautilus pompilius"
+  size = "20 cm"
+  depth = "100–700 m"
+  note = "Keeps the Nanoglyphs. Adds a room whenever it outgrows the last one and seals the door behind it, which is also how newsletters work."
+  alt = "A chambered nautilus with a red and cream striped shell, cut away to show its chambers."
+  meters = 0.3
+  posts = [["Nanoglyphs", "/nanoglyphs"]]
+
+  [[zones.specimens]]
+  art = "manta"
+  width = 1400
+  height = 899
+  small = true
+  shape = "wide"
+  name = "Giant manta ray"
+  latin = "Mobula birostris"
+  size = "5 m, tip to tip"
+  depth = "Near the surface, mostly"
+  note = "Keeps the photos. Can be told from every other manta by the spots on its belly, so it’s already had its picture taken and would like to know where the prints are."
+  alt = "A giant manta ray, banking."
+  meters = 5.5
+  x = 1.2
+  y = 5.2
+  posts = [["Photos", "/photos"]]
+
+  [[zones.specimens]]
+  art = "reader"
+  width = 1200
+  height = 863
+  small = true
+  name = "Day octopus"
+  latin = "Octopus cyanea"
+  size = "80 cm"
+  depth = "0–25 m"
+  note = "The registrar. Most of its neurons are in its arms, so it’s reading the book, and the other books, and filling in this inventory."
+  alt = "A red octopus reading a book, with one arm around a stack of more."
+  meters = 0.8
+  posts = [["Reading", "/reading"]]
+
+  [[zones.specimens]]
+  art = "gannet"
+  width = 900
+  height = 904
+  small = true
+  name = "Northern gannet"
+  latin = "Morus bassanus"
+  size = "90 cm"
+  depth = "30 m up to 15 m down"
+  note = "Keeps the tweets, and is the only bird that’s really earned it. Goes in headfirst at 90 kilometers an hour, with airbags."
+  alt = "A gannet diving, trailing bubbles."
+  meters = 0.9
+  posts = [["Twitter", "/twitter"]]
+
+[[zones]]
+id = "shallows"
+title = "The shallows"
+depth = "0–60 m"
+kind = "plates"
+intro = "Where red is still red. They take turns beside anything that was written lately."
+
+  [[zones.specimens]]
+  art = "seadragon"
+  width = 1100
+  height = 731
+  small = true
+  name = "Leafy seadragon"
+  latin = "Phycodurus eques"
+  size = "35 cm"
+  depth = "3–50 m"
+  note = "A fish dressed as a plant. Has no teeth and no stomach, and the father carries the eggs. Dresses like this to go unnoticed."
+  alt = "A leafy seadragon, trailing amber and vermilion leaves."
+  meters = 0.35
+
+  [[zones.specimens]]
+  art = "lionfish"
+  width = 1000
+  height = 716
+  small = true
+  name = "Red lionfish"
+  latin = "Pterois volitans"
+  size = "38 cm"
+  depth = "2–55 m"
+  note = "Thirteen venomous spines in the back, and the calm of someone who’s never once been interrupted."
+  alt = "A red lionfish with its fins fanned out."
+  meters = 0.38
+
+  [[zones.specimens]]
+  art = "sunfish"
+  width = 900
+  height = 905
+  small = true
+  name = "Ocean sunfish"
+  latin = "Mola mola"
+  size = "2.5 m"
+  depth = "0–600 m"
+  note = "Looks like the drawing was stopped halfway. Weighs as much as a car. Lies on its side at the surface afterward to warm up."
+  alt = "An ocean sunfish, marbled in cream, apricot, and teal."
+  meters = 2.5
+  x = 14
+  y = 4.4
+
+  [[zones.specimens]]
+  art = "shark"
+  width = 1100
+  height = 658
+  small = true
+  shape = "wide"
+  name = "Zebra shark"
+  latin = "Stegostoma tigrinum"
+  size = "2.5 m"
+  depth = "0–60 m"
+  note = "Has the spots of a leopard. It was born with stripes, and named in a hurry."
+  alt = "A zebra shark, covered in dark spots, with a tail as long as its body."
+  meters = 2.5
+  x = 17.4
+  y = 5
+
+  [[zones.specimens]]
+  art = "dancer"
+  width = 1100
+  height = 443
+  small = true
+  shape = "wide"
+  name = "Spanish dancer"
+  latin = "Hexabranchus sanguineus"
+  size = "40 cm"
+  depth = "1–50 m"
+  note = "A sea slug. That’s all it is. Nobody’s told it."
+  alt = "A Spanish dancer nudibranch, swimming with its red mantle in ruffles."
+  meters = 0.4
+
+  [[zones.specimens]]
+  art = "anthias"
+  width = 360
+  height = 176
+  large = 1100
+  name = "Sea goldie"
+  latin = "Pseudanthias squamipinnis"
+  size = "12 cm"
+  depth = "0–55 m"
+  note = "All of them start out female. When the male goes missing, whoever’s in charge becomes the next one."
+  alt = "A small orange reef fish."
+  meters = 0.12
+  posts = [["The reef", "/soundings"]]
+
+  [[zones.specimens]]
+  art = "anthias-2"
+  width = 360
+  height = 187
+  large = 1100
+  name = "Sea goldie, promoted"
+  latin = "Pseudanthias squamipinnis"
+  size = "15 cm"
+  depth = "0–55 m"
+  note = "See the previous entry. Note the tail."
+  alt = "A small orange reef fish with a long, forked tail."
+  meters = 0.15
+  posts = [["The reef", "/soundings"]]
+
+  [[zones.specimens]]
+  art = "frogfish"
+  width = 360
+  height = 239
+  large = 700
+  name = "Warty frogfish"
+  latin = "Antennarius maculatus"
+  size = "12 cm"
+  depth = "1–20 m"
+  note = "Recruiting. Walks instead of swims, fishes with a rod on its own forehead, and swallows in six thousandths of a second. Press it and see who signs up."
+  alt = "A yellow frogfish with brown spots and a lure on its forehead."
+  meters = 0.12
+  posts = [["The reef, hiding", "/soundings"]]
+
+  [[zones.specimens]]
+  art = "school"
+  width = 1600
+  height = 477
+  small = true
+  large = 2800
+  shape = "wide"
+  name = "Fusiliers"
+  latin = "Caesio teres, about a hundred"
+  size = "30 cm each"
+  depth = "0–50 m"
+  note = "Counted four times, with four results. The registrar has written “some.”"
+  alt = "A long, curving school of small blue and yellow fish."
+  posts = [["The reef", "/soundings"]]
+
+[[zones]]
+id = "drift"
+title = "The drift net"
+depth = "0–200 m"
+kind = "slides"
+intro = "Everything else here is made of this, in the end. It’s on fragments, and there’s more of it in the years that had more of them."
+
+  [[zones.specimens]]
+  art = "plankton-12"
+  width = 260
+  height = 212
+  large = 900
+  name = "Copepod"
+  latin = "Calanoida"
+  size = "3 mm"
+  note = "There may be more of these than of any other animal. This is the one that held still."
+  alt = "A copepod with long antennae."
+
+  [[zones.specimens]]
+  art = "plankton-7"
+  width = 260
+  height = 102
+  large = 1100
+  name = "Salp chain"
+  latin = "Salpidae"
+  size = "1 m, all together"
+  note = "Clones, holding hands."
+  alt = "A chain of six transparent, barrel-shaped salps."
+
+  [[zones.specimens]]
+  art = "plankton-1"
+  width = 236
+  height = 223
+  large = 900
+  name = "Young comb jelly"
+  latin = "Ctenophora"
+  size = "1 cm"
+  note = "Will live in the dark when it’s older."
+  alt = "A small, transparent comb jelly with two rows of pink and yellow combs."
+
+  [[zones.specimens]]
+  art = "plankton-3"
+  width = 260
+  height = 282
+  large = 1100
+  name = "Radiolarian"
+  latin = "Spumellaria"
+  size = "0.2 mm"
+  note = "One cell, in a glass house that it made."
+  alt = "A spherical lattice covered in long, fine spines."
+
+  [[zones.specimens]]
+  art = "plankton-13"
+  width = 260
+  height = 250
+  large = 900
+  name = "Radiolarian, ornate"
+  latin = "Spumellaria"
+  size = "0.2 mm"
+  note = "The same, after seeing the neighbors’."
+  alt = "A spherical lattice with branching spines."
+
+  [[zones.specimens]]
+  art = "plankton-2"
+  width = 260
+  height = 274
+  large = 900
+  name = "Six-armed radiolarian"
+  latin = "Spumellaria"
+  size = "0.3 mm"
+  note = "Filed under stars twice."
+  alt = "A lattice with six arms, like a star."
+
+  [[zones.specimens]]
+  art = "plankton-4"
+  width = 241
+  height = 241
+  large = 900
+  name = "Wheel diatom"
+  latin = "Centrales"
+  size = "0.1 mm"
+  note = "An alga that lives in a pillbox."
+  alt = "A round diatom, divided by ten spokes."
+
+  [[zones.specimens]]
+  art = "plankton-10"
+  width = 237
+  height = 241
+  large = 900
+  name = "Pinwheel diatom"
+  latin = "Centrales"
+  size = "0.1 mm"
+  note = "Doesn’t turn. We checked."
+  alt = "A round diatom whose spokes curve like a pinwheel’s."
+
+  [[zones.specimens]]
+  art = "plankton-5"
+  width = 258
+  height = 229
+  large = 900
+  name = "Three-cornered diatom"
+  latin = "Triceratium"
+  size = "0.1 mm"
+  note = "Diatoms make about a fifth of the oxygen there is, so be nice."
+  alt = "A triangular diatom with three feathery ribs."
+
+  [[zones.specimens]]
+  art = "plankton-8"
+  width = 260
+  height = 249
+  large = 900
+  name = "Five-armed diatom"
+  latin = "Triceratium"
+  size = "0.1 mm"
+  note = "Not a starfish. Has been asked."
+  alt = "A five-armed diatom, like a starfish."
+
+[[zones]]
+id = "night"
+title = "The night shift"
+depth = "Sogod Bay, after dark"
+kind = "night"
+intro = "The same coral as by day, with everyone who was hiding in it. On /soundings they’re only there in dark mode, and only where the torch is."
+
+  [[zones.specimens]]
+  art = "reef-night"
+  width = 1254
+  height = 1254
+  small = true
+  name = "Basket star"
+  latin = "Astroboa nuda"
+  size = "1 m, unrolled"
+  note = "Spends the day as a fist."
+  spot = [0.786, 0.258, 3.6]
+
+  [[zones.specimens]]
+  art = "reef-night"
+  width = 1254
+  height = 1254
+  small = true
+  name = "Spiny lobster"
+  latin = "Panulirus"
+  size = "30 cm"
+  note = "Plays its antennae like a violin when it’s bothered."
+  spot = [0.568, 0.59, 6]
+
+  [[zones.specimens]]
+  art = "reef-night"
+  width = 1254
+  height = 1254
+  small = true
+  name = "Parrotfish, asleep"
+  latin = "Scarinae"
+  size = "40 cm"
+  note = "Eats coral all day, and makes sand of it. Do not wake."
+  spot = [0.782, 0.664, 6]
+
+  [[zones.specimens]]
+  art = "reef-night"
+  width = 1254
+  height = 1254
+  small = true
+  name = "Pygmy seahorse"
+  latin = "Hippocampus bargibanti"
+  size = "2 cm"
+  note = "Lives its whole life on one sea fan. Found by staring at the fan."
+  spot = [0.264, 0.708, 11]
+
+  [[zones.specimens]]
+  art = "reef-night"
+  width = 1254
+  height = 1254
+  small = true
+  name = "Blue-ringed octopus"
+  latin = "Hapalochlaena lunulata"
+  size = "10 cm"
+  note = "Enough venom for everyone on the boat. Shown at a respectful distance."
+  spot = [0.484, 0.84, 8]
+
+  [[zones.specimens]]
+  art = "reef-night"
+  width = 1254
+  height = 1254
+  small = true
+  name = "Banded coral shrimp"
+  latin = "Stenopus hispidus"
+  size = "6 cm"
+  note = "Runs a cleaning station. Waves to get customers."
+  spot = [0.658, 0.846, 7]
+
+  [[zones.specimens]]
+  art = "reef-night"
+  width = 1254
+  height = 1254
+  small = true
+  name = "Green moray"
+  latin = "Gymnothorax"
+  size = "1 m"
+  note = "Has a second set of jaws in its throat. Otherwise shy."
+  spot = [0.532, 0.958, 7.5]
+
+  [[zones.specimens]]
+  art = "reef-night"
+  width = 1254
+  height = 1254
+  small = true
+  name = "Nudibranch"
+  latin = "Chromodorididae"
+  size = "4 cm"
+  note = "On the sponge that it’s eating, like a guest asleep on a cake."
+  spot = [0.9, 0.938, 7.5]
+
+[[zones]]
+id = "open"
+title = "Open water"
+depth = "0–2,000 m"
+kind = "plates"
+intro = "Nothing to hide behind, so everyone here is either very large, very fast, or very well dressed."
+
+  [[zones.specimens]]
+  art = "whale"
+  width = 1400
+  height = 447
+  small = true
+  shape = "wide"
+  name = "Sperm whale and calf"
+  latin = "Physeter macrocephalus"
+  size = "11 m, and 4 m"
+  depth = "0–2,000 m"
+  note = "Keeps the Passages. Only ever seen far off, in the longest silence in the archive. Can hold her breath for an hour, which helps with the archive."
+  alt = "The silhouettes of a sperm whale and her calf."
+  meters = 11.5
+  x = 0.6
+  y = 0.7
+  posts = [["Passages", "/passages"], ["The longest silence", "/soundings"]]
+
+  [[zones.specimens]]
+  art = "blanket"
+  width = 1100
+  height = 721
+  small = true
+  name = "Blanket octopus"
+  latin = "Tremoctopus violaceus"
+  size = "2 m"
+  depth = "0–250 m"
+  note = "She’s two meters long. He’s the size of a walnut, and isn’t pictured, but was asked. She’s been seen carrying torn-off jellyfish tentacles as weapons."
+  alt = "A blanket octopus with a crimson and violet cape of webbing streaming out behind her."
+  meters = 2
+  x = 17.6
+  y = 7.5
+
+  [[zones.specimens]]
+  art = "argonaut"
+  width = 1000
+  height = 692
+  small = true
+  name = "Paper nautilus"
+  latin = "Argonauta argo"
+  size = "30 cm"
+  depth = "0–200 m"
+  note = "Not a nautilus, and it isn’t paper. An octopus who made her own shell, out of her own arms, to keep her eggs and some air in."
+  alt = "A small, silvery octopus in a thin, glowing, ribbed shell."
+  meters = 0.3
+
+  [[zones.specimens]]
+  art = "thresher"
+  width = 1200
+  height = 388
+  small = true
+  shape = "wide"
+  name = "Pelagic thresher"
+  latin = "Alopias pelagicus"
+  size = "3 m, half of it tail"
+  depth = "0–300 m"
+  note = "Stuns sardines with a crack of the tail. Comes up to one seamount in the Visayas at dawn to be cleaned, and would rather that you didn’t use the flash."
+  alt = "A pelagic thresher shark, whose tail is as long as its body."
+  meters = 3
+  x = 9
+  y = 5.2
+
+  [[zones.specimens]]
+  art = "oarfish"
+  width = 1200
+  height = 395
+  small = true
+  shape = "wide"
+  name = "Giant oarfish"
+  latin = "Regalecus glesne"
+  size = "8 m"
+  depth = "To 1,000 m"
+  note = "The sea serpent, in every story with one. Hangs straight up and down in the water, and was drawn lying down for the page’s sake."
+  alt = "A giant oarfish, a long silver ribbon with a red crest."
+  meters = 8
+  x = 13.2
+  y = 0.9
+
+[[zones]]
+id = "midnight"
+title = "Midnight"
+depth = "300–3,000 m"
+kind = "plates"
+intro = "The sun’s hardly ever been here. Most of the archive’s in this water, so they’re busy."
+
+  [[zones.specimens]]
+  art = "squid"
+  width = 620
+  height = 2116
+  small = true
+  shape = "tall"
+  name = "Giant squid"
+  latin = "Architeuthis dux"
+  size = "12 m"
+  depth = "300–1,000 m"
+  note = "Known for 150 years from what washed up, and from scars on whales. First photographed alive in 2004. Eyes like dinner plates, for seeing whales coming."
+  alt = "A giant squid, hanging in the dark."
+  meters = 3.5
+  x = 23
+  y = 0.5
+  posts = [["Halfway to the bottom", "/soundings"]]
+
+  [[zones.specimens]]
+  art = "barreleye"
+  width = 1100
+  height = 541
+  small = true
+  name = "Barreleye"
+  latin = "Macropinna microstoma"
+  size = "15 cm"
+  depth = "600–800 m"
+  note = "The green domes are its eyes, which look up through the top of its own head. What look like eyes are nostrils. It knows."
+  alt = "A barreleye fish, whose green eyes are inside of a transparent dome."
+  meters = 0.15
+
+  [[zones.specimens]]
+  art = "vampire"
+  width = 1100
+  height = 683
+  small = true
+  shape = "wide"
+  name = "Vampire squid"
+  latin = "Vampyroteuthis infernalis"
+  size = "30 cm"
+  depth = "600–1,200 m"
+  note = "The vampire squid from hell, in Latin. Isn’t a squid. Eats snow."
+  alt = "A crimson vampire squid, its webbed arms billowing behind it like an opera cloak."
+  meters = 0.3
+
+  [[zones.specimens]]
+  art = "gulper"
+  width = 1100
+  height = 365
+  small = true
+  shape = "wide"
+  name = "Gulper eel"
+  latin = "Eurypharynx pelecanoides"
+  size = "75 cm"
+  depth = "500–3,000 m"
+  note = "A mouth, with some arrangements made for the rest. There’s a light on the end of its tail, and nobody’s sure who it’s for."
+  alt = "A gulper eel with an enormous, billowing mouth."
+  meters = 0.75
+
+  [[zones.specimens]]
+  art = "ghostshark"
+  width = 1100
+  height = 391
+  small = true
+  name = "Ghost shark"
+  latin = "Hydrolagus trolli"
+  size = "1.2 m"
+  depth = "600–2,000 m"
+  note = "Not quite a shark, and not yet a ghost. The stitching on its face is how it feels for electricity. Parted from the sharks almost 400 million years ago and hasn’t written."
+  alt = "A pale ghost shark with seams across its head and a green eye."
+  meters = 1.2
+  x = 20.3
+  y = 6.1
+
+[[zones]]
+id = "dark"
+title = "The dark"
+depth = "200–4,000 m"
+kind = "plates"
+intro = "Everyone brings their own light."
+
+  [[zones.specimens]]
+  art = "anglerfish"
+  width = 1100
+  height = 557
+  small = true
+  shape = "wide"
+  name = "Anglerfish"
+  latin = "Melanocetus johnsonii"
+  size = "15 cm"
+  depth = "1,000–4,000 m"
+  note = "Keeps search, being how things are found down here. About the size of a grapefruit, which is never mentioned in the films."
+  alt = "An anglerfish with long, glassy teeth and a glowing lure."
+  meters = 0.15
+  posts = [["Search", "/search"]]
+
+  [[zones.specimens]]
+  art = "combjelly"
+  width = 1100
+  height = 639
+  small = true
+  shape = "wide"
+  name = "Comb jelly"
+  latin = "Bathocyroe"
+  size = "5 cm"
+  depth = "200–1,000 m"
+  note = "The rainbow isn’t its own light, only ours, broken up by its combs. Without a torch it’s not there at all."
+  alt = "A transparent comb jelly with rows of rainbow light."
+  meters = 0.05
+
+  [[zones.specimens]]
+  art = "dragonfish"
+  width = 1200
+  height = 330
+  small = true
+  shape = "wide"
+  name = "Black dragonfish"
+  latin = "Idiacanthus antrostomus"
+  size = "40 cm"
+  depth = "200–2,000 m"
+  note = "The blackest thing in the collection, and hard to draw for it. She has the teeth. He’s a tenth as long, with no stomach, and has one job."
+  alt = "A long, black dragonfish with rows of blue lights and a lure on its chin."
+  meters = 0.4
+
+  [[zones.specimens]]
+  art = "lanternfish"
+  width = 360
+  height = 151
+  large = 1200
+  name = "Lanternfish"
+  latin = "Myctophidae"
+  size = "10 cm"
+  depth = "300–1,200 m"
+  note = "Goes up every night to eat, and back down by morning, with everyone else it knows. It’s the largest commute there is."
+  alt = "A lanternfish with rows of small lights."
+  meters = 0.1
+  posts = [["The sea floor", "/soundings"]]
+
+  [[zones.specimens]]
+  art = "hatchetfish"
+  width = 320
+  height = 223
+  large = 1100
+  name = "Hatchetfish"
+  latin = "Argyropelecus"
+  size = "8 cm"
+  depth = "200–1,000 m"
+  note = "Lights its own belly to match the sky above, so that it has no shadow. Comes along with the lanternfish, uncredited until now."
+  alt = "A silver hatchetfish with lights along its belly."
+  meters = 0.08
+  posts = [["The sea floor", "/soundings"]]
+
+[[zones]]
+id = "bottom"
+title = "The bottom"
+depth = "Under everything"
+kind = "plates"
+intro = "Beside the first few things that were ever written here, and about as old."
+
+  [[zones.specimens]]
+  art = "jellyfish"
+  width = 1006
+  height = 1347
+  small = true
+  shape = "tall"
+  name = "Deep-sea jellyfish"
+  latin = "Undescribed"
+  size = "Larger than the torch"
+  depth = "The last few articles"
+  note = "Isn’t in any of the books on board. The registrar has left the Latin blank and a polite gap where a name would go."
+  alt = "An enormous, translucent blue jellyfish, trailing fine tentacles."
+  posts = [["Over the sea floor", "/soundings"]]
+
+  [[zones.specimens]]
+  art = "coelacanth"
+  width = 1100
+  height = 366
+  small = true
+  shape = "wide"
+  name = "Coelacanth"
+  latin = "Latimeria chalumnae"
+  size = "1.8 m"
+  depth = "100–500 m"
+  note = "Extinct for 66 million years, until one turned up in a trawler’s catch in 1938. Has declined to comment. Should be much higher up than this, and comes down for the quiet."
+  alt = "A coelacanth, dark blue with ivory blotches."
+  meters = 1.8
+  x = 14.2
+  y = 10.6
+
+  [[zones.specimens]]
+  art = "dumbo"
+  width = 1000
+  height = 689
+  small = true
+  name = "Dumbo octopus"
+  latin = "Grimpoteuthis"
+  size = "30 cm"
+  depth = "1,000–7,000 m"
+  note = "Lives deeper than any other octopus, and gave up ink, since there’s no one to hide from. Flies with its ears."
+  alt = "A pale pink dumbo octopus, with fins like ears."
+  meters = 0.3
+
+  [[zones.specimens]]
+  art = "amphorae"
+  width = 1500
+  height = 568
+  small = true
+  shape = "long"
+  name = "Octopus, at home"
+  latin = "Octopus, sp. unknown"
+  size = "40 cm, without the jars"
+  depth = "The sea floor"
+  note = "Lives in part of a cargo that somebody’s been waiting for since about 150 BC. Knows the way here. That’s how you found it, isn’t it?"
+  alt = "A small red octopus leaning out of the mouth of an ancient clay jar, in a pile of them that’s half buried in the silt."
+  posts = [["The sea floor", "/soundings"]]
+
+[[zones]]
+id = "scale"
+title = "All to scale"
+depth = "1 square = 1 meter"
+kind = "scale"
+intro = "Pages draw everyone about the same size, to be fair. This is what they’re like in the same room."
+
+[[zones]]
+id = "errata"
+title = "Errata"
+depth = "Returned to sender"
+kind = "plates"
+intro = "Collected by mistake, and kept because nobody wanted to be the one to say so."
+
+  [[zones.specimens]]
+  art = "moray"
+  width = 1152
+  height = 549
+  small = true
+  shape = "wide"
+  name = "Honeycomb moray"
+  latin = "Gymnothorax favagineus (?)"
+  size = "1.8 m"
+  depth = "Came up by itself"
+  note = "Catalogued as a fish on Monday. Failed the magnet test on Tuesday. Keeps the page about what’s human, and has strong feelings about it."
+  alt = "A honeycomb moray eel, lunging, whose skin is torn to show that it’s a robot."
+  posts = [["Human", "/human"]]
+
+  [[zones.specimens]]
+  art = "marmot"
+  width = 1056
+  height = 502
+  small = true
+  shape = "wide"
+  name = "Yellow-bellied marmot"
+  latin = "Marmota flaviventris"
+  size = "60 cm"
+  depth = "3,000 m, the other way"
+  note = "Not a creature of the sea. Was asleep on the chart when it was unrolled, and has eaten the trail mix."
+  alt = "A marmot lying on a boulder with a bag of trail mix."
+  posts = [["John Muir Trail", "/john-muir-trail"]]
+
+  [[zones.specimens]]
+  art = "sanderlings"
+  width = 1100
+  height = 169
+  small = true
+  large = 2128
+  shape = "row"
+  name = "Sanderlings, five"
+  latin = "Calidris alba"
+  size = "20 cm each"
+  depth = "Up to the ankles"
+  note = "Strictly speaking, they’ve never been in the water. They’ve run away from every wave they’ve ever met, and come straight back."
+  alt = "Five sanderlings, running."
+  posts = [["Runs", "/runs"]]
+
+[[zones]]
+id = "manifest"
+title = "Lost and found"
+depth = "Some on deck, some not"
+kind = "plates"
+intro = "What the expedition brought, and what it’s since let go of."
+
+  [[zones.specimens]]
+  art = "boat"
+  width = 1300
+  height = 407
+  small = true
+  shape = "wide"
+  name = "The boat"
+  latin = "Look closely at the bow"
+  size = "9 m"
+  note = "From Sequence 113, in Sogod Bay. Seaworthy, in that it’s at sea."
+  alt = "A small wooden dive boat with an orange canopy."
+  posts = [["Soundings", "/soundings"], ["Sequence 113", "/sequences/113"]]
+
+  [[zones.specimens]]
+  art = "helmet"
+  width = 760
+  height = 845
+  small = true
+  name = "Diving helmet"
+  latin = "Copper and brass"
+  size = "25 kg"
+  note = "Nobody’s dived in it. It’s for having a think in."
+  alt = "A copper diving helmet with brass fittings."
+  posts = [["About", "/about"]]
+
+  [[zones.specimens]]
+  art = "gear"
+  width = 900
+  height = 558
+  small = true
+  name = "Diving gear"
+  latin = "One set, laid out"
+  size = "All accounted for"
+  note = "Regulator, mask, fins, knife, torch, watch, gauge. Packed by someone who owns a label maker."
+  alt = "A regulator, mask, watch, gauge, knife, torch, and orange fins, laid out."
+  posts = [["Uses", "/uses"]]
+
+  [[zones.specimens]]
+  art = "sextant"
+  width = 900
+  height = 590
+  small = true
+  name = "Sextant"
+  latin = "With chart and dividers"
+  size = "Arc of 60°"
+  note = "Says where we are now. Sinks to its date as soon as it’s replaced."
+  alt = "A brass sextant on a chart, with dividers."
+  posts = [["Now", "/now"]]
+
+  [[zones.specimens]]
+  art = "echosounder"
+  width = 900
+  height = 605
+  small = true
+  name = "Echo sounder"
+  latin = "Paper trace"
+  size = "8 kg"
+  note = "Counts who’s down there by listening. Deliberately undercounts."
+  alt = "An echo sounder with a trace of the sea floor on paper."
+  posts = [["Stats", "/stats"]]
+
+  [[zones.specimens]]
+  art = "megaphone"
+  width = 900
+  height = 630
+  small = true
+  name = "Megaphone"
+  latin = "Brass, with tassel"
+  size = "60 cm"
+  note = "For addressing the crew, who are underwater."
+  alt = "A brass megaphone with a red tassel."
+  posts = [["Talks", "/talks"]]
+
+  [[zones.specimens]]
+  art = "bottle"
+  width = 900
+  height = 589
+  small = true
+  name = "Message in a bottle"
+  latin = "Barnacles, goose"
+  size = "30 cm"
+  note = "An early mailing list. Open rate unknown."
+  alt = "A green bottle with a scroll in it and barnacles on its side."
+  posts = [["Newsletter", "/newsletter"]]
+
+  [[zones.specimens]]
+  art = "camera"
+  width = 1100
+  height = 775
+  small = true
+  shape = "wide"
+  name = "Underwater camera"
+  latin = "With one sea goldie, curious"
+  size = "35 mm"
+  note = "Dropped. Still working, going by the sequences."
+  alt = "An underwater camera with a flash, and an orange fish looking into its lens."
+  posts = [["Sequences", "/sequences"]]
+
+  [[zones.specimens]]
+  art = "buoy-whole"
+  width = 649
+  height = 1227
+  small = true
+  name = "Mooring buoy"
+  latin = "Iron, repainted"
+  size = "60 cm"
+  note = "Holds the line, and up its end of the conversation."
+  alt = "A round orange buoy with a cream stripe, with barnacles, mussels, and weed growing on its underside, and a short length of chain and frayed rope hanging from it."
+  posts = [["Soundings", "/soundings"]]
+
+  [[zones.specimens]]
+  art = "beanie"
+  width = 300
+  height = 198
+  large = 990
+  name = "Red knit cap"
+  latin = "Standard issue"
+  size = "Fits all"
+  note = "One for each member of the crew. See the frogfish."
+  alt = "A red knit cap."
+
+  [[zones.specimens]]
+  art = "sunk-camera"
+  width = 320
+  height = 207
+  large = 1277
+  shape = "wide"
+  name = "Press camera"
+  latin = "From another magazine"
+  size = "4 × 5"
+  note = "Its flash still goes off, now and then, at nothing. Somebody at Sequences & Shutter will be wanting it."
+  alt = "An old press camera, sunk in silt."
+  posts = [["The sea floor", "/soundings"], ["Sequences & Shutter", "/shutter"]]
+
+  [[zones.specimens]]
+  art = "sunk-cross"
+  width = 280
+  height = 480
+  large = 800
+  name = "Iron cross"
+  latin = "Something in the stone"
+  size = "1.5 m"
+  note = "Astrid says that it isn’t hers, a little quickly."
+  alt = "An ornate black iron cross, leaning in silt."
+  posts = [["The sea floor", "/soundings"], ["Dead Letters", "/dead"]]
+
+  [[zones.specimens]]
+  art = "sunk-letterbox"
+  width = 220
+  height = 371
+  large = 760
+  name = "Letterbox, with raven"
+  latin = "Never installed"
+  size = "1.6 m"
+  note = "Ordered, delivered, and sunk, and then the cross was used instead. The raven’s been waiting for somebody to come by. Hello."
+  alt = "A gothic iron letterbox with a raven on it, sunk in silt."
