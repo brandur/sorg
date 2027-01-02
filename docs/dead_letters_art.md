@@ -59,6 +59,7 @@ Add a dictionary with what the two share, like `COBALT`, and `<name>` and `<name
 * `at`: her top left corner on the canvas (1900 by 3300). Choose it so that all of her fits, and her face is close to where it is in the other standing outfits, around 1000 to 1280 across and 500 to 565 down, because the toggle swaps them in place. Her face is at `at` plus `face` times her size, and she's 2900 tall (`height`).
 * `chest`: where to flatten the paint so that skin there isn't brighter than her face. Leave it out for a high collar.
 * `lip_red`: how red something has to be to count as lips. `.33` works for most drawings. Lower it if part of her mouth is left gray (`.19` for glacier), and raise it if the skin around it turns red.
+* `plum`: for lips so dark that no `lip_red` finds them, and they're left black (`hazard` and `blacklight`).
 * `drips`: ink running from her clothes, as x and y on the figure, length, and width. Start them at hems, sleeves, and hands.
 * `fringe`: raise it if there's a halo of odd colors around her, which is from a drawing with a bad edge.
 * `satin`: paints a wine-colored lining red, everywhere below this height. `nocturne` has one down her sleeves and train.
@@ -79,7 +80,7 @@ Add a dictionary with what the two share, like `COBALT`, and `<name>` and `<name
 * `sight`: where to cut her portrait and the strip with her eyes, as a center and the width between her eyes if both could be seen. It's for someone in profile, who only has one in `eyes` (`photographer`).
 * `plaid`, `tights`, and `lining` are each for a problem that one outfit had. See their comments in `Painting`.
 
-Cybergoth outfits also need inks: `replace(CYBERGOTH, neon=…, acid=…, wash=…)`. `neon` is which color in the drawing to keep as neon (`lime`, `cyan`, `mint`, `cobalt`, or `violet`), and `acid` is what to paint it as. For another color, add a mask for it where `lime` is set in `paint_figure`, by how its channels differ. It shouldn't catch her skin, hair, or eyes. If the neon is close to violet, change `wash` too, or it'll disappear into what's behind her.
+Cybergoth outfits also need inks: `replace(CYBERGOTH, neon=…, acid=…, wash=…)`. `neon` is which color in the drawing to keep as neon (`lime`, `yellow`, `cyan`, `mint`, `cobalt`, or `violet`), and `acid` is what to paint it as. For another color, add a mask for it where `lime` is set in `paint_figure`, by how its channels differ. It shouldn't catch her skin, hair, or eyes. If the neon is close to violet, change `wash` too, or it'll disappear into what's behind her.
 
 Then add a wash for her, like `STANDING_COBALT` (see "The washes behind Astrid"), and both to the list in `main`.
 
@@ -96,7 +97,7 @@ Then add a wash for her, like `STANDING_COBALT` (see "The washes behind Astrid")
 * `views/_dead_outfits.tmpl.html`: the toggle, whose order is the order of the buttons. If it's always there, and not a secret, update `--dead-outfits` in `theme_dead.css`, which is how many are in the toggle, and check that the names still fit next to it on `/astrid` on phones.
 * `views/themes/dead/index.tmpl.html` and `pages/astrid.tmpl.html`: her pictures, their alt text, and her description.
 * `views/_dead_end.tmpl.html`, `_dead_eyes.tmpl.html`, and `_dead_booth.tmpl.html`.
-* `content/stylesheets/theme_dead.css`: the list of `data-outfit` rules that hide the others, and under "Where things are in the other outfits", `--dead-pendant-x` and `--dead-pendant-y`. That's the link to `/astrid`, over her moon. **Both** are fractions of the art's *width*: pixels on the 1900px canvas divided by 1900. For something bigger than a pendant, set `--dead-pendant-width` and `--dead-pendant-ratio` too (`light`). In cybergoth, also add the outfit to the rule that hides `.dead_pendant`, which is for when her goggles are the link instead. If her face isn't about .52 across, set `--dead-face-x` there too, the same way, which keeps it in view on phones.
+* `content/stylesheets/theme_dead.css`: the list of `data-outfit` rules that hide the others, and under "Where things are in the other outfits", `--dead-pendant-x` and `--dead-pendant-y`. That's the link to `/astrid`, over her moon. **Both** are fractions of the art's *width*: pixels on the 1900px canvas divided by 1900. For something bigger than a pendant, set `--dead-pendant-width` and `--dead-pendant-ratio` too (`light`). If her face isn't about .52 across, set `--dead-face-x` there too, the same way, which keeps it in view on phones.
 
 If she's wide to her left, she can hide the end of the masthead. The rules after those (`--dead-art-left` and `--dead-art-width`) move or shrink her. If a phone cuts her off on `/astrid`, see the ones for `.dead_poster`.
 

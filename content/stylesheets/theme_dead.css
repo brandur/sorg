@@ -367,6 +367,18 @@
     --dead-face-x: 0.55;
 }
 
+.theme_dead.cybergoth[data-dead-cyber="hazard"] {
+    --dead-pendant-x: 0.618; /* the buckle on her collar, since she isn't wearing a moon */
+    --dead-pendant-y: 0.346;
+    --dead-face-x: 0.55;
+}
+
+.theme_dead.cybergoth[data-dead-cyber="blacklight"] {
+    --dead-pendant-x: 0.459; /* the collar she's holding, since she isn't wearing a moon */
+    --dead-pendant-y: 0.309;
+    --dead-face-x: 0.555;
+}
+
 /* These take up more room to her left, where they'd hide the end of the
    masthead. */
 @media (min-width: 768px) {
@@ -426,6 +438,14 @@
         --dead-art-width: clamp(480px, 57vw, 900px);
         --dead-art-left: calc(100% - var(--dead-art-width) * 0.87 - max(-3.5rem, 50vw - 850px));
     }
+
+    .theme_dead.cybergoth[data-dead-cyber="hazard"] {
+        --dead-art-left: calc(100% - var(--dead-art-width) * 0.92 - max(-3.5rem, 50vw - 850px));
+    }
+
+    .theme_dead.cybergoth[data-dead-cyber="blacklight"] {
+        --dead-art-left: calc(100% - var(--dead-art-width) * 0.91 - max(-3.5rem, 50vw - 850px));
+    }
 }
 
 /* The build offers AVIF versions of images in pages, but not of those in here.
@@ -466,6 +486,8 @@
 .theme_dead:not([data-dead-cyber="glacier"]) [data-outfit="glacier"],
 .theme_dead:not([data-dead-cyber="cobalt"]) [data-outfit="cobalt"],
 .theme_dead:not([data-dead-cyber="ultraviolet"]) [data-outfit="ultraviolet"],
+.theme_dead:not([data-dead-cyber="hazard"]) [data-outfit="hazard"],
+.theme_dead:not([data-dead-cyber="blacklight"]) [data-outfit="blacklight"],
 .theme_dead:not(.cybergoth) .dead_only_cyber,
 .theme_dead.cybergoth .dead_only_goth {
     display: none !important;
@@ -719,7 +741,7 @@ html.theme_dead .site_foot a:hover {
 }
 
 /* Or her goggles, when they hide it. */
-.theme_dead.cybergoth:not([data-dead-cyber="cyan"], [data-dead-cyber="glacier"], [data-dead-cyber="cobalt"], [data-dead-cyber="ultraviolet"], [data-dead-cyber="light"]) .dead_pendant {
+.theme_dead.cybergoth[data-dead-cyber="cyber"] .dead_pendant {
     display: none;
 }
 
@@ -1252,6 +1274,10 @@ html.theme_dead .site_foot a:hover {
         --dead-art-left: calc(100% - var(--dead-art-width) * 0.83 - max(-2.5rem, 50vw - 800px));
     }
 
+    .theme_dead.cybergoth[data-dead-cyber="blacklight"] .dead_poster {
+        --dead-art-left: calc(100% - var(--dead-art-width) * 0.93 - max(-2.5rem, 50vw - 800px));
+    }
+
     .theme_dead:not(.cybergoth)[data-dead-goth="hiker"] .dead_poster {
         --dead-art-width: clamp(480px, 68vw, 1100px);
         --dead-art-left: calc(100% - var(--dead-art-width) * 0.94 - max(-2.5rem, 50vw - 800px));
@@ -1519,32 +1545,28 @@ html.theme_dead .site_foot a:hover {
 }
 
 .theme_dead {
-    --dead-outfits: 7; /* how many are always in the toggle */
+    --dead-outfits: 7; /* how many are always in the toggle, in both modes */
     --dead-outfit-width: 2.1rem;
     --dead-secret-width: 2.1rem;
     --dead-secret-step: calc(1.7rem + 1px); /* from one row of them to the next, which share a border */
     --dead-secret-block: calc(var(--dead-secret-rows, 0) * var(--dead-secret-step) + 1px); /* how tall they are together */
 }
 
-.theme_dead.cybergoth {
-    --dead-outfits: 5;
-}
-
 /* So that there's room for the names on /astrid next to seven of them. */
 @media (min-width: 768px) and (max-width: 1023px) {
-    .theme_dead:not(.cybergoth) {
+    .theme_dead {
         --dead-outfit-width: 1.7rem;
     }
 }
 
 @media (max-width: 429px) {
-    .theme_dead:not(.cybergoth) {
+    .theme_dead {
         --dead-outfit-width: 1.85rem;
     }
 }
 
 @media (max-width: 389px) {
-    .theme_dead:not(.cybergoth) {
+    .theme_dead {
         --dead-outfit-width: 1.6rem;
     }
 }
@@ -1788,8 +1810,13 @@ html.theme_dead .site_foot a:hover {
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.52);
     }
 
+    .theme_dead.cybergoth:is([data-dead-cyber="hazard"], [data-dead-cyber="blacklight"]) .dead_poster {
+        --dead-art-width: 148vw;
+        --dead-art-left: calc(50% - var(--dead-art-width) * 0.57);
+    }
+
     /* So that the names still fit next to this many outfits. */
-    .theme_dead:not(.cybergoth) .dead_controls {
+    .dead_controls {
         --dead-control-label: 3.1rem;
     }
 

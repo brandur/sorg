@@ -8,7 +8,7 @@
     // Sunday (`test_day`, which theme_browser_test.go has pages use).
     const frame = document.querySelector('iframe');
     const goth = ['girl', 'lolita', 'victorian', 'nocturne', 'plaid', 'ballet', 'rose'];
-    const cyber = ['cyber', 'cyan', 'glacier', 'cobalt', 'ultraviolet'];
+    const cyber = ['cyber', 'blacklight', 'cyan', 'ultraviolet', 'hazard', 'cobalt', 'glacier'];
     const otherPage = '/reading'; // without the secret ones in its toggle
 
     // What dresses her in an outfit that isn't in the toggle, and where.
@@ -281,7 +281,7 @@
 
                 await open('/astrid');
                 await wearing('cyber');
-                equal(shownInToggle(), ['cyber', 'cyan', 'glacier', 'cobalt', 'ultraviolet']);
+                equal(shownInToggle(), cyber);
                 pick('cyan');
                 await wearing('cyan');
 

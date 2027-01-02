@@ -41,7 +41,8 @@ It makes:
     (and each at a smaller size, for phones, as -small)
     cyber*.webp         all of the same for cybergoth mode, in neon
     victorian*.webp, plaid*.webp, lolita*.webp, rose*.webp, ballet*.webp, cyan*.webp, glacier*.webp,
-    cobalt*.webp, ultraviolet*.webp, nocturne*.webp, hiker*.webp,
+    cobalt*.webp, ultraviolet*.webp, hazard*.webp,
+    blacklight*.webp, nocturne*.webp, hiker*.webp,
     editor*.webp, attendant*.webp, operator*.webp, atomic*.webp, keeper*.webp, waitress*.webp, herald*.webp, aurelia*.webp, photographer*.webp, light*.webp  and for her other outfits
 
 For the rest of the site, each as -goth and -cyber:
@@ -102,7 +103,7 @@ class Inks:
     wash: list = None  # the pale wash, if it isn't like the paper
     smoke: list = None # the wash behind headlines and beside stories, which is dark enough to read next to
     acid: list = None  # what's lime in the drawing, and a second colored wash
-    neon: str = "lime"  # which color in the drawing that is, "lime", "cyan", "mint", "cobalt", or "violet"
+    neon: str = "lime"  # which color in the drawing that is, "lime", "yellow", "cyan", "mint", "cobalt", or "violet"
     glow: float = 0    # how much the colored washes and her eyes light up what's around them
     flecks: float = 1  # how many there are around headlines and stories, relative to the usual
     veins: float = 1   # and how strong the veins and rings in that paint are
@@ -175,6 +176,20 @@ CYBERGOTH_ULTRAVIOLET = replace(
     acid=[(0, (26, 0, 58)), (.35, (96, 0, 196)), (.7, (164, 34, 255)), (1, (226, 164, 255))],
     wash=[(0, (22, 26, 66)), (.6, (80, 92, 150)), (1, (190, 204, 238))],
 )
+# Hazard yellow, which has to be warmer than the lime all over the page.
+CYBERGOTH_HAZARD = replace(
+    CYBERGOTH, neon="yellow",
+    acid=[(0, (28, 14, 2)), (.35, (136, 82, 0)), (.7, (255, 206, 0)), (1, (255, 246, 150))],
+)
+# A pinker violet than ultraviolet's, with electric indigo behind her and no pink
+# but her lips.
+CYBERGOTH_BLACKLIGHT = replace(
+    CYBERGOTH, neon="violet",
+    paper=CYBERGOTH_ULTRAVIOLET.paper,
+    acid=[(0, (34, 0, 48)), (.35, (132, 0, 168)), (.7, (222, 30, 246)), (1, (255, 184, 255))],
+    stain=[(0, (14, 6, 92)), (.5, (42, 20, 212)), (1, (86, 62, 255))],
+    wash=CYBERGOTH_ULTRAVIOLET.wash,
+)
 
 # Light itself, for the outfit that's in neither mode, and is meant to look like
 # nothing else on the page: cold white, with no red, violet, or warmth in it.
@@ -204,6 +219,7 @@ class Painting:
     fringe: float = 0  # how many pixels at its edge have garbage colors too
     chest: tuple = None  # its center and radii, to paint it as one flat wash
     lip_red: float = .2  # how red lips are, at least; more for a drawing with rosier skin
+    plum: bool = False  # her lips are too dark for that, and are found by being dark, with no less blue than green
     lining: bool = False  # she's in the dress with a red lining
     satin: float = None  # below this, anything wine-colored is painted red, for a gown lined with it
     scarlet: bool = False  # that satin is a brighter red, with as much green as blue, so look for that too
@@ -307,6 +323,10 @@ COBALT = {"inks": CYBERGOTH_COBALT, "crop": True, "lip_red": .33, "at": (230, 16
           "drips": ((350, 1400, 420, 9), (520, 1440, 300, 7), (690, 1450, 620, 12), (860, 1440, 360, 8), (1040, 1430, 520, 10), (1440, 1530, 420, 7))}
 ULTRAVIOLET = {"inks": CYBERGOTH_ULTRAVIOLET, "crop": True, "lip_red": .33, "at": (330, 160), "face": (.547, .123),
                "drips": ((85, 740, 380, 8), (330, 1400, 420, 9), (430, 1410, 300, 7), (720, 1410, 620, 12), (880, 1390, 360, 8), (975, 1380, 520, 10), (1060, 1330, 420, 7))}
+HAZARD = {"inks": CYBERGOTH_HAZARD, "crop": True, "lip_red": .33, "plum": True, "at": (570, 210), "face": (.475, .1), "chest": (.64, .2, .12, .025), "lids": True,
+          "drips": ((200, 1400, 380, 8), (246, 1740, 420, 8), (326, 1870, 520, 11), (417, 1680, 300, 7), (820, 1440, 360, 8), (945, 1540, 420, 7), (282, 2430, 260, 8))}
+BLACKLIGHT = {"inks": CYBERGOTH_BLACKLIGHT, "crop": True, "lip_red": .33, "plum": True, "at": (540, 210), "face": (.465, .098), "chest": (.47, .19, .1, .025), "lids": True,
+              "drips": ((113, 1045, 420, 8), (200, 1050, 260, 7), (300, 1370, 520, 10), (430, 1380, 300, 7), (610, 1380, 620, 12), (760, 1360, 360, 8), (880, 1410, 420, 7))}
 
 # Each outfit has a drawing for the cover, and a much larger one for /astrid.
 # The two are in the same pose in the same place, so that one can be swapped for
@@ -411,6 +431,14 @@ PAINTINGS = {
                             eyes=[(.5248, .1104, .0075), (.5888, .1197, .0070)], **ULTRAVIOLET),
     "ultraviolet-fine": Painting("astrid-cybergoth-ultraviolet-showcase-4096.webp", lips=(.5400, .1480),
                                  eyes=[(.5262, .1133, .0083), (.5900, .1222, .0080)], **ULTRAVIOLET, **LARGE),
+    "hazard": Painting("astrid-cybergoth-hazard.png", lips=(.4757, .1229),
+                       eyes=[(.4081, .0917, .0102), (.4912, .0822, .0102)], **HAZARD),
+    "hazard-fine": Painting("astrid-cybergoth-hazard-showcase-4096.webp", lips=(.4721, .1253),
+                            eyes=[(.4044, .0944, .0099), (.4870, .0852, .0103)], **HAZARD, **LARGE),
+    "blacklight": Painting("astrid-cybergoth-blacklight.png", lips=(.4732, .1224),
+                           eyes=[(.4106, .0916, .0070), (.4847, .0818, .0084)], **BLACKLIGHT),
+    "blacklight-fine": Painting("astrid-cybergoth-blacklight-showcase-4096.webp", lips=(.4700, .1223),
+                                eyes=[(.4085, .0911, .0088), (.4834, .0811, .0096)], **BLACKLIGHT, **LARGE),
 }
 
 
@@ -637,7 +665,10 @@ def paint_figure(painting):
                                              (y - painting.lips[1] * shape[0]) / (LIPS_RADII[1] * k)))
     lining = smoothstep(.47, .48, y / shape[0]) * (1 - smoothstep(.555, .56, y / shape[0]))
     lining = lining * (1 - smoothstep(.34, .42, light)) * painting.lining  # not her hand
-    red = smoothstep(painting.lip_red, painting.lip_red + .12, redness) * lips + smoothstep(.0, .05, redness * (1 - skin)) * lining
+    lip_red = smoothstep(painting.lip_red, painting.lip_red + .12, redness)
+    if painting.plum:
+        lip_red = np.maximum(lip_red, smoothstep(0, .05, redness) * smoothstep(-.05, -.01, b - g) * (1 - smoothstep(.34, .44, blur(light, 1.5 * k))))
+    red = lip_red * lips + smoothstep(.0, .05, redness * (1 - skin)) * lining
     if painting.satin:  # which has no less blue than green, unlike skin
         red = np.maximum(red, smoothstep(.07, .15, redness) * smoothstep(-.005, .02, b - g) * smoothstep(-.01, .01, y / shape[0] - painting.satin))
     if painting.scarlet:  # skin this red has much less blue than green
@@ -669,6 +700,8 @@ def paint_figure(painting):
         lime = smoothstep(.015, .05, blur(np.minimum(g, b) - r, 2 * f)) * smoothstep(.12, .24, light) * (1 - face)
     elif painting.inks.neon == "cobalt":
         lime = smoothstep(.1, .28, b - np.maximum(r, g))
+    elif painting.inks.neon == "yellow":  # with a little more red than lime, but nowhere near as much as skin
+        lime = smoothstep(.1, .28, np.minimum(r, g) - b) * smoothstep(-.17, -.1, g - r)
     elif painting.inks.neon == "violet":  # her lips have no blue, and her eyes have no red
         lime = smoothstep(.1, .3, np.minimum(r * 1.3, b) - g)
     else:
@@ -757,7 +790,7 @@ def paint_figure(painting):
     tone = np.clip(tone + glints * .3 * (.35 + .65 * face), 0, 1)
 
     color = ramp(tone, painting.inks.paper)
-    red_tone = np.clip(np.interp(light, [.05, .2, .36, .6, .85], [.02, .34, .58, .82, 1]) - .3 * lines, 0, 1)
+    red_tone = np.clip(np.interp(light * (1.9 if painting.plum else 1), [.05, .2, .36, .6, .85], [.02, .34, .58, .82, 1]) - .3 * lines, 0, 1)
     painted_red = np.maximum(painted_red, emblem)  # the brushes lose its thin lines
     red_tone = np.maximum(red_tone, .72 * smoothstep(0, .3, emblem))
     painted_red = np.clip(painted_red, 0, 1)[..., None]
@@ -1131,6 +1164,30 @@ STANDING_ULTRAVIOLET = STANDING | {
     "acid": [(1700, 1330, 190, 270, 1), (980, 2260, 220, 190, .92)],
     "acid_runs": [(1640, 1420, 640, 9), (1730, 1440, 980, 12), (1800, 1340, 420, 7), (900, 2330, 420, 8), (1000, 2350, 560, 11), (1080, 2320, 330, 7)],
     "acid_flecks": [((1680, 1250), (230, 420), 170, 14), ((980, 2230), (320, 300), 130, 11)],
+}
+# One elbow's out and one foot's up behind her, with a puddle under it.
+STANDING_HAZARD = STANDING | {
+    "seed": 3000,
+    "pale": [(1060, 760, 760, 740, 1), (1040, 1700, 640, 900, .9), (980, 2850, 740, 330, .76)],
+    "halo": [(1060, 620, 540, 470, 1), (1080, 1960, 420, 480, .84)],
+    "stain": [(470, 640, 300, 290, 1), (370, 980, 180, 240, .8)],
+    "stain_runs": [(310, 920, 620, 9), (410, 1060, 1080, 14), (500, 980, 460, 8), (250, 840, 420, 7)],
+    "stain_flecks": [((450, 700), (310, 330), 190, 15)],
+    "acid": [(1630, 1180, 220, 270, 1), (640, 2140, 210, 190, .88)],
+    "acid_runs": [(1570, 1260, 640, 9), (1680, 1290, 980, 12), (1760, 1190, 420, 7), (560, 2200, 420, 8), (670, 2230, 560, 11)],
+    "acid_flecks": [((1610, 1100), (260, 420), 170, 14), ((640, 2110), (300, 300), 130, 11)],
+}
+# Her sleeves are wide and glow, so the brightest violet is away from them.
+STANDING_BLACKLIGHT = STANDING | {
+    "seed": 3100,
+    "pale": [(1060, 760, 780, 740, 1), (1060, 1700, 660, 900, .9), (1000, 2850, 760, 330, .78)],
+    "halo": [(1060, 620, 560, 470, 1), (1040, 2000, 460, 500, .86)],
+    "stain": [(440, 620, 310, 300, 1), (350, 980, 190, 250, .85), (1660, 1560, 180, 220, .8)],
+    "stain_runs": [(290, 920, 620, 9), (390, 1060, 1080, 14), (480, 980, 460, 8), (230, 840, 420, 7), (1640, 1680, 720, 10)],
+    "stain_flecks": [((430, 690), (310, 330), 190, 15)],
+    "acid": [(1660, 660, 200, 230, .95), (620, 2200, 220, 190, .9)],
+    "acid_runs": [(1620, 760, 460, 8), (1700, 800, 760, 11), (1770, 720, 380, 7), (550, 2270, 420, 8), (650, 2290, 560, 11)],
+    "acid_flecks": [((1640, 620), (230, 320), 170, 14), ((620, 2170), (300, 300), 130, 11)],
 }
 # Behind her head, and along the floor under her.
 SEATED = {
@@ -1801,7 +1858,7 @@ def make_film_rim(top, bottom):
 # Outfits whose files are smaller, with settings chosen by comparing them to lossless
 # ones at full size. Add new outfits here. Older ones aren't, so that painting them again
 # makes the same files.
-LEANER = ("light",)
+LEANER = ("light", "hazard", "blacklight")
 
 
 def is_leaner(name):
@@ -1858,7 +1915,9 @@ def main():
                              ("cyber", CYBERGOTH, STANDING), ("cyan", CYBERGOTH_CYAN, STANDING_CYAN),
                              ("glacier", CYBERGOTH_GLACIER, STANDING_GLACIER),
                              ("cobalt", CYBERGOTH_COBALT, STANDING_COBALT),
-                             ("ultraviolet", CYBERGOTH_ULTRAVIOLET, STANDING_ULTRAVIOLET)):
+                             ("ultraviolet", CYBERGOTH_ULTRAVIOLET, STANDING_ULTRAVIOLET),
+                             ("hazard", CYBERGOTH_HAZARD, STANDING_HAZARD),
+                             ("blacklight", CYBERGOTH_BLACKLIGHT, STANDING_BLACKLIGHT)):
         art |= {
             f"{name}-full": (lambda name=name: leave_alone(PAINTINGS[f"{name}-fine"]), 88),
             f"{name}-fog": (lambda inks=inks, plan=plan: fog(inks, plan), 74),

@@ -108,7 +108,7 @@
         // back to the first after the last. They're the names of her art, and
         // theme_dead.css and theme_test.go list them too.
         function pickedOutfit(mode) {
-            var outfits = { goth: ['girl', 'lolita', 'victorian', 'nocturne', 'plaid', 'ballet', 'rose'], cyber: ['cyber', 'cyan', 'glacier', 'cobalt', 'ultraviolet'] };
+            var outfits = { goth: ['girl', 'lolita', 'victorian', 'nocturne', 'plaid', 'ballet', 'rose'], cyber: ['cyber', 'blacklight', 'cyan', 'ultraviolet', 'hazard', 'cobalt', 'glacier'] };
             var picked = localStorage.getItem('dead_' + mode);
             return outfits[mode].indexOf(picked) === -1 ? outfits[mode][new Date().getDay() % outfits[mode].length] : picked;
         }
