@@ -1849,6 +1849,11 @@ html.theme_soundings .site_foot a:hover {
     font: inherit;
 }
 
+/* A section on /about that's only there in this theme. */
+.theme_soundings .soundings_about {
+    display: block;
+}
+
 /* Three lines tall: its top's level with the first line's capitals, and it sits on the
    third's baseline. Its line height and top padding have to add up to less than three
    lines of text (.86em), or a fourth is indented too. */

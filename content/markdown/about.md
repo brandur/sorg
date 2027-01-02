@@ -43,3 +43,11 @@ In the spirit of mutual respect, though I use LLMs for proofreading, blurbs, and
 This site was initially designed with a boatload of custom CSS which over the years became a rat's nest in which it was difficult to change anything without breaking something else. I've since simplified things and moved it all over to [Tailwind](https://tailwindcss.com/), now being of the opinion that CSS as a concept is fundamentally unmaintainable.
 
 Some alternate site themes are available including [Soundings](/soundings), an oceanographer's view on technology, along with a few hidden ones.
+
+<div class="soundings_about hidden" data-search-skip>
+
+## Soundings (#soundings)
+
+Soundings is the oceanographer's theme, providing a perspective on western tech from a dive boat out in the Pacific. It's inspired by my love of diving, the ocean, and _The Life Aquatic_. It's far more elaborate than most web design on purpose in pursuit of resurrecting a more interesting [age of the web](/fragments/2nd-golden-age). Look for the frogfish in the reef.
+
+</div>
