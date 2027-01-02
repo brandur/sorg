@@ -252,10 +252,10 @@
     --dead-face-x: 0.539;
 }
 
-.theme_dead:not(.cybergoth)[data-dead-goth="academia"] {
-    --dead-pendant-x: 0.596; /* on her tie */
-    --dead-pendant-y: 0.4905;
-    --dead-face-x: 0.554;
+.theme_dead:not(.cybergoth)[data-dead-goth="editor"] {
+    --dead-pendant-x: 0.589; /* on her tie */
+    --dead-pendant-y: 0.474;
+    --dead-face-x: 0.56;
 }
 
 .theme_dead:not(.cybergoth)[data-dead-goth="attendant"] {
@@ -425,7 +425,7 @@
 .theme_dead:not([data-dead-goth="victorian"]) [data-outfit="victorian"],
 .theme_dead:not([data-dead-goth="nocturne"]) [data-outfit="nocturne"],
 .theme_dead:not([data-dead-goth="hiker"]) [data-outfit="hiker"],
-.theme_dead:not([data-dead-goth="academia"]) [data-outfit="academia"],
+.theme_dead:not([data-dead-goth="editor"]) [data-outfit="editor"],
 .theme_dead:not([data-dead-goth="attendant"]) [data-outfit="attendant"],
 .theme_dead:not([data-dead-goth="operator"]) [data-outfit="operator"],
 .theme_dead:not([data-dead-goth="atomic"]) [data-outfit="atomic"],
@@ -1588,8 +1588,8 @@ html.theme_dead .site_foot a:hover {
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.57);
     }
 
-    /* And with her sleeves, her coat, a tray, or her arms, out. */
-    .theme_dead:not(.cybergoth):is([data-dead-goth="nocturne"], [data-dead-goth="hiker"], [data-dead-goth="academia"], [data-dead-goth="operator"], [data-dead-goth="keeper"], [data-dead-goth="waitress"], [data-dead-goth="android"], [data-dead-goth="photographer"]) .dead_poster {
+    /* And with her sleeves, a tray, or her arms, out. */
+    .theme_dead:not(.cybergoth):is([data-dead-goth="nocturne"], [data-dead-goth="hiker"], [data-dead-goth="editor"], [data-dead-goth="operator"], [data-dead-goth="keeper"], [data-dead-goth="waitress"], [data-dead-goth="android"], [data-dead-goth="photographer"]) .dead_poster {
         --dead-art-width: 132vw;
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.507);
     }

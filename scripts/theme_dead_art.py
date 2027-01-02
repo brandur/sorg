@@ -42,7 +42,7 @@ It makes:
     cyber*.webp         all of the same for cybergoth mode, in neon
     victorian*.webp, plaid*.webp, ballet*.webp, cyan*.webp, glacier*.webp,
     cobalt*.webp, ultraviolet*.webp, nocturne*.webp, hiker*.webp,
-    academia*.webp, attendant*.webp, operator*.webp, atomic*.webp, keeper*.webp, waitress*.webp, herald*.webp, aurelia*.webp, photographer*.webp  and for her other outfits
+    editor*.webp, attendant*.webp, operator*.webp, atomic*.webp, keeper*.webp, waitress*.webp, herald*.webp, aurelia*.webp, photographer*.webp  and for her other outfits
 
 For the rest of the site, each as -goth and -cyber:
 
@@ -236,9 +236,9 @@ NOCTURNE = {"inks": GOTH, "crop": True, "lip_red": .33, "height": 2760, "at": (1
 # Everything oxblood on her is red: the cord on her hat, ribbons, and laces.
 HIKER = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (190, 160), "face": (.537, .112), "satin": .01, "lids": True, "lamp": (.058, .413, .046, .032),
          "drips": ((95, 1330, 420, 9), (330, 1390, 300, 8), (560, 1530, 420, 8), (880, 1480, 380, 9), (1010, 1370, 260, 7), (1420, 2020, 420, 8), (240, 2760, 160, 7), (1010, 2880, 120, 7))}
-# Her tie and the lining of her coat are green, which goth mode doesn't have.
-ACADEMIA = {"inks": GOTH, "crop": True, "lip_red": .21, "at": (230, 230), "face": (.55, .092), "chest": (.53, .24, .17, .09), "green": True, "lids": True,
-            "drips": ((60, 2270, 380, 9), (230, 2310, 300, 8), (420, 1510, 420, 9), (700, 1540, 520, 11), (1000, 1560, 380, 8), (1200, 2300, 260, 8), (1400, 2230, 420, 9))}
+# Her tie is green, which goth mode doesn't have. Her lips are black in the drawing, and stay that way.
+EDITOR = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (500, 230), "face": (.505, .101), "chest": (.43, .25, .28, .1), "tights": (0, .49), "green": True, "lids": True,
+          "drips": ((136, 1340, 420, 9), (320, 1378, 300, 7), (560, 1409, 520, 11), (845, 1409, 380, 8), (890, 1332, 260, 7), (82, 1601, 360, 7), (890, 800, 420, 8), (330, 2880, 160, 7), (1000, 2880, 160, 7))}
 # Their scarf, tie, piping, and stool are already red.
 ATTENDANT = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (630, 215), "face": (.585, .104), "tights": (0, .54), "satin": .01, "lids": True,
              "drips": ((190, 1540, 420, 9), (330, 1550, 300, 7), (480, 1550, 560, 11), (610, 1530, 380, 8), (120, 1170, 330, 7), (640, 1160, 420, 8))}
@@ -313,10 +313,11 @@ PAINTINGS = {
                       eyes=[(.5122, .0983, .0064), (.5642, .1087, .0062)], **HIKER),
     "hiker-fine": Painting("astrid-hiker-showcase-4096.webp", lips=(.5265, .1320),
                            eyes=[(.5087, .0986, .0070), (.5630, .1093, .0064)], **HIKER, **LARGE),
-    "academia": Painting("astrid-academia.png", lips=(.5390, .1176),
-                         eyes=[(.5203, .0804, .0072), (.5793, .0904, .0066)], **ACADEMIA),
-    "academia-fine": Painting("astrid-academia-showcase-4096.webp", lips=(.5385, .1181),
-                              eyes=[(.5205, .0808, .0074), (.5793, .0903, .0067)], **ACADEMIA, **LARGE),
+    "editor": Painting("astrid-editor.png", lips=(.5030, .1213),
+                       eyes=[(.4832, .0867, .0076), (.5522, .0940, .0071)], **EDITOR),
+    # Her hair is higher in this one, so she's a little taller, for the rest of her to line up with the other.
+    "editor-fine": Painting("astrid-editor-showcase-4096.webp", lips=(.5000, .1312),
+                            eyes=[(.4786, .0977, .0085), (.5510, .1040, .0078)], **EDITOR | LARGE | {"height": 2935, "at": (500, 195), "face": (.5, .1115)}),
     "attendant": Painting("astrid-attendant.png", lips=(.5730, .1222),
                           eyes=[(.5394, .0877, .0124), (.6549, .0967, .0108)], **ATTENDANT),
     "attendant-fine": Painting("astrid-attendant-showcase-4096.webp", lips=(.5730, .1229),
@@ -1015,11 +1016,11 @@ STANDING_PHOTOGRAPHER = STANDING | {
     "stain_runs": [(240, 1020, 620, 9), (330, 1180, 1040, 14), (430, 1070, 460, 8), (190, 940, 420, 7)],
     "stain_flecks": [((380, 820), (290, 340), 190, 15)],
 }
-# There's paint behind all of her coat, which is wide, and black.
-STANDING_ACADEMIA = STANDING | {
-    "seed": 1700,
-    "pale": [(1060, 760, 740, 720, 1), (980, 1800, 880, 960, .95), (1000, 2850, 800, 330, .8)],
-    "halo": [(1060, 620, 520, 460, 1), (330, 2050, 300, 560, .8), (1640, 1950, 270, 560, .8)],
+# Her skirt, tights, and shoes are what would be lost on black.
+STANDING_EDITOR = STANDING | {
+    "seed": 2700,
+    "pale": [(1060, 760, 740, 720, 1), (1010, 1650, 680, 900, .95), (1050, 2850, 760, 340, .85)],
+    "halo": [(1060, 560, 520, 440, 1), (1010, 1600, 520, 400, .9), (1060, 2200, 420, 460, .8), (1060, 2850, 740, 330, .95)],
     "stain": [(470, 760, 300, 310, 1), (360, 1120, 180, 240, .8)],
     "stain_wide": [(1900, 2250, 240, 320, .9)],
     "stain_runs": [(300, 1040, 620, 9), (380, 1180, 1040, 14), (470, 1080, 460, 8), (240, 960, 420, 7)],
@@ -1693,7 +1694,7 @@ def main():
     outfits = [name for name in PAINTINGS if not name.endswith("-fine")]
     art = {name: (lambda painting=painting: paint(painting), 86) for name, painting in PAINTINGS.items()}
     for name, inks, plan in (("girl", GOTH, STANDING), ("victorian", GOTH, STANDING_VICTORIAN), ("nocturne", GOTH, STANDING_NOCTURNE),
-                             ("hiker", GOTH, STANDING_HIKER), ("academia", GOTH, STANDING_ACADEMIA),
+                             ("hiker", GOTH, STANDING_HIKER), ("editor", GOTH, STANDING_EDITOR),
                              ("attendant", GOTH, STANDING_ATTENDANT), ("operator", GOTH, STANDING_OPERATOR),
                              ("atomic", GOTH, STANDING_ATOMIC), ("keeper", GOTH, STANDING_KEEPER),
                              ("waitress", GOTH, STANDING_WAITRESS),

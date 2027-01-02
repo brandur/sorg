@@ -12,7 +12,7 @@
     // What dresses her in an outfit that isn't in the toggle, and where.
     const charms = [
         { name: 'lantern', page: '/john-muir-trail', outfit: 'hiker', key: 'dead_lantern' },
-        { name: 'logbook', page: '/stats', outfit: 'academia', key: 'dead_logbook' },
+        { name: 'logbook', page: '/stats', outfit: 'editor', key: 'dead_logbook' },
         { name: 'window', page: '/now', outfit: 'attendant', key: 'dead_window' },
         { name: 'switchboard', page: '/uses', outfit: 'operator', key: 'dead_switchboard' },
         { name: 'atom', page: '/atoms', outfit: 'atomic', key: 'dead_atom' },
@@ -272,7 +272,7 @@
                 find('.dead_charm').click();
                 await wearing(second.outfit);
                 await charmIs('true');
-                equal(shownInToggle(), [...goth, 'hiker', 'academia']);
+                equal(shownInToggle(), [...goth, 'hiker', 'editor']);
 
                 await open(first.page);
                 await wearing(second.outfit);
@@ -431,9 +431,9 @@
 
             // Only when it's asked for.
             find('.dead_charm').click();
-            await wearing('academia');
+            await wearing('editor');
             await open(logbook.page + '?dead');
-            await wearing('academia');
+            await wearing('editor');
         },
 
         async 'going back to a page shows what was turned on in the meantime'() {

@@ -61,7 +61,7 @@ Add a dictionary with what the two share, like `COBALT`, and `<name>` and `<name
 * `drips`: ink running from her clothes, as x and y on the figure, length, and width. Start them at hems, sleeves, and hands.
 * `fringe`: raise it if there's a halo of odd colors around her, which is from a drawing with a bad edge.
 * `satin`: paints a wine-colored lining red, everywhere below this height. `nocturne` has one down her sleeves and train.
-* `green`: paints anything green red, like a tie and a silk lining (`academia`).
+* `green`: paints anything green red, like a tie (`editor`).
 * `lamp`: paints the light in a lantern red, given the center and radii of its glass (`hiker`).
 * `scarlet`: does it for satin that's a brighter red too, along with anything else that color, like a cherry or the soles of her shoes (`waitress`). `satin` alone leaves it blotchy.
 * `chrome`: paints anything silver below this height as dark metal where only the brightest parts shine (`atomic`). Otherwise it's as pale as her skin, and she looks undressed.

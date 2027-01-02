@@ -219,7 +219,7 @@ Astrid has a few outfits for each mode. A toggle on the cover, where Sequences &
 | Goth | `victorian` | Victorian gown with a train |
 | Goth | `nocturne` | Velvet evening gown with moths on its sleeves |
 | Goth | `hiker` | Hiking gear, a rucksack, and a lantern, which isn’t in the toggle until it’s found (see "Secret outfits") |
-| Goth | `academia` | A professor’s coat, tie, and books, which isn’t in the toggle until it’s found (see "Secret outfits") |
+| Goth | `editor` | An editor’s shirt, tie, and leather skirt, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `attendant` | A flight attendant’s uniform and cap, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `operator` | A switchboard operator’s dress, headset, and stool, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `atomic` | A silver catsuit from the atomic age, which isn’t in the toggle until it’s found (see "Secret outfits") |
@@ -246,7 +246,7 @@ Eleven goth outfits aren't in the toggle, and nothing says so. Each of ten is pu
 | Page | Under | Charm | Outfit | In local storage |
 | --- | --- | --- | --- | --- |
 | `/john-muir-trail` | "She only hikes at night." | A lantern, which lights (`views/_dead_lantern.tmpl.html`) | `hiker` | `dead_lantern` |
-| `/stats` | "She doesn't show up in the logs." | A logbook, which opens, and has one name in it in red (`views/_dead_logbook.tmpl.html`) | `academia` | `dead_logbook` |
+| `/stats` | "She doesn't show up in the logs." | A logbook, which opens, and has one name in it in red (`views/_dead_logbook.tmpl.html`) | `editor` | `dead_logbook` |
 | `/now` | "You just missed her." | An airplane window, whose shade goes up on a red sky with her moon in it (`views/_dead_window.tmpl.html`) | `attendant` | `dead_window` |
 | `/uses` | "She uses black." | A switchboard, which connects a call: a cord between two sockets, whose lamps light red (`views/_dead_switchboard.tmpl.html`) | `operator` | `dead_switchboard` |
 | `/atoms` | "Don’t blink." | An atom, whose electrons go around (`views/_dead_atom.tmpl.html`) | `atomic` | `dead_atom` |
