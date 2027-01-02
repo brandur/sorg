@@ -40,7 +40,7 @@ It makes:
     girl-eyes.webp      only her eyes, photocopied and torn out, from the same
     (and each at a smaller size, for phones, as -small)
     cyber*.webp         all of the same for cybergoth mode, in neon
-    victorian*.webp, plaid*.webp, ballet*.webp, cyan*.webp, glacier*.webp,
+    victorian*.webp, plaid*.webp, lolita*.webp, ballet*.webp, cyan*.webp, glacier*.webp,
     cobalt*.webp, ultraviolet*.webp, nocturne*.webp, hiker*.webp,
     editor*.webp, attendant*.webp, operator*.webp, atomic*.webp, keeper*.webp, waitress*.webp, herald*.webp, aurelia*.webp, photographer*.webp  and for her other outfits
 
@@ -274,6 +274,9 @@ ANDROID = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (480, 140), "face":
 # black, so they need more light on their folds.
 PHOTOGRAPHER = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (360, 170), "face": (.70, .14), "sight": (.725, .137, .098), "folds": 2, "tights": (0, .46), "plain": (.462, .905),
                 "drips": ((60, 2540, 420, 9), (330, 1290, 300, 7), (800, 1330, 520, 10), (560, 2620, 380, 8), (1010, 980, 420, 8), (1060, 960, 260, 7), (150, 2200, 360, 7))}
+# She's black all over but for her face, hair and lips included, so her clothes need more light on their folds.
+LOLITA = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (455, 140), "face": (.5, .142), "folds": 1.5, "tights": (0, .565), "lids": True,
+          "drips": ((196, 1551, 420, 9), (406, 1586, 300, 7), (669, 1586, 560, 11), (880, 1586, 380, 8), (1020, 1524, 260, 7), (47, 1612, 380, 7), (1134, 1524, 460, 8), (441, 2880, 160, 7), (880, 2880, 160, 7))}
 PLAID = {"inks": GOTH, "crop": True, "lip_red": .33, "at": (455, 150), "face": (.527, .142), "chest": (.535, .243, .2, .035), "plaid": (.345, .535),
          "drips": ((110, 1530, 420, 9), (300, 1540, 260, 7), (560, 1555, 520, 10), (820, 1530, 640, 11), (930, 1470, 330, 7), (40, 1600, 300, 6))}
 BALLET = {"inks": GOTH, "crop": True, "lip_red": .33, "canvas": (1900, 2400), "height": 1353, "at": (330, 300), "face": (.294, .285),
@@ -359,6 +362,10 @@ PAINTINGS = {
                       eyes=[(.4880, .1281, .0087), (.5665, .1377, .0082)], **PLAID),
     "plaid-fine": Painting("astrid-plaid-mary-janes-v2-showcase-4096.webp", lips=(.504, .1584),
                            eyes=[(.4880, .1300, .0083), (.5610, .1395, .0080)], **PLAID, **LARGE),
+    "lolita": Painting("astrid-lolita.png", lips=(.4797, .1652),
+                       eyes=[(.4686, .1263, .0090), (.5415, .1354, .0082)], brush=.7, **LOLITA),
+    "lolita-fine": Painting("astrid-lolita-showcase-4096.webp", lips=(.4859, .1642),
+                            eyes=[(.4735, .1261, .0088), (.5459, .1347, .0083)], **LOLITA | LARGE | {"at": (449, 140)}),
     "ballet": Painting("astrid-ballet-seated.png", lips=(.2784, .3101),
                        eyes=[(.2668, .2498, .0061), (.3132, .2699, .0056)], **BALLET),
     "ballet-fine": Painting("astrid-ballet-seated-showcase-4096.webp", lips=(.2796, .3109),
@@ -1027,6 +1034,15 @@ STANDING_EDITOR = STANDING | {
     "stain_runs_wide": [(1850, 2400, 600, 12), (1950, 2350, 800, 9), (1780, 2320, 420, 7)],
     "stain_flecks": [((430, 820), (310, 340), 190, 15)],
     "stain_flecks_wide": [((1900, 2250), (240, 320), 130, 14)],
+}
+# Her hair's black too, so it's brightest behind her head, and there's paint behind all of her.
+STANDING_LOLITA = STANDING | {
+    "seed": 2800,
+    "pale": [(1050, 720, 780, 740, 1), (1050, 1500, 800, 800, 1), (1030, 2300, 640, 700, .95), (1030, 2850, 760, 340, .9)],
+    "halo": [(1040, 520, 540, 460, 1), (720, 1020, 320, 420, .9), (1380, 1050, 320, 420, .9), (1050, 1620, 720, 420, .9), (1010, 2250, 460, 480, .9), (1020, 2850, 700, 320, .95)],
+    "stain": [(400, 700, 290, 310, 1), (310, 1040, 180, 230, .8)],
+    "stain_runs": [(220, 960, 620, 9), (310, 1120, 1040, 14), (410, 1010, 460, 8), (170, 880, 420, 7)],
+    "stain_flecks": [((360, 760), (290, 340), 190, 15)],
 }
 # The red starts on her other side, by her raised hand.
 STANDING_PLAID = STANDING | {
@@ -1700,7 +1716,7 @@ def main():
                              ("waitress", GOTH, STANDING_WAITRESS),
                              ("herald", GOTH, STANDING_HERALD), ("aurelia", GOTH, STANDING_AURELIA),
                              ("android", GOTH, STANDING_ANDROID), ("photographer", GOTH, STANDING_PHOTOGRAPHER),
-                             ("plaid", GOTH, STANDING_PLAID), ("ballet", GOTH, SEATED),
+                             ("plaid", GOTH, STANDING_PLAID), ("lolita", GOTH, STANDING_LOLITA), ("ballet", GOTH, SEATED),
                              ("cyber", CYBERGOTH, STANDING), ("cyan", CYBERGOTH_CYAN, STANDING_CYAN),
                              ("glacier", CYBERGOTH_GLACIER, STANDING_GLACIER),
                              ("cobalt", CYBERGOTH_COBALT, STANDING_COBALT),

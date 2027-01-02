@@ -107,7 +107,7 @@
         // /astrid (see _dead_outfits.tmpl.html), or else the first. They're the
         // names of her art, and theme_dead.css and theme_test.go list them too.
         window.deadOutfits = function() {
-            var outfits = { goth: ['girl', 'victorian', 'nocturne', 'plaid', 'ballet'], cyber: ['cyber', 'cyan', 'glacier', 'cobalt', 'ultraviolet'] };
+            var outfits = { goth: ['girl', 'victorian', 'nocturne', 'plaid', 'ballet', 'lolita'], cyber: ['cyber', 'cyan', 'glacier', 'cobalt', 'ultraviolet'] };
             Object.keys(outfits).forEach(function(mode) {
                 var picked = localStorage.getItem('dead_' + mode);
                 root.setAttribute('data-dead-' + mode, outfits[mode].indexOf(picked) === -1 ? outfits[mode][0] : picked);

@@ -324,6 +324,12 @@
     --dead-face-x: 0.42;
 }
 
+.theme_dead:not(.cybergoth)[data-dead-goth="lolita"] {
+    --dead-pendant-x: 0.555; /* her cross, since she isn't wearing a moon */
+    --dead-pendant-y: 0.4537;
+    --dead-face-x: 0.558;
+}
+
 .theme_dead.cybergoth[data-dead-cyber="cyan"] {
     --dead-pendant-x: 0.4595;
     --dead-pendant-y: 0.394;
@@ -437,6 +443,7 @@
 .theme_dead:not([data-dead-goth="aurelia"]) [data-outfit="aurelia"],
 .theme_dead:not([data-dead-goth="plaid"]) [data-outfit="plaid"],
 .theme_dead:not([data-dead-goth="ballet"]) [data-outfit="ballet"],
+.theme_dead:not([data-dead-goth="lolita"]) [data-outfit="lolita"],
 .theme_dead[data-dead-cyber]:not([data-dead-cyber="cyber"]) [data-outfit="cyber"],
 .theme_dead:not([data-dead-cyber="cyan"]) [data-outfit="cyan"],
 .theme_dead:not([data-dead-cyber="glacier"]) [data-outfit="glacier"],
@@ -1261,7 +1268,7 @@ html.theme_dead .site_foot a:hover {
    name of the one that's on, all in columns. */
 .dead_controls {
     --dead-control-label: 4.2rem;
-    --dead-control-end: calc(var(--dead-control-label) + 5 * 2.1rem); /* of the widest toggle */
+    --dead-control-end: calc(var(--dead-control-label) + var(--dead-outfits) * var(--dead-outfit-width)); /* of the widest toggle */
 
     max-width: 25rem;
     margin-bottom: 1.4rem;
@@ -1313,7 +1320,7 @@ html.theme_dead .site_foot a:hover {
     position: relative;
     display: grid;
     place-items: center;
-    width: 2.1rem;
+    width: var(--dead-outfit-width);
     height: 1.7rem;
     color: var(--dead-ash);
     cursor: pointer;
@@ -1385,7 +1392,20 @@ html.theme_dead .site_foot a:hover {
 }
 
 .theme_dead {
+    --dead-outfits: 6; /* how many are always in the toggle */
+    --dead-outfit-width: 2.1rem;
     --dead-secret-width: 2.1rem;
+}
+
+.theme_dead.cybergoth {
+    --dead-outfits: 5;
+}
+
+/* So that there's room for the names on /astrid next to six of them. */
+@media (max-width: 389px) {
+    .theme_dead:not(.cybergoth) {
+        --dead-outfit-width: 1.9rem;
+    }
 }
 
 /* Ten or more only fit if they're smaller, and on the narrowest phones, so do nine. */
@@ -1500,7 +1520,21 @@ html.theme_dead .site_foot a:hover {
 
     :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_foot_closet .dead_toggle .dead_secret {
         top: calc(100% + 0.5rem);
-        left: calc((5 * 2.1rem - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret) * var(--dead-secret-width) - 1px);
+        left: calc((var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret) * var(--dead-secret-width) - 1px);
+        margin-top: 0;
+    }
+}
+
+/* And on the narrowest, neither do four. */
+@media (max-width: 359px) {
+    [data-dead-secrets="4"] .dead_foot_closet .dead_toggle:has(.dead_secret:not([hidden])) {
+        translate: none;
+        margin-bottom: calc(2.2rem + 2px);
+    }
+
+    [data-dead-secrets="4"] .dead_foot_closet .dead_toggle .dead_secret {
+        top: calc(100% + 0.5rem);
+        left: calc((var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret) * var(--dead-secret-width) - 1px);
         margin-top: 0;
     }
 }
@@ -1563,6 +1597,15 @@ html.theme_dead .site_foot a:hover {
     }
 }
 
+@media (max-width: 479px) {
+    .theme_dead:not(.cybergoth)[data-dead-secrets="1"] .dead_controls:has(.dead_secret:not([hidden])) {
+        --dead-secret-top: calc(2.8rem + 2px);
+        --dead-secret-left: var(--dead-control-label);
+        --dead-secret-room: calc(2.1rem + 2px);
+        --dead-name-left: calc(var(--dead-control-end) + 1.1rem);
+    }
+}
+
 .dead_control:has(.dead_secret:not([hidden])) {
     padding-bottom: calc(0.7rem + var(--dead-secret-room, 0px));
 }
@@ -1589,7 +1632,7 @@ html.theme_dead .site_foot a:hover {
     }
 
     /* And with her sleeves, a tray, or her arms, out. */
-    .theme_dead:not(.cybergoth):is([data-dead-goth="nocturne"], [data-dead-goth="hiker"], [data-dead-goth="editor"], [data-dead-goth="operator"], [data-dead-goth="keeper"], [data-dead-goth="waitress"], [data-dead-goth="android"], [data-dead-goth="photographer"]) .dead_poster {
+    .theme_dead:not(.cybergoth):is([data-dead-goth="nocturne"], [data-dead-goth="hiker"], [data-dead-goth="editor"], [data-dead-goth="operator"], [data-dead-goth="keeper"], [data-dead-goth="waitress"], [data-dead-goth="android"], [data-dead-goth="photographer"], [data-dead-goth="lolita"]) .dead_poster {
         --dead-art-width: 132vw;
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.507);
     }
@@ -1624,8 +1667,8 @@ html.theme_dead .site_foot a:hover {
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.52);
     }
 
-    /* So that the names still fit next to another outfit. */
-    .theme_dead:not(.cybergoth) .dead_controls:has(.dead_secret:not([hidden])) {
+    /* So that the names still fit next to this many outfits. */
+    .theme_dead:not(.cybergoth) .dead_controls {
         --dead-control-label: 3.1rem;
     }
 
@@ -1643,20 +1686,20 @@ html.theme_dead .site_foot a:hover {
 @media (max-width: 1023px) {
     :is([data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
         top: calc(-1.75rem - 2px);
-        left: calc(5 * 2.1rem - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
+        left: calc(var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
     }
 }
 
 @media (max-width: 1279px) {
     [data-dead-secrets="9"] .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
         top: calc(-1.75rem - 2px);
-        left: calc(5 * 2.1rem - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
+        left: calc(var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
     }
 }
 
 :is([data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
     top: calc(-1.75rem - 2px);
-    left: calc(5 * 2.1rem - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
+    left: calc(var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
 }
 
 /* Nine or more only fit if they start under the label. */
@@ -1666,7 +1709,7 @@ html.theme_dead .site_foot a:hover {
     }
 
     :is([data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
-        left: calc(var(--dead-control-label) + 5 * 2.1rem - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
+        left: calc(var(--dead-control-label) + var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
     }
 }
 
@@ -1676,7 +1719,7 @@ html.theme_dead .site_foot a:hover {
     }
 
     [data-dead-secrets="9"] .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
-        left: calc(var(--dead-control-label) + 5 * 2.1rem - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
+        left: calc(var(--dead-control-label) + var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secret) * var(--dead-secret-width) + 0.8rem);
     }
 }
 
