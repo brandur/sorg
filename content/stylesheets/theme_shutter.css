@@ -2442,7 +2442,7 @@ html.dark .shutter_toggle svg {
 }
 
 :root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero #subscribe {
-    margin: 0;
+    margin: 1.25rem 0 0; /* as far from the text as the title's baseline is */
 }
 
 :root.theme_shutter :is(.nanoglyph_content, .passages_content) > .shutter_hero #subscribe input[type="email"] {

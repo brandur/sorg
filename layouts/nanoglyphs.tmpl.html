@@ -411,8 +411,19 @@
         }
 
         .web_only .nanoglyph_content .nanoglyph_section #subscribe {
-            display: table;
             margin: 0 auto;
+            max-width: 500px;
+        }
+
+        .web_only .nanoglyph_content .nanoglyph_section #subscribe form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 10px 0;
+        }
+
+        .nanoglyph_content .issue-list li {
+            margin: 20px 0;
         }
 
         .web_only .nanoglyph_content .nanoglyph_section #subscribe input[type=email] {
@@ -420,11 +431,12 @@
             font-family: Helvetica, sans-serif;
             font-size: 15px;
             font-weight: 300;
+            flex: 1 1 200px;
             height: 32px;
             line-height: 1.5em;
-            margin: 10px 10px 10px 0;
+            margin: 0;
+            min-width: 0;
             padding: 2px 6px;
-            vertical-align: bottom;
         }
 
         .dark .web_only .nanoglyph_content .nanoglyph_section #subscribe input[type=email] {
@@ -440,7 +452,7 @@
             font-size: 9px;
             height: 32px;
             letter-spacing: 0.5px;
-            margin: 10px 0 10px 0;
+            margin: 0;
             padding: 0 25px;
             text-align: center;
             text-transform: uppercase;

@@ -1901,6 +1901,7 @@ html.theme_soundings .site_foot a:hover {
 .theme_soundings[data-soundings] .shutter_page :is(.soundings_depths, .soundings_snow, .soundings_shallows, .soundings_creature, .soundings_floor) img {
     display: block;
     width: 100%;
+    max-width: none; /* Passages has a limit of its own for images */
     height: auto;
     user-select: none;
 }
@@ -3920,6 +3921,11 @@ html.theme_soundings .site_foot a:hover {
     padding: clamp(2rem, 5vw, 4.5rem) 20px 1rem;
 }
 
+/* As wide as the layout's text, which is narrower than Nanoglyph's, so that they line up. */
+:root.theme_soundings[data-soundings="article"] .web_only .shutter_page > .shutter_hero.passages_section {
+    max-width: 590px;
+}
+
 :root.theme_soundings[data-soundings="article"] .web_only .shutter_hero > #header {
     display: none;
 }
@@ -3940,8 +3946,9 @@ html.theme_soundings .site_foot a:hover {
 
 :root.theme_soundings[data-soundings="survey"] .web_only .shutter_hero > #header {
     display: flow-root;
-    height: calc(var(--soundings-dive) - var(--soundings-band) - clamp(2rem, 5vw, 5.5rem));
+    min-height: calc(var(--soundings-dive) - var(--soundings-band) - clamp(2rem, 5vw, 5.5rem));
     margin: 0;
+    padding-bottom: 2.5rem; /* so that the list is never up against the form */
 }
 
 :root.theme_soundings[data-soundings="survey"] .web_only .shutter_hero > #header > p {
@@ -3959,7 +3966,8 @@ html.theme_soundings .site_foot a:hover {
 }
 
 :root.theme_soundings .web_only .shutter_page #subscribe {
-    margin: 1.2rem 0 0;
+    max-width: min(36rem, 46vw);
+    margin: calc(.87rem + clamp(.85rem, 1.9vw, 2.12rem)) 0 0; /* as far from the text as the title's baseline is, at any size of title */
     text-align: left;
 }
 
@@ -3976,7 +3984,7 @@ html.theme_soundings .site_foot a:hover {
     align-items: baseline;
     gap: 1.5rem;
     margin: 0;
-    padding: .55rem 0;
+    padding: 1rem 0;
     border-bottom: 1px solid var(--soundings-hair);
 }
 
@@ -3988,22 +3996,35 @@ html.theme_soundings .site_foot a:hover {
 
 :root.theme_soundings[data-soundings="survey"] .web_only .shutter_page .issue-list .published-date {
     flex: none;
+    margin: 0;
     color: var(--soundings-amber);
     font: 500 .74rem / 1 'IBM Plex Mono', ui-monospace, monospace;
     letter-spacing: .07em;
     text-transform: uppercase;
 }
 
+:root.theme_soundings[data-soundings] .shutter_page.shutter_page :is(.shutter_coupon, #subscribe form) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin: .3rem 0;
+}
+
 :root.theme_soundings[data-soundings] .shutter_page.shutter_page :is(.shutter_coupon, #subscribe) input {
     height: 2.7rem;
-    margin: .3rem .4rem .3rem 0;
-    padding: 0 1rem;
+    margin: 0;
+    padding: .2rem 1rem 0; /* Newsreader sits high on its line, so this centers it */
     border: 1px solid var(--soundings-strong);
     border-radius: 2px;
     background: transparent !important;
     color: var(--soundings-strong) !important;
     font: 500 1rem / 1 'Newsreader', Georgia, serif;
     text-transform: none;
+}
+
+:root.theme_soundings[data-soundings] .shutter_page.shutter_page :is(.shutter_coupon, #subscribe) input[type="email"] {
+    flex: 1 1 14rem;
+    min-width: 0;
 }
 
 :root.theme_soundings[data-soundings] .shutter_page.shutter_page :is(.shutter_coupon, #subscribe) input::placeholder {
@@ -4526,6 +4547,10 @@ html.theme_soundings .site_foot a:hover {
     }
 
     :root.theme_soundings[data-soundings="survey"] .web_only .shutter_hero > #header > p {
+        max-width: none;
+    }
+
+    :root.theme_soundings .web_only .shutter_page #subscribe {
         max-width: none;
     }
 

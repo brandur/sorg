@@ -3774,6 +3774,8 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
     margin: 0;
     border: 1px solid var(--dead-ash) !important; /* over the layouts', in dark mode */
     border-radius: 0;
+    padding-top: 0.25rem; /* Special Elite sits high on its line, so this centers it */
+    padding-bottom: 0;
     font: 1rem / 1 var(--dead-type);
 }
 
@@ -3786,7 +3788,7 @@ html.theme_dead.cybergoth .shutter_page .shutter_headline {
 
 :root.theme_dead :is(.shutter_coupon, .web_only .shutter_page .shutter_hero #subscribe) input[type="submit"] {
     flex: none;
-    padding: 0 1.25rem;
+    padding: 0.25rem 1.25rem 0;
     border-color: var(--dead-red) !important;
     background: var(--dead-red) !important;
     letter-spacing: 0;
