@@ -41,6 +41,12 @@ type Source struct {
 	ImageURL    string
 	PublishedAt time.Time
 
+	// Keywords is a comma-separated list of searches that should show this
+	// source before anything else. A search has to be the whole keyword, in any
+	// case ("goth", but not "got" or "goth music"). It's a string rather than a
+	// slice so that a Source can be a map key.
+	Keywords string
+
 	// HTML is the rendered content. Exactly one of HTML or Text should be set.
 	HTML string
 
@@ -71,6 +77,10 @@ type Document struct {
 	// flat list of [start, end) pairs of UTF-16 offsets, because Turbopuffer
 	// doesn't support nested arrays.
 	CodeRanges []int `json:"code_ranges,omitempty"`
+
+	// Keywords are searches that this document is listed first for, in lowercase.
+	// Only a source's first chunk has them. See Source.Keywords.
+	Keywords []string `json:"keywords,omitempty"`
 
 	// ContextText is the body prefixed with the document's title and section
 	// heading. It's what gets embedded and what's sent to the reranker, so that
@@ -133,6 +143,9 @@ func ChunkSource(src *Source) []*Document {
 				Body:        body,
 				CodeRanges:  codeRanges,
 			}
+			if len(docs) == 0 {
+				doc.Keywords = splitKeywords(src.Keywords)
+			}
 			doc.ID = chunkID(docID, doc.Chunk)
 			doc.ContextText = contextText(doc)
 			doc.ContentHash = doc.hash()
@@ -151,6 +164,7 @@ func ChunkSource(src *Source) []*Document {
 			ImageURL:    src.ImageURL,
 			PublishedAt: src.PublishedAt.UTC(),
 			Year:        yearOf(src.PublishedAt),
+			Keywords:    splitKeywords(src.Keywords),
 		}
 		doc.ID = chunkID(docID, 0)
 		doc.ContextText = contextText(doc)
@@ -159,6 +173,23 @@ func ChunkSource(src *Source) []*Document {
 	}
 
 	return docs
+}
+
+// splitKeywords parses Source.Keywords, normalizing each like a query is by
+// keywordFromQuery so that they can be compared.
+func splitKeywords(s string) []string {
+	var keywords []string
+	for keyword := range strings.SplitSeq(s, ",") {
+		if keyword = keywordFromQuery(keyword); keyword != "" {
+			keywords = append(keywords, keyword)
+		}
+	}
+	return keywords
+}
+
+// keywordFromQuery is the keyword that a query would have to match.
+func keywordFromQuery(query string) string {
+	return strings.ToLower(normalizeSpace(query))
 }
 
 // yearOf returns t's year, or 0 for content without a date (like a static
@@ -226,6 +257,11 @@ func (d *Document) hash() string {
 	// hash of (and force reindexing) chunks without any code.
 	if len(d.CodeRanges) > 0 {
 		h.Write(fmt.Appendf(nil, "code_ranges:%v", d.CodeRanges))
+		h.Write([]byte{0})
+	}
+	// Likewise for keywords, which few documents have.
+	if len(d.Keywords) > 0 {
+		h.Write(fmt.Appendf(nil, "keywords:%q", d.Keywords))
 		h.Write([]byte{0})
 	}
 	return hex.EncodeToString(h.Sum(nil))[:32]

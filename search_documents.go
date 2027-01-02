@@ -199,11 +199,12 @@ func renderSearchDocuments(c *builder.Context, anyChanged bool) (bool, error) {
 // it's rendered with the home page.
 func deadSearchSource() *search.Source {
 	return &search.Source{
-		Type:  search.TypePage,
-		Slug:  "dead",
-		Title: "Dead Letters",
-		URL:   "/dead",
-		Text:  deadDescription,
+		Type:     search.TypePage,
+		Slug:     "dead",
+		Title:    "Dead Letters",
+		URL:      "/dead",
+		Keywords: "goth,gothic",
+		Text:     deadDescription,
 	}
 }
 

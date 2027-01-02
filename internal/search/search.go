@@ -25,6 +25,12 @@ const (
 	headingWeight = 1.5
 	bodyWeight    = 1.0
 
+	// keywordsWeight is added for a document with the query as one of its
+	// keywords (see Source.Keywords). It's far more than BM25 gives, so that
+	// the document is always the first keyword match, and so always retrieved.
+	// mergeByDocument then lists it first.
+	keywordsWeight = 100.0
+
 	// prefixWeight scales prefix matches on the query's last word, which
 	// let results appear while a word is still being typed ("postg"). A
 	// prefix clause scores a flat 1.0 per match rather than a real BM25
@@ -490,7 +496,7 @@ func msSince(t time.Time) float64 {
 // includeAttributes are returned for every result. Body is used as a fallback
 // snippet for results whose text has no keyword match to highlight (i.e. they
 // were found by semantic search alone).
-var includeAttributes = []string{"doc_id", "type", "title", "heading", "url", "image_url", "published_at", "body", "code_ranges"}
+var includeAttributes = []string{"doc_id", "type", "title", "heading", "url", "image_url", "published_at", "body", "code_ranges", "keywords"}
 
 func signals(params *Params) []string {
 	var sigs []string
@@ -552,11 +558,17 @@ func keywordRankBy(params *Params) []any {
 		[]any{"Product", titleWeight * prefixWeight, bm25Prefix("title", last)},
 		[]any{"Product", bodyWeight * prefixWeight, bm25Prefix("body", last)},
 		[]any{"Product", recencyWeight, recencyExpr(params.Now)},
+		[]any{"Product", keywordsWeight, keywordsFilter(params.Query)},
 	}}
 }
 
+// keywordsFilter matches documents that have the whole query as a keyword.
+func keywordsFilter(query string) []any {
+	return []any{"keywords", "Contains", keywordFromQuery(query)}
+}
+
 // lexicalFilter matches documents containing at least one non-stopword query
-// token in any text field. It's needed on the keyword subquery because the
+// token in any text field, or that have the query as a keyword. It's needed on the keyword subquery because the
 // recency term in its rank_by would otherwise give every document a nonzero
 // score. Facet counts use it too.
 //
@@ -566,12 +578,13 @@ func keywordRankBy(params *Params) []any {
 // Turbopuffer, while leaving results unchanged in testing. See "Performance
 // notes" in docs/search.md before adding it back.
 func lexicalFilter(query string) []any {
-	query = contentTokens(query)
+	terms := contentTokens(query)
 	prefix := map[string]any{"last_as_prefix": true}
 	return []any{"Or", []any{
-		[]any{"title", "ContainsAnyToken", query, prefix},
-		[]any{"heading", "ContainsAnyToken", query, prefix},
-		[]any{"body", "ContainsAnyToken", query},
+		[]any{"title", "ContainsAnyToken", terms, prefix},
+		[]any{"heading", "ContainsAnyToken", terms, prefix},
+		[]any{"body", "ContainsAnyToken", terms},
+		keywordsFilter(query),
 	}}
 }
 
@@ -929,15 +942,25 @@ func fuseRRF(params *Params, results []QueryResult) []Row {
 // The chunk shown is the highest scoring one, unless a lower scoring chunk
 // has highlighted keyword matches and it doesn't.
 //
-// Documents in preferred, if any, are listed before all others (see
-// exactMatchMaxDocs), each group keeping its order by score.
+// Documents with the query as a keyword (see Source.Keywords) are listed first,
+// in both modes. Then come those in preferred, if any (see exactMatchMaxDocs),
+// and then all others, each group keeping its order by score.
 func mergeByDocument(params *Params, rows []Row, preferred map[string]bool) []*Result {
 	var results []*Result
 	byDoc := make(map[string]*Result)
+	hasKeyword := make(map[string]bool)
+	keyword := keywordFromQuery(params.Query)
 	unfused := isUnfused(params)
 
 	for _, row := range rows {
 		result := resultFromRow(row)
+
+		var keywords []string
+		_ = json.Unmarshal(row["keywords"], &keywords)
+		if slices.Contains(keywords, keyword) {
+			hasKeyword[result.DocID] = true
+		}
+
 		if unfused {
 			result.Score = 1 - result.Score
 		}
@@ -965,6 +988,9 @@ func mergeByDocument(params *Params, rows []Row, preferred map[string]bool) []*R
 	}
 
 	sort.SliceStable(results, func(i, j int) bool {
+		if ki, kj := hasKeyword[results[i].DocID], hasKeyword[results[j].DocID]; ki != kj {
+			return ki
+		}
 		if pi, pj := preferred[results[i].DocID], preferred[results[j].DocID]; pi != pj {
 			return pi
 		}

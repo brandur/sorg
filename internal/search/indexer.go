@@ -76,6 +76,7 @@ func Schema() map[string]any {
 		"chunk":        map[string]any{"type": "int", "filterable": false},
 		"content_hash": map[string]any{"type": "string", "filterable": false},
 		"code_ranges":  map[string]any{"type": "[]int", "filterable": false},
+		"keywords":     map[string]any{"type": "[]string", "filterable": true},
 	}
 }
 
@@ -215,6 +216,9 @@ func docRow(doc *Document) map[string]any {
 	}
 	if len(doc.CodeRanges) > 0 {
 		row["code_ranges"] = doc.CodeRanges
+	}
+	if len(doc.Keywords) > 0 {
+		row["keywords"] = doc.Keywords
 	}
 	return row
 }

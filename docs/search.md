@@ -35,6 +35,8 @@ This was tuned in December 2026 on 45 queries (names, topics, and vague question
 
 At ≤15, "sinatra", "kubernetes", "leica", "kindle", and "tailwind" improved, and "mongodb" got worse (a post saying "Mongo" isn't a keyword match, so it drops below ones that say "mongodb"). Always preferring exact matches wrecked vague queries (0.77 → 0.18 for "how to be productive") and stemming collisions ("cycling" matches "lifecycle"). The threshold is an absolute count tuned on ~2,700 documents, so revisit it if the site grows a lot.
 
+**Keywords.** A source can have keywords (`Keywords` on `search.Source`, separated by commas): searches that list it first, in both modes, whatever its score. /dead has "goth" and "gothic", for example, set in `deadSearchSource`. The search has to be the whole keyword, in any case, so "got" and "goth music" are ranked as usual. They're stored in a `keywords` attribute on the source's first chunk. A match adds 100 to the chunk's keyword score (`keywordsWeight`), so that it's always retrieved, and then `mergeByDocument` lists it first. Like `code_ranges`, they're only in the content hash of chunks that have some.
+
 Pressing enter instead reranks the candidates with the `zeroentropy/zerank-2` cross-encoder (rerank mode). This needs Turbopuffer to fuse with `rerank_by`, which doesn't allow aggregations, so rerank mode sends two requests in parallel:
 
 1. The reranked search (`BuildRerankQuery`), with 10 candidates per subquery to keep the model's latency down.
@@ -144,9 +146,9 @@ Ranking knobs (field weights, RRF weights, recency midpoint) are constants at th
 CI's production deploy job:
 
 1. Runs `make search-index` after deploying the site, if the `TURBOPUFFER_API_KEY` secret is set.
-2. Runs `make search-lambda-deploy` to deploy the `brandur-org-search` Lambda. The function must already exist (see below), or the deploy fails.
+2. Runs `make search-lambda-update` to deploy the `brandur-org-search` Lambda. The function must already exist (see below), or the deploy fails.
 
-This order matters when a change adds an attribute that queries ask for, like `code_ranges`. Turbopuffer rejects a query that includes an attribute missing from the namespace's schema, so the index has to have it before the Lambda starts asking. The steps run in sequence, so if indexing fails, the Lambda isn't deployed.
+This order matters when a change adds an attribute that queries ask for, like `code_ranges` or `keywords`. Turbopuffer rejects a query that includes an attribute missing from the namespace's schema, so the index has to have it before the Lambda starts asking. The steps run in sequence, so if indexing fails, the Lambda isn't deployed.
 
 The Lambda, its function URL, and the CloudFront origin and behavior are created once with:
 

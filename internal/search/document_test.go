@@ -56,6 +56,23 @@ func TestChunkSourceHTML(t *testing.T) {
 	require.NotEqual(t, docs[0].ContentHash, docs[1].ContentHash)
 }
 
+func TestChunkSourceKeywords(t *testing.T) {
+	src := &Source{Type: TypePage, Slug: "dead", Title: "Dead Letters", URL: "/dead", HTML: "<p>One</p><h2>Two</h2><p>Two</p>"}
+	without := ChunkSource(src)
+	src.Keywords = "Goth,  dark   wave,"
+	docs := ChunkSource(src)
+
+	// Only on the first chunk, whose hash changes so that it's reindexed.
+	require.Len(t, docs, 2)
+	require.Equal(t, []string{"goth", "dark wave"}, docs[0].Keywords)
+	require.Empty(t, docs[1].Keywords)
+	require.NotEqual(t, without[0].ContentHash, docs[0].ContentHash)
+	require.Equal(t, without[1].ContentHash, docs[1].ContentHash)
+
+	require.Equal(t, docs[0].Keywords, docRow(docs[0])["keywords"])
+	require.NotContains(t, docRow(docs[1]), "keywords")
+}
+
 func TestChunkSourceRenderedPage(t *testing.T) {
 	docs := ChunkSource(&Source{Type: TypePage, Slug: "about", Title: "About", URL: "/about", HTML: `<!doctype html>
 <html><head><title>About — brandur.org</title><script>var x = 1;</script></head>

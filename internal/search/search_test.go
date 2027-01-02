@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -193,6 +194,7 @@ func TestLexicalFilter(t *testing.T) {
 		[]any{"heading", "ContainsAnyToken", "postgres queues", prefix},
 		// No prefix matching on body: it's very slow (see lexicalFilter).
 		[]any{"body", "ContainsAnyToken", "postgres queues"},
+		[]any{"keywords", "Contains", "why postgres queues"},
 	}}, lexicalFilter("why postgres queues"))
 }
 
@@ -292,6 +294,21 @@ func TestMergeByDocument(t *testing.T) {
 		}, nil)
 		require.Equal(t, []string{"b", "a", "c"}, []string{results[0].DocID, results[1].DocID, results[2].DocID})
 		require.InDelta(t, 0.80, results[0].Score, 1e-9)
+	})
+
+	// A document with the query as a keyword comes before even preferred ones,
+	// in both modes, but not if the query's only part of the keyword.
+	t.Run("KeywordFirst", func(t *testing.T) {
+		withKeyword := append(slices.Clone(rows), row("d:0", "d", 0.001, ""))
+		withKeyword[len(withKeyword)-1]["keywords"] = mustJSON([]string{"goth"})
+
+		for _, mode := range []Mode{ModeFast, ModeRerank} {
+			results := mergeByDocument(&Params{Query: "Goth", Mode: mode, Limit: 2}, withKeyword, map[string]bool{"c": true})
+			require.Equal(t, []string{"d", "c"}, []string{results[0].DocID, results[1].DocID})
+
+			results = mergeByDocument(&Params{Query: "got", Mode: mode, Limit: 10}, withKeyword, nil)
+			require.Equal(t, "d", results[len(results)-1].DocID)
+		}
 	})
 
 	// Preferred documents come first even with lower scores, and the limit

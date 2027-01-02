@@ -282,14 +282,18 @@ jobs:
       # * Publish the lists of photos and videos that production has for builds
       #   without AWS access, like on development machines. See
       #   docs/photographs.md.
-      # * Deploy the search API's Lambda, which must have been created first
-      #   with scripts/search_lambda_setup.sh.
       # * Sync search documents produced by the build to Turbopuffer. Skipped
       #   until the TURBOPUFFER_API_KEY secret is configured.
-      - name: "Deploy: Stats, asset lists, and search"
+      - name: "Deploy: Stats, asset lists, and search index"
         run: >
-          make -j --output-sync=target stats-upload assets-publish-list search-lambda-update
+          make -j --output-sync=target stats-upload assets-publish-list
           ${{ env.TURBOPUFFER_API_KEY != '' && 'search-index' || '' }}
+
+      # After the index, because Turbopuffer rejects queries that use an
+      # attribute the index doesn't have yet. The Lambda must have been created
+      # first with scripts/search_lambda_setup.sh.
+      - name: "Deploy: Search API"
+        run: make search-lambda-update
         env:
           SEARCH_LAMBDA_FUNCTION: brandur-org-search
 
