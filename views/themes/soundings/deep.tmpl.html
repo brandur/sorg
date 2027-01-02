@@ -1,0 +1,230 @@
+{{- template "layouts/themes/soundings.tmpl.html" . -}}
+
+{{- /*
+    Everyone and everything that's been drawn for Soundings, as a specimen inventory. What's
+    in it is in content/deep/_meta.toml, and it's rendered by deep.go.
+
+    Not linked from anywhere: it's found by searching, or by clicking the octopus on the cable
+    at the bottom of /soundings. See "/deep" in docs/themes.md.
+*/ -}}
+
+{{- define "title" -}}The Deep{{.TitleSuffix}}{{- end -}}
+
+{{- define "stylesheets" -}}
+<link href="/assets/{{.Release}}/stylesheets/theme_soundings.css" media="screen" rel="stylesheet" type="text/css">
+<link href="/assets/{{.Release}}/stylesheets/theme_soundings_deep.css" media="screen" rel="stylesheet" type="text/css">
+{{- end -}}
+
+{{- /* Where it's been seen: pages that it's always on, and how many others. */ -}}
+{{- define "deep_seen" -}}
+{{- if or .Posts .Sightings}}
+<p class="deep_seen">
+    {{- range $i, $post := .Posts}}{{if $i}}, {{end}}<a href="{{index $post 1}}">{{index $post 0}}</a>{{end}}
+    {{- if .Sightings}}{{if .Posts}}. {{end}}{{if eq .Sightings 1}}Seen once{{else if eq .Sightings 2}}Seen twice{{else}}Seen {{NumberWithDelimiter ',' .Sightings}} times{{end}}, last beside <a href="{{.Latest.URL}}">{{.Latest.Title}}</a>{{end}}
+</p>
+{{- end}}
+{{- end -}}
+
+{{- define "deep_art" -}}
+{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" .Art) (MapVal "Small" .Small) (MapVal "Large" .Large) (MapVal "Sizes" (or (and (eq .Shape "row") "86vw") (and .Shape "41.5vw") "(max-width: 767px) 45vw, 20vw")) (MapVal "Width" .Width) (MapVal "Height" .Height) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" .Alt))}}
+{{- end -}}
+
+{{- define "deep_specimens" -}}
+<ol class="deep_{{.Kind}}">
+    {{- range .Specimens}}
+    <li class="deep_specimen{{if .Shape}} deep_{{.Shape}}{{end}} deep_art_{{.Art}}" id="{{.Anchor}}" style="--ratio: {{.Width}} / {{.Height}}">
+        <div class="deep_figure" data-scene>
+            {{- if eq .Art "frogfish"}}
+            <button type="button" aria-pressed="false" aria-label="A yellow frogfish. It signs up the crew." data-frogfish>{{template "deep_art" .}}</button>
+            {{- else}}
+            <a href="/assets/images/themes/soundings/{{.Art}}{{if .Large}}-large{{end}}.webp">{{template "deep_art" .}}</a>
+            {{- end}}
+        </div>
+        <div class="deep_label">
+            <p class="deep_number"><b>No. {{printf "%02d" .Number}}</b> <span>{{.Size}}</span></p>
+            <h3>{{.Name}}</h3>
+            <p class="deep_latin">{{.Latin}}</p>
+            <p class="deep_note">{{.Note}}</p>
+            {{- if .Depth}}
+            <p class="deep_depth">{{.Depth}}</p>
+            {{- end}}
+            {{- template "deep_seen" .}}
+        </div>
+    </li>
+    {{- end}}
+</ol>
+{{- end -}}
+
+{{- define "deep_night" -}}
+<div class="deep_night" data-night>
+    <div class="deep_reef">
+        {{- with index .Specimens 0}}
+        <div class="deep_reef_dark">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" .Art) (MapVal "Small" .Small) (MapVal "Width" .Width) (MapVal "Height" .Height) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" "A wall of coral at night, with eight animals in it that hide during the day."))}}</div>
+        <div class="deep_reef_lit">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" .Art) (MapVal "Small" .Small) (MapVal "Width" .Width) (MapVal "Height" .Height) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+        {{- end}}
+        {{- range .Specimens}}
+        <a href="#{{.Anchor}}" style="--x: {{index .Spot 0}}; --y: {{index .Spot 1}}" aria-label="{{.Name}}" data-night-mark="{{.Anchor}}">{{.Number}}</a>
+        {{- end}}
+    </div>
+    <ol>
+        {{- range .Specimens}}
+        <li id="{{.Anchor}}" style="--x: {{index .Spot 0}}; --y: {{index .Spot 1}}; --zoom: {{index .Spot 2}}" data-night-key>
+            <i class="deep_porthole" aria-hidden="true"></i>
+            <div>
+                <p class="deep_number"><b>No. {{printf "%02d" .Number}}</b> <span>{{.Size}}</span></p>
+                <h3>{{.Name}}</h3>
+                <p class="deep_latin">{{.Latin}}</p>
+                <p class="deep_note">{{.Note}}</p>
+            </div>
+        </li>
+        {{- end}}
+    </ol>
+</div>
+{{- end -}}
+
+{{- /* One meter is --meter wide for everyone in it. */ -}}
+{{- define "deep_scale" -}}
+<div class="deep_scale_scroll" tabindex="0" role="region" aria-label="Specimens to scale">
+    <div class="deep_scale">
+        <div class="deep_scale_large">
+            {{- range .Scaled}}
+            <a href="#{{.Anchor}}" style="--x: {{.X}}; --y: {{.Y}}; --long: {{.Meters}}" title="{{.Name}}, {{.Size}}">{{template "deep_art" .}}<span>{{.Number}}</span></a>
+            {{- end}}
+            <p class="deep_scale_bar">5 meters</p>
+        </div>
+        <div class="deep_scale_small">
+            {{- range .ScaledSmall}}
+            <a href="#{{.Anchor}}" style="--long: {{.Meters}}" title="{{.Name}}, {{.Size}}">{{template "deep_art" .}}<span>{{.Number}}</span></a>
+            {{- end}}
+        </div>
+    </div>
+</div>
+{{- end -}}
+
+{{- define "soundings_content" -}}
+{{- /* The rest of the ink from the octopus that brought them here. */}}
+<script>
+    (function() {
+        if (!sessionStorage.getItem('soundings_ink')) return;
+        sessionStorage.removeItem('soundings_ink');
+
+        var ink = document.createElement('div');
+        ink.className = 'deep_ink';
+        ink.addEventListener('animationend', function(e) { if (e.target === ink) ink.remove(); });
+        ink.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
+        document.body.append(ink);
+    })();
+</script>
+
+<div class="soundings deep">
+    <header class="soundings_surface" id="surface">
+        {{template "views/_nav.tmpl.html" .}}
+        <h1 class="soundings_masthead" tabindex="-1">The Deep</h1>
+    </header>
+
+    <div class="soundings_water" data-water>
+        <div class="soundings_sea" data-sea></div>
+        <canvas class="soundings_light" data-light aria-hidden="true"></canvas>
+        <div class="soundings_mooring" aria-hidden="true">
+            <svg class="soundings_rope" data-rope><path></path></svg>
+            <div class="soundings_buoy" data-buoy>{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "buoy") (MapVal "Small" false) (MapVal "Width" 160) (MapVal "Height" 111) (MapVal "Class" "") (MapVal "Eager" true) (MapVal "Alt" ""))}}</div>
+        </div>
+        <div class="soundings_boat" data-boat aria-hidden="true">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "boat") (MapVal "Small" true) (MapVal "Width" 1300) (MapVal "Height" 407) (MapVal "Class" "") (MapVal "Eager" true) (MapVal "Alt" ""))}}</div>
+        <div class="soundings_snow" aria-hidden="true"><canvas data-snow></canvas></div>
+
+        <main>
+            <section class="deep_hero" data-shallows>
+                <div>
+                    <p class="deep_number"><b>Specimen inventory</b> <span>{{len .Inventory.Specimens}} entries</span></p>
+                    <p class="deep_lead">Everyone in the ocean, from the surface to the sea floor.</p>
+                    <p class="deep_note">It’s kept by the day octopus, who has eight arms, a good pen, and nowhere else to be. There have been {{NumberWithDelimiter ',' .Inventory.NumSightings}} sightings so far, and it has the paperwork for all of them.</p>
+                    <nav aria-label="Zones">
+                        <ol>
+                            {{- range .Inventory.Zones}}
+                            <li><a href="#{{.ID}}">{{.Title}}</a>{{if .Specimens}} <span>{{len .Specimens}}</span>{{end}}</li>
+                            {{- end}}
+                            <li><a href="#index">Index</a></li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="deep_registrar" data-scene>{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "reader") (MapVal "Small" true) (MapVal "First" true) (MapVal "Width" 1200) (MapVal "Height" 863) (MapVal "Class" "") (MapVal "Eager" true) (MapVal "Alt" "A red octopus, reading from a large green book."))}}</div>
+            </section>
+
+            {{- range .Inventory.Zones}}
+            <section class="deep_zone" id="{{.ID}}">
+                <header>
+                    <p class="deep_depth">{{.Depth}}</p>
+                    <h2>{{.Title}}</h2>
+                    <p class="deep_intro">{{.Intro}}</p>
+                </header>
+                {{- if eq .Kind "night"}}{{template "deep_night" .}}
+                {{- else if eq .Kind "scale"}}{{template "deep_scale" $.Inventory}}
+                {{- else}}{{template "deep_specimens" .}}
+                {{- end}}
+            </section>
+            {{- end}}
+
+            <section class="deep_zone deep_index" id="index">
+                <header>
+                    <p class="deep_depth">The sea floor</p>
+                    <h2>Index</h2>
+                    <p class="deep_intro">For anyone who scrolled straight down here. The number on the right is how many times each has been seen beside something with a date.</p>
+                </header>
+                <ol>
+                    {{- range .Inventory.Specimens}}
+                    <li><a href="#{{.Anchor}}"><b>{{printf "%02d" .Number}}</b> <span>{{.Name}}</span>{{if .Sightings}} <i>{{.Sightings}}</i>{{end}}</a></li>
+                    {{- end}}
+                </ol>
+            </section>
+        </main>
+
+        <div class="soundings_line" aria-hidden="true"></div>
+
+        <div class="soundings_abyss" data-scene aria-hidden="true">
+            <div class="soundings_lanternfish">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "lanternfish") (MapVal "Small" false) (MapVal "Width" 360) (MapVal "Height" 151) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+            <div class="soundings_hatchetfish">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "hatchetfish") (MapVal "Small" false) (MapVal "Width" 320) (MapVal "Height" 224) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+            <div class="soundings_seabed">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "seabed") (MapVal "Small" true) (MapVal "Width" 3072) (MapVal "Height" 1024) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
+        </div>
+    </div>
+</div>
+
+{{template "views/_foot.tmpl.html" .}}
+
+{{template "views/_lightbox.tmpl.html" .}}
+
+{{- /* Points the torch on the night reef at whoever's being read about, or at the pointer. */}}
+<script>
+    (function() {
+        var night = document.querySelector('[data-night]');
+        var reef = night.querySelector('.deep_reef');
+
+        function aim(x, y) {
+            reef.style.setProperty('--torch-x', x * 100 + '%');
+            reef.style.setProperty('--torch-y', y * 100 + '%');
+            reef.classList.add('is_searching');
+        }
+
+        function rest() { reef.classList.remove('is_searching'); }
+
+        function show(key) {
+            var style = getComputedStyle(key);
+            aim(+style.getPropertyValue('--x'), +style.getPropertyValue('--y'));
+        }
+
+        night.querySelectorAll('[data-night-key]').forEach(function(key) {
+            key.addEventListener('pointerenter', function() { show(key); });
+            key.addEventListener('pointerleave', rest);
+        });
+        reef.addEventListener('pointermove', function(e) {
+            if (e.pointerType === 'touch') return;
+            var r = reef.getBoundingClientRect();
+            aim((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+        }, { passive: true });
+        reef.addEventListener('pointerleave', rest);
+        reef.querySelectorAll('[data-night-mark]').forEach(function(mark) {
+            mark.addEventListener('focus', function() { show(mark); });
+            mark.addEventListener('blur', rest);
+        });
+    })();
+</script>
+{{- end -}}

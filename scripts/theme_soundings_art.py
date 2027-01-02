@@ -17,7 +17,7 @@ that's left to do is to trim them, grade their colors to match each other, and t
 what glows in the dark from a picture on black into light on nothing (`glow`).
 
 Each is an AVIF, and a WebP for browsers without it, with a -small one for phones
-where that's worth it.
+where that's worth it, and a -large one for the few that /deep needs it for.
 
 `chart` is the only one that isn't from a drawing. It's a nautical chart of the sea around
 the Visayas, in an SVG for each mode, from the GEBCO_2020 grid (visayas.npz), which is in
@@ -137,10 +137,17 @@ def whale():
     return trim(load("whale"))
 
 
-def ascend():
-    """Without the opening at the bottom of its collar, since a cable comes out of it."""
-    pixels = trim(load("ascend"))
-    return pixels[:round(pixels.shape[0] * .973)]
+def amphorae():
+    """The silt in front of the jars thins out sooner than it was drawn to, so that the
+    dunes it's put on show through it, instead of stopping at its edge."""
+    pixels = trim(load("amphorae"))
+    height, width = pixels.shape[:2]
+    y, x = np.mgrid[0:height, 0:width].astype(np.float32) / np.array([height, width])[:, None, None]
+    right = np.clip((x - .26) / .08, 0, 1)
+    start = .69 + .08 * right * right * (3 - 2 * right) # below the jar at the left, and then the arm
+    fade = np.clip((y - start) / .2, 0, 1)
+    pixels[..., 3] *= 1 - fade * fade * (3 - 2 * fade)
+    return trim(pixels)
 
 
 def boat():
@@ -174,18 +181,6 @@ def bottle():
     level, which is how it's saved."""
     image = to_image(load("bottle")).convert("RGBa").rotate(21, Image.BICUBIC, expand=True)
     return trim(np.asarray(image.convert("RGBA")).astype(np.float32) / 255)
-
-
-def octopus(end):
-    """The repeater's drawn with a little of its cable at each end. The page draws the
-    rest, which has to come out of the collar in one piece, so this cuts off what's
-    drawn at the end where it does: the left, or on phones, the right."""
-    pixels = trim(load("octopus"))
-    if end == "left":
-        pixels[:, :157, 3] = 0
-    else:
-        pixels[:, 2026:, 3] = 0
-    return pixels
 
 
 def school():
@@ -282,6 +277,22 @@ def specimen(column, row):
     sheet[..., 3] = np.clip(sheet[..., 3] * 1.6 - .1, 0, 1)
     h, w = sheet.shape[0] // 2, sheet.shape[1] // 3
     return trim(sheet[row * h:(row + 1) * h, column * w:(column + 1) * w])
+
+
+def buoy():
+    """What floats above the water, without a scrap of its neighbor on the sheet that's at
+    its right edge. All of it is `buoy-whole`, which is only for /deep."""
+    pixels = specimen(0, 1)
+    pixels[:, round(pixels.shape[1] * .95):][:pixels.shape[0] // 2, :, 3] = 0
+    return pixels
+
+
+def lanternfish():
+    """Without the tips of its neighbor's tail, which are at its right edge. Their space is
+    still there, since pages are laid out around it."""
+    pixels = specimen(1, 1)
+    pixels[:, round(pixels.shape[1] * .96):, 3] = 0
+    return pixels
 
 
 def plankton(index):
@@ -653,17 +664,18 @@ def paper():
 
 # Each piece, and how wide to save it, and how wide for phones if that's different.
 ART = {
+    "amphorae": (amphorae, 1500, 900),
     "anglerfish": (lambda: trim(glow(load("anglerfish"), .02)), 1100, 700),
     "anthias": (lambda: specimen(1, 0), 360, None),
     "anthias-2": (lambda: specimen(2, 0), 360, None),
     "argonaut": (lambda: trim(load("argonaut")), 1000, 640),
-    "ascend": (ascend, 240, None),
     "barreleye": (lambda: trim(glow(load("barreleye"), .05)), 1100, 700),
     "beanie": (lambda: trim(load("beanie")), 300, None),
     "blanket": (lambda: trim(load("blanket")), 1100, 700),
     "boat": (boat, 1300, 700),
     "bottle": (bottle, 900, 600),
-    "buoy": (lambda: specimen(0, 1), 160, None),
+    "buoy": (buoy, 160, None),
+    "buoy-whole": (lambda: trim(saturate(solid(load("buoy-whole")), .92)), 700, 360),
     "camera": (lambda: trim(load("camera")), 1100, 700),
     "coelacanth": (lambda: trim(load("coelacanth")), 1100, 700),
     "combjelly": (lambda: trim(glow(load("combjelly"), .05)), 1100, 700),
@@ -684,7 +696,7 @@ ART = {
     "helmet": (lambda: trim(load("helmet")), 760, 520),
     "jellyfish": (lambda: trim(glow(load("jellyfish"))), 1024, 640),
     "jellyfish-far": (lambda: trim(glow(load("jellyfish"))), 300, None),
-    "lanternfish": (lambda: specimen(1, 1), 360, None),
+    "lanternfish": (lanternfish, 360, None),
     "lionfish": (lambda: trim(load("lionfish")), 1000, 640),
     "manta": (lambda: trim(load("manta")), 1400, 800),
     "marmot": (lambda: trim(solid(load("marmot"))), 1056, 660),
@@ -693,8 +705,6 @@ ART = {
     "moray": (lambda: trim(solid(load("moray"))), 1152, 660),
     "nautilus": (lambda: trim(load("nautilus")), 1200, 700),
     "oarfish": (lambda: trim(load("oarfish")), 1200, 760),
-    "octopus": (lambda: octopus("left"), 1500, None),
-    "octopus-small": (lambda: octopus("right"), 900, None),
     "paper": (paper, 256, None),
     **{f"plankton-{i + 1}": (lambda i=i: plankton(i), 260, None) for i in range(13) if i + 1 not in (6, 9, 11)},
     "reader": (lambda: trim(load("reader")), 1200, 720),
@@ -719,7 +729,7 @@ ART = {
     "sunk-letterbox": (lambda: trim(load("sunk-letterbox")), 220, None),
     "thresher": (lambda: trim(load("thresher")), 1200, 760),
     "turtle": (lambda: trim(load("turtle")), 1300, 760),
-    "vampire": (lambda: trim(glow(load("vampire"), .05)), 1100, 700),
+    "vampire": (lambda: trim(wash(saturate(solid(load("vampire")), .95), (44, 40, 96), .07)), 1100, 700),
     "wall": (lambda: load("wall"), 1024, 680),
     "whale": (whale, 1400, 800),
 }
@@ -728,6 +738,43 @@ CHARTS = {"chart": chart, "chart-invented": chart_invented}
 
 # Flatter than they're drawn, as a fraction of their width.
 HEIGHTS = {"sea": .125, "sea-night": .125}
+
+
+# A -large one, and how wide, for what's shown larger on /deep than anywhere else.
+LARGE = {
+    "anthias": 1100,
+    "anthias-2": 1100,
+    "beanie": 990,
+    "diver-astrid": 2172,
+    "diver-ned": 2172,
+    "frogfish": 700,
+    "hatchetfish": 1100,
+    "lanternfish": 1200,
+    **{name: 1100 if name in ("plankton-3", "plankton-7") else 900 for name in ART if name.startswith("plankton-")},
+    "resting-astrid": 1000,
+    "resting-ned": 1000,
+    "sanderlings": 2172,
+    "school": 2800,
+    "sunk-camera": 1300,
+    "sunk-cross": 800,
+    "sunk-letterbox": 760,
+}
+
+
+def enlarged(name, image):
+    """The picture that a -large one is made from. It's the same one, unless it was drawn on
+    a sheet with others and is tiny, in which case it's been drawn again by itself, as
+    <name>-large in originals. That has to line up with the small one, since browsers pick
+    between them, so it's put in exactly the same place."""
+    if not (IN_DIR / f"{name}-large.webp").exists():
+        return image
+
+    scale = LARGE[name] / image.width
+    large = Image.new("RGBA", (LARGE[name], round(image.height * scale)))
+    box = [round(edge * scale) for edge in image.getchannel("A").point(lambda a: 255 if a > 20 else 0).getbbox()]
+    drawn = to_image(trim(solid(load(f"{name}-large")))).resize((box[2] - box[0], box[3] - box[1]), Image.LANCZOS)
+    large.paste(drawn, box[:2])
+    return large
 
 
 def main():
@@ -745,10 +792,11 @@ def main():
             CHARTS[name](args.out)
             continue
         draw, width, small = ART[name]
-        image = to_image(draw())
-        for suffix, width in (("", width), ("-small", small)):
+        original = to_image(draw())
+        for suffix, width in (("", width), ("-small", small), ("-large", LARGE.get(name))):
             if not width:
                 continue
+            image = enlarged(name, original) if suffix == "-large" else original
             width = min(width, image.width)
             height = round(width * HEIGHTS.get(name, image.height / image.width))
             resized = image.resize((width, height), Image.LANCZOS)

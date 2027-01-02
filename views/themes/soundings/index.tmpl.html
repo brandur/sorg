@@ -12,7 +12,7 @@
     <div class="soundings_diver" data-diver data-torch=".77">
         <div class="soundings_bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <span class="soundings_astrid">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "diver-astrid") (MapVal "Small" true) (MapVal "Width" 1000) (MapVal "Height" 330) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" "Astrid, with her blonde hair up in a big bun, scuba diving toward the reef."))}}</span>
-        <span class="soundings_ned">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "diver-ned") (MapVal "Small" true) (MapVal "Width" 1000) (MapVal "Height" 330) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" "Ned, with short, spiky hair, scuba diving toward the reef."))}}</span>
+        <span class="soundings_ned">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "diver-ned") (MapVal "Small" true) (MapVal "Width" 1000) (MapVal "Height" 331) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" "Ned, with short, spiky hair, scuba diving toward the reef."))}}</span>
     </div>
     <div class="soundings_coral">
         {{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "reef") (MapVal "Small" true) (MapVal "First" true) (MapVal "Width" 1254) (MapVal "Height" 1254) (MapVal "Class" "soundings_coral_day") (MapVal "Eager" true) (MapVal "Alt" "A wall of coral: red sea fans, ivory staghorn, and violet sponges."))}}
@@ -110,10 +110,10 @@
 
         {{- /* The line goes all the way down. The years on it stay in view. Without scripts,
              they're only links. */}}
-        <div class="soundings_line" data-line aria-hidden="true"></div>
+        <div class="soundings_line" aria-hidden="true"></div>
         {{template "views/_soundings_gauge.tmpl.html" .Soundings}}
 
-        <footer class="soundings_abyss" data-scene>
+        <div class="soundings_abyss" data-scene>
             <div class="soundings_lanternfish">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "lanternfish") (MapVal "Small" false) (MapVal "Width" 360) (MapVal "Height" 151) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
             <div class="soundings_lanternfish">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "lanternfish") (MapVal "Small" false) (MapVal "Width" 360) (MapVal "Height" 151) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
             <div class="soundings_hatchetfish">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "hatchetfish") (MapVal "Small" false) (MapVal "Width" 320) (MapVal "Height" 224) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</div>
@@ -123,26 +123,11 @@
             <a class="soundings_wreck soundings_wreck_letterbox" href="/dead" aria-label="A letterbox with a raven on it, sunk in the silt. It goes to Dead Letters." data-wreck="dead">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "sunk-letterbox") (MapVal "Small" false) (MapVal "Width" 220) (MapVal "Height" 371) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}<i></i></a> */}}
             <a class="soundings_wreck soundings_wreck_cross" href="/dead" aria-label="A black iron cross, leaning in the silt. It goes to Dead Letters." data-wreck="dead">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "sunk-cross") (MapVal "Small" false) (MapVal "Width" 280) (MapVal "Height" 480) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}<i></i></a>
             <a class="soundings_wreck soundings_wreck_camera" href="/shutter" aria-label="A press camera, sunk in the silt, whose flash still works. It goes to Sequences &amp; Shutter." data-wreck="shutter">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "sunk-camera") (MapVal "Small" false) (MapVal "Width" 320) (MapVal "Height" 207) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}<i></i></a>
-            {{- /* From the repeater to the foot of the gauge. It's stretched to fit between them,
-                 but its strokes aren't. */}}
-            <svg class="soundings_cable" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" data-cable>
-                <path class="soundings_cable_shadow" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
-                <path class="soundings_cable_edge" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
-                <path class="soundings_cable_jacket" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
-                <path class="soundings_cable_shade" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
-                <path class="soundings_cable_lay" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
-                <path class="soundings_cable_shine" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
-                <path class="soundings_cable_collars" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
-                <path class="soundings_cable_collars_shine" d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
-                <path pathLength="100" class="soundings_cable_pulse" data-cable-pulse d="M1000 40C930 38 905 48 850 62 770 82 700 88 620 74 540 60 500 40 420 44 330 48 300 78 215 86 130 93 0 78 0 0"></path>
-            </svg>
-            <div class="soundings_octopus">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "octopus") (MapVal "Small" true) (MapVal "Width" 1500) (MapVal "Height" 436) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" "A small octopus wrapped around the repeater of a submarine telecommunications cable."))}}</div>
-            <a class="soundings_ascend" href="#surface" data-ascend>
-                {{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "ascend") (MapVal "Small" false) (MapVal "Width" 240) (MapVal "Height" 371) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}
-                <span>Back to the surface</span>
-            </a>
-        </footer>
-        <div class="soundings_pulse" data-pulse aria-hidden="true"></div>
+            {{- /* This is the only way to /deep, and nothing says so. */}}
+            <a class="soundings_octopus" href="/deep" aria-label="A small red octopus, leaning out of one of an ancient shipwreck’s jars. It knows everyone down here." data-wreck="ink">{{template "views/_soundings_art.tmpl.html" (Map (MapVal "Name" "amphorae") (MapVal "Small" true) (MapVal "Width" 1500) (MapVal "Height" 568) (MapVal "Class" "") (MapVal "Eager" false) (MapVal "Alt" ""))}}</a>
+        </div>
     </div>
 </div>
+
+{{template "views/_foot.tmpl.html" .}}
 {{- end -}}
