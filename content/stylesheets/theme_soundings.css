@@ -1100,14 +1100,14 @@ html.theme_soundings .site_foot a:hover {
    around them until they're pointed at. */
 .soundings_wreck {
     position: absolute;
-    filter: brightness(.72);
+    filter: brightness(.5);
     transition: filter 500ms ease;
 }
 
 .soundings_wreck::before {
     content: "";
     position: absolute;
-    inset: -.6rem; /* big enough for a thumb */
+    inset: -.9rem; /* big enough for a thumb */
 }
 
 .soundings_wreck:is(:hover, :focus-visible) {
@@ -1123,8 +1123,8 @@ html.theme_soundings .site_foot a:hover {
 
 .soundings_wreck_camera {
     left: 31vw;
-    bottom: 1.5vw;
-    width: max(5.6vw, 4.2rem);
+    bottom: 1.8vw;
+    width: max(3.4vw, 2.6rem);
 }
 
 .soundings_wreck_letterbox {
@@ -1136,8 +1136,8 @@ html.theme_soundings .site_foot a:hover {
 .soundings_wreck_cross {
     left: 48.4vw;
     bottom: 7.2vw;
-    width: max(4.3vw, 3.3rem);
-    filter: none; /* it's nearly black already */
+    width: max(2.1vw, 1.6rem);
+    filter: brightness(.8); /* it's nearly black already */
 }
 
 /* The bulb, the slot, and the stone. */
@@ -1585,13 +1585,13 @@ html.theme_soundings .site_foot a:hover {
         left: 4vw;
         bottom: 2.6rem;
         z-index: 1; /* over the corner of the octopus's picture */
-        width: 3.6rem;
+        width: 2.3rem;
     }
 
     .soundings_wreck_cross {
         left: 68vw;
         bottom: .7rem;
-        width: 2.3rem;
+        width: 1.4rem;
     }
 
     .soundings_wreck_letterbox {

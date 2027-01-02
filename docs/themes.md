@@ -458,7 +458,7 @@ Clicking the frogfish gives every animal a red knit cap, like the ones that Cous
 
 ### /deep
 
-A gallery and inventory of all of the art: every animal, the crew, and what's been lost overboard, 72 of them, by how deep they live. It isn't linked from anywhere, but clicking the octopus in the jar at the bottom of `/soundings` goes there, in a cloud of ink (`ink` in the script, under "Wrecks"), and it's in search. Like `/soundings`, it always has the theme, and turns it on for the rest of the site.
+A gallery and inventory of all of the art: every animal, the crew, and what's been lost overboard, 72 of them, by how deep they live. It isn't linked from anywhere, but clicking the octopus in the jar at the bottom of `/soundings` goes there, in a cloud of ink (`ink` in the script, under "Wrecks"), and it's in search. Like `/soundings`, it always has the theme, and turns it on for the rest of the site. It can mention the other themes, but doesn't link to them, so that they still have to be found.
 
 * `content/deep/_meta.toml`: who's in it, and everything that's said about them. They're numbered in order, so adding one changes the numbers after it. Don't write one's number in another's note.
 * `deep.go`: reads that, and counts how many pieces each has been seen beside, from the same turns that decide who's there (`creature` in `soundings_depth.go`). That's articles, fragments, atoms, and newsletter issues, but not old `/now`s.

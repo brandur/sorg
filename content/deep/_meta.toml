@@ -35,7 +35,7 @@ intro = "Nobody dives alone. One goes in the water, the other stays in the boat,
   depth = "0–40 m"
   note = "Meant to be on her day off. Dives with winged eyeliner and has never had to fix it. Nobody’s found a polite way to ask."
   alt = "Astrid, with her blonde hair up in a big bun, in a wetsuit, with her arms folded on the boat’s rail."
-  posts = [["The boat", "/soundings"], ["Dead Letters", "/dead"]]
+  posts = [["The boat", "/soundings"]]
 
   [[zones.specimens]]
   art = "resting-ned"
@@ -1048,7 +1048,7 @@ intro = "What the expedition brought, and what it’s since let go of."
   size = "4 × 5"
   note = "Its flash still goes off, now and then, at nothing. Somebody at Sequences & Shutter will be wanting it."
   alt = "An old press camera, sunk in silt."
-  posts = [["The sea floor", "/soundings"], ["Sequences & Shutter", "/shutter"]]
+  posts = [["The sea floor", "/soundings"]]
 
   [[zones.specimens]]
   art = "sunk-cross"
@@ -1060,7 +1060,7 @@ intro = "What the expedition brought, and what it’s since let go of."
   size = "1.5 m"
   note = "Astrid says that it isn’t hers, a little quickly."
   alt = "An ornate black iron cross, leaning in silt."
-  posts = [["The sea floor", "/soundings"], ["Dead Letters", "/dead"]]
+  posts = [["The sea floor", "/soundings"]]
 
   [[zones.specimens]]
   art = "sunk-letterbox"
