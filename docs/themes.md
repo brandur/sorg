@@ -29,6 +29,12 @@ Someone who visits `/shutter` gets the theme on every page from then on, until t
 
 It covers every page with the site's nav, including newsletter issues on the web. Newsletter emails and pages with designs of their own (`/belize`, the quotes, `/feather`) don't have it.
 
+### The foot
+
+Every page with the site's nav ends with `views/_foot.tmpl.html`: a link home and one to the top, for the end of a long page on a phone. It's in the layouts, and in the few pages that include the nav themselves. Each theme shows its own name there, linked to its own cover, like in the nav, so a new theme needs one too. "Top" is an ordinary link to `#top`, which browsers jump to without animation, as long as nothing sets `scroll-behavior`.
+
+In Soundings, where pages end with a picture, it's under it: the water below the boat goes on down, and the sea floor fades into the dark. Its background has to match the bottom of `.soundings_afloat`. `/soundings` doesn't have it, because it has its own way back to the surface. Newsletter emails don't either.
+
 ## Social cards
 
 `/shutter`, `/dead`, and `/soundings` each have a card for when they're shared on Twitter and the like: a small cover, in `card@2x.jpg` next to the theme's art (`card-2@2x.jpg` for Soundings, since a new one needs a new name: see `scripts/theme_social_cards.py`). Other pages have the same cards whether or not a theme is on, because the sites that show them don't run the scripts that turn it on.

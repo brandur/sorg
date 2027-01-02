@@ -220,6 +220,31 @@ html.dark .shutter_nav_exit svg {
     filter: none;
 }
 
+/* The same name at the foot of the page, in the space under what's above it. */
+.theme_shutter .site_foot {
+    margin-top: -4rem;
+}
+
+.theme_shutter .site_foot_home {
+    display: none;
+}
+
+.theme_shutter .site_foot .site_foot_shutter {
+    display: block;
+    font: var(--shutter-display);
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    text-transform: lowercase;
+}
+
+html.theme_shutter .site_foot a {
+    color: var(--shutter-ink);
+}
+
+html.theme_shutter .site_foot a:hover {
+    color: var(--shutter-red);
+}
+
 /* The name needs more room than "brandur.org" once the nav is on one line. The
    other side matches where there's space, to keep the links centered. */
 @media (min-width: 1024px) {

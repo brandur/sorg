@@ -380,6 +380,8 @@
     </div>
 
     {{if not .InEmail}}
+        {{template "views/_foot.tmpl.html" .}}
+
         {{template "views/_search.tmpl.html" .}}
     {{end}}
 </body>
