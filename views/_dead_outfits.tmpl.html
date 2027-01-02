@@ -133,23 +133,23 @@
     (function() {
         var root = document.documentElement;
         var toggles = document.querySelectorAll('[data-outfits]');
-        var PER_ROW = 6; // of the secret ones, which is as many as fit on a phone
 
         // Shows what she's wearing, and the secret ones whose charms are on.
         function show() {
             toggles.forEach(function(toggle) {
                 var secrets = 0; // how many are shown, which theme_dead.css places in rows
+                var perRow = toggle.querySelectorAll('label:not(.dead_secret)').length; // so they line up with the others
                 toggle.querySelectorAll('.dead_secret').forEach(function(label) {
                     label.hidden = localStorage.getItem(window.deadSecrets[label.querySelector('input').value]) === null;
                     if (label.hidden) return;
-                    label.style.setProperty('--dead-secret', secrets % PER_ROW);
-                    label.style.setProperty('--dead-secret-row', Math.floor(secrets / PER_ROW));
+                    label.style.setProperty('--dead-secret', secrets % perRow);
+                    label.style.setProperty('--dead-secret-row', Math.floor(secrets / perRow));
                     secrets++;
                 });
                 if (root.classList.contains('cybergoth') === (toggle.dataset.outfits === 'cyber')) {
                     root.dataset.deadSecrets = secrets;
-                    root.style.setProperty('--dead-secrets', Math.min(secrets, PER_ROW));
-                    root.style.setProperty('--dead-secret-rows', Math.ceil(secrets / PER_ROW));
+                    root.style.setProperty('--dead-secrets', Math.min(secrets, perRow));
+                    root.style.setProperty('--dead-secret-rows', Math.ceil(secrets / perRow));
                 }
                 toggle.querySelectorAll('input').forEach(function(input) {
                     input.checked = input.value === root.dataset[toggle.dataset.outfits === 'cyber' ? 'deadCyber' : 'deadGoth'];

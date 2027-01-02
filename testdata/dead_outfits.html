@@ -344,14 +344,14 @@
             await open(otherPage);
             await wearing('hiker');
 
-            // They're attached, in rows of six, and don't cover the others.
+            // They're attached, in rows as long as the others', and don't cover the others.
             for (const page of ['/astrid', '/dead', ...charms.map((charm) => charm.page)]) {
                 await open(page);
                 for (const label of findAll('.dead_secret')) label.getAnimations().forEach((animation) => animation.finish()); // sliding out
                 const boxes = findAll('.dead_secret').filter(isShown).map((label) => label.getBoundingClientRect());
                 equal(boxes.length, secrets.length);
                 for (let i = 1; i < boxes.length; i++) {
-                    if (i % 6) {
+                    if (i % goth.length) {
                         equal(Math.abs(boxes[i].left - boxes[i - 1].right) < 1, true);
                         equal(boxes[i].top, boxes[i - 1].top);
                     } else {

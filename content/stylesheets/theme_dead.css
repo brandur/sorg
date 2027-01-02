@@ -1532,22 +1532,33 @@ html.theme_dead .site_foot a:hover {
 
 /* One more outfit for each charm that's on (see _dead_charm_js.tmpl.html), like
    ghosts next to the others. There's no room kept for them: the names move over.
-   _dead_outfits.tmpl.html puts the ones that are shown in rows of up to six, and gives
+   _dead_outfits.tmpl.html puts the ones that are shown in rows as long as the toggle, and gives
    each its place in one (--dead-secret and --dead-secret-row, from 0). It also says how
    many are in the longest row (--dead-secrets), how many rows there are
    (--dead-secret-rows), and how many there are in all (data-dead-secrets). */
 .dead_toggle .dead_secret {
-    width: var(--dead-secret-width);
-    height: calc(1.7rem + 2px);
+    /* They're attached to each other, with one line between them, so only the first in
+       a row has a left border, and only the first row has a top one. Those boxes are
+       larger by it, and the others start after it. A full row is exactly as wide as
+       the toggle. */
+    --dead-secret-first: max(0, 1 - var(--dead-secret)); /* 1 or 0 */
+    --dead-secret-first-row: max(0, 1 - var(--dead-secret-row));
+    --dead-secret-x: calc(var(--dead-secret) * var(--dead-secret-width) + (1 - var(--dead-secret-first)) * 2px);
+    --dead-secret-y: calc(var(--dead-secret-row) * var(--dead-secret-step) + (1 - var(--dead-secret-first-row)) * 1px);
+
+    width: calc(var(--dead-secret-width) + var(--dead-secret-first) * 2px);
+    height: calc(1.7rem + 1px + var(--dead-secret-first-row) * 1px);
     margin-top: -1px; /* level with the toggle's border */
     border: 1px dashed rgb(from var(--dead-bone) r g b / 0.3);
+    border-top-width: calc(var(--dead-secret-first-row) * 1px);
+    border-left-width: calc(var(--dead-secret-first) * 1px);
     background: rgb(from var(--dead-bone) r g b / 0.04);
 }
 
 .theme_dead {
     --dead-outfits: 7; /* how many are always in the toggle, in both modes */
     --dead-outfit-width: 2.1rem;
-    --dead-secret-width: 2.1rem;
+    --dead-secret-width: var(--dead-outfit-width);
     --dead-secret-step: calc(1.7rem + 1px); /* from one row of them to the next, which share a border */
     --dead-secret-block: calc(var(--dead-secret-rows, 0) * var(--dead-secret-step) + 1px); /* how tall they are together */
 }
@@ -1571,14 +1582,8 @@ html.theme_dead .site_foot a:hover {
     }
 }
 
-
 .dead_secret[hidden] {
     display: none;
-}
-
-/* They're attached to each other, with one line between them. */
-.dead_toggle .dead_secret:not([hidden]) ~ .dead_secret {
-    border-left: 0;
 }
 
 :is(.dead_control, .dead_foot_closet, .dead_meta) .dead_toggle .dead_secret {
@@ -1586,8 +1591,8 @@ html.theme_dead .site_foot a:hover {
 }
 
 .dead_control .dead_toggle .dead_secret {
-    top: calc(var(--dead-secret-top) + var(--dead-secret-row) * var(--dead-secret-step));
-    left: calc(var(--dead-secret-left) + var(--dead-secret) * var(--dead-secret-width));
+    top: calc(var(--dead-secret-top) + var(--dead-secret-y));
+    left: calc(var(--dead-secret-left) + var(--dead-secret-x));
     margin-top: 0;
 }
 
@@ -1597,53 +1602,43 @@ html.theme_dead .site_foot a:hover {
 }
 
 .dead_foot_closet .dead_secret {
-    left: calc(100% + 0.5rem + var(--dead-secret) * var(--dead-secret-width));
+    left: calc(100% + 0.5rem + var(--dead-secret-x));
 }
 
 .dead_foot_closet .dead_toggle:has(.dead_secret:not([hidden])) {
-    translate: calc((0.5rem + var(--dead-secrets) * var(--dead-secret-width)) / -2);
+    translate: calc((0.5rem + var(--dead-secrets) * var(--dead-secret-width) + 2px) / -2);
 }
 
-/* On the cover, they're off the end of it too, or under it on small screens. */
+/* On the cover, they're off the end of it too, or all under it if there are more than
+   six, or on small screens. */
 .dead_meta .dead_toggle {
     position: relative;
 }
 
 .dead_meta .dead_toggle .dead_secret {
-    top: calc(var(--dead-secret-row) * var(--dead-secret-step));
-    left: calc(100% + 0.5rem + var(--dead-secret) * var(--dead-secret-width));
+    top: 0;
+    left: calc(100% + 0.5rem + var(--dead-secret-x));
 }
 
-.dead_introduction .dead_meta:has(.dead_toggle) {
-    padding-bottom: calc(max(var(--dead-secret-rows, 0) - 1, 0) * var(--dead-secret-step));
+[data-dead-secrets]:not([data-dead-secrets="0"], [data-dead-secrets="1"], [data-dead-secrets="2"], [data-dead-secrets="3"], [data-dead-secrets="4"], [data-dead-secrets="5"], [data-dead-secrets="6"]) .dead_meta .dead_toggle .dead_secret {
+    top: calc(100% + 0.5rem + var(--dead-secret-y));
+    left: calc(var(--dead-secret-x) - 1px);
+    margin-top: 0;
+}
+
+[data-dead-secrets]:not([data-dead-secrets="0"], [data-dead-secrets="1"], [data-dead-secrets="2"], [data-dead-secrets="3"], [data-dead-secrets="4"], [data-dead-secrets="5"], [data-dead-secrets="6"]) .dead_introduction .dead_meta:has(.dead_toggle) {
+    padding-bottom: calc(0.5rem + var(--dead-secret-block));
 }
 
 @media (max-width: 1279px) {
     .dead_meta .dead_toggle .dead_secret {
-        top: calc(100% + 0.5rem + var(--dead-secret-row) * var(--dead-secret-step));
-        left: calc(var(--dead-secret) * var(--dead-secret-width) - 1px);
+        top: calc(100% + 0.5rem + var(--dead-secret-y));
+        left: calc(var(--dead-secret-x) - 1px);
         margin-top: 0;
     }
 
     [data-dead-secrets]:not([data-dead-secrets="0"]) .dead_introduction .dead_meta:has(.dead_toggle) {
         padding-bottom: calc(0.5rem + var(--dead-secret-block));
-    }
-}
-
-/* From the left margin, since there isn't room for all of them under the toggle. */
-@media (max-width: 479px) {
-    .dead_meta {
-        position: relative;
-    }
-
-    .dead_meta .dead_toggle {
-        position: static;
-    }
-
-    .dead_meta .dead_toggle .dead_secret {
-        top: auto;
-        bottom: calc((var(--dead-secret-rows) - 1 - var(--dead-secret-row)) * var(--dead-secret-step));
-        left: calc(var(--dead-secret) * var(--dead-secret-width));
     }
 }
 
@@ -1655,8 +1650,8 @@ html.theme_dead .site_foot a:hover {
 }
 
 [data-dead-secrets]:not([data-dead-secrets="0"], [data-dead-secrets="1"], [data-dead-secrets="2"], [data-dead-secrets="3"], [data-dead-secrets="4"]) .dead_foot_closet .dead_toggle .dead_secret {
-    top: calc(100% + 0.5rem + var(--dead-secret-row) * var(--dead-secret-step));
-    left: calc((var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret) * var(--dead-secret-width) - 1px);
+    top: calc(100% + 0.5rem + var(--dead-secret-y));
+    left: calc((var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret-x) - 1px);
     margin-top: 0;
 }
 
@@ -1668,8 +1663,8 @@ html.theme_dead .site_foot a:hover {
     }
 
     [data-dead-secrets][data-dead-secrets="4"] .dead_foot_closet .dead_toggle .dead_secret {
-        top: calc(100% + 0.5rem + var(--dead-secret-row) * var(--dead-secret-step));
-        left: calc((var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret) * var(--dead-secret-width) - 1px);
+        top: calc(100% + 0.5rem + var(--dead-secret-y));
+        left: calc((var(--dead-outfits) * var(--dead-outfit-width) - var(--dead-secrets) * var(--dead-secret-width)) / 2 + var(--dead-secret-x) - 1px);
         margin-top: 0;
     }
 }
@@ -1706,7 +1701,7 @@ html.theme_dead .site_foot a:hover {
 }
 
 .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
-    left: calc(var(--dead-name-left) - var(--dead-secret-left) - var(--dead-secret) * var(--dead-secret-width));
+    left: calc(var(--dead-name-left) - var(--dead-secret-left) - var(--dead-secret-x) - var(--dead-secret-first) * 1px); /* from inside its border */
 }
 
 [data-dead-secrets="1"] .dead_controls {
@@ -1725,7 +1720,7 @@ html.theme_dead .site_foot a:hover {
 }
 
 [data-dead-secrets]:not([data-dead-secrets="0"], [data-dead-secrets="1"]) .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
-    top: calc(-1.75rem - 2px - var(--dead-secret-row) * var(--dead-secret-step));
+    top: calc(-1.85rem - 2px - var(--dead-secret-row) * var(--dead-secret-step));
 }
 
 @media (max-width: 1023px) {
@@ -1737,7 +1732,7 @@ html.theme_dead .site_foot a:hover {
     }
 
     [data-dead-secrets="1"] .dead_control .dead_toggle .dead_secret:has(input:checked)::after {
-        top: calc(-1.75rem - 2px - var(--dead-secret-row) * var(--dead-secret-step));
+        top: calc(-1.85rem - 2px - var(--dead-secret-row) * var(--dead-secret-step));
     }
 }
 
