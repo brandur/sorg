@@ -628,6 +628,28 @@ html.theme_dead :is(.dead_nav_exit, .dead_toggle) svg {
     }
 }
 
+/* The same name at the foot of the page, in the space under what's above it. */
+.theme_dead .shutter_page ~ .site_foot {
+    margin-top: -3rem;
+}
+
+.theme_dead .site_foot_home {
+    display: none;
+}
+
+.theme_dead .site_foot .site_foot_dead {
+    display: block;
+    font: 700 1.05rem / 1rem var(--dead-blackletter);
+}
+
+html.theme_dead .site_foot a {
+    color: var(--dead-ash);
+}
+
+html.theme_dead .site_foot a:hover {
+    color: var(--dead-wet);
+}
+
 /*
  * Cover
  */
