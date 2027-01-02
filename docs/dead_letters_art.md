@@ -71,8 +71,8 @@ Add a dictionary with what the two share, like `COBALT`, and `<name>` and `<name
 * `brush`: smaller than 1 is a finer brush, on the cover only. The usual one blurred the joints of `android`, so she looked like she was in a catsuit.
 * `emblem`: paints a black emblem on her clothes red, given its center and radii (`atomic`).
 * `lids`: keeps blue off her eyelids, if there's any skin between her lashes and the top of her irises.
-* `folds`: raise it if a plain black dress comes out as one flat shape (2 for `nocturne`, and 1.5 for `lolita`, who also has black hair).
-* `plain`: paints plain black clothes between two heights as one dark wash, where brushwork would only leave blotches, like leggings (`photographer`).
+* `folds`: raise it if a plain black dress comes out as one flat shape (2 for `nocturne`, and 1.5 for `lolita` and `rose`, who also have black hair).
+* `plain`: paints plain black clothes between two heights as one dark wash, where brushwork would only leave blotches, like leggings (`photographer`). A third number is how light they are, and near 0 they're blacker than the page (`rose`'s tights), so put bright paint behind them in her `STANDING_` plan.
 * `sight`: where to cut her portrait and the strip with her eyes, as a center and the width between her eyes if both could be seen. It's for someone in profile, who only has one in `eyes` (`photographer`).
 * `plaid`, `tights`, and `lining` are each for a problem that one outfit had. See their comments in `Painting`.
 
@@ -89,7 +89,7 @@ Then add a wash for her, like `STANDING_COBALT` (see "The washes behind Astrid")
 
 `TestDeadOutfits` fails for whatever's missing from most of these:
 
-* `views/_dead_head.tmpl.html`: the list in `deadOutfits`. The first in each mode is the default.
+* `views/_dead_head.tmpl.html`: the list in `pickedOutfit`. Until a visitor picks one, she wears the one whose place in it is the day of the week, from Sunday, so an eighth would need a change there.
 * `views/_dead_outfits.tmpl.html`: the toggle, whose order is the order of the buttons. If it's always there, and not a secret, update `--dead-outfits` in `theme_dead.css`, which is how many are in the toggle, and check that the names still fit next to it on `/astrid` on phones.
 * `views/themes/dead/index.tmpl.html` and `pages/astrid.tmpl.html`: her pictures, their alt text, and her description.
 * `views/_dead_end.tmpl.html`, `_dead_eyes.tmpl.html`, and `_dead_booth.tmpl.html`.

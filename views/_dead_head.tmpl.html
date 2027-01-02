@@ -104,14 +104,17 @@
         root.classList.toggle('cybergoth', isCyber);
 
         // What Astrid's wearing in each mode: what was last picked on the cover or
-        // /astrid (see _dead_outfits.tmpl.html), or else the first. They're the
-        // names of her art, and theme_dead.css and theme_test.go list them too.
+        // /astrid (see _dead_outfits.tmpl.html), or else the day's, from Sunday, going
+        // back to the first after the last. They're the names of her art, and
+        // theme_dead.css and theme_test.go list them too.
+        function pickedOutfit(mode) {
+            var outfits = { goth: ['girl', 'lolita', 'victorian', 'nocturne', 'plaid', 'ballet', 'rose'], cyber: ['cyber', 'cyan', 'glacier', 'cobalt', 'ultraviolet'] };
+            var picked = localStorage.getItem('dead_' + mode);
+            return outfits[mode].indexOf(picked) === -1 ? outfits[mode][new Date().getDay() % outfits[mode].length] : picked;
+        }
+
         window.deadOutfits = function() {
-            var outfits = { goth: ['girl', 'victorian', 'nocturne', 'plaid', 'ballet', 'lolita'], cyber: ['cyber', 'cyan', 'glacier', 'cobalt', 'ultraviolet'] };
-            Object.keys(outfits).forEach(function(mode) {
-                var picked = localStorage.getItem('dead_' + mode);
-                root.setAttribute('data-dead-' + mode, outfits[mode].indexOf(picked) === -1 ? outfits[mode][0] : picked);
-            });
+            ['goth', 'cyber'].forEach(function(mode) { root.setAttribute('data-dead-' + mode, pickedOutfit(mode)); });
             Object.keys(window.deadSecrets).forEach(function(outfit) {
                 var stored = localStorage.getItem(window.deadSecrets[outfit]);
                 if (stored !== null && stored !== 'unworn') root.setAttribute('data-dead-goth', outfit);
@@ -149,7 +152,7 @@
         };
 
         // Turns one of the secret ones on, and puts it on her, or off, and if she was
-        // in it, she goes back to what was last picked of the others. Returns whether
+        // in it, she goes back to what was last picked of the others, or the day's. Returns whether
         // it's now on.
         //
         // They're all goth, so in cybergoth mode, the lights go out too, until a mode's
@@ -165,7 +168,7 @@
             var next = outfit;
             if (turnOff) {
                 localStorage.removeItem(window.deadSecrets[outfit]);
-                next = root.dataset.deadGoth === outfit ? localStorage.getItem('dead_goth') || 'girl' : root.dataset.deadGoth;
+                next = root.dataset.deadGoth === outfit ? pickedOutfit('goth') : root.dataset.deadGoth;
             } else {
                 window.deadWearSecret(outfit);
             }

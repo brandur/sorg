@@ -330,6 +330,12 @@
     --dead-face-x: 0.558;
 }
 
+.theme_dead:not(.cybergoth)[data-dead-goth="rose"] {
+    --dead-pendant-x: 0.539; /* her brooch */
+    --dead-pendant-y: 0.3816;
+    --dead-face-x: 0.549;
+}
+
 .theme_dead.cybergoth[data-dead-cyber="cyan"] {
     --dead-pendant-x: 0.4595;
     --dead-pendant-y: 0.394;
@@ -444,6 +450,7 @@
 .theme_dead:not([data-dead-goth="plaid"]) [data-outfit="plaid"],
 .theme_dead:not([data-dead-goth="ballet"]) [data-outfit="ballet"],
 .theme_dead:not([data-dead-goth="lolita"]) [data-outfit="lolita"],
+.theme_dead:not([data-dead-goth="rose"]) [data-outfit="rose"],
 .theme_dead[data-dead-cyber]:not([data-dead-cyber="cyber"]) [data-outfit="cyber"],
 .theme_dead:not([data-dead-cyber="cyan"]) [data-outfit="cyan"],
 .theme_dead:not([data-dead-cyber="glacier"]) [data-outfit="glacier"],
@@ -1392,7 +1399,7 @@ html.theme_dead .site_foot a:hover {
 }
 
 .theme_dead {
-    --dead-outfits: 6; /* how many are always in the toggle */
+    --dead-outfits: 7; /* how many are always in the toggle */
     --dead-outfit-width: 2.1rem;
     --dead-secret-width: 2.1rem;
 }
@@ -1401,10 +1408,22 @@ html.theme_dead .site_foot a:hover {
     --dead-outfits: 5;
 }
 
-/* So that there's room for the names on /astrid next to six of them. */
+/* So that there's room for the names on /astrid next to seven of them. */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .theme_dead:not(.cybergoth) {
+        --dead-outfit-width: 1.7rem;
+    }
+}
+
+@media (max-width: 429px) {
+    .theme_dead:not(.cybergoth) {
+        --dead-outfit-width: 1.85rem;
+    }
+}
+
 @media (max-width: 389px) {
     .theme_dead:not(.cybergoth) {
-        --dead-outfit-width: 1.9rem;
+        --dead-outfit-width: 1.6rem;
     }
 }
 
@@ -1512,7 +1531,7 @@ html.theme_dead .site_foot a:hover {
 }
 
 /* More than four don't fit next to the others on phones. They're centered under them. */
-@media (max-width: 519px) {
+@media (max-width: 619px) {
     :is([data-dead-secrets="5"], [data-dead-secrets="6"], [data-dead-secrets="7"], [data-dead-secrets="8"], [data-dead-secrets="9"], [data-dead-secrets="10"], [data-dead-secrets="11"]) .dead_foot_closet .dead_toggle:has(.dead_secret:not([hidden])) {
         translate: none;
         margin-bottom: calc(2.2rem + 2px);
@@ -1581,7 +1600,7 @@ html.theme_dead .site_foot a:hover {
 }
 
 /* When there isn't room for them and a name too, they go on a line of their own. */
-.theme_dead:not(.cybergoth):not([data-dead-secrets="1"], [data-dead-secrets="2"]) .dead_controls:has(.dead_secret:not([hidden])) {
+.theme_dead:not(.cybergoth):not([data-dead-secrets="1"]) .dead_controls:has(.dead_secret:not([hidden])) {
     --dead-secret-top: calc(2.8rem + 2px);
     --dead-secret-left: var(--dead-control-label);
     --dead-secret-room: calc(2.1rem + 2px);
@@ -1589,15 +1608,6 @@ html.theme_dead .site_foot a:hover {
 }
 
 @media (max-width: 1023px) {
-    .theme_dead:not(.cybergoth)[data-dead-secrets="2"] .dead_controls:has(.dead_secret:not([hidden])) {
-        --dead-secret-top: calc(2.8rem + 2px);
-        --dead-secret-left: var(--dead-control-label);
-        --dead-secret-room: calc(2.1rem + 2px);
-        --dead-name-left: calc(var(--dead-control-end) + 1.1rem);
-    }
-}
-
-@media (max-width: 479px) {
     .theme_dead:not(.cybergoth)[data-dead-secrets="1"] .dead_controls:has(.dead_secret:not([hidden])) {
         --dead-secret-top: calc(2.8rem + 2px);
         --dead-secret-left: var(--dead-control-label);
@@ -1632,7 +1642,7 @@ html.theme_dead .site_foot a:hover {
     }
 
     /* And with her sleeves, a tray, or her arms, out. */
-    .theme_dead:not(.cybergoth):is([data-dead-goth="nocturne"], [data-dead-goth="hiker"], [data-dead-goth="editor"], [data-dead-goth="operator"], [data-dead-goth="keeper"], [data-dead-goth="waitress"], [data-dead-goth="android"], [data-dead-goth="photographer"], [data-dead-goth="lolita"]) .dead_poster {
+    .theme_dead:not(.cybergoth):is([data-dead-goth="nocturne"], [data-dead-goth="hiker"], [data-dead-goth="editor"], [data-dead-goth="operator"], [data-dead-goth="keeper"], [data-dead-goth="waitress"], [data-dead-goth="android"], [data-dead-goth="photographer"], [data-dead-goth="lolita"], [data-dead-goth="rose"]) .dead_poster {
         --dead-art-width: 132vw;
         --dead-art-left: calc(50% - var(--dead-art-width) * 0.507);
     }

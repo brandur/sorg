@@ -4,9 +4,11 @@
 <script>
     // Run in a browser by TestDeadOutfitsInBrowser in theme_browser_test.go, on
     // the site's real pages, which are opened in the frame above. Each test
-    // starts with nothing in local storage, except goth mode and the theme.
+    // starts with nothing in local storage, except goth mode and the theme, on a
+    // Sunday (`test_day`, which theme_browser_test.go has pages use).
     const frame = document.querySelector('iframe');
-    const goth = ['girl', 'victorian', 'nocturne', 'plaid', 'ballet', 'lolita'];
+    const goth = ['girl', 'lolita', 'victorian', 'nocturne', 'plaid', 'ballet', 'rose'];
+    const cyber = ['cyber', 'cyan', 'glacier', 'cobalt', 'ultraviolet'];
     const otherPage = '/search';
 
     // What dresses her in an outfit that isn't in the toggle, and where.
@@ -47,6 +49,43 @@
             localStorage.setItem('dead_paint', 'gone');
             await open('/astrid');
             equal(painted(), ['wash', 'wash']);
+        },
+
+        async 'until one is picked, she wears a different outfit each day'() {
+            for (const [theme, outfits] of [['dark', goth], ['light', cyber]]) {
+                localStorage.setItem('theme', theme);
+                for (let day = 0; day < 7; day++) {
+                    localStorage.setItem('test_day', day);
+                    await open('/astrid');
+                    await wearing(outfits[day % outfits.length]);
+                    equal(picked(), [outfits[day % outfits.length]]);
+                }
+            }
+        },
+
+        async 'a picked outfit stays on from one day to the next'() {
+            for (const outfit of ['plaid', 'lolita']) { // the second's already on, on a Monday
+                localStorage.removeItem('dead_goth');
+                localStorage.setItem('test_day', 1);
+                await open('/astrid');
+                await wearing('lolita');
+                pick(outfit);
+                await wearing(outfit);
+                localStorage.setItem('test_day', 2);
+                await open(otherPage);
+                await wearing(outfit);
+            }
+        },
+
+        async 'without a charm, she goes back to what the day has her in'() {
+            localStorage.setItem('test_day', 6);
+            await open(lantern.page);
+            await wearing('rose');
+            find('.dead_charm').click();
+            await wearing(lantern.outfit);
+            find('.dead_charm').click();
+            await wearing('rose');
+            equal(localStorage.getItem('dead_goth'), null);
         },
 
         async 'secret outfits are not in the toggle to start with'() {

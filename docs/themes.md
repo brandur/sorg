@@ -213,9 +213,12 @@ The nav has the theme's name in place of "brandur.org", and a small × that goes
 
 Astrid has a few outfits for each mode. A toggle on the cover, where Sequences & Shutter has its lady and gentleman, and another on `/astrid` switch between them (`views/_dead_outfits.tmpl.html`). What's picked is remembered for each mode in the visitor's browser (`dead_goth` and `dead_cyber` in local storage), and is what she wears everywhere.
 
+Until one's picked, the day of the week decides, in the visitor's time zone, and nothing's stored. Goth has one for each day, in the toggle's order from Sunday: `girl`, `lolita`, `victorian`, `nocturne`, `plaid`, `ballet`, and `rose`. Cybergoth has five, so Friday and Saturday have its first two again. Picking the one she's already in keeps it. With more than seven in a mode, the ones after the seventh would never have a day (`pickedOutfit` in `_dead_head.tmpl.html`).
+
 | Mode | Name | |
 | --- | --- | --- |
-| Goth | `girl` | Velvet dress, the default |
+| Goth | `girl` | Velvet dress |
+| Goth | `lolita` | Gothic lolita, with black hair, a corset, and a cross. In the toggle for now, until there’s a better place for her |
 | Goth | `victorian` | Victorian gown with a train |
 | Goth | `nocturne` | Velvet evening gown with moths on its sleeves |
 | Goth | `hiker` | Hiking gear, a rucksack, and a lantern, which isn’t in the toggle until it’s found (see "Secret outfits") |
@@ -231,8 +234,8 @@ Astrid has a few outfits for each mode. A toggle on the cover, where Sequences &
 | Goth | `aurelia` | Battle armor and a sword, which isn’t in the toggle until it’s found (see "Secret outfits") |
 | Goth | `plaid` | Plaid skirt and Mary Janes |
 | Goth | `ballet` | Leotard, sitting on the floor |
-| Goth | `lolita` | Gothic lolita, with black hair, a corset, and a cross. In the toggle for now, until there’s a better place for her |
-| Cybergoth | `cyber` | Lime dreads and goggles, the default |
+| Goth | `rose` | A velvet dress over a white blouse, the blackest of tights, and a black rose in long black hair |
+| Cybergoth | `cyber` | Lime dreads and goggles |
 | Cybergoth | `cyan` | Cyan dreads and a corset |
 | Cybergoth | `glacier` | Silver and mint dreads, and a bomber jacket |
 | Cybergoth | `cobalt` | Cobalt dreads and torn tights |
@@ -257,7 +260,7 @@ Eleven goth outfits aren't in the toggle, and nothing says so. Each of ten is pu
 | `/human` | "She says she’s human too." | A fingerprint, whose ridges run into a red circuit (`views/_dead_print.tmpl.html`) | `android` | `dead_print` |
 | `/sequences` | "She’s never in any of these." | A camera, whose lens opens red as its flash goes off (`views/_dead_camera.tmpl.html`) | `photographer` | `dead_camera` |
 
-Clicking one turns it on: she's dressed in its outfit on every page, and the outfit slides out of the toggle below it and the ones on `/astrid` and the home page, as a translucent box off the end of the others (`.dead_secret`). It isn't in the toggles on other pages. A charm stays on (the book open, the lantern lit) while she's changed into something else and back. Clicking it again turns it off, which takes its outfit out of the toggles, and if she's in it, she goes back to what was last picked of the others. Any number can be on, and their boxes are attached to each other. On `/astrid`, they go on a line of their own when there isn't room for them and a name: from three, or from two on narrow screens. On the home page, they go under the others on small screens. The outfits are all goth, so they're only in goth mode's toggles.
+Clicking one turns it on: she's dressed in its outfit on every page, and the outfit slides out of the toggle below it and the ones on `/astrid` and the home page, as a translucent box off the end of the others (`.dead_secret`). It isn't in the toggles on other pages. A charm stays on (the book open, the lantern lit) while she's changed into something else and back. Clicking it again turns it off, which takes its outfit out of the toggles, and if she's in it, she goes back to what was last picked of the others, or the day's. Any number can be on, and their boxes are attached to each other. On `/astrid`, they go on a line of their own when there isn't room for them and a name: from two, or from one on narrow screens. On the home page, they go under the others on small screens. The outfits are all goth, so they're only in goth mode's toggles.
 
 Charms are in cybergoth mode too, in its colors. Clicking one there turns the lights out: the page changes to goth mode, with her in its outfit. One that's already on is never turned off from there, since what it did can't be seen. That's stored as `dead_lights` = `out`, and not in the site's own light and dark setting (`theme`), which stays as it was for the rest of the site. Picking a mode in the nav or leaving the theme clears it.
 
@@ -299,7 +302,7 @@ The theme is almost all pictures and distressed type, so these keep pages light:
 
 * Every painting has an AVIF next to its WebP, at about a third of the size. Templates only name the WebP, and the build adds the AVIF (`picture.go`). What CSS and scripts ask for has to name both: `views/_dead_head.tmpl.html`, `layouts/themes/dead.tmpl.html` (which only preloads the AVIF), and `--dead-blot` in `theme_dead.css`.
 * She's shown at the size of `-small` or less on a screen without extra pixels, unless its window is over 1440 wide, so that's what it gets on the cover and as other pages' art. The rule is in the cover's `<source>`s and `dead_small`, and in `views/_dead_head.tmpl.html`.
-* Photo booths have five to seven of her, so each is a tiny version made for them (`-frame`).
+* Photo booths have five to eight of her, so each is a tiny version made for them (`-frame`).
 * Most of a painting is transparent, but an AVIF still stores a color there. For the ones in full color, the script makes that black (`leave_alone`), which makes them about a fifth smaller.
 * The textures on every page (`grain.webp` and `wear.webp`) only have a few levels of transparency, which halves them. Don't do that to soft paint, which gets visible bands.
 * Each font is in two files, and accents are in the second, which most pages never download. `scripts/theme_dead_fonts.py` makes them from `originals/themes/dead/fonts/`, and prints what to put in `unicode-range`.

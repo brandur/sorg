@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -106,6 +107,10 @@ func TestDeadOutfitsInBrowser(t *testing.T) {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
+			// What she wears depends on the day, so it's always Sunday, unless a
+			// test says otherwise.
+			data = bytes.Replace(data, []byte("<head>"), []byte("<head><script>"+
+				"Date.prototype.getDay = () => Number(localStorage.getItem('test_day'));</script>"), 1)
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = w.Write(data)
 		})
