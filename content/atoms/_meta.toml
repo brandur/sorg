@@ -11,6 +11,32 @@
 ################################################################################
 
 [[atoms]]
+  published_at = 2027-01-02T05:18:16-06:00
+  description = """\
+[DB Rankings](https://db-rankings.brandur.org) has published its December results.
+
+Docker Hub joins as a scoring input, contributing 15% of total weight. Adding it has very little effect though, with the only changes being TimescaleDB moving from #39 to #24 and Valkey from #22 to #16. It caused no changes in the top twelve.
+
+Separately though, DuckDB and MongoDB have swapped places, with DuckDB moving from 7th position to 6th. The table below shows a full accounting of the factors that caused the switch. Both databases gained in popularity by most metrics, but DuckDB gained more.
+
+<figure>
+
+| Source    | Effect on the gap | DuckDB              | MongoDB             |
+|-----------|-------------------|---------------------|---------------------|
+| PyPI      | **+0.64**         | 93M → 139M          | 75M → 74M           |
+| npm       | +0.25             | 17.7M → 24.6M       | 92M → 99M           |
+| Wikipedia | +0.18             | 6,088 → 7,730 views | 8,788 → 7,263 views |
+| GitHub    | +0.05             | 826 → 1,316 stars   | 86 → 197 stars      |
+| crates.io | −0.03             | 1.2M → 1.5M         | 1.7M → 2.3M         |
+| Homebrew  | −0.26             | 6,947 → 6,793       | 3,201 → 5,961       |
+
+<figcaption>Factors leading to DuckDB’s promotion from 7th position to 6th over MongoDB.</figcaption>
+</figure>
+
+NuGet and RubyGems are still expected to join for DB Rankings' January results, which will be published in the first day or two of February.
+"""
+
+[[atoms]]
   title = "On moats and men who fly"
   published_at = 2026-12-31T12:43:03-06:00
   description = """\

@@ -315,6 +315,11 @@ html.dark .theme_toggle svg {
     overflow-x: auto;
 }
 
+/* A caption sits close to its table, and brings its own margin. */
+.prose .table_wrap:has(+ figcaption) {
+    margin-bottom: 0;
+}
+
 .prose .table_wrap > table {
     margin-bottom: 0;
     margin-top: 0;
