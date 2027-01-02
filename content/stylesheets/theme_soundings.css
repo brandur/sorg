@@ -1942,36 +1942,76 @@
     padding: .24em .1em 0 0;
 }
 
-/* Pictures are plates from the book, since most were made for paper. Multiplying them
-   with it makes their white the paper's. */
-:root.theme_soundings[data-soundings] .prose :is(figure, p:has(> :is(img, picture, a):only-child > img, > img:only-child)):not(:has(img:is([src$=".svg"], .plot))) {
-    isolation: isolate;
-    padding: 1.1rem;
-    border-radius: 2px;
-    background: #f6e7cb;
-}
+/* Photos are straight on the water, in their own colors. */
+:root.theme_soundings[data-soundings] .prose :is(figure, p:has(> :is(img, picture, a):only-child > img, > img:only-child)) {
+    :is(p, img, picture) {
+        margin: 0;
+    }
 
-:root.theme_soundings[data-soundings] .prose :is(figure, p:has(> :is(img, picture, a):only-child > img, > img:only-child)):not(:has(img:is([src$=".svg"], .plot))) :is(img, picture) {
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-    filter: none;
-    mix-blend-mode: multiply;
+    :is(img, picture) {
+        border: 0;
+        border-radius: 2px;
+    }
 }
 
 :root.theme_soundings[data-soundings] .prose figcaption {
     margin: 1rem 0 0;
-    color: #47423d;
+    color: var(--soundings-muted);
     font: 400 1.02rem / 1.45 'Newsreader', Georgia, serif;
     font-style: italic;
 }
 
 :root.theme_soundings[data-soundings] .prose figcaption :is(a, code, strong) {
-    color: var(--soundings-ink) !important;
+    color: var(--soundings-strong) !important;
 }
 
-:root.theme_soundings.dark[data-soundings] .prose :is(figure, p:has(> :is(img, picture, a):only-child > img, > img:only-child)):not(:has(img:is([src$=".svg"], .plot))) {
-    filter: brightness(.74);
+/* Pictures with white behind them, which is most screenshots, are plates from the book.
+   Multiplying them with the paper makes their white the paper's, but it'd make anything
+   else dull and yellow. So it's only for PNGs, less those in the first list, which are dark
+   or colorful, and the few JPEGs in the second. */
+:root.theme_soundings[data-soundings] .prose :is(figure, p:not(figure p):has(> :is(img, picture, a):only-child > img, > img:only-child)):has(
+    img[src$=".png"]:not(
+        .plot,
+        [src*="/2nd-golden-age/"],
+        [src$="/breaktime/commit.png"],
+        [src$="/db-rankings/rankings.png"],
+        [src$="/interfaces/cmd-tab.png"],
+        [src$="/mastodon-cross-posting/keys.png"],
+        [src$="/river/river-home.png"],
+        [src$="/sequences-project/sample.png"],
+        [src$="/stripe-running/triple-peaks.png"],
+        [src*="/timing/"],
+        [src$="/violet-bestiary/screenshot-dark.png"]
+    ),
+    img:is(
+        [src*="/beginner-japanese/"],
+        [src*="/false-positives/iphone-"],
+        [src$="/gh-ost/vs.jpg"],
+        [src*="/hm-sportswear/"]
+    )
+) {
+    isolation: isolate;
+    padding: 1.1rem;
+    border-radius: 2px;
+    background: #f6e7cb;
+
+    .dark & {
+        filter: brightness(.84);
+    }
+
+    :is(img, picture) {
+        border-radius: 0;
+        filter: none;
+        mix-blend-mode: multiply;
+    }
+
+    figcaption {
+        color: #47423d;
+    }
+
+    figcaption :is(a, code, strong) {
+        color: var(--soundings-ink) !important;
+    }
 }
 
 /* Diagrams are black lines on nothing, so they're drawn straight on the water, in the same
@@ -2009,11 +2049,69 @@
 
 :root.theme_soundings[data-soundings] .prose figure:has(img:is([src$=".svg"], .plot)) figcaption {
     margin-top: 1.3rem;
-    color: var(--soundings-muted);
 }
 
-:root.theme_soundings[data-soundings] .prose figure:has(img:is([src$=".svg"], .plot)) figcaption :is(a, code, strong) {
-    color: var(--soundings-strong) !important;
+/* Tables are on the water too, with fine lines like the one beside the contents, and in
+   the same type. Its figures are all as wide as each other, so columns of them line up. */
+:root.theme_soundings[data-soundings] .prose table {
+    font: 500 1rem / 1.45 'Newsreader', Georgia, serif;
+    font-variant-emoji: text; /* or a check mark's an emoji that's nearly black */
+
+    :is(thead, tbody, tfoot, tr, th, td) {
+        border-color: var(--soundings-hair);
+    }
+
+    th {
+        color: var(--soundings-muted);
+        font-size: .94rem;
+        font-weight: 500;
+        letter-spacing: 0;
+        line-height: 1.3;
+        text-transform: none;
+    }
+
+    /* There's only one weight, and a browser's own bold is smudged. */
+    strong {
+        color: var(--soundings-label);
+        font-weight: inherit;
+    }
+
+    @media (max-width: 640px) {
+        font-size: .86rem;
+
+        th { font-size: .82rem; }
+    }
+}
+
+:root.theme_soundings[data-soundings] .prose :is(.table_wrap, figure:has(> .table-container)) {
+    margin-block: 3.4rem 3rem;
+
+    :is(h1, h2, h3, h4) + & {
+        margin-top: 1.8rem; /* it belongs to the heading */
+    }
+}
+
+/* Older ones are HTML without a <thead>, which is what has a header's spacing. */
+:root.theme_soundings[data-soundings] .prose .table-container {
+    overflow-x: auto;
+
+    table {
+        margin-block: 0;
+    }
+
+    :is(th, td) {
+        padding-inline: .6rem;
+    }
+
+    th {
+        padding-block: .6rem;
+        text-align: left;
+        vertical-align: bottom;
+    }
+
+    :is(th, td):first-child {
+        padding-left: 0;
+    }
 }
 
 /* Code, in the same few colors as everything else. */
@@ -2033,12 +2131,68 @@
 :root.theme_soundings pre.chroma :is(.gd) { color: #ff9574; }
 :root.theme_soundings pre.chroma :is(.gi) { color: #8fd0c9; }
 
-:root.theme_soundings .toc a {
-    color: var(--soundings-strong);
+/* An article's contents, in the same type as its headings. What's in a section is close
+   together, and sections are well apart. */
+:root.theme_soundings .toc {
+    font: 500 1.06rem / 1.22 'Newsreader', Georgia, serif;
+
+    > ol > li + li { margin-top: 1.05rem; }
+    ol ol { margin-top: .4rem; padding-left: .9rem; }
+    ol ol li + li { margin-top: .32rem; }
+
+    a {
+        color: var(--soundings-strong);
+        font-weight: inherit;
+    }
+
+    ol ol a {
+        color: var(--soundings-muted);
+        font-size: .94rem;
+        font-weight: 400;
+    }
 }
 
-:root.theme_soundings .toc ol ol a {
-    color: var(--soundings-muted);
+@media (min-width: 1280px) {
+    /* Out into the margin, so that fewer lines wrap. */
+    .theme_soundings .dead_beside:has(> .toc) {
+        flex-basis: calc(170px + 4rem);
+        margin-right: -4rem;
+    }
+
+    .theme_soundings .dead_beside > .toc {
+        padding-top: .35rem; /* level with the first line of the article */
+        padding-left: 1.5rem;
+    }
+}
+
+/* Smaller where it's in the article instead of beside it, and where it's long and the
+   window's short, so that it still fits. */
+@media (max-width: 1279px) {
+    :root.theme_soundings .toc {
+        max-width: 13rem;
+        margin-block: .45rem 1rem; /* level with the first line of the article */
+        margin-left: 1.6rem;
+        padding: .1rem 0 .2rem 1.25rem;
+        border-bottom: 0; /* only the line beside it, like when it's wide */
+        font-size: 1rem;
+
+        > ol > li + li { margin-top: .7rem; }
+        ol ol { margin-top: .25rem; }
+        ol ol li + li { margin-top: .2rem; }
+        ol ol a { font-size: .88rem; }
+    }
+}
+
+@media (min-width: 1280px) and (max-height: 960px) {
+    :root.theme_soundings .toc:is(:has(> ol > li:nth-child(8)), :has(ol ol > li:nth-child(6))) {
+        padding-bottom: .35rem;
+        font-size: 1rem;
+
+        > ol > li + li { margin-top: .7rem; }
+        ol ol { margin-top: .25rem; }
+        ol ol li + li { margin-top: .2rem; }
+        ol ol a { font-size: .88rem; }
+    }
 }
 
 :root.theme_soundings .toc a:hover,
@@ -2758,6 +2912,40 @@
 .soundings_creature_lanternfish picture:nth-child(2) { top: 44%; left: 0; width: 40%; animation-delay: -6s; }
 .soundings_creature_lanternfish picture:nth-child(3) { top: 66%; left: 56%; width: 26%; animation-delay: -9s; }
 .soundings_creature_jellyfish { top: 0; right: max(2vw, 50vw - 44rem); width: min(25vw, 25rem); animation: soundings_jellyfish 11s ease-in-out infinite; }
+
+/* They're bigger beside a title, like an article's or a fragment's, than beside a narrow
+   column. The title's a little narrower to make room. */
+@media (min-width: 768px) {
+    .shutter_hero:has(> .container > .soundings_meta) {
+        --beside: 17.8rem; /* from the middle of the window to the end of the title, and some space */
+
+        > .soundings_creature_beside {
+            right: max(1vw, 50vw - 56rem);
+            width: clamp(22vw, 50vw - var(--beside), 36rem);
+        }
+    }
+}
+
+@media (min-width: 1024px) {
+    [data-soundings="article"].theme_soundings .shutter_page:not(:has(.article-content)) .shutter_hero > .container:has(> .soundings_meta) > * {
+        max-width: 31rem;
+    }
+}
+
+@media (min-width: 1280px) {
+    /* With a table of contents, the title's further left. */
+    .shutter_page:has(.article-content) .shutter_hero:has(> .container > .soundings_meta) {
+        --beside: 15.5rem;
+    }
+
+    /* There's no room for these to be bigger on tablets. */
+    .shutter_hero:has(> .container > .soundings_meta) {
+        > .soundings_creature_whale { width: min(40vw, 48rem); }
+        > .soundings_creature_squid { width: min(12.6vw, 12.8rem); }
+        > .soundings_creature_lanternfish { right: 1.5vw; width: min(29vw, 28rem); height: 22rem; }
+        > .soundings_creature_jellyfish { width: min(28vw, 28rem); }
+    }
+}
 
 
 /*
@@ -4452,6 +4640,19 @@
     .soundings_creature_whale { right: 3vw; width: 88vw; }
     .soundings_creature_squid { right: 42vw; width: 5.2rem; margin-top: -4.6rem; rotate: 76deg; }
     .soundings_creature_jellyfish { right: 2vw; width: 38vw; }
+
+    /* Bigger above a title, as they are beside one on desktops, with more room for it. */
+    [data-soundings="article"].theme_soundings .shutter_hero:has(> .soundings_creature) > .container:has(> .soundings_meta) {
+        padding-top: 12.6rem;
+    }
+
+    .theme_soundings .shutter_hero:has(> .container > .soundings_meta) > .soundings_creature {
+        scale: 1.14;
+        transform-origin: top right;
+    }
+
+    .theme_soundings .shutter_hero:has(> .container > .soundings_meta) > .soundings_creature_whale { scale: 1.06; }
+    .theme_soundings .shutter_hero:has(> .container > .soundings_meta) > .soundings_creature_squid { transform-origin: center; }
 }
 
 
